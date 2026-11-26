@@ -1,0 +1,6 @@
+{
+  "name": "Taller Alerce",
+  "description": "Página web estática de carpintería arquitectónica y mobiliario a medida en madera sólida.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
