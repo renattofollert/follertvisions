@@ -148,29 +148,33 @@ function initHeroAmbientVideo() {
   }
 }
 
-function initSubtleParallax() {
-  const layers = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-parallax-speed]'));
-  if (!layers.length) return;
+/** @type {() => void} */
+let refreshParallaxLayers = () => {};
 
+function initSubtleParallax() {
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isDesktop = window.matchMedia('(min-width: 768px)').matches;
-  if (prefersReduced || !isDesktop) return;
+  if (prefersReduced) return;
 
   let ticking = false;
   const updateParallax = () => {
     ticking = false;
     const vh = window.innerHeight || 800;
+    const isDesktop = window.innerWidth >= 768;
+    const maxShift = isDesktop ? 38 : 16;
+    const layers = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-parallax-speed]'));
 
     layers.forEach((el) => {
       const speed = Number(el.getAttribute('data-parallax-speed') || '0.08');
       const rect = el.getBoundingClientRect();
-      if (rect.bottom < -120 || rect.top > vh + 120) return;
+      if (rect.height === 0 || rect.bottom < -140 || rect.top > vh + 140) return;
 
       const centerOffset = rect.top + rect.height * 0.5 - vh * 0.5;
-      const shift = Math.max(-44, Math.min(44, -centerOffset * speed));
+      const shift = Math.max(-maxShift, Math.min(maxShift, -centerOffset * speed));
       el.style.setProperty('--parallax-y', `${shift.toFixed(1)}px`);
     });
   };
+
+  refreshParallaxLayers = updateParallax;
 
   window.addEventListener(
     'scroll',
@@ -183,6 +187,7 @@ function initSubtleParallax() {
     { passive: true }
   );
 
+  window.addEventListener('resize', updateParallax, { passive: true });
   updateParallax();
 }
 
@@ -342,6 +347,8 @@ function initReactiveMarquee() {
 function initWorksExperience() {
   const indexEl = document.getElementById('works-index');
   const counterEl = document.getElementById('works-counter');
+  const sectionEyebrowEl = document.getElementById('works-section-eyebrow');
+  const sectionTitleEl = document.getElementById('works-section-title');
   const filterButtons = document.querySelectorAll('.work-filter-btn');
   const quickFilterLinks = document.querySelectorAll('[data-quick-filter]');
 
@@ -441,6 +448,12 @@ function initWorksExperience() {
 
     targetX = Math.min(window.innerWidth - previewWidth - 24, Math.max(minRightSideX, event.clientX + 36));
     targetY = Math.max(92, Math.min(window.innerHeight - previewHeight - 24, event.clientY - previewHeight * 0.45));
+
+    if (floatingImg) {
+      const vh = window.innerHeight || 800;
+      const ratio = (event.clientY / vh - 0.5) * -18;
+      floatingImg.style.setProperty('--preview-parallax-y', `${ratio.toFixed(1)}px`);
+    }
 
     if (snap) {
       currentX = targetX;
@@ -769,7 +782,7 @@ function initWorksExperience() {
       row.setAttribute('aria-label', `Abrir obra ${work.title} (${typeLabel})`);
 
       row.innerHTML = `
-        <!-- Mobile / Tablet Inline Cover Thumbnail -->
+        <!-- Mobile / Tablet Inline Cover Thumbnail with Scroll Parallax -->
         <div class="lg:hidden relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-white/[0.08] bg-[#0B0B0E]">
           <img
             src="${escapeHtml(work.cover)}"
@@ -777,7 +790,8 @@ function initWorksExperience() {
             loading="lazy"
             decoding="async"
             referrerpolicy="no-referrer"
-            class="mobile-work-cover w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+            data-parallax-speed="0.06"
+            class="mobile-work-cover work-cover-parallax w-full h-full object-cover"
           />
           <div class="mobile-work-fallback hidden absolute inset-0 flex-col items-center justify-center p-4 text-center bg-[#0B0B0E] font-mono text-[10px] uppercase tracking-widest text-[#8E8E98]">
             <span class="text-[#F5F5F7]">${safeTitle}</span>
@@ -857,6 +871,37 @@ function initWorksExperience() {
 
       indexEl.appendChild(row);
     });
+
+    requestAnimationFrame(() => refreshParallaxLayers());
+  };
+
+  /**
+   * Keeps section heading coherent with selected editorial archive lens.
+   * @param {string} filter
+   */
+  const syncArchiveHeading = (filter) => {
+    if (!sectionEyebrowEl || !sectionTitleEl) return;
+    const videoFilters = ['VIDEO', 'CAMPAÑAS', 'DIRECCIÓN & VIDEO', 'ARTE & CAMPAÑAS'];
+    const photoFilters = ['FOTOGRAFÍA', 'PRODUCTO', 'RETRATO'];
+
+    let eyebrowText = '[01] ARCHIVO AUDIOVISUAL · [02] ARCHIVO FOTOGRÁFICO';
+    let titleText = 'DIRECCIÓN, CAMPAÑAS & STILL FRAMES';
+
+    if (videoFilters.includes(filter)) {
+      eyebrowText = '[01] ARCHIVO AUDIOVISUAL';
+      titleText = 'DIRECCIÓN, CAMPAÑAS & REELS';
+    } else if (photoFilters.includes(filter)) {
+      eyebrowText = '[02] ARCHIVO FOTOGRÁFICO';
+      titleText = 'STILL FRAMES & EDITORIAL';
+    }
+
+    sectionEyebrowEl.textContent = eyebrowText;
+    const innerSpan = sectionTitleEl.querySelector('.line-reveal-wrap > span');
+    if (innerSpan) {
+      innerSpan.textContent = titleText;
+    } else {
+      sectionTitleEl.textContent = titleText;
+    }
   };
 
   // =========================================================================
@@ -873,6 +918,7 @@ function initWorksExperience() {
       btn.classList.toggle('border-white/[0.08]', !isActive);
       btn.classList.toggle('text-[#8E8E98]', !isActive);
     });
+    syncArchiveHeading(activeFilter);
     hideFloatingPreview();
     renderWorksIndex(animate);
   };

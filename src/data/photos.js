@@ -24,9 +24,9 @@ export const PHOTO_WORKS = [
     cover: '/src/assets/images/foto_editorial_santiago_1795717213462.jpg',
     videoUrl: '',
     brief:
-      'Explorar la relación entre indumentaria técnica y arquitectura brutalista en el centro de Santiago.',
+      'Cruzar indumentaria urbana con la brutalidad geométrica del centro de Santiago para una campaña editorial de temporada.',
     execution:
-      'Composición frontal en bloques de hormigón crudo con acentos sutiles de luz nocturna.',
+      'Composición frontal de líneas duras sobre hormigón crudo y temperatura nocturna controlada para aislar la silueta.',
     tags: ['FOTOGRAFÍA', 'EDITORIAL'],
   },
   {
@@ -43,9 +43,9 @@ export const PHOTO_WORKS = [
     cover: '/src/assets/images/foto_deporte_boulder_1795717214767.jpg',
     videoUrl: '',
     brief:
-      'Congelar la textura física de la escalada de bloque como complemento gráfico de la pieza audiovisual.',
+      'Construir el sistema fotográfico de apoyo para el lanzamiento audiovisual, centrando la atención en el gesto físico puro.',
     execution:
-      'Contraste extremo sobre fondo negro para aislar el gesto de las manos y la nube de magnesio.',
+      'Alto contraste sobre fondo negro para destacar tensión muscular, textura de roca y nube de magnesio en un solo cuadro.',
     tags: ['FOTOGRAFÍA', 'DEPORTE'],
   },
   {
@@ -62,9 +62,9 @@ export const PHOTO_WORKS = [
     cover: '/src/assets/images/foto_producto_minimalista_1795717557235.jpg',
     videoUrl: '',
     brief:
-      'Construir una propuesta visual de producto basada en densidad material y espacio negativo.',
+      'Elevar la presencia de producto mediante densidad material y espacio negativo, prescindiendo de utilería decorativa.',
     execution:
-      'Escenografía minimalista sobre basalto mojado con reflejos contenidos en azul marino y violeta oscuro.',
+      'Montaje sobre basalto mojado con iluminación rasante y destellos contenidos en azul marino y violeta profundo.',
     tags: ['FOTOGRAFÍA', 'PRODUCTO'],
   },
   {
@@ -81,9 +81,9 @@ export const PHOTO_WORKS = [
     cover: '/src/assets/images/foto_retrato_estudio_1795717215359.jpg',
     videoUrl: '',
     brief:
-      'Retratar la calma previa al combate desde la mirada directa y el silencio del vestuario.',
+      'Capturar la concentración previa al combate desde una estética sobria que funcione como pieza clave de campaña.',
     execution:
-      'Iluminación lateral escultórica sobre fondo azul medianoche profundo.',
+      'Encuadre cerrado a nivel de mirada e iluminación lateral escultórica contra fondo azul medianoche.',
     tags: ['FOTOGRAFÍA', 'RETRATO', 'DEPORTE'],
   },
   {
@@ -100,9 +100,9 @@ export const PHOTO_WORKS = [
     cover: '/src/assets/images/cover_titanes_mar_1795716797957.jpg',
     videoUrl: '',
     brief:
-      'Registrar el ingreso de los nadadores al mar abierto sin intervenir el momento.',
+      'Registrar el ingreso de los nadadores al océano sin posar la escena, reforzando el tono real de la cobertura documental.',
     execution:
-      'Encuadre a ras de ola respetando la escala imponente del Pacífico central.',
+      'Toma a ras de rompeolas respetando la escala imponente del Litoral Central y la luz gris de primera hora.',
     tags: ['FOTOGRAFÍA', 'DEPORTE', 'EDITORIAL'],
   },
   {
@@ -119,9 +119,9 @@ export const PHOTO_WORKS = [
     cover: '/src/assets/images/cover_brotherhood_fight_1795716798496.jpg',
     videoUrl: '',
     brief:
-      'Documentar la preparación íntima de los atletas dentro del club de entrenamiento.',
+      'Documentar la preparación silenciosa de los atletas para unificar lenguaje entre las piezas de video y el archivo gráfico.',
     execution:
-      'Luz cenital cálida contrastada con sombras profundas para destacar la textura del entorno.',
+      'Luz cenital puntual en contraste con sombras profundas para dar protagonismo al detalle de manos, tela y ring.',
     tags: ['FOTOGRAFÍA', 'EDITORIAL', 'RETRATO'],
   },
 ];
