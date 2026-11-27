@@ -74,6 +74,7 @@
     <!-- Self-hosted WOFF2 Critical Font Preloads -->
     <link rel="preload" href="/fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" as="image" type="image/webp" fetchpriority="high" />
     <link rel="stylesheet" href="/src/index.css" />
     <link rel="stylesheet" href="/src/typography.css" />
     <script>
@@ -96,7 +97,7 @@
     </script>
   </head>
   <body class="bg-[#080808] text-[#F4F4F0] selection:bg-[#FF6A1A] selection:text-[#080808]">
-    <!-- Preloader Curtain (first session visit only, max 1.2s) -->
+    <!-- Preloader Curtain (first session visit only, refined pacing) -->
     <div
       id="site-preloader"
       class="site-preloader fixed inset-0 z-[99995] bg-[#080808] text-[#F4F4F0] flex-col items-center justify-center gap-6 px-6 select-none"
@@ -107,9 +108,11 @@
           <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
           <img
             src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png"
-            alt=""
+            alt="FOLLERTVISIONS®"
             width="2032"
             height="556"
+            fetchpriority="high"
+            decoding="sync"
             class="w-full h-auto"
           />
         </picture>
@@ -146,6 +149,8 @@
               alt="FOLLERTVISIONS®"
               width="2032"
               height="556"
+              fetchpriority="high"
+              decoding="async"
               class="header-logo-img h-8 md:h-10 w-auto"
             />
           </picture>
@@ -386,6 +391,7 @@
                   alt="FOLLERTVISIONS®"
                   width="2032"
                   height="556"
+                  fetchpriority="high"
                   decoding="async"
                   class="w-full h-auto select-none pointer-events-none"
                 />
@@ -942,7 +948,7 @@
 
                   <button
                     type="button"
-                    onclick="window.print()"
+                    onclick="triggerExport(this)"
                     class="inline-flex items-center justify-center px-6 py-3 bg-transparent hover:bg-[#080808] text-[#080808] hover:text-[#F4F4F0] border border-[#080808]/30 hover:border-[#080808] font-mono text-[11px] font-medium uppercase tracking-[0.15em] rounded-full transition-colors duration-200 min-h-[44px]"
                   >
                     Exportar Portafolio

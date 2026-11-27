@@ -205,3 +205,21 @@ function initFollertCreationsDossiers() {
 }
 
 initFollertCreationsDossiers();
+
+/** @param {HTMLElement} btn */
+function triggerExport(btn) {
+  if (!btn) return;
+  const originalHtml = btn.innerHTML;
+  /** @type {HTMLButtonElement} */ (/** @type {unknown} */ (btn)).disabled = true;
+  btn.innerHTML = `<span class="export-spinner">↻</span> Preparando PDF...`;
+
+  setTimeout(() => {
+    window.print();
+  }, 120);
+
+  setTimeout(() => {
+    btn.innerHTML = originalHtml;
+    /** @type {HTMLButtonElement} */ (/** @type {unknown} */ (btn)).disabled = false;
+  }, 1600);
+}
+/** @type {any} */ (window).triggerExport = triggerExport;

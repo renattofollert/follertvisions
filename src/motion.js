@@ -158,8 +158,8 @@ function runPreloader() {
     tl.fromTo(
       logoMask,
       { clipPath: 'inset(100% 0 0 0)' },
-      { clipPath: 'inset(0% 0 0 0)', duration: 0.68, ease: 'power3.out' },
-      0.04
+      { clipPath: 'inset(0% 0 0 0)', duration: 1.15, ease: 'power3.out' },
+      0.08
     );
   }
 
@@ -167,15 +167,15 @@ function runPreloader() {
     counterState,
     {
       val: 100,
-      duration: 0.68,
-      ease: 'power2.out',
+      duration: 1.2,
+      ease: 'power2.inOut',
       onUpdate: () => {
         if (counterEl) {
           counterEl.textContent = String(Math.min(100, Math.round(counterState.val))).padStart(2, '0');
         }
       },
     },
-    0.04
+    0.08
   );
 
   gsap.set(preloader, { willChange: 'transform' });
@@ -183,13 +183,13 @@ function runPreloader() {
     preloader,
     {
       yPercent: -100,
-      duration: 0.46,
+      duration: 0.62,
       ease: 'power4.inOut',
       onStart: () => {
         playHeroEntrance();
       },
     },
-    0.74
+    1.62
   );
 }
 

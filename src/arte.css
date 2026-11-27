@@ -412,8 +412,8 @@ body.arte-body::before {
   transform: rotate(var(--folder-rot, 0deg));
   transform-origin: center top;
   transition: transform 280ms var(--ease-editorial);
-  animation: folder-stack-in 620ms var(--ease-editorial) backwards;
-  animation-delay: calc(var(--stack-index, 0) * 0.08s);
+  animation: folder-stack-in 950ms var(--ease-editorial) backwards;
+  animation-delay: calc(var(--stack-index, 0) * 0.14s);
 }
 
 .folder-group + .folder-group {
