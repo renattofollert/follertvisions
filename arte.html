@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>FOLLERT CREATIONS — Arte &amp; Cultura Pop | FOLLERTVISIONS®</title>
-    <meta name="description" content="FOLLERT CREATIONS: arte, cultura pop y experimentación visual por Renato Follert. Cómic, halftone y color." />
+    <meta name="description" content="FOLLERT CREATIONS: dirección de arte, collage, locuras y pinturas por Renato Follert." />
     <meta name="theme-color" content="#FFFFFF" />
     <link rel="canonical" href="https://follertvisions.cl/arte.html" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -22,47 +22,32 @@
         <a href="/#contacto">Contacto</a>
       </nav>
     </header>
-
     <main>
-      <section class="arte-hero">
+      <section class="arte-hero arte-hero-compact">
         <div class="arte-halftone" aria-hidden="true"></div>
-        <div class="arte-burst" aria-hidden="true"><span>POW!</span></div>
-        <div class="arte-star" aria-hidden="true">★</div>
         <div class="arte-hero-inner">
-          <div class="arte-speech">
-            <p>¡También soy arte!</p>
-          </div>
           <h1 class="arte-title">FOLLERT<br>CREATIONS</h1>
-          <p class="arte-sub">Cultura pop, cómic y experimentación visual. Donde la estrategia se vuelve forma, color y ruido.</p>
-          <div class="arte-actions">
-            <a href="/archivo.html" class="arte-btn arte-btn-blue">Ver galería</a>
-            <a href="/#contacto" class="arte-btn arte-btn-red">Hablemos</a>
+          <p class="arte-sub">Dirección de arte, collage, locuras y pinturas. Una galería independiente de experimentación visual.</p>
+        </div>
+      </section>
+      <section class="arte-gallery" id="arte-galeria">
+        <div class="arte-gallery-head">
+          <h2 class="arte-section-title">Galería</h2>
+          <div class="arte-filters" role="tablist" aria-label="Filtros de galería">
+            <button class="arte-filter is-active" data-filter="all" type="button">Todo</button>
+            <button class="arte-filter" data-filter="direccion-de-arte" type="button">Dirección de arte</button>
+            <button class="arte-filter" data-filter="collage" type="button">Collage</button>
+            <button class="arte-filter" data-filter="locuras" type="button">Locuras</button>
+            <button class="arte-filter" data-filter="pinturas" type="button">Pinturas</button>
           </div>
         </div>
-      </section>
-
-      <section class="arte-panels">
-        <h2 class="arte-section-title">Paneles en movimiento</h2>
-        <div class="arte-grid">
-          <div class="arte-panel arte-panel-1"><span class="arte-panel-label">01</span><div class="arte-shape arte-shape-star">★</div><p>Color que grita</p></div>
-          <div class="arte-panel arte-panel-2"><span class="arte-panel-label">02</span><div class="arte-shape arte-shape-burst">¡BAM!</div><p>Forma con intención</p></div>
-          <div class="arte-panel arte-panel-3"><span class="arte-panel-label">03</span><div class="arte-shape arte-shape-dot"></div><p>Textura halftone</p></div>
-          <div class="arte-panel arte-panel-4"><span class="arte-panel-label">04</span><div class="arte-shape arte-shape-hand">☞</div><p>Pop sin filtro</p></div>
-          <div class="arte-panel arte-panel-5"><span class="arte-panel-label">05</span><div class="arte-shape arte-shape-bolt">⚡</div><p>Ritmo visual</p></div>
-          <div class="arte-panel arte-panel-6"><span class="arte-panel-label">06</span><div class="arte-shape arte-shape-eye">◉</div><p>Mirada propia</p></div>
-        </div>
-      </section>
-
-      <section class="arte-manifesto">
-        <div class="arte-speech arte-speech-big">
-          <p>La idea manda al plano.<br>El ruido, cuando sirve, se vuelve forma.</p>
-        </div>
+        <div class="arte-works" id="arte-works"></div>
       </section>
     </main>
-
     <footer class="arte-footer">
       <p>© 2026 FOLLERTVISIONS® · Chile</p>
       <a href="/">Volver al inicio ↑</a>
     </footer>
+    <script type="module" src="/src/arte-gallery.js"></script>
   </body>
 </html>
