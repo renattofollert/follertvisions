@@ -9,9 +9,13 @@ export default defineConfig(() => {
       tailwindcss(),
       {
         name: 'inject-arte-bubble',
-        transformIndexHtml(html, ctx) {
-          if (!ctx.filename.endsWith('index.html')) return html;
-          return html.replace('</body>', '<script type="module" src="/src/arte-bubble.js"></script>\n  </body>');
+        transformIndexHtml: {
+          order: 'pre',
+          handler(html: string, ctx: {filename: string}) {
+            if (!ctx.filename.endsWith('index.html')) return html;
+            if (html.includes('/src/arte-bubble.js')) return html;
+            return html.replace('</body>', '<script type="module" src="/src/arte-bubble.js"></script>\n  </body>');
+          },
         },
       },
       {
