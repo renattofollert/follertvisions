@@ -1,0 +1,282 @@
+/* FOLLERT CREATIONS — comic pop art */
+:root {
+  --arte-white: #FFFFFF;
+  --arte-blue: #1D4ED8;
+  --arte-red: #EF4444;
+  --arte-black: #0A0A0A;
+}
+
+* { box-sizing: border-box; }
+
+body.arte-body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  background: var(--arte-white);
+  color: var(--arte-black);
+  overflow-x: hidden;
+}
+
+.arte-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.1rem 1.5rem;
+  border-bottom: 3px solid var(--arte-black);
+  background: var(--arte-white);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.arte-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+  color: var(--arte-black);
+  text-decoration: none;
+  font-size: 1.05rem;
+}
+
+.arte-nav { display: flex; gap: 1.5rem; }
+
+.arte-nav a {
+  color: var(--arte-black);
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.arte-nav a:hover { color: var(--arte-red); }
+
+.arte-nav a.is-active {
+  color: var(--arte-blue);
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 4px;
+}
+
+.arte-hero {
+  position: relative;
+  min-height: 90svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 4rem 1.5rem;
+  background: var(--arte-white);
+  overflow: hidden;
+}
+
+.arte-halftone {
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(var(--arte-blue) 1.5px, transparent 1.6px),
+    radial-gradient(var(--arte-red) 1.5px, transparent 1.6px);
+  background-size: 18px 18px, 26px 26px;
+  background-position: 0 0, 9px 13px;
+  opacity: 0.18;
+}
+
+.arte-burst {
+  position: absolute;
+  top: 12%;
+  right: 8%;
+  width: 150px;
+  height: 150px;
+  background: var(--arte-red);
+  color: var(--arte-white);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Bangers', cursive;
+  font-size: 2rem;
+  clip-path: polygon(50% 0%, 61% 12%, 78% 6%, 80% 24%, 96% 30%, 86% 45%, 100% 55%, 84% 63%, 88% 82%, 70% 78%, 60% 96%, 50% 82%, 40% 96%, 30% 78%, 12% 82%, 16% 63%, 0% 55%, 14% 45%, 4% 30%, 20% 24%, 22% 6%, 39% 12%);
+  transform: rotate(-12deg);
+}
+
+.arte-star {
+  position: absolute;
+  top: 18%;
+  left: 10%;
+  font-size: 3.5rem;
+  color: var(--arte-blue);
+  transform: rotate(-15deg);
+}
+
+.arte-hero-inner { position: relative; z-index: 2; max-width: 720px; }
+
+.arte-speech {
+  display: inline-block;
+  background: var(--arte-white);
+  border: 3px solid var(--arte-black);
+  border-radius: 18px;
+  padding: 0.85rem 1.25rem;
+  font-family: 'Bangers', cursive;
+  font-size: 1.3rem;
+  letter-spacing: 0.03em;
+  box-shadow: 6px 6px 0 var(--arte-red);
+  transform: rotate(-3deg);
+  margin-bottom: 1.5rem;
+}
+
+.arte-speech::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  bottom: -14px;
+  width: 0;
+  height: 0;
+  border-left: 12px solid transparent;
+  border-right: 12px solid transparent;
+  border-top: 14px solid var(--arte-black);
+}
+
+.arte-title {
+  font-family: 'Bangers', cursive;
+  font-size: clamp(3rem, 12vw, 8rem);
+  line-height: 0.95;
+  margin: 0 0 1rem;
+  color: var(--arte-blue);
+  text-shadow: 4px 4px 0 var(--arte-red);
+  letter-spacing: 0.02em;
+}
+
+.arte-sub {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  max-width: 46ch;
+  margin: 0 auto 2rem;
+}
+
+.arte-actions { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+
+.arte-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.85rem 1.5rem;
+  border: 3px solid var(--arte-black);
+  border-radius: 12px;
+  font-weight: 800;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.85rem;
+  box-shadow: 4px 4px 0 var(--arte-black);
+  transition: transform 160ms ease, box-shadow 160ms ease;
+}
+
+.arte-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--arte-black); }
+
+.arte-btn-blue { background: var(--arte-blue); color: var(--arte-white); }
+.arte-btn-red { background: var(--arte-red); color: var(--arte-white); }
+
+.arte-panels { padding: 4rem 1.5rem; background: var(--arte-white); }
+
+.arte-section-title {
+  font-family: 'Bangers', cursive;
+  font-size: clamp(2rem, 6vw, 4rem);
+  color: var(--arte-red);
+  text-shadow: 3px 3px 0 var(--arte-blue);
+  margin: 0 0 2rem;
+  text-align: center;
+}
+
+.arte-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.arte-panel {
+  border: 3px solid var(--arte-black);
+  border-radius: 10px;
+  padding: 1.5rem;
+  min-height: 220px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  position: relative;
+  background: var(--arte-white);
+  box-shadow: 6px 6px 0 var(--arte-black);
+}
+
+.arte-panel-1 { background: var(--arte-blue); color: var(--arte-white); }
+.arte-panel-2 { background: var(--arte-red); color: var(--arte-white); }
+.arte-panel-3 { background: var(--arte-white); }
+.arte-panel-4 { background: var(--arte-white); }
+.arte-panel-5 { background: var(--arte-blue); color: var(--arte-white); }
+.arte-panel-6 { background: var(--arte-red); color: var(--arte-white); }
+
+.arte-panel-label {
+  position: absolute;
+  top: 0.75rem;
+  left: 0.75rem;
+  font-family: 'Bangers', cursive;
+  font-size: 1.1rem;
+}
+
+.arte-shape { font-size: 3rem; line-height: 1; }
+
+.arte-shape-burst {
+  font-family: 'Bangers', cursive;
+  font-size: 1.6rem;
+  background: var(--arte-white);
+  color: var(--arte-black);
+  padding: 0.5rem 1rem;
+  border: 3px solid var(--arte-black);
+  transform: rotate(-8deg);
+}
+
+.arte-shape-dot {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background-image: radial-gradient(var(--arte-black) 2px, transparent 2.1px);
+  background-size: 10px 10px;
+}
+
+.arte-panel p {
+  margin: 0;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+.arte-manifesto {
+  padding: 4rem 1.5rem;
+  background: var(--arte-blue);
+  text-align: center;
+}
+
+.arte-speech-big {
+  font-size: clamp(1.5rem, 4vw, 2.5rem);
+  box-shadow: 8px 8px 0 var(--arte-red);
+}
+
+.arte-speech-big p { margin: 0; }
+
+.arte-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem;
+  border-top: 3px solid var(--arte-black);
+  background: var(--arte-white);
+  font-size: 0.85rem;
+}
+
+.arte-footer a { color: var(--arte-black); text-decoration: none; font-weight: 600; }
+.arte-footer a:hover { color: var(--arte-red); }
+
+@media (max-width: 640px) {
+  .arte-nav { gap: 0.9rem; }
+  .arte-nav a { font-size: 0.8rem; }
+  .arte-burst { width: 100px; height: 100px; font-size: 1.4rem; top: 8%; right: 4%; }
+  .arte-star { font-size: 2.2rem; top: 12%; left: 6%; }
+}
