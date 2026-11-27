@@ -49,6 +49,45 @@ function renderFilters() {
   $('proj').addEventListener('change', (e) => { state.proyecto = e.target.value; state.shown = PAGE; update(); });
 }
 
+let archiveImageObserver = null;
+
+function loadArchiveImage(img) {
+  const src = img.getAttribute('data-src');
+  if (!src) return;
+  const reveal = () => {
+    img.classList.remove('opacity-0');
+    img.classList.add('opacity-100');
+  };
+  img.addEventListener('load', reveal, { once: true });
+  img.addEventListener('error', reveal, { once: true });
+  img.loading = 'eager';
+  img.src = src;
+  img.removeAttribute('data-src');
+  if (img.complete) reveal();
+}
+
+function observeArchiveImages(container) {
+  const imgs = Array.from(container.querySelectorAll('img[data-src]'));
+  if (!imgs.length) return;
+  if (typeof IntersectionObserver !== 'function') {
+    imgs.forEach(loadArchiveImage);
+    return;
+  }
+  if (!archiveImageObserver) {
+    archiveImageObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          loadArchiveImage(entry.target);
+          observer.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px 300px 0px' }
+    );
+  }
+  imgs.forEach((img) => archiveImageObserver.observe(img));
+}
+
 function renderGrid() {
   const list = filtered();
   const visible = list.slice(0, state.shown);
@@ -59,7 +98,7 @@ function renderGrid() {
         const ratio = p.orientation === '16:9' ? 'aspect-[16/9]' : p.orientation === '9:16' ? 'aspect-[9/16]' : 'aspect-[4/5]';
         return `
         <button data-i="${i}" data-work-id="${esc(p.workId)}" class="group relative block ${span} ${ratio} overflow-hidden bg-[#111111] rounded-md text-left focus-visible:outline-2 focus-visible:outline-[#FF6A1A] transition-transform duration-300 hover:-translate-y-1" aria-label="Abrir ${esc(p.title)}">
-          <img src="${esc(p.src)}" alt="${esc(p.alt)}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.045]" />
+          <img data-src="${esc(p.src)}" alt="${esc(p.alt)}" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-[transform,opacity] duration-500 group-hover:scale-[1.045]" />
           <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/85 via-[#080808]/10 to-transparent pointer-events-none"></span>
           <span class="absolute inset-x-0 bottom-0 p-3 md:p-4">
             <span class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#FF6A1A]">
@@ -74,6 +113,7 @@ function renderGrid() {
       }).join('')
     : `<p class="col-span-full py-16 text-center font-sans text-[#8A8A85]">No hay piezas con este filtro todavía.</p>`;
   $('more').classList.toggle('hidden', state.shown >= list.length);
+  observeArchiveImages($('grid'));
   $('grid').querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => openViewer(+b.dataset.i)));
 }
 

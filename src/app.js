@@ -154,7 +154,7 @@ function initHeroAmbientReelVideo() {
 }
 
 function initReactiveMarquee() {
-  const ribbonSections = Array.from(document.querySelectorAll('.orange-ribbon-section'));
+  const ribbonSections = Array.from(document.querySelectorAll('.outline-marquee-section'));
   const tracks = /** @type {HTMLElement[]} */ (Array.from(document.querySelectorAll('.marquee-track')));
   if (!tracks.length) return;
 
@@ -204,8 +204,8 @@ function initReactiveMarquee() {
 
       if (document.hidden || !isAnyRibbonVisible()) return;
 
-      // Subtle boost proportional to scroll speed (clamped 1.15x - 1.85x), zero snap
-      targetRate = Math.min(1.85, Math.max(1.15, 1 + deltaY * 0.012));
+      // Subtle boost proportional to scroll speed (clamped 1.15x - 2.2x)
+      targetRate = Math.min(2.2, Math.max(1.15, 1 + deltaY * 0.016));
       if (!easingRaf) {
         easingRaf = requestAnimationFrame(stepRate);
       }
@@ -224,7 +224,7 @@ function initReactiveMarquee() {
 
 function initAnimationVisibilityControl() {
   const animatedContainers = Array.from(
-    document.querySelectorAll('.hero-section, .orange-ribbon-section')
+    document.querySelectorAll('.hero-section, .outline-marquee-section, .dark-film-grain, .orange-purple-gradient')
   );
   if (!animatedContainers.length) return;
 
@@ -262,30 +262,46 @@ function initAnimationVisibilityControl() {
 }
 
 function initHeroParallax() {
-  const shapes = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.floating-shape[data-parallax-speed]'));
-  const collageCards = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.hero-collage-card[data-parallax-depth]'));
-  if (!shapes.length && !collageCards.length) return;
+  const heroWord = document.getElementById('hero-outline-word');
+  const sectionWords = /** @type {HTMLElement[]} */ (
+    Array.from(document.querySelectorAll('[data-outline-parallax]'))
+  );
+  if (!heroWord && !sectionWords.length) return;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const resetAll = () => {
+    if (heroWord) heroWord.style.setProperty('--hero-word-tx', '0px');
+    sectionWords.forEach((el) => el.style.setProperty('--outline-tx', '0px'));
+  };
+
   if (prefersReduced || window.innerWidth < 768) {
-    collageCards.forEach((card) => card.style.setProperty('--card-parallax-y', '0px'));
+    resetAll();
     return;
   }
-
-  // Sustracción: collage cards remain stationary, zero parallax drift
-  collageCards.forEach((card) => card.style.setProperty('--card-parallax-y', '0px'));
 
   let ticking = false;
   const applyParallax = () => {
     ticking = false;
-    const scrollY = window.scrollY;
-    if (scrollY > window.innerHeight * 1.35) return;
+    if (window.innerWidth < 768) {
+      resetAll();
+      return;
+    }
 
-    // Very subtle shape displacement (0.15 factor) to maintain quiet atmospheric depth
-    shapes.forEach((shape) => {
-      const speed = Number(shape.dataset.parallaxSpeed || '0') * 0.15;
-      const offset = scrollY * speed;
-      shape.style.setProperty('--parallax-y', `${offset.toFixed(1)}px`);
+    const scrollY = window.scrollY;
+    const vh = window.innerHeight;
+
+    if (heroWord && scrollY <= vh * 1.4) {
+      const offsetX = Math.min(180, scrollY * 0.16);
+      heroWord.style.setProperty('--hero-word-tx', `-${offsetX.toFixed(1)}px`);
+    }
+
+    sectionWords.forEach((el) => {
+      const speed = parseFloat(el.getAttribute('data-outline-parallax') || '0.12');
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom < -200 || rect.top > vh + 200) return;
+      const centerDelta = rect.top + rect.height * 0.5 - vh * 0.5;
+      const tx = Math.max(-160, Math.min(160, centerDelta * speed));
+      el.style.setProperty('--outline-tx', `${tx.toFixed(1)}px`);
     });
   };
 
@@ -303,22 +319,72 @@ function initHeroParallax() {
 }
 
 /**
- * Auto-hides navbar on scroll down and reveals on scroll up.
- * Stays visible if mobile menu is open or within 80px of page top.
+ * Live local time in Santiago de Chile (America/Santiago).
+ */
+function initSantiagoLiveClock() {
+  const clockEl = document.getElementById('santiago-live-clock');
+  if (!clockEl) return;
+
+  const formatter = new Intl.DateTimeFormat('es-CL', {
+    timeZone: 'America/Santiago',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+
+  const renderTime = () => {
+    clockEl.textContent = `${formatter.format(new Date())} CLT`;
+  };
+
+  renderTime();
+  window.setInterval(renderTime, 1000);
+}
+
+/**
+ * Auto-hides navbar on scroll down, reveals on scroll up,
+ * and toggles transparent -> blurred dark surface after hero scroll.
  */
 function initNavbarScrollHide() {
   const header = document.getElementById('site-header');
   const toggleBtn = document.getElementById('mobile-menu-toggle');
   if (!header) return;
 
+  const themedSections = /** @type {HTMLElement[]} */ (
+    Array.from(document.querySelectorAll('[data-header-theme]'))
+  );
+
   let lastScrollY = window.scrollY;
   let isHidden = false;
   let ticking = false;
 
-  const onScroll = () => {
+  const updateAdaptiveTheme = (/** @type {boolean} */ isMobileMenuOpen, /** @type {number} */ currentScrollY) => {
+    if (isMobileMenuOpen || currentScrollY <= 40 || !themedSections.length) {
+      header.classList.remove('header-theme-light', 'header-theme-orange');
+      return;
+    }
+
+    const probeY = 36;
+    let activeTheme = 'dark';
+    for (const sec of themedSections) {
+      const rect = sec.getBoundingClientRect();
+      if (rect.top <= probeY && rect.bottom > probeY) {
+        activeTheme = sec.getAttribute('data-header-theme') || 'dark';
+        break;
+      }
+    }
+
+    header.classList.toggle('header-theme-light', activeTheme === 'light');
+    header.classList.toggle('header-theme-orange', activeTheme === 'orange');
+  };
+
+  const updateScrollAppearance = () => {
     ticking = false;
     const currentScrollY = window.scrollY;
-    const isMobileMenuOpen = toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true';
+    const isMobileMenuOpen = Boolean(toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true');
+
+    header.classList.toggle('is-scrolled', Boolean(isMobileMenuOpen || currentScrollY > 40));
+    updateAdaptiveTheme(isMobileMenuOpen, currentScrollY);
 
     // Keep navbar visible if mobile drawer is open or near top of the page
     if (isMobileMenuOpen || currentScrollY <= 80) {
@@ -346,16 +412,23 @@ function initNavbarScrollHide() {
     lastScrollY = currentScrollY;
   };
 
+  if (toggleBtn) {
+    toggleBtn.addEventListener('click', () => {
+      requestAnimationFrame(updateScrollAppearance);
+    });
+  }
+
   window.addEventListener(
     'scroll',
     () => {
       if (!ticking) {
         ticking = true;
-        requestAnimationFrame(onScroll);
+        requestAnimationFrame(updateScrollAppearance);
       }
     },
     { passive: true }
   );
+  updateScrollAppearance();
 }
 
 function initScrollProgressAndSpy() {
@@ -377,8 +450,6 @@ function initScrollProgressAndSpy() {
     if (window.scrollY < 180) {
       navLinks.forEach((link) => {
         link.classList.remove('is-active');
-        link.classList.remove('text-[#F4F4F0]');
-        link.classList.add('text-[#8A8A85]');
       });
     }
   };
@@ -405,8 +476,6 @@ function initScrollProgressAndSpy() {
           navLinks.forEach((link) => {
             const matches = link.getAttribute('data-nav-target') === activeId;
             link.classList.toggle('is-active', matches);
-            link.classList.toggle('text-[#F4F4F0]', matches);
-            link.classList.toggle('text-[#8A8A85]', !matches);
           });
         });
       },
@@ -584,29 +653,212 @@ function initCrossPageAnchorSmoothScroll() {
   });
 }
 
-function initScrollReveals() {
-  const items = document.querySelectorAll('.reveal-item, .footer-reveal, .perfil-stagger-group');
-  if (!items.length) return;
+/** @type {IntersectionObserver | null} */
+let sharedRevealObserver = null;
+/** @type {IntersectionObserver | null} */
+let sharedMosaicRevealObserver = null;
+/** @type {IntersectionObserver | null} */
+let sharedMosaicImageObserver = null;
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced || typeof IntersectionObserver !== 'function') {
-    items.forEach((el) => el.classList.add('is-visible'));
+/**
+ * Eagerly assigns src from data-src and marks the mosaic image loaded.
+ * @param {HTMLImageElement} img
+ */
+function loadDeferredMosaicImage(img) {
+  const dataSrc = img.getAttribute('data-src');
+  if (!dataSrc) return;
+
+  const markLoaded = () => {
+    img.classList.add('is-loaded');
+  };
+
+  img.addEventListener('load', markLoaded, { once: true });
+  img.addEventListener('error', markLoaded, { once: true });
+  img.loading = 'eager';
+  img.src = dataSrc;
+  img.removeAttribute('data-src');
+
+  if (img.complete) {
+    markLoaded();
+  }
+}
+
+/**
+ * Aggressive observer so photography mosaic images start loading as soon as they
+ * approach/enter the bottom viewport (threshold: 0.1 + 300px bottom margin).
+ * @param {ParentNode} [root=document]
+ */
+function observeMosaicImages(root = document) {
+  const images = /** @type {HTMLImageElement[]} */ (
+    Array.from(root.querySelectorAll('img[data-src]'))
+  );
+  if (!images.length) return;
+
+  if (typeof IntersectionObserver !== 'function') {
+    images.forEach(loadDeferredMosaicImage);
     return;
   }
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    },
-    { threshold: 0.14, rootMargin: '0px 0px -8% 0px' }
+  if (!sharedMosaicImageObserver) {
+    sharedMosaicImageObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const img = /** @type {HTMLImageElement} */ (entry.target);
+          loadDeferredMosaicImage(img);
+          observer.unobserve(img);
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px 300px 0px' }
+    );
+  }
+
+  images.forEach((img) => sharedMosaicImageObserver?.observe(img));
+}
+
+/**
+ * Observes both static and dynamically rendered reveal elements.
+ * @param {ParentNode} [root=document]
+ */
+function observeScrollReveals(root = document) {
+  const revealItems = Array.from(root.querySelectorAll('.reveal-item, .footer-reveal, .perfil-stagger-group'));
+  const inviewItems = Array.from(
+    root.querySelectorAll('.section-border-sweep, .line-reveal-group, .media-clip-reveal')
   );
 
-  items.forEach((el) => observer.observe(el));
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (prefersReduced || typeof IntersectionObserver !== 'function') {
+    revealItems.forEach((el) => el.classList.add('is-visible'));
+    inviewItems.forEach((el) => el.classList.add('is-inview'));
+    return;
+  }
+
+  if (!sharedRevealObserver) {
+    sharedRevealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const target = entry.target;
+          if (
+            target.classList.contains('reveal-item') ||
+            target.classList.contains('footer-reveal') ||
+            target.classList.contains('perfil-stagger-group')
+          ) {
+            target.classList.add('is-visible');
+          }
+          if (
+            target.classList.contains('section-border-sweep') ||
+            target.classList.contains('line-reveal-group') ||
+            target.classList.contains('media-clip-reveal')
+          ) {
+            target.classList.add('is-inview');
+          }
+          sharedRevealObserver?.unobserve(target);
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px -6% 0px' }
+    );
+  }
+
+  if (!sharedMosaicRevealObserver) {
+    sharedMosaicRevealObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-inview');
+          sharedMosaicRevealObserver?.unobserve(entry.target);
+        });
+      },
+      { threshold: 0.1, rootMargin: '0px 0px 80px 0px' }
+    );
+  }
+
+  revealItems.forEach((el) => {
+    if (!el.classList.contains('is-visible')) sharedRevealObserver?.observe(el);
+  });
+  inviewItems.forEach((el) => {
+    if (el.classList.contains('is-inview')) return;
+    if (el.classList.contains('mosaic-media-frame')) {
+      sharedMosaicRevealObserver?.observe(el);
+    } else {
+      sharedRevealObserver?.observe(el);
+    }
+  });
+}
+
+function initScrollReveals() {
+  observeScrollReveals(document);
+  observeMosaicImages(document);
+}
+
+/**
+ * Custom white circle follower (mix-blend-mode: difference) on fine pointers only.
+ */
+function initCustomCursor() {
+  const cursor = document.getElementById('custom-cursor');
+  if (!cursor) return;
+
+  const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!isFinePointer || prefersReduced) {
+    cursor.style.display = 'none';
+    return;
+  }
+
+  let targetX = -100;
+  let targetY = -100;
+  let currentX = -100;
+  let currentY = -100;
+  let targetScale = 1;
+  let currentScale = 1;
+  let rafId = 0;
+  let hasMoved = false;
+
+  const interactiveSelector = 'a, button, [role="button"], .work-row, .mosaic-card, .hero-nav-card, input, select';
+
+  const tick = () => {
+    currentX += (targetX - currentX) * 0.24;
+    currentY += (targetY - currentY) * 0.24;
+    currentScale += (targetScale - currentScale) * 0.22;
+
+    cursor.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0) scale(${currentScale.toFixed(3)})`;
+
+    if (
+      Math.abs(targetX - currentX) > 0.15 ||
+      Math.abs(targetY - currentY) > 0.15 ||
+      Math.abs(targetScale - currentScale) > 0.01
+    ) {
+      rafId = requestAnimationFrame(tick);
+    } else {
+      rafId = 0;
+    }
+  };
+
+  const ensureTick = () => {
+    if (!rafId) rafId = requestAnimationFrame(tick);
+  };
+
+  document.addEventListener(
+    'mousemove',
+    (event) => {
+      targetX = event.clientX;
+      targetY = event.clientY;
+      if (!hasMoved) {
+        hasMoved = true;
+        currentX = targetX;
+        currentY = targetY;
+      }
+      cursor.classList.add('is-visible');
+      const targetEl = /** @type {Element | null} */ (event.target);
+      targetScale = targetEl && targetEl.closest(interactiveSelector) ? 2.8 : 1;
+      ensureTick();
+    },
+    { passive: true }
+  );
+
+  document.addEventListener('mouseleave', () => {
+    cursor.classList.remove('is-visible');
+  });
 }
 
 function initPortfolioApp() {
@@ -1456,11 +1708,12 @@ function initPortfolioApp() {
       const safeHook = escapeHtml(work.hook);
       const safeClient = escapeHtml(work.client);
       const safeYear = escapeHtml(work.year);
+      const safeCategory = escapeHtml(work.platform || formatWorkTypeLabel(work.type));
       const galleryCount = getProjectGallery(work).length;
 
       const row = document.createElement('div');
       row.className =
-        'work-row group w-full text-left py-10 md:py-12 px-1 md:px-4 flex flex-col gap-3.5 border-b border-white/[0.08]';
+        'work-row group w-full text-left py-9 md:py-12 px-1 md:px-4 flex flex-col gap-3.5 border-b border-white/15';
 
       row.innerHTML = `
         <!-- Mobile / Tablet Inline Cover -->
@@ -1468,7 +1721,7 @@ function initPortfolioApp() {
           type="button"
           data-open-director
           aria-label="Reproducir ficha audiovisual ${safeTitle}"
-          class="lg:hidden relative aspect-video w-full overflow-hidden rounded-md border border-white/[0.08] bg-[#111111] cursor-pointer focus-visible:outline-none"
+          class="media-clip-reveal lg:hidden relative aspect-video w-full overflow-hidden rounded-md border border-white/15 bg-[#111111] cursor-pointer focus-visible:outline-none"
         >
           <img
             src="${escapeHtml(work.cover)}"
@@ -1478,7 +1731,6 @@ function initPortfolioApp() {
             referrerpolicy="no-referrer"
             class="w-full h-full object-cover"
           />
-          <div class="warm-media-overlay" aria-hidden="true"></div>
         </button>
 
         <div class="flex flex-col md:flex-row md:items-baseline justify-between gap-4">
@@ -1486,44 +1738,47 @@ function initPortfolioApp() {
             type="button"
             data-open-director
             aria-label="Reproducir ficha audiovisual ${safeTitle}"
-            class="flex items-baseline gap-4 min-w-0 text-left cursor-pointer focus-visible:outline-none"
+            class="flex items-baseline gap-4 md:gap-6 min-w-0 text-left cursor-pointer focus-visible:outline-none"
           >
             <span class="font-mono text-xs uppercase tracking-[0.16em] text-[#FF6A1A]/85 group-hover:text-[#FF6A1A] transition-colors tabular-nums shrink-0">
               ${work.id} —
             </span>
-            <span class="work-row-title inline-flex items-center gap-3 font-display font-extrabold uppercase text-2xl sm:text-3xl md:text-[2.85rem] leading-[0.96] tracking-[-0.025em] text-[#F4F4F0]">
+            <span class="work-row-title inline-flex items-center gap-3 font-display font-extrabold uppercase text-[clamp(1.6rem,3.6vw,3.35rem)] leading-[0.98] tracking-[-0.02em] text-[#F4F4F0]">
               <span>${safeTitle}</span>
               <span class="work-row-dot shrink-0" aria-hidden="true"></span>
             </span>
           </button>
 
-          <div class="flex flex-wrap items-center gap-3 shrink-0">
+          <div class="flex flex-wrap items-center gap-3 md:gap-5 shrink-0">
+            <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8A8A85] tabular-nums">
+              ${safeCategory} · ${safeYear}
+            </span>
             <button
               type="button"
               data-open-gallery
               aria-label="Abrir galería de ${safeTitle}"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/[0.12] bg-[#111111] hover:border-[#FF6A1A] hover:text-[#FFB347] font-mono text-[10px] uppercase tracking-[0.14em] text-[#8A8A85] transition-colors whitespace-nowrap min-h-[44px]"
+              class="group/btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/15 bg-[#111111] hover:border-[#FF6A1A] hover:text-[#FFB347] font-mono text-[10px] uppercase tracking-[0.14em] text-[#8A8A85] transition-colors whitespace-nowrap min-h-[44px]"
             >
               <span>GALERÍA${galleryCount > 1 ? ` · ${galleryCount}` : ''}</span>
-              <span aria-hidden="true">↗</span>
+              <span class="arrow-glyph" aria-hidden="true">↗</span>
             </button>
             <button
               type="button"
               data-open-director
-              class="inline-flex items-center gap-2 px-3 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-[#F4F4F0] hover:text-[#FF6A1A] group-hover:text-[#FF6A1A] transition-colors whitespace-nowrap min-h-[44px]"
+              class="link-arrow-hover px-3 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-[#F4F4F0] hover:text-[#FF6A1A] group-hover:text-[#FF6A1A] transition-colors whitespace-nowrap min-h-[44px]"
             >
               <span>VER PIEZA</span>
-              <span aria-hidden="true">↗</span>
+              <span class="arrow-glyph" aria-hidden="true">↗</span>
             </button>
           </div>
         </div>
 
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 md:pl-12">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 md:pl-14">
           <p class="font-sans font-light text-sm md:text-base leading-[1.6] text-[#8A8A85] max-w-[58ch]">
             ${safeHook}
           </p>
-          <span class="font-mono text-[11px] uppercase tracking-[0.15em] text-[#8A8A85] tabular-nums shrink-0">
-            ${safeClient} · ${safeYear}
+          <span class="font-mono text-[10px] uppercase tracking-[0.15em] text-[#8A8A85]/75 tabular-nums shrink-0">
+            ${safeClient}
           </span>
         </div>
       `;
@@ -1547,6 +1802,7 @@ function initPortfolioApp() {
 
       indexEl.appendChild(row);
     });
+    observeScrollReveals(indexEl);
   };
 
   videoFilterButtons.forEach((btn) => {
@@ -1559,7 +1815,7 @@ function initPortfolioApp() {
         item.classList.toggle('border-[#FF6A1A]', isActive);
         item.classList.toggle('text-[#080808]', isActive);
         item.classList.toggle('bg-[#111111]', !isActive);
-        item.classList.toggle('border-white/[0.08]', !isActive);
+        item.classList.toggle('border-white/15', !isActive);
         item.classList.toggle('text-[#8A8A85]', !isActive);
       });
       hideFloatingPreview();
@@ -1700,32 +1956,21 @@ function initPortfolioApp() {
       card.setAttribute('aria-label', `${photo.title} — ${numCode}`);
 
       card.innerHTML = `
-        <img
-          src="${escapeHtml(photo.src)}"
-          alt="${escapeHtml(photo.alt)}"
-          loading="lazy"
-          decoding="async"
-          referrerpolicy="no-referrer"
-          class="mosaic-img"
-        />
-        <div class="warm-media-overlay" aria-hidden="true"></div>
-        <div class="mosaic-scrim" aria-hidden="true"></div>
-        <div class="mosaic-overlay p-4 md:p-5 flex flex-col justify-end ${
-          isCircle ? 'items-center text-center px-6 pb-6' : ''
-        }">
-          <span class="mosaic-label-code">
-            ${numCode}
-          </span>
-          <span class="mosaic-label-title">
-            ${safeTitle}
-          </span>
-          <span class="mosaic-label-meta">
-            ${safeClient} · ${safeYear}
-          </span>
-          <span class="mosaic-cta inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#FF6A1A]" aria-hidden="true">
-            <span>Ver proyecto</span>
-            <span>↗</span>
-          </span>
+        <div class="mosaic-media-frame media-clip-reveal">
+          <img
+            data-src="${escapeHtml(photo.src)}"
+            alt="${escapeHtml(photo.alt)}"
+            decoding="async"
+            referrerpolicy="no-referrer"
+            class="mosaic-img"
+          />
+        </div>
+        <div class="mosaic-caption ${isCircle ? 'items-center text-center' : ''}">
+          <div class="mosaic-caption-row ${isCircle ? 'justify-center' : ''}">
+            <span class="mosaic-caption-title">${numCode} — ${safeTitle}</span>
+            <span class="mosaic-caption-arrow" aria-hidden="true">↗</span>
+          </div>
+          <span class="mosaic-caption-meta">${safeClient} · ${safeYear}</span>
         </div>
       `;
 
@@ -1743,6 +1988,8 @@ function initPortfolioApp() {
 
       photoGridEl.appendChild(card);
     });
+    observeMosaicImages(photoGridEl);
+    observeScrollReveals(photoGridEl);
   };
 
   // Initial Renders
@@ -1785,13 +2032,13 @@ function initCopyEmail() {
 
       const original = btn.textContent;
       btn.textContent = '[ COPIADO ✓ ]';
-      btn.classList.add('border-[#FF6A1A]', 'bg-[#FF6A1A]', 'text-[#080808]');
-      btn.classList.remove('text-[#F4F4F0]');
+      btn.classList.add('bg-[#F4F4F0]', 'text-[#080808]');
+      btn.classList.remove('bg-[#080808]', 'text-[#F4F4F0]');
 
       setTimeout(() => {
         btn.textContent = original;
-        btn.classList.remove('border-[#FF6A1A]', 'bg-[#FF6A1A]', 'text-[#080808]');
-        btn.classList.add('text-[#F4F4F0]');
+        btn.classList.remove('bg-[#F4F4F0]', 'text-[#080808]');
+        btn.classList.add('bg-[#080808]', 'text-[#F4F4F0]');
       }, 1800);
     } catch {
       window.location.href = `mailto:${email}`;
@@ -1801,6 +2048,7 @@ function initCopyEmail() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initHeroAmbientReelVideo();
+  initSantiagoLiveClock();
   initReactiveMarquee();
   initAnimationVisibilityControl();
   initNavbarScrollHide();
@@ -1808,9 +2056,10 @@ document.addEventListener('DOMContentLoaded', () => {
   initNavbarGalleryDropdown();
   initCrossPageAnchorSmoothScroll();
   initMobileMenu();
-  initScrollReveals();
   initPortfolioApp();
+  initScrollReveals();
   initHeroParallax();
+  initCustomCursor();
   initProfileFallback();
   initCopyEmail();
 });
