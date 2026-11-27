@@ -80,29 +80,51 @@ function addBubble() {
 }
 
 function initMotion(bubble) {
-  const hero = document.querySelector('.hero-section') || document.body;
-  const bounds = hero.getBoundingClientRect();
-  let x = bounds.left + bounds.width * 0.5;
-  let y = bounds.top + bounds.height * 0.7;
-  let vx = 0.28;
-  let vy = -0.08;
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const padding = 18;
 
+  const hero = document.querySelector('.hero-section') || document.body;
+  let bounds = hero.getBoundingClientRect();
+  let x = Math.max(16, bounds.left + bounds.width * 0.4);
+  let y = Math.max(80, bounds.top + bounds.height * 0.65);
+
+  if (prefersReduced) {
+    bubble.style.setProperty('--arte-x', `${x.toFixed(1)}px`);
+    bubble.style.setProperty('--arte-y', `${y.toFixed(1)}px`);
+    bubble.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    return;
+  }
+
+  let vx = 0.28;
+  let vy = -0.08;
+
+  const updateBounds = () => {
+    bounds = hero.getBoundingClientRect();
+  };
+  window.addEventListener('resize', updateBounds, { passive: true });
+
   function frame() {
+    if (!document.body.contains(bubble)) return;
     const rect = bubble.getBoundingClientRect();
-    const minX = bounds.left + padding;
-    const maxX = bounds.right - rect.width - padding;
-    const minY = bounds.top + padding;
-    const maxY = bounds.bottom - rect.height - padding;
+    const minX = padding;
+    const maxX = Math.max(minX, window.innerWidth - rect.width - padding);
+    const minY = 76;
+    const maxY = Math.max(minY, (bounds.height > 0 ? Math.min(window.innerHeight, bounds.bottom) : window.innerHeight) - rect.height - padding);
+
     x += vx;
     y += vy;
-    if (x <= minX || x >= maxX) vx *= -1;
-    if (y <= minY || y >= maxY) vy *= -1;
-    x = Math.min(Math.max(x, minX), Math.max(maxX, minX));
-    y = Math.min(Math.max(y, minY), Math.max(maxY, minY));
-    bubble.style.setProperty('--arte-x', `${x}px`);
-    bubble.style.setProperty('--arte-y', `${y}px`);
-    bubble.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+    if (x <= minX || x >= maxX) {
+      vx *= -1;
+      x = Math.max(minX, Math.min(x, maxX));
+    }
+    if (y <= minY || y >= maxY) {
+      vy *= -1;
+      y = Math.max(minY, Math.min(y, maxY));
+    }
+
+    bubble.style.setProperty('--arte-x', `${x.toFixed(1)}px`);
+    bubble.style.setProperty('--arte-y', `${y.toFixed(1)}px`);
+    bubble.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
@@ -117,8 +139,11 @@ function addDesktopLink() {
   link.className = 'py-2 hover:text-[#FF6A1A] transition-colors duration-200 whitespace-nowrap shrink-0';
   link.textContent = 'Arte';
   const contacto = Array.from(nav.querySelectorAll('a')).find((item) => item.getAttribute('href') === '/#contacto');
-  if (contacto) nav.insertBefore(link, contacto);
-  else nav.appendChild(link);
+  if (contacto && contacto.parentNode) {
+    contacto.parentNode.insertBefore(link, contacto);
+  } else {
+    nav.appendChild(link);
+  }
 }
 
 function addMobileLink() {
@@ -130,8 +155,12 @@ function addMobileLink() {
   link.className = 'mobile-nav-link min-h-[46px] flex items-center justify-between text-[#F4F4F0] hover:text-[#FF6A1A]';
   link.innerHTML = '<span>Arte</span><span class="font-mono text-xs text-[#FF6A1A] tabular-nums">04</span>';
   const contacto = Array.from(panel.querySelectorAll('a.mobile-nav-link')).find((item) => item.getAttribute('href') === '/#contacto');
-  if (contacto) panel.insertBefore(link, contacto);
-  else panel.appendChild(link);
+  if (contacto && contacto.parentNode) {
+    contacto.parentNode.insertBefore(link, contacto);
+  } else {
+    const container = panel.querySelector('.flex.flex-col') || panel;
+    container.appendChild(link);
+  }
 }
 
 function init() {

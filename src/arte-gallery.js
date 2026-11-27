@@ -4,6 +4,7 @@ const grid = document.getElementById('arte-works');
 const filters = document.querySelectorAll('.arte-filter');
 
 function renderWorks(filter = 'all') {
+  if (!grid) return;
   const items = filter === 'all' ? ARTE_WORKS : ARTE_WORKS.filter((work) => work.category === filter);
   grid.innerHTML = items.map((work) => `
     <article class="arte-work" data-category="${work.category}">
