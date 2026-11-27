@@ -33,6 +33,7 @@ export default defineConfig(() => {
         input: {
           main: path.resolve(__dirname, 'index.html'),
           archivo: path.resolve(__dirname, 'archivo.html'),
+          arte: path.resolve(__dirname, 'arte.html'),
         },
       },
     },
