@@ -14,75 +14,72 @@ function injectStyles() {
   style.textContent = `
     .arte-bubble {
       position: fixed;
-      right: clamp(1rem, 4vw, 2.25rem);
-      bottom: clamp(1rem, 4vw, 2rem);
-      z-index: 60;
+      left: 50%;
+      bottom: 90px;
+      transform: translateX(-50%) rotate(-2deg);
+      z-index: 9999;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      max-width: min(15rem, calc(100vw - 2rem));
-      padding: 0.9rem 1.15rem;
+      max-width: min(20rem, calc(100vw - 2rem));
+      padding: 1.15rem 1.5rem;
       background: #ffffff;
       color: #1d4ed8;
-      border: 3px solid #080808;
-      border-radius: 1.75rem 1.75rem 1.75rem 0.35rem;
-      box-shadow: 5px 6px 0 #ef4444, 8px 9px 0 rgba(8, 8, 8, 0.85);
+      border: 4px solid #ff6a1a;
+      border-radius: 2rem 2rem 2rem 0.4rem;
+      box-shadow: 6px 7px 0 #ef4444, 10px 11px 0 rgba(8, 8, 8, 0.9);
       font-family: 'Syne', 'Inter', sans-serif;
-      font-size: clamp(0.82rem, 2.6vw, 1rem);
-      font-weight: 800;
-      line-height: 1.15;
+      font-size: clamp(1rem, 3.2vw, 1.25rem);
+      font-weight: 900;
+      line-height: 1.1;
       text-align: center;
       text-decoration: none;
       text-transform: uppercase;
       letter-spacing: 0.02em;
-      transform: rotate(-3deg);
-      transition: transform 220ms ease, box-shadow 220ms ease, color 220ms ease;
+      animation: arte-bubble-pulse 1.8s ease-in-out infinite;
     }
 
     .arte-bubble::after {
       content: '';
       position: absolute;
-      left: -0.55rem;
-      bottom: 0.35rem;
-      width: 0.9rem;
-      height: 0.9rem;
+      left: 50%;
+      bottom: -0.75rem;
+      width: 1.1rem;
+      height: 1.1rem;
       background: #ffffff;
-      border: 3px solid #080808;
+      border: 4px solid #ff6a1a;
+      border-top: 0;
       border-right: 0;
-      border-bottom: 0;
-      transform: rotate(45deg);
+      transform: translateX(-50%) rotate(-45deg);
     }
 
     .arte-bubble:hover,
     .arte-bubble:focus-visible {
       color: #ef4444;
-      transform: rotate(-1deg) translateY(-3px);
-      box-shadow: 7px 8px 0 #1d4ed8, 10px 11px 0 rgba(8, 8, 8, 0.85);
+      transform: translateX(-50%) rotate(0deg) scale(1.04);
     }
 
     .arte-bubble:focus-visible {
-      outline: 3px solid #ff6a1a;
-      outline-offset: 3px;
+      outline: 4px solid #1d4ed8;
+      outline-offset: 4px;
+    }
+
+    @keyframes arte-bubble-pulse {
+      0%, 100% { transform: translateX(-50%) rotate(-2deg) scale(1); }
+      50% { transform: translateX(-50%) rotate(-2deg) scale(1.06); }
     }
 
     @media (max-width: 640px) {
       .arte-bubble {
-        right: 0.85rem;
-        bottom: 0.85rem;
-        padding: 0.75rem 0.9rem;
-        border-width: 2.5px;
-        box-shadow: 4px 5px 0 #ef4444, 6px 7px 0 rgba(8, 8, 8, 0.85);
+        bottom: 72px;
+        padding: 0.95rem 1.15rem;
+        border-width: 3px;
       }
     }
 
     @media (prefers-reduced-motion: reduce) {
       .arte-bubble {
-        transition: none;
-      }
-
-      .arte-bubble:hover,
-      .arte-bubble:focus-visible {
-        transform: none;
+        animation: none;
       }
     }
   `;
