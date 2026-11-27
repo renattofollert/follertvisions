@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Galería — FOLLERTVISIONS®</title>
+    <meta name="description" content="Galería de proyectos de FOLLERTVISIONS®: fotografía, audiovisual y artes. Filtra por tipo, proyecto y año." />
+    <meta name="theme-color" content="#080808" />
+    <link rel="canonical" href="https://follertvisions.cl/archivo.html" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body class="bg-[#080808] text-[#F4F4F0] selection:bg-[#FF6A1A] selection:text-[#080808]">
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#FF6A1A] focus:text-[#080808] focus:px-4 focus:py-2 focus:rounded-full focus:font-mono focus:text-xs focus:uppercase">Saltar al contenido</a>
+
+    <header class="sticky top-0 z-40 bg-[#080808]/92 backdrop-blur-md border-b border-white/[0.08]">
+      <div class="max-w-[1400px] mx-auto px-5 md:px-10 h-[68px] flex items-center justify-between gap-6">
+        <a href="/" class="font-display text-base md:text-lg font-extrabold uppercase tracking-[-0.02em] text-[#F4F4F0] hover:text-[#FFB347] transition-colors whitespace-nowrap">FOLLERTVISIONS®</a>
+        <nav aria-label="Navegación de galería" class="hidden md:flex items-center gap-6 font-sans text-sm text-[#8A8A85]">
+          <a href="/" class="hover:text-[#FF6A1A] transition-colors">Inicio</a>
+          <a href="/archivo.html" class="text-[#FF6A1A] font-medium" aria-current="page">Galería</a>
+          <a href="/#perfil" class="hover:text-[#FF6A1A] transition-colors">Perfil</a>
+          <a href="/#contacto" class="hover:text-[#FF6A1A] transition-colors">Contacto</a>
+          <a href="/#contacto" class="inline-flex items-center px-5 py-2.5 rounded-full bg-[#F4F4F0] text-[#080808] hover:bg-[#FF6A1A] font-mono text-[11px] uppercase tracking-[0.14em] min-h-[42px] transition-colors">Hablemos</a>
+        </nav>
+        <a href="/" class="md:hidden text-xs text-[#8A8A85] hover:text-[#FF6A1A] transition-colors" aria-label="Volver al inicio">← Inicio</a>
+      </div>
+    </header>
+
+    <main id="contenido" class="max-w-[1400px] mx-auto px-5 md:px-10 pb-24">
+      <section class="pt-10 md:pt-16 pb-8 md:pb-12">
+        <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#8A8A85]">
+          <a href="/" class="hover:text-[#FF6A1A] transition-colors">Inicio</a> <span aria-hidden="true">/</span> Galería
+        </p>
+        <div class="mt-4 flex flex-wrap items-end justify-between gap-6">
+          <div>
+            <h1 class="font-display font-extrabold uppercase leading-[1.04] tracking-[-0.02em] text-[clamp(2.4rem,8vw,6.5rem)]">
+              Galería
+            </h1>
+            <p class="mt-3 max-w-[52ch] font-sans font-light text-base md:text-lg leading-[1.6] text-[#F4F4F0]/75">
+              Archivo visual por proyectos. Explora fotografía, audiovisual y artes sin perder el hilo de cada producción.
+            </p>
+          </div>
+          <p id="count" class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#8A8A85] shrink-0"></p>
+        </div>
+      </section>
+
+      <section aria-label="Filtros de galería" class="sticky top-[68px] z-30 -mx-5 md:-mx-10 px-5 md:px-10 py-3 bg-[#080808]/92 backdrop-blur-md border-y border-white/[0.06]">
+        <div id="filters" class="flex items-center gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"></div>
+      </section>
+
+      <section class="mt-8 md:mt-12">
+        <div id="grid" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5" aria-live="polite"></div>
+        <div class="mt-12 md:mt-16 text-center">
+          <button id="more" class="hidden px-8 py-3.5 rounded-full bg-[#FF6A1A] hover:bg-[#FFB347] text-[#080808] font-mono text-[11px] font-medium uppercase tracking-[0.15em] min-h-[46px] transition-colors">Cargar más</button>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="viewer" class="m-auto w-[calc(100%-1.5rem)] max-w-5xl bg-[#080808] text-[#F4F4F0] border border-white/[0.12] rounded-lg p-0 backdrop:bg-black/85">
+      <div class="flex items-center justify-between gap-4 p-4 border-b border-white/[0.08]">
+        <div class="min-w-0">
+          <p id="viewer-title" class="font-display font-bold uppercase truncate"></p>
+          <p id="viewer-sub" class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8A8A85] truncate"></p>
+        </div>
+        <button id="viewer-close" class="w-11 h-11 shrink-0 rounded-full border border-white/[0.12] hover:border-[#FF6A1A] hover:text-[#FF6A1A] transition-colors" aria-label="Cerrar visor">✕</button>
+      </div>
+      <div class="bg-black">
+        <img id="viewer-img" alt="" class="w-full max-h-[70svh] object-contain" />
+      </div>
+      <div class="flex items-center justify-between gap-3 p-4">
+        <p id="viewer-meta" class="text-sm text-[#8A8A85] min-w-0 truncate"></p>
+        <div class="flex gap-2 shrink-0">
+          <button id="viewer-prev" class="px-4 py-2.5 rounded-full border border-white/[0.12] hover:border-[#FF6A1A] min-h-[44px] transition-colors" aria-label="Anterior">←</button>
+          <button id="viewer-next" class="px-4 py-2.5 rounded-full bg-[#FF6A1A] hover:bg-[#FFB347] text-[#080808] min-h-[44px] transition-colors" aria-label="Siguiente">→</button>
+        </div>
+      </div>
+    </dialog>
+
+    <footer class="border-t border-white/[0.08] py-10">
+      <div class="max-w-[1400px] mx-auto px-5 md:px-10 flex flex-wrap items-center justify-between gap-4">
+        <p class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8A8A85]">FOLLERTVISIONS® · Santiago / Litoral Central, Chile</p>
+        <a href="/" class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8A8A85] hover:text-[#FF6A1A] transition-colors">Volver al inicio ↑</a>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/archivo.js"></script>
+  </body>
+</html>
