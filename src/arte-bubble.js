@@ -2,8 +2,8 @@ const ARTE_URL = '/arte.html';
 const BUBBLE_TEXT = '¡También soy arte!';
 
 function isLanding() {
-  const path = window.location.pathname;
-  return path === '/' || path === '/index.html';
+  const path = window.location.pathname.toLowerCase();
+  return !path.includes('arte.html') && !path.includes('archivo.html');
 }
 
 function injectStyles() {
