@@ -106,18 +106,26 @@
         </a>
 
         <!-- Zone 2: Navigation Links -->
-        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-8 lg:gap-10 font-mono text-[11px] uppercase tracking-[0.18em] text-[#8E8E98]">
+        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-7 lg:gap-9 font-mono text-[11px] uppercase tracking-[0.18em] text-[#8E8E98]">
           <a
-            href="#video"
-            data-nav-target="video"
+            href="#obras"
+            data-nav-target="obras"
+            data-quick-filter="TODO"
             class="nav-spy-link py-2 hover:text-[#F5F5F7] transition-colors duration-200 whitespace-nowrap shrink-0"
+          >
+            OBRAS
+          </a>
+          <a
+            href="#obras"
+            data-quick-filter="VIDEO"
+            class="py-2 hover:text-[#F5F5F7] transition-colors duration-200 whitespace-nowrap shrink-0"
           >
             VIDEO
           </a>
           <a
-            href="#fotografia"
-            data-nav-target="fotografia"
-            class="nav-spy-link py-2 hover:text-[#F5F5F7] transition-colors duration-200 whitespace-nowrap shrink-0"
+            href="#obras"
+            data-quick-filter="FOTOGRAFÍA"
+            class="py-2 hover:text-[#F5F5F7] transition-colors duration-200 whitespace-nowrap shrink-0"
           >
             FOTOGRAFÍA
           </a>
@@ -174,21 +182,25 @@
         class="hidden md:hidden mobile-menu-panel is-closed border-t border-white/[0.1] bg-[#070709] px-6 py-6 shadow-2xl"
       >
         <div class="flex flex-col gap-1 font-mono text-xs uppercase tracking-[0.2em]">
-          <a href="#video" class="mobile-nav-link min-h-[44px] flex items-center justify-between border-b border-white/[0.06] text-[#F5F5F7] hover:text-[#F5F5F7]/70">
-            <span>VIDEO</span>
+          <a href="#obras" data-quick-filter="TODO" class="mobile-nav-link min-h-[44px] flex items-center justify-between border-b border-white/[0.06] text-[#F5F5F7] hover:text-[#F5F5F7]/70">
+            <span>ÍNDICE DE OBRAS</span>
             <span class="text-[#8E8E98]">01</span>
           </a>
-          <a href="#fotografia" class="mobile-nav-link min-h-[44px] flex items-center justify-between border-b border-white/[0.06] text-[#F5F5F7] hover:text-[#F5F5F7]/70">
-            <span>FOTOGRAFÍA</span>
+          <a href="#obras" data-quick-filter="VIDEO" class="mobile-nav-link min-h-[44px] flex items-center justify-between border-b border-white/[0.06] text-[#F5F5F7] hover:text-[#F5F5F7]/70">
+            <span>VIDEO</span>
             <span class="text-[#8E8E98]">02</span>
+          </a>
+          <a href="#obras" data-quick-filter="FOTOGRAFÍA" class="mobile-nav-link min-h-[44px] flex items-center justify-between border-b border-white/[0.06] text-[#F5F5F7] hover:text-[#F5F5F7]/70">
+            <span>FOTOGRAFÍA</span>
+            <span class="text-[#8E8E98]">03</span>
           </a>
           <a href="#perfil" class="mobile-nav-link min-h-[44px] flex items-center justify-between border-b border-white/[0.06] text-[#F5F5F7] hover:text-[#F5F5F7]/70">
             <span>PERFIL</span>
-            <span class="text-[#8E8E98]">03</span>
+            <span class="text-[#8E8E98]">04</span>
           </a>
           <a href="#contacto" class="mobile-nav-link min-h-[44px] flex items-center justify-between text-[#F5F5F7] hover:text-[#F5F5F7]/70">
             <span>CONTACTO</span>
-            <span class="text-[#8E8E98]">04</span>
+            <span class="text-[#8E8E98]">05</span>
           </a>
         </div>
       </nav>
@@ -199,14 +211,16 @@
       <section class="relative min-h-[100vh] min-h-[100svh] flex flex-col justify-between pt-28 pb-10 md:pb-14 border-b border-white/[0.08] overflow-hidden">
         <!-- Silent Looping Atmospheric Backdrop + Diffused Navy & Purple Ambient Glow -->
         <div class="absolute inset-0 z-0 overflow-hidden bg-[#070709]" aria-hidden="true">
-          <img
-            src="/src/assets/images/hero_minimal_aura_1795717556132.jpg"
-            alt=""
-            decoding="async"
-            fetchpriority="high"
-            referrerpolicy="no-referrer"
-            class="w-full h-full object-cover opacity-35 hero-aura-motion"
-          />
+          <div class="parallax-layer w-full h-full" data-parallax-speed="0.14">
+            <img
+              src="/src/assets/images/hero_minimal_aura_1795717556132.jpg"
+              alt=""
+              decoding="async"
+              fetchpriority="high"
+              referrerpolicy="no-referrer"
+              class="w-full h-full object-cover opacity-35 hero-aura-motion"
+            />
+          </div>
           <video
             id="hero-ambient-video"
             autoplay
@@ -248,7 +262,7 @@
 
             <div class="hero-actions lg:col-span-6 flex flex-wrap lg:justify-end items-center gap-4">
               <a
-                href="#video"
+                href="#obras"
                 class="inline-flex items-center justify-center px-7 py-4 bg-[#F5F5F7] hover:bg-white text-[#070709] font-mono text-[11px] font-medium uppercase tracking-[0.16em] rounded-full transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap shrink-0 min-h-[46px]"
               >
                 EXPLORAR OBRA
@@ -268,7 +282,7 @@
           <div class="pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.18em] text-[#8E8E98]">
             <span>SANTIAGO / EL QUISCO — CL</span>
             <span class="hidden sm:inline">INFINIMA FILMS — DESDE 2021</span>
-            <a href="#video" class="text-[#F5F5F7]/80 hover:text-[#F5F5F7] transition-colors duration-200">
+            <a href="#obras" class="text-[#F5F5F7]/80 hover:text-[#F5F5F7] transition-colors duration-200">
               SCROLL ↓
             </a>
           </div>
@@ -304,163 +318,149 @@
         </div>
       </div>
 
-      <!-- SECTION [01] VIDEO PORTFOLIO -->
-      <section id="video" class="py-24 md:py-36 border-b border-white/[0.08]">
+      <!-- SECTION [01] EDITORIAL WORKS INDEX -->
+      <section id="obras" class="py-24 md:py-36 border-b border-white/[0.08]">
         <div class="max-w-[1400px] mx-auto px-5 md:px-12">
-          <div class="reveal-item flex flex-col xl:flex-row xl:items-end justify-between gap-8 pb-10 border-b border-white/[0.08]">
+          <!-- Section Header -->
+          <div class="reveal-item flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b border-white/[0.08]">
             <div>
               <p class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#8E8E98]">
-                [01] PORTAFOLIO DE VIDEO
+                [01] ÍNDICE DE OBRAS
               </p>
               <h2 class="mt-3 font-display font-semibold uppercase text-3xl sm:text-4xl md:text-6xl tracking-[0.03em] text-[#F5F5F7] leading-none">
-                <span class="line-reveal-wrap"><span>DIRECCIÓN, SPOTS &amp; REELS</span></span>
+                <span class="line-reveal-wrap"><span>DIRECCIÓN, CAMPAÑAS &amp; FOTO</span></span>
               </h2>
             </div>
 
-            <!-- Category Filters + View Mode Switcher -->
-            <div class="flex flex-wrap items-center justify-between xl:justify-end gap-4">
-              <div
-                role="group"
-                aria-label="Filtrar portafolio de video"
-                class="inline-flex flex-wrap items-center gap-2"
-              >
-                <button
-                  type="button"
-                  data-video-filter="TODO"
-                  aria-pressed="true"
-                  class="video-filter-btn px-4 py-2 rounded-full border border-white/25 bg-white/[0.06] text-[#F5F5F7] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
-                >
-                  TODO
-                </button>
-                <button
-                  type="button"
-                  data-video-filter="DIRECCIÓN & VIDEO"
-                  aria-pressed="false"
-                  class="video-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
-                >
-                  DIRECCIÓN &amp; VIDEO
-                </button>
-                <button
-                  type="button"
-                  data-video-filter="ARTE & CAMPAÑAS"
-                  aria-pressed="false"
-                  class="video-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
-                >
-                  ARTE &amp; CAMPAÑAS
-                </button>
-              </div>
-
-              <div class="flex items-center gap-3">
-                <div role="group" aria-label="Modo de visualización" class="inline-flex items-center p-1 rounded-full border border-white/[0.1] bg-white/[0.02]">
-                  <button
-                    type="button"
-                    data-video-view="grid"
-                    aria-pressed="true"
-                    class="video-view-btn px-3.5 py-1.5 rounded-full bg-[#F5F5F7] text-[#070709] font-mono text-[10px] uppercase tracking-[0.14em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[36px]"
-                  >
-                    GRILLA
-                  </button>
-                  <button
-                    type="button"
-                    data-video-view="index"
-                    aria-pressed="false"
-                    class="video-view-btn px-3.5 py-1.5 rounded-full text-[#8E8E98] hover:text-[#F5F5F7] font-mono text-[10px] uppercase tracking-[0.14em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[36px]"
-                  >
-                    ÍNDICE
-                  </button>
-                </div>
-
-                <span id="video-counter" class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8E98] tabular-nums" aria-live="polite">
-                  05 PIEZAS
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Dynamic 12-Col Video Grid -->
-          <div id="video-grid" class="mt-12 grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-8 items-stretch"></div>
-
-          <!-- Editorial Index View -->
-          <div id="video-index-shell" class="hidden relative mt-10">
-            <div id="video-index-list" class="border-t border-white/[0.08] divide-y divide-white/[0.08]"></div>
-            <div
-              id="floating-index-preview"
-              aria-hidden="true"
-              class="hidden lg:block pointer-events-none fixed z-30 w-72 aspect-video rounded-sm overflow-hidden border border-white/20 bg-[#070709] opacity-0 transition-opacity duration-200 shadow-2xl"
-            >
-              <img id="floating-index-img" src="" alt="" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- SECTION [02] PHOTOGRAPHY PORTFOLIO -->
-      <section id="fotografia" class="py-24 md:py-36 border-b border-white/[0.08]">
-        <div class="max-w-[1400px] mx-auto px-5 md:px-12">
-          <div class="reveal-item flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b border-white/[0.08]">
-            <div>
-              <p class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#8E8E98]">
-                [02] PORTAFOLIO DE FOTOGRAFÍA
-              </p>
-              <h2 class="mt-3 font-display font-semibold uppercase text-3xl sm:text-4xl md:text-6xl tracking-[0.03em] text-[#F5F5F7] leading-none">
-                <span class="line-reveal-wrap"><span>STILL FRAMES &amp; EDITORIAL</span></span>
-              </h2>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-4">
-              <div
-                role="group"
-                aria-label="Filtrar portafolio de fotografía"
-                class="inline-flex flex-wrap items-center gap-2"
-              >
-                <button
-                  type="button"
-                  data-photo-filter="TODO"
-                  aria-pressed="true"
-                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/25 bg-white/[0.06] text-[#F5F5F7] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
-                >
-                  TODO
-                </button>
-                <button
-                  type="button"
-                  data-photo-filter="EDITORIAL"
-                  aria-pressed="false"
-                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
-                >
-                  EDITORIAL
-                </button>
-                <button
-                  type="button"
-                  data-photo-filter="DEPORTE"
-                  aria-pressed="false"
-                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
-                >
-                  DEPORTE
-                </button>
-                <button
-                  type="button"
-                  data-photo-filter="PRODUCTO"
-                  aria-pressed="false"
-                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
-                >
-                  PRODUCTO
-                </button>
-                <button
-                  type="button"
-                  data-photo-filter="RETRATO"
-                  aria-pressed="false"
-                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
-                >
-                  RETRATO
-                </button>
-              </div>
-              <span id="photo-counter" class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8E98] tabular-nums" aria-live="polite">
-                06 FRAMES
+            <div class="flex items-center gap-4">
+              <span id="works-counter" class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-[#8E8E98] tabular-nums" aria-live="polite">
+                11 OBRAS
               </span>
             </div>
           </div>
 
-          <div id="photo-grid" class="mt-12 grid grid-cols-1 md:grid-cols-12 gap-7"></div>
+          <!-- Editorial Filter Bar -->
+          <div
+            role="group"
+            aria-label="Filtrar índice de obras"
+            class="py-6 border-b border-white/[0.08] flex flex-wrap items-center gap-2"
+          >
+            <button
+              type="button"
+              data-work-filter="TODO"
+              aria-pressed="true"
+              class="work-filter-btn px-4 py-2 rounded-full border border-white/30 bg-white/[0.07] text-[#F5F5F7] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+            >
+              TODO
+            </button>
+            <button
+              type="button"
+              data-work-filter="VIDEO"
+              aria-pressed="false"
+              class="work-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+            >
+              VIDEO
+            </button>
+            <button
+              type="button"
+              data-work-filter="FOTOGRAFÍA"
+              aria-pressed="false"
+              class="work-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+            >
+              FOTOGRAFÍA
+            </button>
+            <button
+              type="button"
+              data-work-filter="CAMPAÑAS"
+              aria-pressed="false"
+              class="work-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+            >
+              CAMPAÑAS
+            </button>
+            <button
+              type="button"
+              data-work-filter="DIRECCIÓN & VIDEO"
+              aria-pressed="false"
+              class="work-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+            >
+              DIRECCIÓN &amp; VIDEO
+            </button>
+            <button
+              type="button"
+              data-work-filter="ARTE & CAMPAÑAS"
+              aria-pressed="false"
+              class="work-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+            >
+              ARTE &amp; CAMPAÑAS
+            </button>
+            <button
+              type="button"
+              data-work-filter="EDITORIAL"
+              aria-pressed="false"
+              class="work-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+            >
+              EDITORIAL
+            </button>
+            <button
+              type="button"
+              data-work-filter="DEPORTE"
+              aria-pressed="false"
+              class="work-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+            >
+              DEPORTE
+            </button>
+            <button
+              type="button"
+              data-work-filter="PRODUCTO"
+              aria-pressed="false"
+              class="work-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+            >
+              PRODUCTO
+            </button>
+            <button
+              type="button"
+              data-work-filter="RETRATO"
+              aria-pressed="false"
+              class="work-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+            >
+              RETRATO
+            </button>
+          </div>
+
+          <!-- Editorial Index List -->
+          <div class="relative">
+            <div id="works-index" class="divide-y divide-white/[0.08] border-b border-white/[0.08]"></div>
+
+            <!-- Cursor-Following Desktop Floating Preview -->
+            <div
+              id="floating-work-preview"
+              aria-hidden="true"
+              class="floating-work-preview hidden lg:block pointer-events-none fixed left-0 top-0 z-30 w-[300px] xl:w-[340px] rounded-sm overflow-hidden border border-[#5B21B6]/50 bg-[#070709] opacity-0 shadow-2xl"
+            >
+              <div id="floating-preview-frame" class="relative aspect-video w-full overflow-hidden bg-[#070709]">
+                <img
+                  id="floating-preview-img"
+                  src=""
+                  alt=""
+                  decoding="async"
+                  referrerpolicy="no-referrer"
+                  class="w-full h-full object-cover"
+                />
+                <video
+                  id="floating-preview-video"
+                  autoplay
+                  muted
+                  loop
+                  playsinline
+                  class="hidden absolute inset-0 w-full h-full object-cover"
+                ></video>
+              </div>
+              <div class="px-3.5 py-2.5 border-t border-white/[0.08] bg-[#070709]/95 flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.16em] text-[#8E8E98]">
+                <span id="floating-preview-meta" class="truncate text-[#F5F5F7]/90"></span>
+                <span id="floating-preview-type" class="shrink-0 text-[#8E8E98]"></span>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -489,12 +489,12 @@
         </div>
       </div>
 
-      <!-- SECTION [03] PROFILE / MANIFESTO -->
+      <!-- SECTION [02] PROFILE / MANIFESTO -->
       <section id="perfil" class="py-24 md:py-36 border-b border-white/[0.08]">
         <div class="max-w-[1400px] mx-auto px-5 md:px-12">
           <div class="reveal-item mb-12 pb-6 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
             <p class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#8E8E98]">
-              [03] PERFIL &amp; MANIFIESTO
+              [02] PERFIL &amp; MANIFIESTO
             </p>
             <p class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-[#8E8E98]">
               SANTIAGO / EL QUISCO
@@ -511,15 +511,17 @@
                 </div>
 
                 <div class="relative aspect-[3/4] overflow-hidden bg-[#070709]">
-                  <img
-                    src="/src/assets/images/perfil_renato_follert_male_1795716810912.jpg"
-                    alt="Retrato editorial de Renato Follert"
-                    loading="lazy"
-                    decoding="async"
-                    referrerpolicy="no-referrer"
-                    class="w-full h-full object-cover"
-                    data-fallback-target="profile-fallback"
-                  />
+                  <div class="parallax-layer w-full h-[108%] -top-[4%] relative" data-parallax-speed="0.06">
+                    <img
+                      src="/src/assets/images/perfil_renato_follert_male_1795716810912.jpg"
+                      alt="Retrato editorial de Renato Follert"
+                      loading="lazy"
+                      decoding="async"
+                      referrerpolicy="no-referrer"
+                      class="w-full h-full object-cover"
+                      data-fallback-target="profile-fallback"
+                    />
+                  </div>
                   <div
                     id="profile-fallback"
                     class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#0B0B0E] text-[#8E8E98]"
@@ -576,12 +578,12 @@
       </section>
     </main>
 
-    <!-- [04] CINEMATIC FOOTER REVEAL -->
+    <!-- [03] CINEMATIC FOOTER REVEAL -->
     <footer id="contacto" class="footer-reveal relative bg-[#070709] text-[#F5F5F7]">
       <div class="footer-reveal-inner min-h-screen flex flex-col justify-between px-6 md:px-12 pt-28 pb-10">
 
         <div class="max-w-[1400px] w-full mx-auto flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#8E8E98]">
-          <span>[04] CONTACTO DIRECTO</span>
+          <span>[03] CONTACTO DIRECTO</span>
           <span>SANTIAGO / EL QUISCO — CL</span>
         </div>
 
@@ -638,7 +640,7 @@
       </div>
     </footer>
 
-    <!-- Minimalist Director Sheet Video Modal (<dialog>) -->
+    <!-- Minimalist Director Sheet Video & Campaign Modal (<dialog>) -->
     <dialog
       id="director-modal"
       aria-labelledby="modal-project-title"
@@ -646,7 +648,7 @@
     >
       <div class="px-5 md:px-8 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E8E98]">
-          <span class="text-[#F5F5F7]">PROYECTO <span id="modal-slate-code">01</span></span>
+          <span class="text-[#F5F5F7]">OBRA <span id="modal-slate-code">01</span></span>
           <span id="modal-category-label"></span>
           <span id="modal-platform-badge" class="text-[#F5F5F7]/70"></span>
         </div>
@@ -665,9 +667,10 @@
         <!-- Universal Player Container (adapts 16:9 or 9:16 cleanly on mobile & desktop) -->
         <div id="modal-player-shell" class="relative w-full border border-white/[0.08] bg-[#070709] overflow-hidden"></div>
 
-        <!-- Title & Conceptual Credits -->
+        <!-- Title & Conceptual Hook -->
         <div class="mt-7 pb-6 border-b border-white/[0.08]">
           <h3 id="modal-project-title" class="font-display font-semibold uppercase text-2xl sm:text-3xl md:text-5xl tracking-[0.02em] text-[#F5F5F7] leading-[1.05]"></h3>
+          <p id="modal-project-hook" class="mt-3 text-sm md:text-base font-light italic text-[#F5F5F7]/75"></p>
 
           <dl class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-5 pt-5 border-t border-white/[0.08] font-mono text-[11px] uppercase tracking-wider">
             <div>
@@ -738,7 +741,7 @@
     >
       <div class="px-5 md:px-8 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E8E98]">
-          <span id="lightbox-frame-code" class="text-[#F5F5F7]">01</span>
+          <span id="lightbox-frame-code" class="text-[#F5F5F7]">06</span>
           <span id="lightbox-category"></span>
           <span id="lightbox-counter" class="tabular-nums">01 / 06</span>
         </div>

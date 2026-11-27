@@ -1,10 +1,8 @@
 // @ts-check
-import { PHOTO_PROJECTS } from './data/photos.js';
-import { VIDEO_PROJECTS } from './data/videos.js';
+import { WORKS } from './data/works.js';
 
 /**
- * @typedef {import('./data/videos.js').VideoProject} VideoProject
- * @typedef {import('./data/photos.js').PhotoEntry} PhotoEntry
+ * @typedef {import('./data/videos.js').WorkItem} WorkItem
  */
 
 /**
@@ -63,6 +61,42 @@ function resolveVideoSource(rawInput) {
   };
 }
 
+/**
+ * @param {WorkItem["type"]} type
+ * @returns {string}
+ */
+function formatWorkTypeLabel(type) {
+  if (type === 'PHOTO') return 'FOTOGRAFÍA';
+  if (type === 'CAMPAIGN') return 'CAMPAÑA';
+  return 'VIDEO';
+}
+
+/**
+ * @param {WorkItem} work
+ * @param {string} filter
+ * @returns {boolean}
+ */
+function matchesWorkFilter(work, filter) {
+  if (!filter || filter === 'TODO') return true;
+  if (filter === 'VIDEO') return work.type === 'VIDEO';
+  if (filter === 'FOTOGRAFÍA') return work.type === 'PHOTO';
+  if (filter === 'CAMPAÑAS') return work.type === 'CAMPAIGN';
+  return Array.isArray(work.tags) && work.tags.includes(filter);
+}
+
+/**
+ * @param {string} text
+ * @returns {string}
+ */
+function escapeHtml(text) {
+  return String(text || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function initHeroAmbientVideo() {
   const videoEl = /** @type {HTMLVideoElement | null} */ (document.getElementById('hero-ambient-video'));
   if (!videoEl) return;
@@ -114,10 +148,48 @@ function initHeroAmbientVideo() {
   }
 }
 
+function initSubtleParallax() {
+  const layers = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-parallax-speed]'));
+  if (!layers.length) return;
+
+  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isDesktop = window.matchMedia('(min-width: 768px)').matches;
+  if (prefersReduced || !isDesktop) return;
+
+  let ticking = false;
+  const updateParallax = () => {
+    ticking = false;
+    const vh = window.innerHeight || 800;
+
+    layers.forEach((el) => {
+      const speed = Number(el.getAttribute('data-parallax-speed') || '0.08');
+      const rect = el.getBoundingClientRect();
+      if (rect.bottom < -120 || rect.top > vh + 120) return;
+
+      const centerOffset = rect.top + rect.height * 0.5 - vh * 0.5;
+      const shift = Math.max(-44, Math.min(44, -centerOffset * speed));
+      el.style.setProperty('--parallax-y', `${shift.toFixed(1)}px`);
+    });
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updateParallax);
+      }
+    },
+    { passive: true }
+  );
+
+  updateParallax();
+}
+
 function initScrollProgressAndSpy() {
   const progressBar = document.getElementById('scroll-progress');
   const navLinks = document.querySelectorAll('.nav-spy-link');
-  const sectionIds = ['video', 'fotografia', 'perfil', 'contacto'];
+  const sectionIds = ['obras', 'perfil', 'contacto'];
   const sections = sectionIds
     .map((id) => document.getElementById(id))
     .filter((el) => el !== null);
@@ -264,315 +336,224 @@ function initReactiveMarquee() {
 }
 
 /**
- * Renders video cards in Visual Grid mode OR Editorial Index mode.
- * @param {VideoProject[]} list
- * @param {"grid" | "index"} viewMode
- * @param {(index: number, list: VideoProject[]) => void} onOpenProject
+ * Sets up the unified Editorial Works Index, Desktop Floating Preview,
+ * Repeating Hover Title Marquee, Director Modal & Photo Lightbox.
  */
-function renderVideoCollection(list, viewMode, onOpenProject) {
-  const grid = document.getElementById('video-grid');
-  const indexShell = document.getElementById('video-index-shell');
-  const indexList = document.getElementById('video-index-list');
-  const counterEl = document.getElementById('video-counter');
-  const floatingPreview = document.getElementById('floating-index-preview');
-  const floatingImg = /** @type {HTMLImageElement | null} */ (document.getElementById('floating-index-img'));
+function initWorksExperience() {
+  const indexEl = document.getElementById('works-index');
+  const counterEl = document.getElementById('works-counter');
+  const filterButtons = document.querySelectorAll('.work-filter-btn');
+  const quickFilterLinks = document.querySelectorAll('[data-quick-filter]');
 
-  if (!grid || !indexShell || !indexList || !counterEl) return;
+  // Floating desktop preview elements
+  const floatingPreview = document.getElementById('floating-work-preview');
+  const floatingFrame = document.getElementById('floating-preview-frame');
+  const floatingImg = /** @type {HTMLImageElement | null} */ (document.getElementById('floating-preview-img'));
+  const floatingVideo = /** @type {HTMLVideoElement | null} */ (document.getElementById('floating-preview-video'));
+  const floatingMeta = document.getElementById('floating-preview-meta');
+  const floatingType = document.getElementById('floating-preview-type');
 
-  counterEl.textContent = `${String(list.length).padStart(2, '0')} ${list.length === 1 ? 'PIEZA' : 'PIEZAS'}`;
+  // Video & Campaign Director Modal elements
+  const directorModal = /** @type {HTMLDialogElement | null} */ (document.getElementById('director-modal'));
+  const modalCloseBtn = document.getElementById('modal-close-btn');
+  const modalPrevBtn = document.getElementById('modal-prev-btn');
+  const modalNextBtn = document.getElementById('modal-next-btn');
+  const modalPosCounterEl = document.getElementById('modal-position-counter');
+  const modalPlayerShell = document.getElementById('modal-player-shell');
+  const modalSlateCodeEl = document.getElementById('modal-slate-code');
+  const modalCategoryLabelEl = document.getElementById('modal-category-label');
+  const modalPlatformBadgeEl = document.getElementById('modal-platform-badge');
+  const modalTitleEl = document.getElementById('modal-project-title');
+  const modalHookEl = document.getElementById('modal-project-hook');
+  const modalClientEl = document.getElementById('modal-client');
+  const modalRoleEl = document.getElementById('modal-role');
+  const modalYearEl = document.getElementById('modal-year');
+  const modalFormatEl = document.getElementById('modal-format');
+  const modalBriefEl = document.getElementById('modal-brief');
+  const modalExecutionEl = document.getElementById('modal-execution');
 
-  if (viewMode === 'index') {
-    grid.classList.add('hidden');
-    indexShell.classList.remove('hidden');
-    indexList.innerHTML = '';
+  // Photo Lightbox elements
+  const lightbox = /** @type {HTMLDialogElement | null} */ (document.getElementById('photo-lightbox'));
+  const lightboxCloseBtn = document.getElementById('lightbox-close-btn');
+  const lightboxPrevBtn = document.getElementById('lightbox-prev-btn');
+  const lightboxNextBtn = document.getElementById('lightbox-next-btn');
+  const lightboxZoomBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('lightbox-zoom-btn'));
+  const lightboxStage = document.getElementById('lightbox-stage');
+  const lightboxBackdropZone = document.getElementById('lightbox-backdrop-zone');
+  const lightboxFrameCodeEl = document.getElementById('lightbox-frame-code');
+  const lightboxCategoryEl = document.getElementById('lightbox-category');
+  const lightboxCounterEl = document.getElementById('lightbox-counter');
+  const lightboxImageEl = /** @type {HTMLImageElement | null} */ (document.getElementById('lightbox-image'));
+  const lightboxTitleEl = document.getElementById('lightbox-title');
+  const lightboxMetaEl = document.getElementById('lightbox-meta');
 
-    list.forEach((project, idx) => {
-      const resolved = resolveVideoSource(project.videoUrl);
-      const row = document.createElement('button');
-      row.type = 'button';
-      row.className =
-        'index-row w-full text-left py-5 px-3 grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-center group cursor-pointer focus-visible:outline-none min-h-[56px]';
-      row.setAttribute('aria-label', `Abrir proyecto ${project.titulo}`);
-
-      row.innerHTML = `
-        <span class="md:col-span-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E8E98] tabular-nums">
-          ${project.id}
-        </span>
-        <span class="md:col-span-4 font-display font-medium uppercase text-lg md:text-2xl tracking-[0.02em] text-[#F5F5F7] group-hover:translate-x-1.5 transition-transform duration-200">
-          ${project.titulo}
-        </span>
-        <span class="md:col-span-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8E8E98]">
-          ${project.cliente}
-        </span>
-        <span class="md:col-span-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[#8E8E98]">
-          ${project.orientacion} · ${resolved.platform}
-        </span>
-        <span class="md:col-span-1 font-mono text-[10px] uppercase tracking-[0.16em] text-[#8E8E98] tabular-nums">
-          ${project.anio}
-        </span>
-        <span class="md:col-span-1 md:text-right font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F5F7] group-hover:translate-x-0.5 transition-transform duration-200">
-          VER PIEZA ↗
-        </span>
-      `;
-
-      row.addEventListener('mouseenter', (event) => {
-        if (!floatingPreview || !floatingImg) return;
-        floatingImg.src = project.cover;
-        floatingPreview.style.opacity = '1';
-        floatingPreview.style.left = `${Math.min(window.innerWidth - 320, event.clientX + 28)}px`;
-        floatingPreview.style.top = `${Math.max(90, Math.min(window.innerHeight - 200, event.clientY - 80))}px`;
-      });
-
-      row.addEventListener('mousemove', (event) => {
-        if (!floatingPreview) return;
-        floatingPreview.style.left = `${Math.min(window.innerWidth - 320, event.clientX + 28)}px`;
-        floatingPreview.style.top = `${Math.max(90, Math.min(window.innerHeight - 200, event.clientY - 80))}px`;
-      });
-
-      row.addEventListener('mouseleave', () => {
-        if (floatingPreview) floatingPreview.style.opacity = '0';
-      });
-
-      row.addEventListener('click', () => {
-        if (floatingPreview) floatingPreview.style.opacity = '0';
-        onOpenProject(idx, list);
-      });
-
-      indexList.appendChild(row);
-    });
-    return;
-  }
-
-  // Visual Grid Mode
-  indexShell.classList.add('hidden');
-  grid.classList.remove('hidden');
-  grid.innerHTML = '';
-
-  list.forEach((project, idx) => {
-    const resolved = resolveVideoSource(project.videoUrl);
-    const isVertical = project.orientacion === '9:16';
-
-    const card = document.createElement('article');
-    card.className = `${
-      isVertical ? 'md:col-span-6 lg:col-span-3' : 'md:col-span-6 lg:col-span-6'
-    } group editorial-card-hover border bg-[#0B0B0E] rounded-sm flex flex-col justify-between overflow-hidden`;
-
-    const mediaAspectClass = isVertical ? 'aspect-[9/16]' : 'aspect-video';
-
-    card.innerHTML = `
-      <div class="relative ${mediaAspectClass} w-full overflow-hidden border-b border-white/[0.08] bg-[#070709] cursor-pointer">
-        <img
-          src="${project.cover}"
-          alt="${project.titulo}"
-          loading="lazy"
-          decoding="async"
-          referrerpolicy="no-referrer"
-          class="preview-cover-img w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-        />
-        <div class="hidden absolute inset-0 flex-col items-center justify-center p-6 text-center bg-[#0B0B0E] text-[#8E8E98] font-mono text-[10px] uppercase tracking-widest">
-          <span class="text-[#F5F5F7]">${project.titulo}</span>
-          <span class="mt-1">${project.cliente} · ${project.anio}</span>
-        </div>
-
-        <!-- Inline Preview Media Layer -->
-        <div class="preview-media-slot hidden absolute inset-0 z-10 bg-[#070709]/35 pointer-events-none"></div>
-
-        <!-- Hover Viewfinder Micro-Cue -->
-        <div class="preview-status-cue hidden absolute bottom-3 left-3 z-20 font-mono text-[10px] uppercase tracking-[0.18em] text-[#F5F5F7]/90 bg-[#070709]/80 px-2.5 py-1">
-          PREVIEW · ${resolved.platform}
-        </div>
-      </div>
-
-      <div class="p-6 md:p-7 flex-1 flex flex-col justify-between gap-6">
-        <button
-          type="button"
-          class="open-modal-trigger text-left flex-1 flex flex-col justify-between gap-3 w-full focus-visible:outline-none"
-          aria-label="Abrir ficha de ${project.titulo}"
-        >
-          <div class="w-full space-y-2.5">
-            <div class="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8E98]">
-              <span>${project.id} · ${project.categoria}</span>
-              <span class="tabular-nums">${project.anio}</span>
-            </div>
-            <h3 class="font-display font-semibold uppercase text-xl md:text-2xl tracking-[0.02em] text-[#F5F5F7] leading-snug group-hover:text-white transition-colors duration-200">
-              ${project.titulo}
-            </h3>
-            <p class="text-xs md:text-sm text-[#8E8E98] font-light leading-relaxed">
-              ${project.cliente} — ${project.rol}
-            </p>
-          </div>
-        </button>
-
-        <div class="pt-4 border-t border-white/[0.08] flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.16em]">
-          <button
-            type="button"
-            class="preview-toggle-btn text-[#8E8E98] hover:text-[#F5F5F7] transition-colors duration-200 min-h-[40px] px-1"
-            aria-pressed="false"
-          >
-            [ PREVIEW ]
-          </button>
-          <button
-            type="button"
-            class="open-modal-secondary inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/15 group-hover:border-[#5B21B6] text-[#F5F5F7] hover:bg-[#5B21B6]/20 whitespace-nowrap shrink-0 transition-all duration-200 min-h-[40px]"
-          >
-            <span>VER PIEZA</span>
-            <span class="transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true">↗</span>
-          </button>
-        </div>
-      </div>
-    `;
-
-    const mediaBox = card.querySelector('.relative');
-    const coverImg = card.querySelector('.preview-cover-img');
-    const fallbackBox = card.querySelector('div.hidden');
-    const previewSlot = card.querySelector('.preview-media-slot');
-    const previewCue = card.querySelector('.preview-status-cue');
-    const previewBtn = /** @type {HTMLButtonElement | null} */ (card.querySelector('.preview-toggle-btn'));
-    const openBtn = card.querySelector('.open-modal-trigger');
-    const openSecondaryBtn = card.querySelector('.open-modal-secondary');
-
-    if (coverImg && fallbackBox) {
-      coverImg.addEventListener('error', () => {
-        coverImg.classList.add('hidden');
-        fallbackBox.classList.remove('hidden');
-        fallbackBox.classList.add('flex');
-      });
-    }
-
-    let isPreviewMounted = false;
-    let isPinned = false;
-
-    const startPreview = () => {
-      if (!previewSlot || !coverImg || !previewCue) return;
-      coverImg.classList.add('preview-kinetic-active');
-      previewSlot.classList.remove('hidden');
-      previewCue.classList.remove('hidden');
-
-      if (!isPreviewMounted) {
-        isPreviewMounted = true;
-        if (resolved.isDirectVideo) {
-          previewSlot.innerHTML = `
-            <video
-              src="${resolved.embedUrl}"
-              autoplay
-              muted
-              loop
-              playsinline
-              class="w-full h-full object-cover"
-            ></video>
-          `;
-        } else if (resolved.previewEmbedUrl) {
-          previewSlot.innerHTML = `
-            <iframe
-              src="${resolved.previewEmbedUrl}"
-              title="Preview de ${project.titulo}"
-              allow="autoplay; encrypted-media"
-              class="w-full h-full pointer-events-none opacity-85"
-              tabindex="-1"
-            ></iframe>
-          `;
-        }
-      }
-    };
-
-    const stopPreview = () => {
-      if (isPinned || !previewSlot || !coverImg || !previewCue) return;
-      coverImg.classList.remove('preview-kinetic-active');
-      previewSlot.classList.add('hidden');
-      previewCue.classList.add('hidden');
-      previewSlot.innerHTML = '';
-      isPreviewMounted = false;
-    };
-
-    if (mediaBox) {
-      mediaBox.addEventListener('mouseenter', startPreview);
-      mediaBox.addEventListener('mouseleave', stopPreview);
-      mediaBox.addEventListener('click', () => onOpenProject(idx, list));
-    }
-
-    if (previewBtn) {
-      previewBtn.addEventListener('click', (event) => {
-        event.stopPropagation();
-        isPinned = !isPinned;
-        previewBtn.setAttribute('aria-pressed', String(isPinned));
-        previewBtn.textContent = isPinned ? '[ DETENER ]' : '[ PREVIEW ]';
-        previewBtn.classList.toggle('text-[#F5F5F7]', isPinned);
-        previewBtn.classList.toggle('text-[#8E8E98]', !isPinned);
-
-        if (isPinned) {
-          startPreview();
-        } else {
-          stopPreview();
-        }
-      });
-    }
-
-    if (openBtn) openBtn.addEventListener('click', () => onOpenProject(idx, list));
-    if (openSecondaryBtn) openSecondaryBtn.addEventListener('click', () => onOpenProject(idx, list));
-
-    grid.appendChild(card);
-  });
-}
-
-function initVideoPortfolio() {
-  const modal = /** @type {HTMLDialogElement | null} */ (document.getElementById('director-modal'));
-  const closeBtn = document.getElementById('modal-close-btn');
-  const prevBtn = document.getElementById('modal-prev-btn');
-  const nextBtn = document.getElementById('modal-next-btn');
-  const posCounterEl = document.getElementById('modal-position-counter');
-  const playerShell = document.getElementById('modal-player-shell');
-  const slateCodeEl = document.getElementById('modal-slate-code');
-  const categoryLabelEl = document.getElementById('modal-category-label');
-  const platformBadgeEl = document.getElementById('modal-platform-badge');
-  const titleEl = document.getElementById('modal-project-title');
-  const clientEl = document.getElementById('modal-client');
-  const roleEl = document.getElementById('modal-role');
-  const yearEl = document.getElementById('modal-year');
-  const formatEl = document.getElementById('modal-format');
-  const briefEl = document.getElementById('modal-brief');
-  const executionEl = document.getElementById('modal-execution');
+  if (!indexEl || !counterEl) return;
 
   let activeFilter = 'TODO';
-  /** @type {"grid" | "index"} */
-  let activeView = 'grid';
-  /** @type {VideoProject[]} */
-  let activeList = VIDEO_PROJECTS;
+  /** @type {WorkItem[]} */
+  let filteredWorks = WORKS;
+  /** @type {WorkItem[]} */
+  let activeVideoList = WORKS.filter((item) => item.type !== 'PHOTO');
   let currentModalIndex = 0;
+  /** @type {WorkItem[]} */
+  let activePhotoList = WORKS.filter((item) => item.type === 'PHOTO');
+  let currentPhotoIndex = 0;
+  let isZoomed = false;
 
-  const clearPlayer = () => {
-    if (playerShell) playerShell.innerHTML = '';
+  // =========================================================================
+  // Floating Preview State (Desktop hover pointer-fine only)
+  // =========================================================================
+  const canUseDesktopPreview =
+    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
+    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let previewVisible = false;
+  let targetX = 0;
+  let targetY = 0;
+  let currentX = 0;
+  let currentY = 0;
+  let previewRafId = 0;
+
+  const stopPreviewRaf = () => {
+    if (previewRafId) {
+      cancelAnimationFrame(previewRafId);
+      previewRafId = 0;
+    }
   };
 
-  const renderModalAt = (/** @type {number} */ index) => {
-    if (!modal || !playerShell || !activeList.length) return;
-    currentModalIndex = (index + activeList.length) % activeList.length;
-    const project = activeList[currentModalIndex];
-    const resolved = resolveVideoSource(project.videoUrl);
-    const isVertical = project.orientacion === '9:16';
+  const animateFloatingPreview = () => {
+    if (!floatingPreview || !previewVisible) {
+      previewRafId = 0;
+      return;
+    }
+    currentX += (targetX - currentX) * 0.18;
+    currentY += (targetY - currentY) * 0.18;
+    floatingPreview.style.setProperty('--preview-x', `${currentX.toFixed(1)}px`);
+    floatingPreview.style.setProperty('--preview-y', `${currentY.toFixed(1)}px`);
+    previewRafId = requestAnimationFrame(animateFloatingPreview);
+  };
 
-    if (slateCodeEl) slateCodeEl.textContent = project.id;
-    if (categoryLabelEl) categoryLabelEl.textContent = `${project.categoria} · ${project.orientacion}`;
-    if (platformBadgeEl) platformBadgeEl.textContent = resolved.platform;
-    if (titleEl) titleEl.textContent = project.titulo;
-    if (clientEl) clientEl.textContent = project.cliente;
-    if (roleEl) roleEl.textContent = project.rol;
-    if (yearEl) yearEl.textContent = project.anio;
-    if (formatEl) formatEl.textContent = project.formato;
-    if (briefEl) briefEl.textContent = project.brief;
-    if (executionEl) executionEl.textContent = project.ejecucion;
-    if (posCounterEl) {
-      posCounterEl.textContent = `${String(currentModalIndex + 1).padStart(2, '0')} / ${String(activeList.length).padStart(2, '0')}`;
+  const updatePreviewCoords = (/** @type {MouseEvent} */ event, /** @type {boolean} */ snap) => {
+    if (!floatingPreview) return;
+    const previewWidth = floatingPreview.offsetWidth || 320;
+    const previewHeight = floatingPreview.offsetHeight || 220;
+    const minRightSideX = Math.round(window.innerWidth * 0.56);
+
+    targetX = Math.min(window.innerWidth - previewWidth - 24, Math.max(minRightSideX, event.clientX + 36));
+    targetY = Math.max(92, Math.min(window.innerHeight - previewHeight - 24, event.clientY - previewHeight * 0.45));
+
+    if (snap) {
+      currentX = targetX;
+      currentY = targetY;
+      floatingPreview.style.setProperty('--preview-x', `${currentX.toFixed(1)}px`);
+      floatingPreview.style.setProperty('--preview-y', `${currentY.toFixed(1)}px`);
+    }
+  };
+
+  const showFloatingPreview = (/** @type {WorkItem} */ work, /** @type {MouseEvent} */ event) => {
+    if (!canUseDesktopPreview || !floatingPreview || !floatingFrame || !floatingImg || window.innerWidth < 1024) {
+      return;
     }
 
-    playerShell.className = isVertical
+    const typeLabel = formatWorkTypeLabel(work.type);
+    const resolved = work.videoUrl ? resolveVideoSource(work.videoUrl) : null;
+
+    if (work.orientation === '3:4') {
+      floatingFrame.className = 'relative aspect-[3/4] max-h-[300px] w-full overflow-hidden bg-[#070709]';
+    } else if (work.orientation === '1:1') {
+      floatingFrame.className = 'relative aspect-square max-h-[280px] w-full overflow-hidden bg-[#070709]';
+    } else if (work.orientation === '9:16') {
+      floatingFrame.className = 'relative aspect-[9/14] max-h-[320px] w-full overflow-hidden bg-[#070709]';
+    } else {
+      floatingFrame.className = 'relative aspect-video w-full overflow-hidden bg-[#070709]';
+    }
+
+    floatingImg.src = work.cover;
+    floatingImg.alt = work.title;
+    if (floatingMeta) floatingMeta.textContent = `${work.client} · ${work.year}`;
+    if (floatingType) floatingType.textContent = typeLabel;
+
+    if (floatingVideo) {
+      if (resolved && resolved.isDirectVideo) {
+        floatingVideo.src = resolved.embedUrl;
+        floatingVideo.classList.remove('hidden');
+        floatingVideo.play().catch(() => {
+          floatingVideo.classList.add('hidden');
+        });
+      } else {
+        floatingVideo.pause();
+        floatingVideo.removeAttribute('src');
+        floatingVideo.classList.add('hidden');
+      }
+    }
+
+    const shouldSnap = !previewVisible;
+    updatePreviewCoords(event, shouldSnap);
+    previewVisible = true;
+    floatingPreview.style.opacity = '1';
+    floatingPreview.classList.add('is-active');
+
+    if (!previewRafId) {
+      previewRafId = requestAnimationFrame(animateFloatingPreview);
+    }
+  };
+
+  const hideFloatingPreview = () => {
+    previewVisible = false;
+    stopPreviewRaf();
+    if (floatingPreview) {
+      floatingPreview.style.opacity = '0';
+      floatingPreview.classList.remove('is-active');
+    }
+    if (floatingVideo) {
+      floatingVideo.pause();
+      floatingVideo.removeAttribute('src');
+      floatingVideo.classList.add('hidden');
+    }
+  };
+
+  window.addEventListener('scroll', hideFloatingPreview, { passive: true });
+
+  // =========================================================================
+  // Director Modal (VIDEO & CAMPAIGN)
+  // =========================================================================
+  const clearDirectorPlayer = () => {
+    if (modalPlayerShell) modalPlayerShell.innerHTML = '';
+  };
+
+  const renderDirectorModalAt = (/** @type {number} */ index) => {
+    if (!directorModal || !modalPlayerShell || !activeVideoList.length) return;
+    currentModalIndex = (index + activeVideoList.length) % activeVideoList.length;
+    const work = activeVideoList[currentModalIndex];
+    const resolved = resolveVideoSource(work.videoUrl);
+    const isVertical = work.orientation === '9:16';
+
+    if (modalSlateCodeEl) modalSlateCodeEl.textContent = work.id;
+    if (modalCategoryLabelEl) {
+      modalCategoryLabelEl.textContent = `${formatWorkTypeLabel(work.type)} · ${work.orientation}`;
+    }
+    if (modalPlatformBadgeEl) modalPlatformBadgeEl.textContent = resolved.platform;
+    if (modalTitleEl) modalTitleEl.textContent = work.title;
+    if (modalHookEl) modalHookEl.textContent = `“${work.hook}”`;
+    if (modalClientEl) modalClientEl.textContent = work.client;
+    if (modalRoleEl) modalRoleEl.textContent = work.role;
+    if (modalYearEl) modalYearEl.textContent = work.year;
+    if (modalFormatEl) modalFormatEl.textContent = work.format;
+    if (modalBriefEl) modalBriefEl.textContent = work.brief;
+    if (modalExecutionEl) modalExecutionEl.textContent = work.execution;
+    if (modalPosCounterEl) {
+      modalPosCounterEl.textContent = `${String(currentModalIndex + 1).padStart(2, '0')} / ${String(activeVideoList.length).padStart(2, '0')}`;
+    }
+
+    modalPlayerShell.className = isVertical
       ? 'relative aspect-[9/16] max-h-[60svh] w-auto max-w-[340px] mx-auto border border-white/[0.08] bg-[#070709] overflow-hidden'
       : 'relative aspect-video w-full border border-white/[0.08] bg-[#070709] overflow-hidden';
 
     if (resolved.isDirectVideo) {
-      playerShell.innerHTML = `
+      modalPlayerShell.innerHTML = `
         <video
-          src="${resolved.embedUrl}"
-          poster="${project.cover}"
+          src="${escapeHtml(resolved.embedUrl)}"
+          poster="${escapeHtml(work.cover)}"
           controls
           playsinline
           preload="metadata"
@@ -580,10 +561,10 @@ function initVideoPortfolio() {
         ></video>
       `;
     } else {
-      playerShell.innerHTML = `
+      modalPlayerShell.innerHTML = `
         <iframe
-          src="${resolved.embedUrl}"
-          title="${project.titulo}"
+          src="${escapeHtml(resolved.embedUrl)}"
+          title="${escapeHtml(work.title)}"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowfullscreen
           referrerpolicy="strict-origin-when-cross-origin"
@@ -593,233 +574,87 @@ function initVideoPortfolio() {
     }
   };
 
-  const openModal = (/** @type {number} */ index, /** @type {VideoProject[]} */ list) => {
-    if (!modal) return;
-    activeList = list;
-    renderModalAt(index);
-    if (!modal.open) {
-      if (typeof modal.showModal === 'function') {
-        modal.showModal();
+  const openDirectorModal = (/** @type {WorkItem} */ work) => {
+    if (!directorModal) return;
+    hideFloatingPreview();
+
+    const scopedList = filteredWorks.filter((item) => item.type !== 'PHOTO');
+    activeVideoList = scopedList.length ? scopedList : WORKS.filter((item) => item.type !== 'PHOTO');
+    const foundIdx = activeVideoList.findIndex((item) => item.id === work.id);
+    renderDirectorModalAt(foundIdx >= 0 ? foundIdx : 0);
+
+    if (!directorModal.open) {
+      if (typeof directorModal.showModal === 'function') {
+        directorModal.showModal();
       } else {
-        modal.setAttribute('open', '');
+        directorModal.setAttribute('open', '');
       }
     }
   };
 
-  const closeModal = () => {
-    if (!modal) return;
-    if (typeof modal.close === 'function') {
-      modal.close();
+  const closeDirectorModal = () => {
+    if (!directorModal) return;
+    if (typeof directorModal.close === 'function') {
+      directorModal.close();
     } else {
-      modal.removeAttribute('open');
+      directorModal.removeAttribute('open');
     }
-    clearPlayer();
+    clearDirectorPlayer();
   };
 
-  if (closeBtn) closeBtn.addEventListener('click', closeModal);
-  if (prevBtn) prevBtn.addEventListener('click', () => renderModalAt(currentModalIndex - 1));
-  if (nextBtn) nextBtn.addEventListener('click', () => renderModalAt(currentModalIndex + 1));
+  if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeDirectorModal);
+  if (modalPrevBtn) modalPrevBtn.addEventListener('click', () => renderDirectorModalAt(currentModalIndex - 1));
+  if (modalNextBtn) modalNextBtn.addEventListener('click', () => renderDirectorModalAt(currentModalIndex + 1));
 
-  if (modal) {
-    modal.addEventListener('click', (event) => {
-      if (event.target === modal) closeModal();
+  if (directorModal) {
+    directorModal.addEventListener('click', (event) => {
+      if (event.target === directorModal) closeDirectorModal();
     });
-    modal.addEventListener('close', clearPlayer);
+    directorModal.addEventListener('close', clearDirectorPlayer);
   }
 
-  document.addEventListener('keydown', (event) => {
-    if (!modal || !modal.open) return;
-    if (event.key === 'Escape') {
-      closeModal();
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      renderModalAt(currentModalIndex - 1);
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      renderModalAt(currentModalIndex + 1);
-    }
-  });
-
-  const refreshView = () => {
-    const filtered =
-      activeFilter === 'TODO'
-        ? VIDEO_PROJECTS
-        : VIDEO_PROJECTS.filter((project) => project.categoria === activeFilter);
-    renderVideoCollection(filtered, activeView, openModal);
-  };
-
-  const filterButtons = document.querySelectorAll('.video-filter-btn');
-  filterButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeFilter = btn.getAttribute('data-video-filter') || 'TODO';
-      filterButtons.forEach((other) => {
-        const isActive = other === btn;
-        other.setAttribute('aria-pressed', String(isActive));
-        other.classList.toggle('border-white/25', isActive);
-        other.classList.toggle('bg-white/[0.06]', isActive);
-        other.classList.toggle('text-[#F5F5F7]', isActive);
-        other.classList.toggle('border-white/[0.08]', !isActive);
-        other.classList.toggle('text-[#8E8E98]', !isActive);
-      });
-      refreshView();
-    });
-  });
-
-  const viewButtons = document.querySelectorAll('.video-view-btn');
-  viewButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.getAttribute('data-video-view');
-      activeView = mode === 'index' ? 'index' : 'grid';
-
-      viewButtons.forEach((other) => {
-        const isActive = other === btn;
-        other.setAttribute('aria-pressed', String(isActive));
-        other.classList.toggle('bg-[#F5F5F7]', isActive);
-        other.classList.toggle('text-[#070709]', isActive);
-        other.classList.toggle('text-[#8E8E98]', !isActive);
-      });
-      refreshView();
-    });
-  });
-
-  refreshView();
-}
-
-/**
- * Renders the clean editorial Photography grid (zero technical camera specs).
- * @param {string} activeFilter
- * @param {(index: number, list: PhotoEntry[]) => void} onOpenPhoto
- */
-function renderPhotoProjects(activeFilter, onOpenPhoto) {
-  const grid = document.getElementById('photo-grid');
-  const counterEl = document.getElementById('photo-counter');
-  if (!grid || !counterEl) return;
-
-  const filtered =
-    activeFilter === 'TODO'
-      ? PHOTO_PROJECTS
-      : PHOTO_PROJECTS.filter((photo) => photo.categoria === activeFilter);
-
-  counterEl.textContent = `${String(filtered.length).padStart(2, '0')} ${filtered.length === 1 ? 'FRAME' : 'FRAMES'}`;
-  grid.innerHTML = '';
-
-  filtered.forEach((photo, idx) => {
-    const figure = document.createElement('figure');
-    figure.className = `${
-      activeFilter === 'TODO' ? photo.spanClass : 'md:col-span-6 lg:col-span-4'
-    } group editorial-card-hover border bg-[#0B0B0E] rounded-sm flex flex-col overflow-hidden`;
-
-    const trigger = document.createElement('button');
-    trigger.type = 'button';
-    trigger.className = 'text-left flex flex-col h-full w-full focus-visible:outline-none';
-    trigger.setAttribute('aria-label', `Ampliar fotografía ${photo.titulo}`);
-
-    const aspectClass = activeFilter === 'TODO' ? photo.aspectClass : 'aspect-[4/3]';
-
-    trigger.innerHTML = `
-      <div class="relative ${aspectClass} w-full overflow-hidden bg-[#070709] border-b border-white/[0.08]">
-        <img
-          src="${photo.src}"
-          alt="${photo.titulo}"
-          loading="lazy"
-          decoding="async"
-          referrerpolicy="no-referrer"
-          class="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-        />
-        <div class="hidden absolute inset-0 flex-col items-center justify-center p-6 text-center bg-[#0B0B0E] text-[#8E8E98] font-mono text-[10px] uppercase tracking-widest">
-          <span class="text-[#F5F5F7]">${photo.titulo}</span>
-          <span class="mt-1">${photo.serie}</span>
-        </div>
-      </div>
-
-      <figcaption class="p-6 flex-1 flex flex-col justify-between gap-4">
-        <div class="space-y-2">
-          <p class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8E98]">
-            ${photo.code} · ${photo.categoria} · ${photo.serie}
-          </p>
-          <h3 class="font-display font-semibold uppercase text-lg md:text-xl tracking-[0.02em] text-[#F5F5F7] leading-snug">
-            ${photo.titulo}
-          </h3>
-        </div>
-
-        <div class="pt-3.5 border-t border-white/[0.08] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8E98]">
-          <span class="tabular-nums">${photo.anio}</span>
-          <span class="text-[#F5F5F7] group-hover:translate-x-0.5 transition-transform duration-200">AMPLIAR ↗</span>
-        </div>
-      </figcaption>
-    `;
-
-    const img = trigger.querySelector('img');
-    const fallback = trigger.querySelector('div.hidden');
-    if (img && fallback) {
-      img.addEventListener('error', () => {
-        img.classList.add('hidden');
-        fallback.classList.remove('hidden');
-        fallback.classList.add('flex');
-      });
-    }
-
-    trigger.addEventListener('click', () => onOpenPhoto(idx, filtered));
-    figure.appendChild(trigger);
-    grid.appendChild(figure);
-  });
-}
-
-function initPhotoPortfolio() {
-  const lightbox = /** @type {HTMLDialogElement | null} */ (document.getElementById('photo-lightbox'));
-  const closeBtn = document.getElementById('lightbox-close-btn');
-  const prevBtn = document.getElementById('lightbox-prev-btn');
-  const nextBtn = document.getElementById('lightbox-next-btn');
-  const zoomBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('lightbox-zoom-btn'));
-  const stageEl = document.getElementById('lightbox-stage');
-  const backdropZone = document.getElementById('lightbox-backdrop-zone');
-
-  const frameCodeEl = document.getElementById('lightbox-frame-code');
-  const categoryEl = document.getElementById('lightbox-category');
-  const counterEl = document.getElementById('lightbox-counter');
-  const imageEl = /** @type {HTMLImageElement | null} */ (document.getElementById('lightbox-image'));
-  const titleEl = document.getElementById('lightbox-title');
-  const metaEl = document.getElementById('lightbox-meta');
-
-  /** @type {PhotoEntry[]} */
-  let currentList = PHOTO_PROJECTS;
-  let currentIndex = 0;
-  let isZoomed = false;
-
+  // =========================================================================
+  // Photo Lightbox (PHOTO)
+  // =========================================================================
   const setZoom = (/** @type {boolean} */ zoomed) => {
     isZoomed = zoomed;
-    if (imageEl) {
-      imageEl.classList.toggle('lightbox-img-zoomed', zoomed);
-      imageEl.classList.toggle('cursor-zoom-in', !zoomed);
+    if (lightboxImageEl) {
+      lightboxImageEl.classList.toggle('lightbox-img-zoomed', zoomed);
+      lightboxImageEl.classList.toggle('cursor-zoom-in', !zoomed);
     }
-    if (zoomBtn) {
-      zoomBtn.setAttribute('aria-pressed', String(zoomed));
-      zoomBtn.textContent = zoomed ? 'AJUSTAR −' : 'ZOOM +';
+    if (lightboxZoomBtn) {
+      lightboxZoomBtn.setAttribute('aria-pressed', String(zoomed));
+      lightboxZoomBtn.textContent = zoomed ? 'AJUSTAR −' : 'ZOOM +';
     }
   };
 
-  const showPhotoAt = (/** @type {number} */ index) => {
-    if (!currentList.length || !imageEl) return;
+  const renderLightboxAt = (/** @type {number} */ index) => {
+    if (!activePhotoList.length || !lightboxImageEl) return;
     setZoom(false);
-    currentIndex = (index + currentList.length) % currentList.length;
-    const item = currentList[currentIndex];
+    currentPhotoIndex = (index + activePhotoList.length) % activePhotoList.length;
+    const item = activePhotoList[currentPhotoIndex];
 
-    if (frameCodeEl) frameCodeEl.textContent = item.code;
-    if (categoryEl) categoryEl.textContent = item.categoria;
-    if (counterEl) {
-      counterEl.textContent = `${String(currentIndex + 1).padStart(2, '0')} / ${String(currentList.length).padStart(2, '0')}`;
+    if (lightboxFrameCodeEl) lightboxFrameCodeEl.textContent = item.id;
+    if (lightboxCategoryEl) lightboxCategoryEl.textContent = `${item.platform} · ${item.role}`;
+    if (lightboxCounterEl) {
+      lightboxCounterEl.textContent = `${String(currentPhotoIndex + 1).padStart(2, '0')} / ${String(activePhotoList.length).padStart(2, '0')}`;
     }
-    if (titleEl) titleEl.textContent = item.titulo;
-    if (metaEl) metaEl.textContent = `${item.serie} · ${item.anio}`;
+    if (lightboxTitleEl) lightboxTitleEl.textContent = item.title;
+    if (lightboxMetaEl) lightboxMetaEl.textContent = `${item.hook} · ${item.client} · ${item.year}`;
 
-    imageEl.src = item.src;
-    imageEl.alt = item.titulo;
+    lightboxImageEl.src = item.cover;
+    lightboxImageEl.alt = item.title;
   };
 
-  const openLightbox = (/** @type {number} */ index, /** @type {PhotoEntry[]} */ list) => {
+  const openPhotoLightbox = (/** @type {WorkItem} */ work) => {
     if (!lightbox) return;
-    currentList = list;
-    showPhotoAt(index);
+    hideFloatingPreview();
+
+    const scopedList = filteredWorks.filter((item) => item.type === 'PHOTO');
+    activePhotoList = scopedList.length ? scopedList : WORKS.filter((item) => item.type === 'PHOTO');
+    const foundIdx = activePhotoList.findIndex((item) => item.id === work.id);
+    renderLightboxAt(foundIdx >= 0 ? foundIdx : 0);
+
     if (typeof lightbox.showModal === 'function') {
       lightbox.showModal();
     } else {
@@ -827,7 +662,7 @@ function initPhotoPortfolio() {
     }
   };
 
-  const closeLightbox = () => {
+  const closePhotoLightbox = () => {
     if (!lightbox) return;
     setZoom(false);
     if (typeof lightbox.close === 'function') {
@@ -837,62 +672,226 @@ function initPhotoPortfolio() {
     }
   };
 
-  if (zoomBtn) {
-    zoomBtn.addEventListener('click', () => setZoom(!isZoomed));
-  }
-  if (imageEl) {
-    imageEl.addEventListener('click', (event) => {
+  if (lightboxZoomBtn) lightboxZoomBtn.addEventListener('click', () => setZoom(!isZoomed));
+  if (lightboxImageEl) {
+    lightboxImageEl.addEventListener('click', (event) => {
       event.stopPropagation();
       setZoom(!isZoomed);
     });
   }
 
-  if (closeBtn && lightbox) {
-    closeBtn.addEventListener('click', closeLightbox);
+  if (lightboxCloseBtn && lightbox) {
+    lightboxCloseBtn.addEventListener('click', closePhotoLightbox);
     lightbox.addEventListener('click', (event) => {
-      if (event.target === lightbox || event.target === stageEl || event.target === backdropZone) {
-        closeLightbox();
+      if (event.target === lightbox || event.target === lightboxStage || event.target === lightboxBackdropZone) {
+        closePhotoLightbox();
       }
     });
     lightbox.addEventListener('close', () => setZoom(false));
   }
 
-  if (prevBtn) prevBtn.addEventListener('click', () => showPhotoAt(currentIndex - 1));
-  if (nextBtn) nextBtn.addEventListener('click', () => showPhotoAt(currentIndex + 1));
+  if (lightboxPrevBtn) lightboxPrevBtn.addEventListener('click', () => renderLightboxAt(currentPhotoIndex - 1));
+  if (lightboxNextBtn) lightboxNextBtn.addEventListener('click', () => renderLightboxAt(currentPhotoIndex + 1));
 
+  // Global keyboard support for active <dialog>
   document.addEventListener('keydown', (event) => {
-    if (!lightbox || !lightbox.open) return;
-    if (event.key === 'Escape') {
-      closeLightbox();
-    } else if (event.key === 'ArrowLeft') {
-      event.preventDefault();
-      showPhotoAt(currentIndex - 1);
-    } else if (event.key === 'ArrowRight') {
-      event.preventDefault();
-      showPhotoAt(currentIndex + 1);
+    if (directorModal && directorModal.open) {
+      if (event.key === 'Escape') {
+        closeDirectorModal();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        renderDirectorModalAt(currentModalIndex - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        renderDirectorModalAt(currentModalIndex + 1);
+      }
+      return;
+    }
+
+    if (lightbox && lightbox.open) {
+      if (event.key === 'Escape') {
+        closePhotoLightbox();
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        renderLightboxAt(currentPhotoIndex - 1);
+      } else if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        renderLightboxAt(currentPhotoIndex + 1);
+      }
     }
   });
 
-  const filterButtons = document.querySelectorAll('.photo-filter-btn');
-  filterButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const selected = btn.getAttribute('data-photo-filter') || 'TODO';
+  // =========================================================================
+  // Editorial Works Index Renderer
+  // =========================================================================
+  const renderWorksIndex = (/** @type {boolean} */ animateFilterTransition) => {
+    filteredWorks = WORKS.filter((work) => matchesWorkFilter(work, activeFilter));
+    counterEl.textContent = `${String(filteredWorks.length).padStart(2, '0')} ${filteredWorks.length === 1 ? 'OBRA' : 'OBRAS'}`;
 
-      filterButtons.forEach((other) => {
-        const isActive = other === btn;
-        other.setAttribute('aria-pressed', String(isActive));
-        other.classList.toggle('border-white/25', isActive);
-        other.classList.toggle('bg-white/[0.06]', isActive);
-        other.classList.toggle('text-[#F5F5F7]', isActive);
-        other.classList.toggle('border-white/[0.08]', !isActive);
-        other.classList.toggle('text-[#8E8E98]', !isActive);
+    indexEl.innerHTML = '';
+    if (animateFilterTransition) {
+      indexEl.classList.remove('works-index-fade');
+      void indexEl.offsetWidth;
+      indexEl.classList.add('works-index-fade');
+    }
+
+    if (!filteredWorks.length) {
+      indexEl.innerHTML = `
+        <div class="py-16 text-center font-mono text-xs uppercase tracking-[0.2em] text-[#8E8E98]">
+          NO HAY OBRAS EN ESTA CATEGORÍA.
+        </div>
+      `;
+      return;
+    }
+
+    filteredWorks.forEach((work) => {
+      const typeLabel = formatWorkTypeLabel(work.type);
+      const safeTitle = escapeHtml(work.title);
+      const safeHook = escapeHtml(work.hook);
+      const safeClient = escapeHtml(work.client);
+      const safeRole = escapeHtml(work.role);
+      const safePlatform = escapeHtml(work.platform);
+      const safeYear = escapeHtml(work.year);
+
+      const marqueeChunk = `
+        <span class="inline-flex items-center whitespace-nowrap">
+          <span class="text-[#F5F5F7]">${safeTitle}</span>
+          <span class="mx-4 text-[#5B21B6]" aria-hidden="true">·</span>
+          <span class="text-[#7C3AED]">${safeTitle}</span>
+          <span class="mx-4 text-[#0F2547]" aria-hidden="true">·</span>
+        </span>
+      `;
+
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className =
+        'work-row group w-full text-left py-8 md:py-10 px-2 md:px-5 flex flex-col gap-5 cursor-pointer focus-visible:outline-none min-h-[88px]';
+      row.setAttribute('aria-label', `Abrir obra ${work.title} (${typeLabel})`);
+
+      row.innerHTML = `
+        <!-- Mobile / Tablet Inline Cover Thumbnail -->
+        <div class="lg:hidden relative aspect-[16/10] w-full overflow-hidden rounded-sm border border-white/[0.08] bg-[#0B0B0E]">
+          <img
+            src="${escapeHtml(work.cover)}"
+            alt="${safeTitle}"
+            loading="lazy"
+            decoding="async"
+            referrerpolicy="no-referrer"
+            class="mobile-work-cover w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
+          />
+          <div class="mobile-work-fallback hidden absolute inset-0 flex-col items-center justify-center p-4 text-center bg-[#0B0B0E] font-mono text-[10px] uppercase tracking-widest text-[#8E8E98]">
+            <span class="text-[#F5F5F7]">${safeTitle}</span>
+            <span class="mt-1">${safeClient} · ${safeYear}</span>
+          </div>
+          <span class="absolute top-3 left-3 px-2.5 py-1 bg-[#070709]/85 border border-white/15 font-mono text-[9px] uppercase tracking-[0.18em] text-[#F5F5F7]">
+            ${work.id} · ${typeLabel}
+          </span>
+        </div>
+
+        <!-- Top Metadata Line -->
+        <div class="flex flex-wrap items-center justify-between gap-3 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.2em] text-[#8E8E98]">
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span class="text-[#F5F5F7] tabular-nums">${work.id}</span>
+            <span aria-hidden="true">—</span>
+            <span class="px-2 py-0.5 border border-white/15 text-[#F5F5F7]/90">${typeLabel}</span>
+            <span class="hidden sm:inline">${safePlatform}</span>
+          </div>
+          <span class="tabular-nums">${safeClient} · ${safeYear}</span>
+        </div>
+
+        <!-- Giant Editorial Title + Repeating Hover Marquee -->
+        <div class="work-title-stage w-full py-1">
+          <h3 class="work-title-static font-display font-semibold uppercase text-[clamp(1.65rem,4.1vw,4.15rem)] leading-[0.98] tracking-[0.02em] text-[#F5F5F7]">
+            ${safeTitle}
+          </h3>
+
+          <div class="work-title-marquee" aria-hidden="true">
+            <div class="work-title-track font-display font-semibold uppercase text-[clamp(1.65rem,4.1vw,4.15rem)] leading-[0.98] tracking-[0.02em]">
+              <div class="flex items-center">${marqueeChunk}${marqueeChunk}</div>
+              <div class="flex items-center">${marqueeChunk}${marqueeChunk}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Hook, Role & Action -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-1">
+          <p class="text-sm md:text-base font-light text-[#F5F5F7]/75 max-w-[56ch]">
+            “${safeHook}”
+          </p>
+
+          <div class="flex flex-wrap items-center justify-between md:justify-end gap-4 md:gap-8 shrink-0">
+            <span class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.16em] text-[#8E8E98]">
+              ${safeRole}
+            </span>
+            <span class="inline-flex items-center gap-2 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.18em] text-[#F5F5F7] group-hover:text-[#7C3AED] transition-colors duration-200 whitespace-nowrap">
+              <span>VER PIEZA</span>
+              <span class="transition-transform duration-200 group-hover:translate-x-1" aria-hidden="true">↗</span>
+            </span>
+          </div>
+        </div>
+      `;
+
+      const mobileImg = row.querySelector('.mobile-work-cover');
+      const mobileFallback = row.querySelector('.mobile-work-fallback');
+      if (mobileImg && mobileFallback) {
+        mobileImg.addEventListener('error', () => {
+          mobileImg.classList.add('hidden');
+          mobileFallback.classList.remove('hidden');
+          mobileFallback.classList.add('flex');
+        });
+      }
+
+      row.addEventListener('mouseenter', (event) => showFloatingPreview(work, event));
+      row.addEventListener('mousemove', (event) => {
+        if (previewVisible) updatePreviewCoords(event, false);
+      });
+      row.addEventListener('mouseleave', hideFloatingPreview);
+
+      row.addEventListener('click', () => {
+        if (work.type === 'PHOTO') {
+          openPhotoLightbox(work);
+        } else {
+          openDirectorModal(work);
+        }
       });
 
-      renderPhotoProjects(selected, openLightbox);
+      indexEl.appendChild(row);
+    });
+  };
+
+  // =========================================================================
+  // Filter Activation & Navbar Quick-Filters
+  // =========================================================================
+  const setActiveFilter = (/** @type {string} */ nextFilter, /** @type {boolean} */ animate) => {
+    activeFilter = nextFilter || 'TODO';
+    filterButtons.forEach((btn) => {
+      const isActive = (btn.getAttribute('data-work-filter') || '') === activeFilter;
+      btn.setAttribute('aria-pressed', String(isActive));
+      btn.classList.toggle('border-white/30', isActive);
+      btn.classList.toggle('bg-white/[0.07]', isActive);
+      btn.classList.toggle('text-[#F5F5F7]', isActive);
+      btn.classList.toggle('border-white/[0.08]', !isActive);
+      btn.classList.toggle('text-[#8E8E98]', !isActive);
+    });
+    hideFloatingPreview();
+    renderWorksIndex(animate);
+  };
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const selected = btn.getAttribute('data-work-filter') || 'TODO';
+      setActiveFilter(selected, true);
     });
   });
 
-  renderPhotoProjects('TODO', openLightbox);
+  quickFilterLinks.forEach((link) => {
+    link.addEventListener('click', () => {
+      const quickFilter = link.getAttribute('data-quick-filter') || 'TODO';
+      setActiveFilter(quickFilter, true);
+    });
+  });
+
+  renderWorksIndex(false);
 }
 
 function initProfileFallback() {
@@ -943,12 +942,12 @@ function initCopyEmail() {
 
 document.addEventListener('DOMContentLoaded', () => {
   initHeroAmbientVideo();
+  initSubtleParallax();
   initScrollProgressAndSpy();
   initMobileMenu();
   initScrollReveals();
   initReactiveMarquee();
-  initVideoPortfolio();
-  initPhotoPortfolio();
+  initWorksExperience();
   initProfileFallback();
   initCopyEmail();
 });
