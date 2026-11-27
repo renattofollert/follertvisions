@@ -23,7 +23,7 @@
         <a href="/" class="shrink-0 inline-flex items-center hover:opacity-80 transition-opacity" aria-label="FOLLERTVISIONS® — inicio">
           <picture>
             <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
-            <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" decoding="async" class="h-8 md:h-10 w-auto" />
+            <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" decoding="async" class="header-logo-img h-8 md:h-10 w-auto" />
           </picture>
         </a>
         <nav aria-label="Navegación de galería" class="hidden md:flex items-center gap-6 font-sans text-sm text-[#8A8A85]">
@@ -96,7 +96,16 @@
           </picture>
           <span>· Santiago / Litoral Central, Chile</span>
         </div>
-        <a href="/" class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8A8A85] hover:text-[#FF6A1A] transition-colors">Volver al inicio ↑</a>
+        <div class="flex items-center gap-4">
+          <button
+            type="button"
+            onclick="window.print()"
+            class="inline-flex items-center justify-center px-4 py-2 bg-transparent hover:bg-white/10 text-white border border-white/20 font-mono text-[10px] uppercase tracking-[0.14em] rounded-full transition-colors min-h-[36px]"
+          >
+            Exportar Portafolio
+          </button>
+          <a href="/" class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8A8A85] hover:text-[#FF6A1A] transition-colors">Volver al inicio ↑</a>
+        </div>
       </div>
     </footer>
 

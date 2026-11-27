@@ -144,21 +144,28 @@ function initHeroAmbientReelVideo() {
     videoEl.load();
   }
 
+  let isLoaded = false;
   if (heroSection && typeof IntersectionObserver === 'function') {
     const heroVideoObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (!canRender) return;
           if (entry.isIntersecting && !document.hidden) {
+            if (!isLoaded) {
+              isLoaded = true;
+              videoEl.load();
+            }
             videoEl.play().catch(() => {});
           } else {
             videoEl.pause();
           }
         });
       },
-      { threshold: 0.05 }
+      IO_CONFIG.video
     );
+    registerObserver(heroVideoObserver);
     heroVideoObserver.observe(heroSection);
+  } else {
+    videoEl.load();
   }
 }
 
@@ -357,6 +364,37 @@ function initCrossPageAnchorSmoothScroll() {
   });
 }
 
+/**
+ * @typedef {Object} ObserverConfig
+ * @property {number} threshold
+ * @property {string} rootMargin
+ */
+
+/** @type {Record<string, ObserverConfig>} */
+const IO_CONFIG = {
+  video: { threshold: 0.1, rootMargin: '0px 0px 0px 0px' },
+  image: { threshold: 0.1, rootMargin: '0px 0px 300px 0px' },
+};
+
+/** @type {IntersectionObserver[]} */
+let activeObservers = [];
+
+/** @param {IntersectionObserver} observer */
+function registerObserver(observer) {
+  activeObservers.push(observer);
+  return observer;
+}
+
+export function disconnectAllObservers() {
+  activeObservers.forEach((obs) => {
+    try {
+      obs.disconnect();
+    } catch {}
+  });
+  activeObservers = [];
+  sharedMosaicImageObserver = null;
+}
+
 /** @type {IntersectionObserver | null} */
 let sharedMosaicImageObserver = null;
 
@@ -418,11 +456,19 @@ function observeMosaicImages(root = document) {
           observer.unobserve(img);
         });
       },
-      { threshold: 0.1, rootMargin: '0px 0px 300px 0px' }
+      IO_CONFIG.image
     );
+    registerObserver(sharedMosaicImageObserver);
   }
 
-  images.forEach((img) => sharedMosaicImageObserver?.observe(img));
+  images.forEach((img) => {
+    const rect = img.getBoundingClientRect();
+    if (rect.top <= window.innerHeight + 400) {
+      loadDeferredMosaicImage(img);
+    } else {
+      sharedMosaicImageObserver?.observe(img);
+    }
+  });
 }
 
 function initPortfolioApp() {

@@ -112,10 +112,17 @@ function observeArchiveImages(container) {
           observer.unobserve(entry.target);
         });
       },
-      { threshold: 0.1, rootMargin: '0px 0px 300px 0px' }
+      { threshold: 0.05, rootMargin: '0px 0px 600px 0px' }
     );
   }
-  imgs.forEach((img) => archiveImageObserver?.observe(img));
+  imgs.forEach((img) => {
+    const rect = img.getBoundingClientRect();
+    if (rect.top <= window.innerHeight + 800) {
+      loadArchiveImage(img);
+    } else {
+      archiveImageObserver?.observe(img);
+    }
+  });
 }
 
 function renderGrid() {

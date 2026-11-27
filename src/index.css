@@ -1524,3 +1524,81 @@ dialog[open] {
     transform: none !important;
   }
 }
+
+/* Optimized Print / PDF Export Styles */
+@media print {
+  *, *::before, *::after {
+    background: transparent !important;
+    color: #111111 !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  body {
+    background-color: #ffffff !important;
+    color: #111111 !important;
+    font-family: system-ui, -apple-system, sans-serif !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Hide irrelevant elements (menus, headers, footers, modals, buttons, background grain) */
+  .site-preloader,
+  .page-transition-curtain,
+  .nav-header,
+  .arte-header,
+  .footer-reveal,
+  footer,
+  nav,
+  button,
+  .custom-cursor,
+  .dark-film-grain,
+  .orange-purple-gradient,
+  dialog,
+  .lightbox-modal,
+  header,
+  .fixed,
+  .sticky {
+    display: none !important;
+  }
+
+  /* Format main container and sections for clean portfolio PDF layout */
+  main, .fc-main, article, section {
+    display: block !important;
+    position: static !important;
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+
+  /* Portfolio cards and dossier items */
+  .mosaic-card, .fc-shell, .dossier-sheet, .project-card {
+    page-break-inside: avoid;
+    break-inside: avoid;
+    margin-bottom: 2rem !important;
+    border: 1px solid #e5e5e5 !important;
+    background: #ffffff !important;
+    padding: 1.5rem !important;
+  }
+
+  img {
+    max-width: 100% !important;
+    height: auto !important;
+    page-break-inside: avoid;
+  }
+
+  h1, h2, h3, h4 {
+    color: #000000 !important;
+    page-break-after: avoid;
+  }
+
+  a {
+    text-decoration: underline !important;
+    color: #111111 !important;
+  }
+}
+
