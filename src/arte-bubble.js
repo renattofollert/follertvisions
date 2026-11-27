@@ -1,3 +1,5 @@
+console.log('[arte-bubble] módulo cargado');
+
 const ARTE_URL = '/arte.html';
 const BUBBLE_TEXT = '¡También soy arte!';
 
@@ -88,17 +90,21 @@ function injectStyles() {
 }
 
 function addBubble() {
-  if (!isLanding() || document.getElementById('arte-bubble')) return;
+  if (!isLanding()) return;
 
-  injectStyles();
+  if (!document.getElementById('arte-bubble')) {
+    injectStyles();
 
-  const bubble = document.createElement('a');
-  bubble.id = 'arte-bubble';
-  bubble.href = ARTE_URL;
-  bubble.className = 'arte-bubble';
-  bubble.setAttribute('aria-label', 'Ir a la página de arte: ¡También soy arte!');
-  bubble.textContent = BUBBLE_TEXT;
-  document.body.appendChild(bubble);
+    const bubble = document.createElement('a');
+    bubble.id = 'arte-bubble';
+    bubble.href = ARTE_URL;
+    bubble.className = 'arte-bubble';
+    bubble.setAttribute('aria-label', 'Ir a la página de arte: ¡También soy arte!');
+    bubble.textContent = BUBBLE_TEXT;
+    document.body.appendChild(bubble);
+
+    console.log('[arte-bubble] burbuja insertada');
+  }
 }
 
 function addDesktopLink() {
@@ -142,3 +148,13 @@ if (document.readyState === 'loading') {
 } else {
   init();
 }
+
+window.addEventListener('load', init);
+
+const observer = new MutationObserver(() => {
+  if (isLanding() && !document.getElementById('arte-bubble')) {
+    addBubble();
+  }
+});
+
+observer.observe(document.documentElement, {childList: true, subtree: true});
