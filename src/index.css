@@ -1121,6 +1121,20 @@
   transform: translate3d(0, 0, 0);
 }
 
+.perfil-stagger-item {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 720ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: var(--stagger-delay, 0ms);
+}
+
+.perfil-stagger-group.is-visible .perfil-stagger-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
 .archive-fade-in {
   animation: archive-fade 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1287,6 +1301,7 @@ dialog[open] {
   .hero-gallery-reveal,
   .hero-collage-slot,
   .reveal-item,
+  .perfil-stagger-item,
   .footer-line > span,
   .footer-actions {
     opacity: 1 !important;

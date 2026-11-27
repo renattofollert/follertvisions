@@ -585,7 +585,7 @@ function initCrossPageAnchorSmoothScroll() {
 }
 
 function initScrollReveals() {
-  const items = document.querySelectorAll('.reveal-item, .footer-reveal');
+  const items = document.querySelectorAll('.reveal-item, .footer-reveal, .perfil-stagger-group');
   if (!items.length) return;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
