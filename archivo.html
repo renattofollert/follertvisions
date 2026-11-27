@@ -13,6 +13,25 @@
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/index.css" />
     <link rel="stylesheet" href="/src/typography.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('fv_theme');
+          var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          var theme = saved === 'day' || saved === 'dark' ? saved : (prefersLight ? 'day' : 'dark');
+          var root = document.documentElement;
+          if (theme === 'day') {
+            root.classList.remove('dark');
+            root.classList.add('theme-day');
+            root.dataset.theme = 'day';
+          } else {
+            root.classList.add('dark');
+            root.classList.remove('theme-day');
+            root.dataset.theme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
   <body class="bg-[#080808] text-[#F4F4F0] selection:bg-[#FF6A1A] selection:text-[#080808]">
     <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
@@ -31,9 +50,28 @@
           <a href="/archivo.html" class="text-[#FF6A1A] font-medium" aria-current="page">Galería</a>
           <a href="/#perfil" class="hover:text-[#FF6A1A] transition-colors">Perfil</a>
           <a href="/#contacto" class="hover:text-[#FF6A1A] transition-colors">Contacto</a>
+          <button
+            type="button"
+            data-theme-toggle
+            data-theme-variant="compact"
+            class="theme-toggle-btn"
+            aria-label="Tema Blade Runner: Cambiar modo"
+          >
+            <!-- Injected by theme.js -->
+          </button>
           <a href="/#contacto" class="inline-flex items-center px-5 py-2.5 rounded-full bg-[#F4F4F0] text-[#080808] hover:bg-[#FF6A1A] font-mono text-[11px] uppercase tracking-[0.14em] min-h-[42px] transition-colors">Hablemos</a>
         </nav>
-        <a href="/" class="md:hidden text-xs text-[#8A8A85] hover:text-[#FF6A1A] transition-colors" aria-label="Volver al inicio">← Inicio</a>
+        <div class="md:hidden flex items-center gap-3">
+          <button
+            type="button"
+            data-theme-toggle
+            data-theme-variant="compact"
+            class="theme-toggle-btn"
+            aria-label="Tema Blade Runner: Cambiar modo"
+          >
+          </button>
+          <a href="/" class="text-xs text-[#8A8A85] hover:text-[#FF6A1A] transition-colors" aria-label="Volver al inicio">← Inicio</a>
+        </div>
       </div>
     </header>
 
@@ -97,6 +135,14 @@
           <span>· Santiago / Litoral Central, Chile</span>
         </div>
         <div class="flex items-center gap-4">
+          <button
+            type="button"
+            data-theme-toggle
+            data-theme-variant="compact"
+            class="theme-toggle-btn"
+            aria-label="Tema Blade Runner: Cambiar modo"
+          >
+          </button>
           <button
             type="button"
             onclick="triggerExport(this)"

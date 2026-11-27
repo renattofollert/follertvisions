@@ -79,18 +79,34 @@
     <link rel="stylesheet" href="/src/typography.css" />
     <script>
       (function () {
+        try {
+          var saved = localStorage.getItem('fv_theme');
+          var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          var theme = saved === 'day' || saved === 'dark' ? saved : (prefersLight ? 'day' : 'dark');
+          var root = document.documentElement;
+          if (theme === 'day') {
+            root.classList.remove('dark');
+            root.classList.add('theme-day');
+            root.dataset.theme = 'day';
+          } else {
+            root.classList.add('dark');
+            root.classList.remove('theme-day');
+            root.dataset.theme = 'dark';
+          }
+        } catch (e) {}
+
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         if (reduced) return;
-        var root = document.documentElement;
-        root.classList.add('js-motion');
+        var r = document.documentElement;
+        r.classList.add('js-motion');
         try {
           if (!sessionStorage.getItem('fv_preloaded')) {
-            root.classList.add('js-preloader');
+            r.classList.add('js-preloader');
           }
         } catch (e) {}
         setTimeout(function () {
           if (!window.__fvMotionReady) {
-            root.classList.remove('js-motion', 'js-preloader');
+            r.classList.remove('js-motion', 'js-preloader');
           }
         }, 2800);
       })();
@@ -241,8 +257,24 @@
           </a>
         </nav>
 
-        <!-- Zone 3: Primary Contrast Pill CTA + Mobile Menu -->
-        <div class="flex items-center gap-3 shrink-0">
+        <!-- Zone 3: Blade Runner Theme Toggle + Primary Contrast Pill CTA + Mobile Menu -->
+        <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+          <button
+            type="button"
+            data-theme-toggle
+            data-theme-variant="header"
+            class="theme-toggle-btn"
+            aria-label="Tema Blade Runner: Cambiar entre Modo Noche y Modo Día"
+            aria-pressed="false"
+          >
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+            </svg>
+            <span class="hidden xl:inline">Blade Runner · Noche</span>
+            <span class="hidden sm:inline xl:hidden">BR · Noche</span>
+            <span class="sm:hidden">Noche</span>
+          </button>
+
           <a
             href="/#contacto"
             class="header-cta-pill inline-flex items-center justify-center px-6 py-2.5 border border-[#F4F4F0] bg-[#F4F4F0] text-[#080808] hover:border-[#FF6A1A] hover:bg-[#FF6A1A] hover:text-[#080808] font-mono text-[11px] font-medium uppercase tracking-[0.14em] rounded-full transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
@@ -328,6 +360,27 @@
             <span>Contacto</span>
             <span class="font-mono text-xs text-[#FF6A1A] tabular-nums">03</span>
           </a>
+
+          <div class="pt-2 pb-1">
+            <button
+              type="button"
+              data-theme-toggle
+              data-theme-variant="mobile-row"
+              class="w-full min-h-[46px] flex items-center justify-between text-[#F4F4F0] hover:text-[#FF6A1A] transition-colors cursor-pointer text-left"
+              aria-label="Tema Blade Runner: Cambiar modo"
+              aria-pressed="false"
+            >
+              <span class="inline-flex items-center gap-2.5">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+                </svg>
+                <span>Tema Blade Runner</span>
+              </span>
+              <span class="font-mono text-xs text-[var(--accent-orange)] uppercase tracking-[0.14em]">
+                Modo Noche
+              </span>
+            </button>
+          </div>
         </div>
       </nav>
     </header>
@@ -986,10 +1039,20 @@
           <span>© 2026</span>
         </div>
         <span>Santiago / Litoral Central, Chile</span>
-        <a href="#" class="link-arrow-hover text-[#F4F4F0] hover:text-[#FF6A1A] transition-colors py-1">
-          <span>Volver arriba</span>
-          <span class="arrow-glyph" aria-hidden="true">↑</span>
-        </a>
+        <div class="flex items-center gap-4">
+          <button
+            type="button"
+            data-theme-toggle
+            data-theme-variant="compact"
+            class="theme-toggle-btn"
+            aria-label="Tema Blade Runner: Cambiar modo"
+          >
+          </button>
+          <a href="#" class="link-arrow-hover text-[#F4F4F0] hover:text-[#FF6A1A] transition-colors py-1">
+            <span>Volver arriba</span>
+            <span class="arrow-glyph" aria-hidden="true">↑</span>
+          </a>
+        </div>
       </div>
     </footer>
 

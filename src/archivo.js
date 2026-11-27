@@ -2,6 +2,9 @@
 import { getAllPhotos } from './data/works.js';
 import { resolveOptimizedImage } from './data/image-meta.js';
 import { initPageTransitions } from './motion.js';
+import { initBladeRunnerTheme } from './theme.js';
+
+initBladeRunnerTheme();
 
 const PAGE = 18;
 const all = getAllPhotos();

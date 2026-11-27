@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @view-transition {
   navigation: auto;
@@ -10,21 +11,78 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+/* Blade Runner — Modo Día Brillante (Solar Alabaster & High-Contrast Obsidian Ink) */
 :root {
+  color-scheme: light;
+  --bg-canvas: #F7F3EA;
+  --bg-surface: #EDE7DA;
+  --bg-elevated: #FFFFFF;
+  --bg-modal: #FAF7F0;
+  --bg-header-scrolled: rgba(247, 243, 234, 0.92);
+  --text-primary: #0D0D0D;
+  --text-secondary: #4A463F;
+  --text-muted: #5C574E;
+  --border-subtle: rgba(13, 13, 13, 0.14);
+  --border-strong: rgba(13, 13, 13, 0.24);
+  --border-hover: rgba(181, 56, 8, 0.62);
+  --border-modal: rgba(13, 13, 13, 0.18);
+  --surface-hover: rgba(13, 13, 13, 0.06);
+  --accent-orange: #B53808;
+  --accent-amber: #9A3412;
+  --accent-burnt: #7C2D12;
+  --accent-ink: #FAF7F0;
+  --cta-bg: #0D0D0D;
+  --cta-text: #F7F3EA;
+  --haze: #FDE68A;
+  --accent-rec: #DC2626;
+  --statement-bg: #EDE7DA;
+  --statement-ink: #0D0D0D;
+  --statement-muted: #4A463F;
+  --foto-bg: #EDE7DA;
+  --foto-frame-bg: #DFD7C6;
+  --contact-bg: #FF7A26;
+  --contact-ink: #080808;
+  --outline-stroke: rgba(13, 13, 13, 0.16);
+  --marquee-stroke: rgba(13, 13, 13, 0.42);
+  --sweep-line: rgba(13, 13, 13, 0.18);
+  --dialog-backdrop: rgba(237, 231, 218, 0.86);
+}
+
+/* Blade Runner — Modo Noche Oscuro (Obsidian Void & Sodium-Vapor Amber) */
+html.dark {
   color-scheme: dark;
   --bg-canvas: #080808;
   --bg-surface: #111111;
-  --bg-modal: #0b0b0e;
-  --text-primary: #f4f4f0;
-  --text-secondary: #8a8a85;
-  --border-subtle: rgba(255, 255, 255, 0.08);
+  --bg-elevated: #16161A;
+  --bg-modal: #0B0B0E;
+  --bg-header-scrolled: rgba(8, 8, 8, 0.9);
+  --text-primary: #F4F4F0;
+  --text-secondary: #A6A6A0;
+  --text-muted: #8A8A85;
+  --border-subtle: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.18);
   --border-hover: rgba(255, 106, 26, 0.55);
-  --border-modal: rgba(255, 255, 255, 0.12);
+  --border-modal: rgba(255, 255, 255, 0.14);
+  --surface-hover: rgba(255, 255, 255, 0.06);
   --accent-orange: #FF6A1A;
   --accent-amber: #FFB347;
   --accent-burnt: #C2410C;
+  --accent-ink: #080808;
+  --cta-bg: #F4F4F0;
+  --cta-text: #080808;
   --haze: #3A1A0A;
   --accent-rec: #E63946;
+  --statement-bg: #F4F4F0;
+  --statement-ink: #080808;
+  --statement-muted: #555550;
+  --foto-bg: #F4F4F0;
+  --foto-frame-bg: #E4E4DE;
+  --contact-bg: #FF6A1A;
+  --contact-ink: #080808;
+  --outline-stroke: rgba(255, 255, 255, 0.14);
+  --marquee-stroke: rgba(244, 244, 240, 0.38);
+  --sweep-line: rgba(255, 255, 255, 0.16);
+  --dialog-backdrop: rgba(8, 8, 8, 0.92);
 }
 
 @layer base {
@@ -140,21 +198,27 @@
 }
 
 .nav-header.is-scrolled {
-  background-color: rgba(8, 8, 8, 0.9);
-  border-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--bg-header-scrolled);
+  border-color: var(--border-subtle);
   -webkit-backdrop-filter: blur(16px);
   backdrop-filter: blur(16px);
 }
 
 .header-logo-img {
   display: block;
-  height: clamp(1.625rem, 7.6vw, 2rem);
+  height: clamp(1.4rem, 6.2vw, 2rem);
   width: auto;
   max-width: 100%;
   aspect-ratio: 2032 / 556;
   object-fit: contain;
   object-position: left center;
   transition: filter 240ms cubic-bezier(0.16, 1, 0.3, 1), opacity 200ms ease;
+}
+
+html.theme-day .header-logo-img,
+html.theme-day .footer-logo-img,
+html.theme-day #site-preloader img {
+  filter: brightness(0);
 }
 
 @media (min-width: 768px) {
@@ -230,7 +294,7 @@
 .nav-dropdown-btn,
 header nav[aria-label="Navegación principal"] > a {
   position: relative;
-  color: #8A8A85;
+  color: var(--text-secondary);
   transition: color 180ms cubic-bezier(0.16, 1, 0.3, 1);
   padding-block: 0.5rem;
 }
@@ -238,13 +302,13 @@ header nav[aria-label="Navegación principal"] > a {
 .nav-header.header-theme-light .nav-spy-link,
 .nav-header.header-theme-light .nav-dropdown-btn,
 .nav-header.header-theme-light nav[aria-label="Navegación principal"] > a {
-  color: rgba(8, 8, 8, 0.65);
+  color: rgba(13, 13, 13, 0.72);
 }
 
 .nav-header.header-theme-orange .nav-spy-link,
 .nav-header.header-theme-orange .nav-dropdown-btn,
 .nav-header.header-theme-orange nav[aria-label="Navegación principal"] > a {
-  color: rgba(8, 8, 8, 0.78);
+  color: rgba(8, 8, 8, 0.8);
 }
 
 .nav-spy-link::after,
@@ -272,7 +336,7 @@ header nav[aria-label="Navegación principal"] > a::after {
 .nav-dropdown-btn:hover,
 header nav[aria-label="Navegación principal"] > a:hover,
 .nav-spy-link.is-active {
-  color: #F4F4F0;
+  color: var(--text-primary);
 }
 
 .nav-header.header-theme-light .nav-spy-link:hover,
@@ -291,6 +355,69 @@ header nav[aria-label="Navegación principal"] > a:hover,
 header nav[aria-label="Navegación principal"] > a:hover::after,
 .nav-spy-link.is-active::after {
   transform: scaleX(1);
+}
+
+/* Blade Runner Theme Toggle Button */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 40px;
+  padding: 0 0.7rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border-strong);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition:
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (min-width: 768px) {
+  .theme-toggle-btn {
+    min-height: 44px;
+    padding: 0 0.9rem;
+    font-size: 0.6875rem;
+  }
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--accent-orange);
+  color: var(--accent-orange);
+}
+
+.nav-header.header-theme-light .theme-toggle-btn {
+  background-color: rgba(13, 13, 13, 0.06);
+  border-color: rgba(13, 13, 13, 0.22);
+  color: #0D0D0D;
+}
+
+.nav-header.header-theme-light .theme-toggle-btn:hover {
+  background-color: #0D0D0D;
+  border-color: #0D0D0D;
+  color: #F7F3EA;
+}
+
+.nav-header.header-theme-orange .theme-toggle-btn {
+  background-color: rgba(8, 8, 8, 0.12);
+  border-color: rgba(8, 8, 8, 0.35);
+  color: #080808;
+}
+
+.nav-header.header-theme-orange .theme-toggle-btn:hover {
+  background-color: #080808;
+  border-color: #080808;
+  color: #F4F4F0;
 }
 
 /* Adaptive header CTA pill & mobile toggle contrast */
@@ -407,17 +534,26 @@ header nav[aria-label="Navegación principal"] > a:hover::after,
   position: relative;
   overflow: hidden;
   overflow-x: clip;
-  background-color: #080808;
+  background-color: var(--bg-canvas);
 }
 
 .hero-bg-media {
   filter: grayscale(1) contrast(1.1);
-  transition: filter 600ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition: filter 600ms cubic-bezier(0.16, 1, 0.3, 1), opacity 300ms ease;
+}
+
+html.theme-day .hero-bg-media {
+  opacity: 0.24 !important;
+  filter: grayscale(1) contrast(1.02) brightness(1.12);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .hero-section:hover .hero-bg-media {
     filter: grayscale(0) contrast(1);
+  }
+  html.theme-day .hero-section:hover .hero-bg-media {
+    opacity: 0.32 !important;
+    filter: grayscale(0) contrast(1) brightness(1.06);
   }
 }
 
@@ -427,6 +563,14 @@ header nav[aria-label="Navegación principal"] > a:hover::after,
 
 .hero-gradient-bottom {
   background: linear-gradient(0deg, #080808 0%, rgba(8, 8, 8, 0.62) 28%, transparent 64%);
+}
+
+html.theme-day .hero-gradient-left {
+  background: linear-gradient(90deg, #F7F3EA 0%, rgba(247, 243, 234, 0.88) 40%, rgba(247, 243, 234, 0.56) 68%, rgba(247, 243, 234, 0.28) 100%);
+}
+
+html.theme-day .hero-gradient-bottom {
+  background: linear-gradient(0deg, #F7F3EA 0%, rgba(247, 243, 234, 0.78) 32%, rgba(247, 243, 234, 0.18) 68%);
 }
 
 /* Replaced by unified .dark-film-grain::before on #080808 sections */
@@ -465,7 +609,7 @@ html.js-preloader body {
   position: fixed;
   inset: 0;
   z-index: 99990;
-  background-color: #080808;
+  background-color: var(--bg-canvas);
   pointer-events: none;
   transform: translate3d(0, -100%, 0);
   visibility: hidden;
@@ -486,15 +630,23 @@ html.js-preloader body {
   line-height: 0.9;
   letter-spacing: -0.025em;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.15);
+  -webkit-text-stroke: 1px var(--outline-stroke);
   paint-order: stroke fill;
-  opacity: 0.08;
+  opacity: 0.1;
   transform: translate3d(var(--hero-word-tx, 0px), 0, 0);
 }
 
 .hero-logo-reveal {
   max-width: 100%;
   mix-blend-mode: difference;
+}
+
+html.theme-day .hero-logo-reveal {
+  mix-blend-mode: normal;
+}
+
+html.theme-day .hero-logo-reveal img {
+  filter: brightness(0);
 }
 
 .hero-logo-reveal img {
@@ -637,15 +789,15 @@ div:has(> .hero-nav-card) {
   line-height: 0.9;
   letter-spacing: -0.025em;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
+  -webkit-text-stroke: 1px var(--outline-stroke);
   paint-order: stroke fill;
-  opacity: 0.06;
+  opacity: 0.08;
   transform: translate3d(var(--outline-tx, 0px), 0, 0);
 }
 
 .outline-parallax-word-dark {
-  -webkit-text-stroke: 1px rgba(8, 8, 8, 0.14);
-  opacity: 0.065;
+  -webkit-text-stroke: 1px rgba(13, 13, 13, 0.16);
+  opacity: 0.075;
 }
 
 /* Slow Outline Marquee between sections reacting to scroll speed */
@@ -653,9 +805,9 @@ div:has(> .hero-nav-card) {
   position: relative;
   overflow: hidden;
   overflow-x: clip;
-  background-color: #080808;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background-color: var(--bg-canvas);
+  border-top: 1px solid var(--border-subtle);
+  border-bottom: 1px solid var(--border-subtle);
   padding-block: clamp(1rem, 2.2vw, 1.85rem);
 }
 
@@ -693,7 +845,7 @@ html.js-motion .marquee-track {
   line-height: 1;
   letter-spacing: -0.02em;
   color: transparent;
-  -webkit-text-stroke: 1px rgba(244, 244, 240, 0.38);
+  -webkit-text-stroke: 1px var(--marquee-stroke);
   paint-order: stroke fill;
 }
 
@@ -710,7 +862,7 @@ html.js-motion .marquee-track {
 .work-row {
   position: relative;
   background-color: transparent;
-  border-color: rgba(255, 255, 255, 0.15);
+  border-color: var(--border-subtle);
   transition:
     background-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
     border-color 240ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -872,8 +1024,8 @@ html.js-motion .marquee-track {
   position: relative;
   width: 100%;
   overflow: hidden;
-  background-color: #E4E4DE;
-  border: 1px solid rgba(8, 8, 8, 0.12);
+  background-color: var(--foto-frame-bg);
+  border: 1px solid rgba(13, 13, 13, 0.14);
   border-radius: 4px;
   transition:
     border-color 240ms cubic-bezier(0.16, 1, 0.3, 1),
@@ -1006,7 +1158,7 @@ html.js-motion .marquee-track {
   font-weight: 500;
   text-transform: uppercase;
   letter-spacing: 0.1em;
-  color: #080808;
+  color: var(--statement-ink);
   line-height: 1.3;
   min-width: 0;
   overflow: hidden;
@@ -1017,7 +1169,7 @@ html.js-motion .marquee-track {
 .mosaic-caption-arrow {
   font-family: var(--font-mono);
   font-size: 11px;
-  color: #080808;
+  color: var(--statement-ink);
   flex-shrink: 0;
   transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1), color 220ms cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -1027,7 +1179,7 @@ html.js-motion .marquee-track {
   font-size: 10px;
   text-transform: uppercase;
   letter-spacing: 0.12em;
-  color: rgba(8, 8, 8, 0.6);
+  color: var(--statement-muted);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1154,7 +1306,7 @@ html.js-motion .marquee-track {
   left: 0;
   right: 0;
   height: 1px;
-  background-color: var(--sweep-color, rgba(255, 255, 255, 0.16));
+  background-color: var(--sweep-color, var(--sweep-line));
   transform: scaleX(0);
   transform-origin: left center;
   transition: transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -1183,7 +1335,7 @@ html.js-motion .marquee-track {
 .orange-purple-gradient {
   position: relative;
   overflow: hidden;
-  background-color: #FF6A1A;
+  background-color: var(--contact-bg);
 }
 
 .orange-purple-gradient::before {
@@ -1198,11 +1350,15 @@ html.js-motion .marquee-track {
   animation: contact-glow-drift 20s ease-in-out infinite alternate;
 }
 
+html.theme-day .orange-purple-gradient::before {
+  opacity: 0.45;
+}
+
 .orange-purple-gradient.is-animation-paused::before {
   animation-play-state: paused;
 }
 
-/* 2. Dark Sections (#080808) — Monochrome 8-step Film Grain */
+/* 2. Film Grain — adapts cleanly between nocturnal dark & bright day canvas */
 @keyframes film-grain-steps {
   0%, 100% {
     transform: translate3d(0, 0, 0);
@@ -1248,6 +1404,11 @@ html.js-motion .marquee-track {
   background-repeat: repeat;
   background-size: 220px 220px;
   animation: film-grain-steps 1s steps(1, end) infinite;
+}
+
+html.theme-day .dark-film-grain::before {
+  opacity: 0.035;
+  mix-blend-mode: multiply;
 }
 
 .hero-section.dark-film-grain::before {
@@ -1423,7 +1584,7 @@ dialog {
 }
 
 dialog::backdrop {
-  background-color: rgba(8, 8, 8, 0.92);
+  background-color: var(--dialog-backdrop);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
 }
@@ -1611,6 +1772,253 @@ dialog[open] {
   display: inline-block;
   animation: spin 1s linear infinite;
   margin-right: 6px;
+}
+
+/* ============================================================================
+   BLADE RUNNER THEME — MODO DÍA BRILLANTE (High-Contrast Solar Overrides)
+   ============================================================================ */
+
+html.theme-day body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+html.theme-day .hero-section,
+html.theme-day #audiovisual,
+html.theme-day #perfil,
+html.theme-day footer[data-header-theme="dark"],
+html.theme-day #site-preloader {
+  background-color: var(--bg-canvas) !important;
+  color: var(--text-primary) !important;
+}
+
+html.theme-day #audiovisual h2,
+html.theme-day #perfil h2,
+html.theme-day #audiovisual .work-row-title,
+html.theme-day #perfil strong {
+  color: var(--text-primary) !important;
+}
+
+html.theme-day #audiovisual .work-row {
+  border-color: var(--border-subtle) !important;
+}
+
+html.theme-day #audiovisual .work-row:hover {
+  background-color: var(--surface-hover) !important;
+  border-color: var(--border-hover) !important;
+}
+
+html.theme-day #audiovisual .work-row-meta,
+html.theme-day #perfil p,
+html.theme-day footer span {
+  color: var(--text-secondary);
+}
+
+html.theme-day .floating-work-preview {
+  background-color: var(--bg-elevated) !important;
+  border-color: var(--border-hover) !important;
+  box-shadow:
+    0 24px 50px -16px rgba(13, 13, 13, 0.22),
+    0 10px 24px -10px rgba(181, 56, 8, 0.25) !important;
+}
+
+html.theme-day .floating-work-preview > div:last-child {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+html.theme-day #floating-preview-meta {
+  color: var(--text-primary) !important;
+}
+
+html.theme-day .outline-marquee-section {
+  background-color: var(--bg-surface) !important;
+  border-top: 1px solid var(--border-subtle) !important;
+  border-bottom: 1px solid var(--border-subtle) !important;
+}
+
+html.theme-day .outline-marquee-text {
+  color: transparent !important;
+  -webkit-text-stroke: 1px var(--marquee-stroke) !important;
+}
+
+html.theme-day .outline-marquee-sep {
+  color: var(--marquee-stroke) !important;
+}
+
+html.theme-day #perfil figure {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+html.theme-day #perfil figure:hover {
+  border-color: var(--accent-orange) !important;
+}
+
+html.theme-day #perfil figcaption span:first-child {
+  color: var(--text-primary) !important;
+}
+
+html.theme-day #perfil ol {
+  border-color: var(--border-subtle) !important;
+}
+
+html.theme-day #perfil ol > li {
+  border-color: var(--border-subtle) !important;
+}
+
+html.theme-day #perfil ol h3 {
+  color: var(--text-primary) !important;
+}
+
+html.theme-day #perfil ol h3:hover,
+html.theme-day #perfil ol li:hover h3 {
+  color: var(--accent-orange) !important;
+}
+
+html.theme-day #perfil ol p {
+  color: var(--text-secondary) !important;
+}
+
+html.theme-day #gallery-dropdown-menu {
+  background-color: var(--bg-elevated) !important;
+  border-color: var(--border-modal) !important;
+  box-shadow: 0 16px 40px -12px rgba(13, 13, 13, 0.16) !important;
+}
+
+html.theme-day .dropdown-menu-item {
+  color: var(--text-primary) !important;
+}
+
+html.theme-day .dropdown-menu-item:hover {
+  background-color: var(--surface-hover) !important;
+  color: var(--accent-orange) !important;
+}
+
+html.theme-day #mobile-menu-panel {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+}
+
+html.theme-day #mobile-menu-panel a,
+html.theme-day #mobile-menu-panel button {
+  color: var(--text-primary) !important;
+}
+
+html.theme-day #mobile-menu-panel .divide-white\/\[0\.08\] > * {
+  border-color: var(--border-subtle) !important;
+}
+
+/* Modals & Dialogs on Day Mode */
+html.theme-day dialog {
+  background-color: var(--bg-modal) !important;
+  color: var(--text-primary) !important;
+  border-color: var(--border-modal) !important;
+  box-shadow: 0 25px 60px -15px rgba(13, 13, 13, 0.28) !important;
+}
+
+html.theme-day dialog header,
+html.theme-day dialog > div:first-child {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+html.theme-day #gallery-modal-title,
+html.theme-day #modal-project-title,
+html.theme-day #lightbox-title,
+html.theme-day #viewer-title {
+  color: var(--text-primary) !important;
+}
+
+html.theme-day #gallery-modal-client,
+html.theme-day #modal-client,
+html.theme-day #modal-role,
+html.theme-day #modal-year,
+html.theme-day #modal-format {
+  color: var(--text-primary) !important;
+}
+
+html.theme-day #gallery-modal-brief,
+html.theme-day #gallery-modal-execution,
+html.theme-day #modal-brief,
+html.theme-day #modal-execution,
+html.theme-day #gallery-modal-hook,
+html.theme-day #modal-project-hook {
+  color: var(--text-secondary) !important;
+}
+
+html.theme-day #gallery-modal-close-btn,
+html.theme-day #modal-close-btn,
+html.theme-day #lightbox-close-btn,
+html.theme-day #viewer-close {
+  background-color: var(--bg-elevated) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+}
+
+html.theme-day #gallery-modal-close-btn:hover,
+html.theme-day #modal-close-btn:hover,
+html.theme-day #lightbox-close-btn:hover,
+html.theme-day #viewer-close:hover {
+  background-color: var(--accent-orange) !important;
+  border-color: var(--accent-orange) !important;
+  color: #FAF7F0 !important;
+}
+
+html.theme-day #gallery-modal-prev-btn,
+html.theme-day #lightbox-prev-btn,
+html.theme-day #viewer-prev {
+  background-color: var(--bg-elevated) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+}
+
+html.theme-day #lightbox-stage {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+/* Archivo page on Day Mode */
+html.theme-day section[aria-label="Filtros de galería"] {
+  background-color: rgba(247, 243, 234, 0.94) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+html.theme-day #filters button:not([aria-pressed="true"]) {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-secondary) !important;
+}
+
+html.theme-day #filters button:not([aria-pressed="true"]):hover {
+  border-color: var(--accent-orange) !important;
+  color: var(--text-primary) !important;
+}
+
+html.theme-day #filters select {
+  background-color: var(--bg-surface) !important;
+  border-color: var(--border-subtle) !important;
+  color: var(--text-primary) !important;
+}
+
+html.theme-day #grid > button {
+  background-color: var(--bg-surface) !important;
+  border: 1px solid var(--border-subtle);
+}
+
+html.theme-day header:not(.nav-header) {
+  background-color: var(--bg-header-scrolled) !important;
+  border-color: var(--border-subtle) !important;
+}
+
+html.theme-day header:not(.nav-header) a {
+  color: var(--text-secondary);
+}
+
+html.theme-day header:not(.nav-header) a:hover,
+html.theme-day header:not(.nav-header) a[aria-current="page"] {
+  color: var(--accent-orange);
 }
 
 

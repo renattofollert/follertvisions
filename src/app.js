@@ -9,6 +9,7 @@ import {
   bindDynamicMosaicCards,
   refreshScrollTriggers,
 } from './motion.js';
+import { initBladeRunnerTheme } from './theme.js';
 
 /**
  * @typedef {import('./data/videos.js').WorkItem} WorkItem
@@ -1407,8 +1408,10 @@ function triggerExport(btn) {
 }
 /** @type {any} */ (window).triggerExport = triggerExport;
 
-document.addEventListener('DOMContentLoaded', () => {
+initBladeRunnerTheme();
 
+document.addEventListener('DOMContentLoaded', () => {
+  initBladeRunnerTheme();
   initHeroAmbientReelVideo();
   initSantiagoLiveClock();
   initMotionSystem();

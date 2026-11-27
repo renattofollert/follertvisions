@@ -1,4 +1,7 @@
 // @ts-check
+import { initBladeRunnerTheme } from './theme.js';
+
+initBladeRunnerTheme();
 
 /**
  * Progressive enhancement for Follert Creations archival dossier system.
