@@ -1,0 +1,12 @@
+/* Typography override: Syne only for logo wordmarks; Inter Tight for all other display type */
+@import url('https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --font-logo: "Syne", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Inter Tight", "Helvetica Neue", Helvetica, Arial, ui-sans-serif, system-ui, sans-serif;
+}
+
+header a.font-display,
+footer a.font-display {
+  font-family: var(--font-logo);
+}
