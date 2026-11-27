@@ -1,18 +1,23 @@
 // @ts-check
 import { WORKS, VIDEO_WORKS, PHOTO_SERIES, PHOTO_FRAMES, getProjectGallery, getAllPhotos } from './data/works.js';
+import { resolveOptimizedImage } from './data/image-meta.js';
+import {
+  initMotionSystem,
+  scrollToTarget,
+  triggerFloatingPreview,
+  bindDynamicWorkRows,
+  bindDynamicMosaicCards,
+  refreshScrollTriggers,
+} from './motion.js';
 
 /**
  * @typedef {import('./data/videos.js').WorkItem} WorkItem
  * @typedef {import('./data/photos.js').PhotoFrame} PhotoFrame
- * @typedef {import('./data/photos.js').PhotoSeries} PhotoSeries
  * @typedef {import('./data/works.js').CatalogPhoto} CatalogPhoto
  */
 
 /**
- * ============================================================================
- * REPRODUCTOR UNIVERSAL INTEGRADO
- * Detecta automáticamente YouTube, Vimeo, Instagram o archivos .mp4/.webm/.mov.
- * ============================================================================
+ * Universal video source detector (MP4/WebM, Vimeo, Instagram, YouTube).
  * @param {string} rawInput
  * @returns {{ platform: "YOUTUBE" | "VIMEO" | "INSTAGRAM" | "MP4"; embedUrl: string; isDirectVideo: boolean }}
  */
@@ -29,21 +34,18 @@ function resolveVideoSource(rawInput) {
 
   const vimeoMatch = value.match(/(?:vimeo\.com\/|player\.vimeo\.com\/video\/)(\d+)/i);
   if (vimeoMatch) {
-    const vimeoId = vimeoMatch[1];
     return {
       platform: 'VIMEO',
-      embedUrl: `https://player.vimeo.com/video/${vimeoId}?title=0&byline=0&portrait=0`,
+      embedUrl: `https://player.vimeo.com/video/${vimeoMatch[1]}?title=0&byline=0&portrait=0`,
       isDirectVideo: false,
     };
   }
 
   const igMatch = value.match(/instagram\.com\/(reel|p|tv)\/([A-Za-z0-9_-]+)/i);
   if (igMatch) {
-    const type = igMatch[1];
-    const code = igMatch[2];
     return {
       platform: 'INSTAGRAM',
-      embedUrl: `https://www.instagram.com/${type}/${code}/embed/`,
+      embedUrl: `https://www.instagram.com/${igMatch[1]}/${igMatch[2]}/embed/`,
       isDirectVideo: false,
     };
   }
@@ -60,29 +62,21 @@ function resolveVideoSource(rawInput) {
   };
 }
 
-/**
- * @param {WorkItem["type"]} type
- * @returns {string}
- */
+/** @param {WorkItem["type"]} type */
 function formatWorkTypeLabel(type) {
   if (type === 'PHOTO') return 'Fotografía';
   if (type === 'CAMPAIGN') return 'Campaña';
   return 'Video';
 }
 
-/**
- * @param {number} indexZeroBased
- * @returns {string}
- */
+/** @param {number} indexZeroBased */
 function formatContactSheetFrameCode(indexZeroBased) {
-  const num = String(indexZeroBased + 1).padStart(2, '0');
-  return `FRAME ${num}A`;
+  return `FRAME ${String(indexZeroBased + 1).padStart(2, '0')}A`;
 }
 
 /**
  * @param {WorkItem} work
  * @param {string} filter
- * @returns {boolean}
  */
 function matchesVideoFilter(work, filter) {
   if (!filter || filter === 'TODO') return true;
@@ -90,10 +84,7 @@ function matchesVideoFilter(work, filter) {
   return Array.isArray(work.tags) && work.tags.includes(filter);
 }
 
-/**
- * @param {string} text
- * @returns {string}
- */
+/** @param {string} text */
 function escapeHtml(text) {
   return String(text || '')
     .replace(/&/g, '&amp;')
@@ -104,33 +95,25 @@ function escapeHtml(text) {
 }
 
 /**
- * Wires the Hero ambient video directly to the lead real project reel when a
- * direct MP4/WebM file is present, gracefully falling back to the high-res
- * project poster image on error, mobile data-saver, or external embed URLs.
+ * Hero ambient 720p silent WebM/MP4 video with WebP poster fallback
+ * and IntersectionObserver pause when Hero leaves the viewport.
  */
 function initHeroAmbientReelVideo() {
   const videoEl = /** @type {HTMLVideoElement | null} */ (document.getElementById('hero-ambient-video'));
-  const fallbackImg = /** @type {HTMLImageElement | null} */ (document.getElementById('hero-backdrop-img'));
+  const heroSection = document.querySelector('.hero-section');
   if (!videoEl) return;
 
-  const leadReel = WORKS.find((item) => item.isReel) || VIDEO_WORKS[0];
-  if (!leadReel) return;
-
-  if (fallbackImg && leadReel.cover) {
-    fallbackImg.src = leadReel.cover;
-  }
-  if (leadReel.cover) {
-    videoEl.poster = leadReel.cover;
-  }
-
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const resolved = resolveVideoSource(leadReel.videoUrl);
-  if (prefersReducedMotion || !resolved.isDirectVideo || !resolved.embedUrl) {
+  const saveData = /** @type {{ connection?: { saveData?: boolean } }} */ (navigator).connection?.saveData;
+  if (prefersReducedMotion || saveData) {
+    videoEl.pause();
     videoEl.classList.add('hidden');
     return;
   }
 
+  let canRender = false;
   const showFallback = () => {
+    canRender = false;
     videoEl.pause();
     videoEl.classList.add('hidden');
   };
@@ -140,182 +123,43 @@ function initHeroAmbientReelVideo() {
   videoEl.playsInline = true;
   videoEl.setAttribute('playsinline', '');
   videoEl.setAttribute('muted', '');
-  videoEl.src = resolved.embedUrl;
 
   videoEl.addEventListener('error', showFallback, { once: true });
   videoEl.addEventListener(
     'canplay',
     () => {
+      canRender = true;
       videoEl.classList.remove('hidden');
       videoEl.play().catch(showFallback);
     },
     { once: true }
   );
-}
 
-function initReactiveMarquee() {
-  const ribbonSections = Array.from(document.querySelectorAll('.outline-marquee-section'));
-  const tracks = /** @type {HTMLElement[]} */ (Array.from(document.querySelectorAll('.marquee-track')));
-  if (!tracks.length) return;
+  // Trigger decode after binding listeners cleanly
+  if (videoEl.readyState >= 3) {
+    canRender = true;
+    videoEl.classList.remove('hidden');
+    videoEl.play().catch(showFallback);
+  } else {
+    videoEl.load();
+  }
 
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced) return;
-
-  let lastScrollY = window.scrollY;
-  let targetRate = 1;
-  let currentRate = 1;
-  let resetTimer = 0;
-  let easingRaf = 0;
-
-  const isAnyRibbonVisible = () =>
-    !ribbonSections.length ||
-    ribbonSections.some((sec) => sec.getAttribute('data-in-viewport') !== 'false');
-
-  const applyRate = (/** @type {number} */ rate) => {
-    tracks.forEach((track) => {
-      if (typeof track.getAnimations === 'function') {
-        track.getAnimations().forEach((anim) => {
-          if (anim.playbackRate !== rate) {
-            anim.playbackRate = rate;
-          }
-        });
-      }
-    });
-  };
-
-  const stepRate = () => {
-    currentRate += (targetRate - currentRate) * 0.16;
-    if (Math.abs(targetRate - currentRate) < 0.01) {
-      currentRate = targetRate;
-      applyRate(currentRate);
-      easingRaf = 0;
-      return;
-    }
-    applyRate(currentRate);
-    easingRaf = requestAnimationFrame(stepRate);
-  };
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      const nextScrollY = window.scrollY;
-      const deltaY = Math.abs(nextScrollY - lastScrollY);
-      lastScrollY = nextScrollY;
-
-      if (document.hidden || !isAnyRibbonVisible()) return;
-
-      // Subtle boost proportional to scroll speed (clamped 1.15x - 2.2x)
-      targetRate = Math.min(2.2, Math.max(1.15, 1 + deltaY * 0.016));
-      if (!easingRaf) {
-        easingRaf = requestAnimationFrame(stepRate);
-      }
-
-      window.clearTimeout(resetTimer);
-      resetTimer = window.setTimeout(() => {
-        targetRate = 1;
-        if (!easingRaf) {
-          easingRaf = requestAnimationFrame(stepRate);
-        }
-      }, 300);
-    },
-    { passive: true }
-  );
-}
-
-function initAnimationVisibilityControl() {
-  const animatedContainers = Array.from(
-    document.querySelectorAll('.hero-section, .outline-marquee-section, .dark-film-grain, .orange-purple-gradient')
-  );
-  if (!animatedContainers.length) return;
-
-  const updateTabPause = () => {
-    const hidden = document.hidden;
-    animatedContainers.forEach((el) => {
-      if (hidden) {
-        el.classList.add('is-animation-paused');
-      } else if (el.getAttribute('data-in-viewport') !== 'false') {
-        el.classList.remove('is-animation-paused');
-      }
-    });
-  };
-
-  document.addEventListener('visibilitychange', updateTabPause);
-
-  if (typeof IntersectionObserver === 'function') {
-    const observer = new IntersectionObserver(
+  if (heroSection && typeof IntersectionObserver === 'function') {
+    const heroVideoObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          const target = entry.target;
-          target.setAttribute('data-in-viewport', String(entry.isIntersecting));
-          if (!entry.isIntersecting || document.hidden) {
-            target.classList.add('is-animation-paused');
+          if (!canRender) return;
+          if (entry.isIntersecting && !document.hidden) {
+            videoEl.play().catch(() => {});
           } else {
-            target.classList.remove('is-animation-paused');
+            videoEl.pause();
           }
         });
       },
-      { threshold: 0.01 }
+      { threshold: 0.05 }
     );
-
-    animatedContainers.forEach((el) => observer.observe(el));
+    heroVideoObserver.observe(heroSection);
   }
-}
-
-function initHeroParallax() {
-  const heroWord = document.getElementById('hero-outline-word');
-  const sectionWords = /** @type {HTMLElement[]} */ (
-    Array.from(document.querySelectorAll('[data-outline-parallax]'))
-  );
-  if (!heroWord && !sectionWords.length) return;
-
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const resetAll = () => {
-    if (heroWord) heroWord.style.setProperty('--hero-word-tx', '0px');
-    sectionWords.forEach((el) => el.style.setProperty('--outline-tx', '0px'));
-  };
-
-  if (prefersReduced || window.innerWidth < 768) {
-    resetAll();
-    return;
-  }
-
-  let ticking = false;
-  const applyParallax = () => {
-    ticking = false;
-    if (window.innerWidth < 768) {
-      resetAll();
-      return;
-    }
-
-    const scrollY = window.scrollY;
-    const vh = window.innerHeight;
-
-    if (heroWord && scrollY <= vh * 1.4) {
-      const offsetX = Math.min(180, scrollY * 0.16);
-      heroWord.style.setProperty('--hero-word-tx', `-${offsetX.toFixed(1)}px`);
-    }
-
-    sectionWords.forEach((el) => {
-      const speed = parseFloat(el.getAttribute('data-outline-parallax') || '0.12');
-      const rect = el.getBoundingClientRect();
-      if (rect.bottom < -200 || rect.top > vh + 200) return;
-      const centerDelta = rect.top + rect.height * 0.5 - vh * 0.5;
-      const tx = Math.max(-160, Math.min(160, centerDelta * speed));
-      el.style.setProperty('--outline-tx', `${tx.toFixed(1)}px`);
-    });
-  };
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(applyParallax);
-      }
-    },
-    { passive: true }
-  );
-  applyParallax();
 }
 
 /**
@@ -339,151 +183,6 @@ function initSantiagoLiveClock() {
 
   renderTime();
   window.setInterval(renderTime, 1000);
-}
-
-/**
- * Auto-hides navbar on scroll down, reveals on scroll up,
- * and toggles transparent -> blurred dark surface after hero scroll.
- */
-function initNavbarScrollHide() {
-  const header = document.getElementById('site-header');
-  const toggleBtn = document.getElementById('mobile-menu-toggle');
-  if (!header) return;
-
-  const themedSections = /** @type {HTMLElement[]} */ (
-    Array.from(document.querySelectorAll('[data-header-theme]'))
-  );
-
-  let lastScrollY = window.scrollY;
-  let isHidden = false;
-  let ticking = false;
-
-  const updateAdaptiveTheme = (/** @type {boolean} */ isMobileMenuOpen, /** @type {number} */ currentScrollY) => {
-    if (isMobileMenuOpen || currentScrollY <= 40 || !themedSections.length) {
-      header.classList.remove('header-theme-light', 'header-theme-orange');
-      return;
-    }
-
-    const probeY = 36;
-    let activeTheme = 'dark';
-    for (const sec of themedSections) {
-      const rect = sec.getBoundingClientRect();
-      if (rect.top <= probeY && rect.bottom > probeY) {
-        activeTheme = sec.getAttribute('data-header-theme') || 'dark';
-        break;
-      }
-    }
-
-    header.classList.toggle('header-theme-light', activeTheme === 'light');
-    header.classList.toggle('header-theme-orange', activeTheme === 'orange');
-  };
-
-  const updateScrollAppearance = () => {
-    ticking = false;
-    const currentScrollY = window.scrollY;
-    const isMobileMenuOpen = Boolean(toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true');
-
-    header.classList.toggle('is-scrolled', Boolean(isMobileMenuOpen || currentScrollY > 40));
-    updateAdaptiveTheme(isMobileMenuOpen, currentScrollY);
-
-    // Keep navbar visible if mobile drawer is open or near top of the page
-    if (isMobileMenuOpen || currentScrollY <= 80) {
-      if (isHidden) {
-        header.classList.remove('nav-hidden');
-        isHidden = false;
-      }
-      lastScrollY = currentScrollY;
-      return;
-    }
-
-    const diff = currentScrollY - lastScrollY;
-
-    // Scrolling down: hide header
-    if (diff > 12 && !isHidden && currentScrollY > 120) {
-      header.classList.add('nav-hidden');
-      isHidden = true;
-    }
-    // Scrolling up: reveal header
-    else if (diff < -8 && isHidden) {
-      header.classList.remove('nav-hidden');
-      isHidden = false;
-    }
-
-    lastScrollY = currentScrollY;
-  };
-
-  if (toggleBtn) {
-    toggleBtn.addEventListener('click', () => {
-      requestAnimationFrame(updateScrollAppearance);
-    });
-  }
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateScrollAppearance);
-      }
-    },
-    { passive: true }
-  );
-  updateScrollAppearance();
-}
-
-function initScrollProgressAndSpy() {
-  const progressBar = document.getElementById('scroll-progress');
-  const navLinks = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.nav-spy-link'));
-  const sectionIds = ['audiovisual', 'perfil', 'contacto'];
-  const sections = sectionIds
-    .map((id) => document.getElementById(id))
-    .filter((el) => el !== null);
-
-  let ticking = false;
-  const updateProgress = () => {
-    ticking = false;
-    if (!progressBar) return;
-    const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
-    progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
-
-    if (window.scrollY < 180) {
-      navLinks.forEach((link) => {
-        link.classList.remove('is-active');
-      });
-    }
-  };
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(updateProgress);
-      }
-    },
-    { passive: true }
-  );
-  updateProgress();
-
-  if (sections.length && navLinks.length && typeof IntersectionObserver === 'function') {
-    const spyObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          if (window.scrollY < 180) return;
-          const activeId = entry.target.id;
-          navLinks.forEach((link) => {
-            const matches = link.getAttribute('data-nav-target') === activeId;
-            link.classList.toggle('is-active', matches);
-          });
-        });
-      },
-      { rootMargin: '-25% 0px -55% 0px', threshold: 0 }
-    );
-
-    sections.forEach((section) => spyObserver.observe(section));
-  }
 }
 
 function initMobileMenu() {
@@ -634,9 +333,14 @@ function initNavbarGalleryDropdown() {
 }
 
 function initCrossPageAnchorSmoothScroll() {
-  document.querySelectorAll('a[href^="/#"]').forEach((link) => {
+  document.querySelectorAll('a[href^="/#"], a[href="#"]').forEach((link) => {
     link.addEventListener('click', (event) => {
       const href = link.getAttribute('href') || '';
+      if (href === '#') {
+        event.preventDefault();
+        scrollToTarget(0);
+        return;
+      }
       const hash = href.replace(/^\/#/, '');
       const targetEl = document.getElementById(hash);
       const isLanding =
@@ -646,7 +350,7 @@ function initCrossPageAnchorSmoothScroll() {
 
       if (targetEl && isLanding) {
         event.preventDefault();
-        targetEl.scrollIntoView({ behavior: 'smooth' });
+        scrollToTarget(targetEl);
         history.pushState(null, '', `/#${hash}`);
       }
     });
@@ -654,19 +358,16 @@ function initCrossPageAnchorSmoothScroll() {
 }
 
 /** @type {IntersectionObserver | null} */
-let sharedRevealObserver = null;
-/** @type {IntersectionObserver | null} */
-let sharedMosaicRevealObserver = null;
-/** @type {IntersectionObserver | null} */
 let sharedMosaicImageObserver = null;
 
 /**
- * Eagerly assigns src from data-src and marks the mosaic image loaded.
+ * Eagerly assigns src & srcset from data-src / data-srcset and marks the mosaic image loaded.
  * @param {HTMLImageElement} img
  */
 function loadDeferredMosaicImage(img) {
   const dataSrc = img.getAttribute('data-src');
   if (!dataSrc) return;
+  const dataSrcset = img.getAttribute('data-srcset');
 
   const markLoaded = () => {
     img.classList.add('is-loaded');
@@ -675,8 +376,16 @@ function loadDeferredMosaicImage(img) {
   img.addEventListener('load', markLoaded, { once: true });
   img.addEventListener('error', markLoaded, { once: true });
   img.loading = 'eager';
+  if (dataSrcset) {
+    img.srcset = dataSrcset;
+    img.removeAttribute('data-srcset');
+  }
   img.src = dataSrc;
   img.removeAttribute('data-src');
+
+  if (typeof img.decode === 'function') {
+    img.decode().catch(() => {});
+  }
 
   if (img.complete) {
     markLoaded();
@@ -684,13 +393,13 @@ function loadDeferredMosaicImage(img) {
 }
 
 /**
- * Aggressive observer so photography mosaic images start loading as soon as they
- * approach/enter the bottom viewport (threshold: 0.1 + 300px bottom margin).
+ * Aggressive IntersectionObserver for the photography archive mosaic:
+ * starts loading images just before/as they enter the bottom viewport (threshold: 0.1).
  * @param {ParentNode} [root=document]
  */
 function observeMosaicImages(root = document) {
   const images = /** @type {HTMLImageElement[]} */ (
-    Array.from(root.querySelectorAll('img[data-src]'))
+    Array.from(root.querySelectorAll('.photo-mosaic-grid img[data-src], img[data-src]'))
   );
   if (!images.length) return;
 
@@ -716,164 +425,10 @@ function observeMosaicImages(root = document) {
   images.forEach((img) => sharedMosaicImageObserver?.observe(img));
 }
 
-/**
- * Observes both static and dynamically rendered reveal elements.
- * @param {ParentNode} [root=document]
- */
-function observeScrollReveals(root = document) {
-  const revealItems = Array.from(root.querySelectorAll('.reveal-item, .footer-reveal, .perfil-stagger-group'));
-  const inviewItems = Array.from(
-    root.querySelectorAll('.section-border-sweep, .line-reveal-group, .media-clip-reveal')
-  );
-
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced || typeof IntersectionObserver !== 'function') {
-    revealItems.forEach((el) => el.classList.add('is-visible'));
-    inviewItems.forEach((el) => el.classList.add('is-inview'));
-    return;
-  }
-
-  if (!sharedRevealObserver) {
-    sharedRevealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const target = entry.target;
-          if (
-            target.classList.contains('reveal-item') ||
-            target.classList.contains('footer-reveal') ||
-            target.classList.contains('perfil-stagger-group')
-          ) {
-            target.classList.add('is-visible');
-          }
-          if (
-            target.classList.contains('section-border-sweep') ||
-            target.classList.contains('line-reveal-group') ||
-            target.classList.contains('media-clip-reveal')
-          ) {
-            target.classList.add('is-inview');
-          }
-          sharedRevealObserver?.unobserve(target);
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px -6% 0px' }
-    );
-  }
-
-  if (!sharedMosaicRevealObserver) {
-    sharedMosaicRevealObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-inview');
-          sharedMosaicRevealObserver?.unobserve(entry.target);
-        });
-      },
-      { threshold: 0.1, rootMargin: '0px 0px 80px 0px' }
-    );
-  }
-
-  revealItems.forEach((el) => {
-    if (!el.classList.contains('is-visible')) sharedRevealObserver?.observe(el);
-  });
-  inviewItems.forEach((el) => {
-    if (el.classList.contains('is-inview')) return;
-    if (el.classList.contains('mosaic-media-frame')) {
-      sharedMosaicRevealObserver?.observe(el);
-    } else {
-      sharedRevealObserver?.observe(el);
-    }
-  });
-}
-
-function initScrollReveals() {
-  observeScrollReveals(document);
-  observeMosaicImages(document);
-}
-
-/**
- * Custom white circle follower (mix-blend-mode: difference) on fine pointers only.
- */
-function initCustomCursor() {
-  const cursor = document.getElementById('custom-cursor');
-  if (!cursor) return;
-
-  const isFinePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!isFinePointer || prefersReduced) {
-    cursor.style.display = 'none';
-    return;
-  }
-
-  let targetX = -100;
-  let targetY = -100;
-  let currentX = -100;
-  let currentY = -100;
-  let targetScale = 1;
-  let currentScale = 1;
-  let rafId = 0;
-  let hasMoved = false;
-
-  const interactiveSelector = 'a, button, [role="button"], .work-row, .mosaic-card, .hero-nav-card, input, select';
-
-  const tick = () => {
-    currentX += (targetX - currentX) * 0.24;
-    currentY += (targetY - currentY) * 0.24;
-    currentScale += (targetScale - currentScale) * 0.22;
-
-    cursor.style.transform = `translate3d(${currentX.toFixed(1)}px, ${currentY.toFixed(1)}px, 0) scale(${currentScale.toFixed(3)})`;
-
-    if (
-      Math.abs(targetX - currentX) > 0.15 ||
-      Math.abs(targetY - currentY) > 0.15 ||
-      Math.abs(targetScale - currentScale) > 0.01
-    ) {
-      rafId = requestAnimationFrame(tick);
-    } else {
-      rafId = 0;
-    }
-  };
-
-  const ensureTick = () => {
-    if (!rafId) rafId = requestAnimationFrame(tick);
-  };
-
-  document.addEventListener(
-    'mousemove',
-    (event) => {
-      targetX = event.clientX;
-      targetY = event.clientY;
-      if (!hasMoved) {
-        hasMoved = true;
-        currentX = targetX;
-        currentY = targetY;
-      }
-      cursor.classList.add('is-visible');
-      const targetEl = /** @type {Element | null} */ (event.target);
-      targetScale = targetEl && targetEl.closest(interactiveSelector) ? 2.8 : 1;
-      ensureTick();
-    },
-    { passive: true }
-  );
-
-  document.addEventListener('mouseleave', () => {
-    cursor.classList.remove('is-visible');
-  });
-}
-
 function initPortfolioApp() {
-  const heroGalleryEl = document.getElementById('hero-gallery');
   const indexEl = document.getElementById('works-index');
   const counterEl = document.getElementById('works-counter');
   const videoFilterButtons = document.querySelectorAll('.work-filter-btn');
-
-  // Floating desktop preview (Audiovisual Index)
-  const floatingPreview = document.getElementById('floating-work-preview');
-  const floatingFrame = document.getElementById('floating-preview-frame');
-  const floatingImg = /** @type {HTMLImageElement | null} */ (document.getElementById('floating-preview-img'));
-  const floatingVideo = /** @type {HTMLVideoElement | null} */ (document.getElementById('floating-preview-video'));
-  const floatingMeta = document.getElementById('floating-preview-meta');
-  const floatingType = document.getElementById('floating-preview-type');
 
   // Photo Mosaic elements
   const photoGridEl = document.getElementById('photo-gallery-grid');
@@ -947,117 +502,7 @@ function initPortfolioApp() {
   let isZoomed = false;
 
   // =========================================================================
-  // 1. Floating Preview for Audiovisual Index (Desktop pointer-fine only)
-  // =========================================================================
-  const canUseDesktopPreview =
-    window.matchMedia('(hover: hover) and (pointer: fine)').matches &&
-    !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  let previewVisible = false;
-  let targetX = 0;
-  let targetY = 0;
-  let currentX = 0;
-  let currentY = 0;
-  let previewRafId = 0;
-
-  const stopPreviewRaf = () => {
-    if (previewRafId) {
-      cancelAnimationFrame(previewRafId);
-      previewRafId = 0;
-    }
-  };
-
-  const animateFloatingPreview = () => {
-    if (!floatingPreview || !previewVisible) {
-      previewRafId = 0;
-      return;
-    }
-    currentX += (targetX - currentX) * 0.2;
-    currentY += (targetY - currentY) * 0.2;
-    floatingPreview.style.setProperty('--preview-x', `${currentX.toFixed(1)}px`);
-    floatingPreview.style.setProperty('--preview-y', `${currentY.toFixed(1)}px`);
-    previewRafId = requestAnimationFrame(animateFloatingPreview);
-  };
-
-  const updatePreviewCoords = (/** @type {MouseEvent} */ event, /** @type {boolean} */ snap) => {
-    if (!floatingPreview) return;
-    const previewWidth = floatingPreview.offsetWidth || 320;
-    const previewHeight = floatingPreview.offsetHeight || 220;
-    const minRightSideX = Math.round(window.innerWidth * 0.58);
-
-    targetX = Math.min(window.innerWidth - previewWidth - 24, Math.max(minRightSideX, event.clientX + 32));
-    targetY = Math.max(90, Math.min(window.innerHeight - previewHeight - 24, event.clientY - previewHeight * 0.45));
-
-    if (snap) {
-      currentX = targetX;
-      currentY = targetY;
-      floatingPreview.style.setProperty('--preview-x', `${currentX.toFixed(1)}px`);
-      floatingPreview.style.setProperty('--preview-y', `${currentY.toFixed(1)}px`);
-    }
-  };
-
-  const showFloatingPreview = (/** @type {WorkItem} */ work, /** @type {MouseEvent} */ event) => {
-    if (!canUseDesktopPreview || !floatingPreview || !floatingFrame || !floatingImg || window.innerWidth < 1024) {
-      return;
-    }
-
-    const typeLabel = formatWorkTypeLabel(work.type);
-    const resolved = work.videoUrl ? resolveVideoSource(work.videoUrl) : null;
-
-    if (work.orientation === '9:16') {
-      floatingFrame.className = 'relative aspect-[9/14] max-h-[300px] w-full overflow-hidden bg-[#080808]';
-    } else {
-      floatingFrame.className = 'relative aspect-video w-full overflow-hidden bg-[#080808]';
-    }
-
-    floatingImg.src = work.cover;
-    floatingImg.alt = work.title;
-    if (floatingMeta) floatingMeta.textContent = `${work.client} · ${work.year}`;
-    if (floatingType) floatingType.textContent = typeLabel;
-
-    if (floatingVideo) {
-      if (resolved && resolved.isDirectVideo) {
-        floatingVideo.src = resolved.embedUrl;
-        floatingVideo.classList.remove('hidden');
-        floatingVideo.play().catch(() => {
-          floatingVideo.classList.add('hidden');
-        });
-      } else {
-        floatingVideo.pause();
-        floatingVideo.removeAttribute('src');
-        floatingVideo.classList.add('hidden');
-      }
-    }
-
-    const shouldSnap = !previewVisible;
-    updatePreviewCoords(event, shouldSnap);
-    previewVisible = true;
-    floatingPreview.style.opacity = '1';
-    floatingPreview.classList.add('is-active');
-
-    if (!previewRafId) {
-      previewRafId = requestAnimationFrame(animateFloatingPreview);
-    }
-  };
-
-  const hideFloatingPreview = () => {
-    previewVisible = false;
-    stopPreviewRaf();
-    if (floatingPreview) {
-      floatingPreview.style.opacity = '0';
-      floatingPreview.classList.remove('is-active');
-    }
-    if (floatingVideo) {
-      floatingVideo.pause();
-      floatingVideo.removeAttribute('src');
-      floatingVideo.classList.add('hidden');
-    }
-  };
-
-  window.addEventListener('scroll', hideFloatingPreview, { passive: true });
-
-  // =========================================================================
-  // 2. Director Modal (VIDEO & CAMPAIGN)
+  // 1. Director Modal (VIDEO & CAMPAIGN)
   // =========================================================================
   const clearDirectorPlayer = () => {
     if (modalPlayerShell) modalPlayerShell.innerHTML = '';
@@ -1069,6 +514,7 @@ function initPortfolioApp() {
     const work = filteredVideoWorks[currentModalIndex];
     const resolved = resolveVideoSource(work.videoUrl);
     const isVertical = work.orientation === '9:16';
+    const optPoster = resolveOptimizedImage(work.cover, true);
 
     if (modalSlateCodeEl) modalSlateCodeEl.textContent = work.id;
     if (modalCategoryLabelEl) {
@@ -1095,7 +541,7 @@ function initPortfolioApp() {
       modalPlayerShell.innerHTML = `
         <video
           src="${escapeHtml(resolved.embedUrl)}"
-          poster="${escapeHtml(work.cover)}"
+          poster="${escapeHtml(optPoster.src)}"
           controls
           playsinline
           preload="metadata"
@@ -1118,7 +564,7 @@ function initPortfolioApp() {
 
   const openDirectorModal = (/** @type {WorkItem} */ work) => {
     if (!directorModal) return;
-    hideFloatingPreview();
+    triggerFloatingPreview('hide');
 
     const list = filteredVideoWorks.some((item) => item.id === work.id) ? filteredVideoWorks : VIDEO_WORKS;
     filteredVideoWorks = list;
@@ -1144,17 +590,15 @@ function initPortfolioApp() {
     clearDirectorPlayer();
   };
 
-  if (modalCloseBtn) modalCloseBtn.addEventListener('click', closeDirectorModal);
-  if (modalPrevBtn) modalPrevBtn.addEventListener('click', () => renderDirectorModalAt(currentModalIndex - 1));
-  if (modalNextBtn) modalNextBtn.addEventListener('click', () => renderDirectorModalAt(currentModalIndex + 1));
-  if (modalOpenGalleryBtn) {
-    modalOpenGalleryBtn.addEventListener('click', () => {
-      const activeWork = filteredVideoWorks[currentModalIndex];
-      if (!activeWork) return;
-      closeDirectorModal();
-      openProjectGalleryModal(activeWork, WORKS);
-    });
-  }
+  modalCloseBtn?.addEventListener('click', closeDirectorModal);
+  modalPrevBtn?.addEventListener('click', () => renderDirectorModalAt(currentModalIndex - 1));
+  modalNextBtn?.addEventListener('click', () => renderDirectorModalAt(currentModalIndex + 1));
+  modalOpenGalleryBtn?.addEventListener('click', () => {
+    const activeWork = filteredVideoWorks[currentModalIndex];
+    if (!activeWork) return;
+    closeDirectorModal();
+    openProjectGalleryModal(activeWork, WORKS);
+  });
 
   if (directorModal) {
     directorModal.addEventListener('click', (event) => {
@@ -1164,7 +608,7 @@ function initPortfolioApp() {
   }
 
   // =========================================================================
-  // 2B. Independent Project Gallery Modal (<dialog id="project-gallery-modal">)
+  // 2. Independent Project Gallery Modal (<dialog id="project-gallery-modal">)
   // =========================================================================
   const mapOrientationAspectClass = (/** @type {string} */ orientation) => {
     switch (orientation) {
@@ -1190,12 +634,8 @@ function initPortfolioApp() {
         ? 'md:col-span-8 md:col-start-3'
         : 'md:col-span-12';
     }
-    if (total === 2) {
-      return idx === 0 ? 'md:col-span-7' : 'md:col-span-5';
-    }
-    if (total === 3) {
-      return idx === 0 ? 'md:col-span-12' : 'md:col-span-6';
-    }
+    if (total === 2) return idx === 0 ? 'md:col-span-7' : 'md:col-span-5';
+    if (total === 3) return idx === 0 ? 'md:col-span-12' : 'md:col-span-6';
     const pattern = ['md:col-span-7', 'md:col-span-5', 'md:col-span-6', 'md:col-span-6', 'md:col-span-4', 'md:col-span-8'];
     return pattern[idx % pattern.length];
   };
@@ -1228,10 +668,10 @@ function initPortfolioApp() {
 
     galleryModalGridEl.innerHTML = '';
 
-    // 1. If project has videoUrl, render embedded universal player as first element
     if (work.videoUrl && work.videoUrl.trim()) {
       const resolved = resolveVideoSource(work.videoUrl);
       const isVertical = work.orientation === '9:16';
+      const optPoster = resolveOptimizedImage(work.cover, true);
       const videoWrapper = document.createElement('div');
       videoWrapper.className = 'md:col-span-12';
 
@@ -1244,7 +684,7 @@ function initPortfolioApp() {
           <div class="${shellClass}">
             <video
               src="${escapeHtml(resolved.embedUrl)}"
-              poster="${escapeHtml(work.cover)}"
+              poster="${escapeHtml(optPoster.src)}"
               controls
               playsinline
               preload="metadata"
@@ -1274,7 +714,6 @@ function initPortfolioApp() {
       (series) => series.seriesCode === work.id || (work.projectId && series.projectId === work.projectId)
     );
 
-    // 2. Build project-scoped PhotoFrame[] for Lightbox navigation
     /** @type {PhotoFrame[]} */
     const projectLightboxFrames = galleryItems.map((item, idx) => ({
       id: `${work.id}-${String(idx + 1).padStart(2, '0')}`,
@@ -1296,7 +735,6 @@ function initPortfolioApp() {
       seriesTotal: galleryItems.length,
     }));
 
-    // 3. Render editorial gallery plates with varied proportions
     /** @type {HTMLButtonElement | null} */
     let targetPlateBtn = null;
 
@@ -1305,6 +743,9 @@ function initPortfolioApp() {
       const aspectClass = mapOrientationAspectClass(item.orientation);
       const frameCode = formatContactSheetFrameCode(idx);
       const isTarget = Boolean(targetSrc && item.src === targetSrc);
+      const opt = resolveOptimizedImage(item.src, false);
+      const dims = opt.width && opt.height ? `width="${opt.width}" height="${opt.height}"` : '';
+      const srcsetAttr = opt.srcset ? `srcset="${escapeHtml(opt.srcset)}" sizes="(max-width: 767px) 95vw, 50vw"` : '';
 
       const card = document.createElement('button');
       card.type = 'button';
@@ -1317,11 +758,12 @@ function initPortfolioApp() {
       card.innerHTML = `
         <div class="relative ${aspectClass} w-full overflow-hidden bg-[#080808]">
           <img
-            src="${escapeHtml(item.src)}"
+            src="${escapeHtml(opt.src)}"
+            ${srcsetAttr}
+            ${dims}
             alt="${escapeHtml(item.alt)}"
             loading="lazy"
             decoding="async"
-            referrerpolicy="no-referrer"
             class="photo-archive-img"
           />
           <div class="warm-media-overlay" aria-hidden="true"></div>
@@ -1338,9 +780,7 @@ function initPortfolioApp() {
         openPhotoLightboxByFrames(projectLightboxFrames, projectLightboxFrames[idx].id);
       });
 
-      if (isTarget) {
-        targetPlateBtn = card;
-      }
+      if (isTarget) targetPlateBtn = card;
       galleryModalGridEl.appendChild(card);
     });
 
@@ -1362,7 +802,7 @@ function initPortfolioApp() {
    */
   const openProjectGalleryModal = (work, scope = WORKS, targetSrc = '') => {
     if (!galleryModal) return;
-    hideFloatingPreview();
+    triggerFloatingPreview('hide');
 
     galleryModalScope = scope.length ? scope : WORKS;
     let foundIdx = galleryModalScope.findIndex((item) => item.id === work.id);
@@ -1392,13 +832,9 @@ function initPortfolioApp() {
     clearProjectGalleryMedia();
   };
 
-  if (galleryModalCloseBtn) galleryModalCloseBtn.addEventListener('click', closeProjectGalleryModal);
-  if (galleryModalPrevBtn) {
-    galleryModalPrevBtn.addEventListener('click', () => renderProjectGalleryAt(currentGalleryModalIndex - 1));
-  }
-  if (galleryModalNextBtn) {
-    galleryModalNextBtn.addEventListener('click', () => renderProjectGalleryAt(currentGalleryModalIndex + 1));
-  }
+  galleryModalCloseBtn?.addEventListener('click', closeProjectGalleryModal);
+  galleryModalPrevBtn?.addEventListener('click', () => renderProjectGalleryAt(currentGalleryModalIndex - 1));
+  galleryModalNextBtn?.addEventListener('click', () => renderProjectGalleryAt(currentGalleryModalIndex + 1));
 
   if (galleryModal) {
     galleryModal.addEventListener('click', (event) => {
@@ -1428,6 +864,7 @@ function initPortfolioApp() {
     currentLightboxIndex = (index + activeLightboxFrames.length) % activeLightboxFrames.length;
     const frame = activeLightboxFrames[currentLightboxIndex];
     const sheetCode = formatContactSheetFrameCode(currentLightboxIndex);
+    const optHi = resolveOptimizedImage(frame.src, true);
 
     if (lightboxFrameCodeEl) lightboxFrameCodeEl.textContent = `${sheetCode} · ${frame.id}`;
     if (lightboxCategoryEl) {
@@ -1442,7 +879,11 @@ function initPortfolioApp() {
       lightboxMetaEl.textContent = `${frame.client} · ${frame.year} · ${frame.location} · ${frame.camera}`;
     }
 
-    lightboxImageEl.src = frame.src;
+    lightboxImageEl.src = optHi.src;
+    if (optHi.width && optHi.height) {
+      lightboxImageEl.width = optHi.width;
+      lightboxImageEl.height = optHi.height;
+    }
     lightboxImageEl.alt = `${frame.project} — ${frame.caption}`;
   };
 
@@ -1452,7 +893,7 @@ function initPortfolioApp() {
    */
   const openPhotoLightboxByFrames = (framesScope, targetFrameId) => {
     if (!lightbox || !framesScope.length) return;
-    hideFloatingPreview();
+    triggerFloatingPreview('hide');
 
     activeLightboxFrames = framesScope;
     const foundIdx = activeLightboxFrames.findIndex((f) => f.id === targetFrameId);
@@ -1475,13 +916,11 @@ function initPortfolioApp() {
     }
   };
 
-  if (lightboxZoomBtn) lightboxZoomBtn.addEventListener('click', () => setZoom(!isZoomed));
-  if (lightboxImageEl) {
-    lightboxImageEl.addEventListener('click', (event) => {
-      event.stopPropagation();
-      setZoom(!isZoomed);
-    });
-  }
+  lightboxZoomBtn?.addEventListener('click', () => setZoom(!isZoomed));
+  lightboxImageEl?.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setZoom(!isZoomed);
+  });
 
   if (lightboxCloseBtn && lightbox) {
     lightboxCloseBtn.addEventListener('click', closePhotoLightbox);
@@ -1493,8 +932,8 @@ function initPortfolioApp() {
     lightbox.addEventListener('close', () => setZoom(false));
   }
 
-  if (lightboxPrevBtn) lightboxPrevBtn.addEventListener('click', () => renderLightboxAt(currentLightboxIndex - 1));
-  if (lightboxNextBtn) lightboxNextBtn.addEventListener('click', () => renderLightboxAt(currentLightboxIndex + 1));
+  lightboxPrevBtn?.addEventListener('click', () => renderLightboxAt(currentLightboxIndex - 1));
+  lightboxNextBtn?.addEventListener('click', () => renderLightboxAt(currentLightboxIndex + 1));
 
   document.addEventListener('keydown', (event) => {
     if (lightbox && lightbox.open) {
@@ -1540,146 +979,7 @@ function initPortfolioApp() {
   });
 
   // =========================================================================
-  // 4. Overlapping Asymmetric Hero CSS Grid Collage (6 Pieces, Zero Libraries)
-  // =========================================================================
-  const getHeroPickedWorks = () => {
-    if (!WORKS.length) return [];
-
-    const leadReel =
-      WORKS.find((item) => item.isReel) ||
-      WORKS.find((item) => item.type === 'VIDEO') ||
-      WORKS[0];
-
-    const otherVideos = WORKS.filter((item) => item.id !== leadReel.id && item.type !== 'PHOTO');
-    const photoWorks = WORKS.filter((item) => item.id !== leadReel.id && item.type === 'PHOTO');
-
-    /** @type {(WorkItem | undefined)[]} */
-    const candidateSlots = [
-      leadReel,
-      photoWorks[0],
-      otherVideos[0],
-      photoWorks[1],
-      photoWorks[3] || photoWorks[2],
-      otherVideos[3] || otherVideos[2] || otherVideos[1],
-    ];
-
-    /** @type {WorkItem[]} */
-    const picked = [];
-    const seenIds = new Set();
-    for (const item of candidateSlots) {
-      if (item && !seenIds.has(item.id)) {
-        seenIds.add(item.id);
-        picked.push(item);
-      }
-    }
-    for (const item of WORKS) {
-      if (picked.length >= 6) break;
-      if (!seenIds.has(item.id)) {
-        seenIds.add(item.id);
-        picked.push(item);
-      }
-    }
-
-    return picked.slice(0, 6);
-  };
-
-  const renderHeroGallery = () => {
-    if (!heroGalleryEl || !WORKS.length) return;
-    const picked = getHeroPickedWorks();
-    if (!picked.length) return;
-
-    heroGalleryEl.className = 'hero-collage-grid grid md:grid-cols-12';
-    heroGalleryEl.innerHTML = '';
-
-    const collageSpecs = [
-      { slotClass: 'hero-collage-slot-1', shape: 'rect', rot: '-1.5deg', mobRot: '-0.6deg', depth: '0.028', delay: '0.58s' },
-      { slotClass: 'hero-collage-slot-2', shape: 'arch', rot: '2.5deg', mobRot: '0.7deg', depth: '-0.036', delay: '0.66s' },
-      { slotClass: 'hero-collage-slot-3', shape: 'rect', rot: '-3deg', mobRot: '-0.7deg', depth: '0.044', delay: '0.74s' },
-      { slotClass: 'hero-collage-slot-4', shape: 'circle', rot: '2deg', mobRot: '0deg', depth: '-0.042', delay: '0.82s' },
-      { slotClass: 'hero-collage-slot-5', shape: 'arch', rot: '-2.5deg', mobRot: '0.6deg', depth: '0.034', delay: '0.90s' },
-      { slotClass: 'hero-collage-slot-6', shape: 'rect', rot: '1.5deg', mobRot: '-0.5deg', depth: '-0.024', delay: '0.98s' },
-    ];
-
-    picked.slice(0, 6).forEach((work, index) => {
-      const isLead = index === 0;
-      const spec = collageSpecs[index] || collageSpecs[0];
-      const safeTitle = escapeHtml(work.title);
-
-      const slot = document.createElement('div');
-      slot.className = `hero-collage-slot ${spec.slotClass}`;
-      slot.style.setProperty('--stagger-delay', spec.delay);
-
-      const shapeClass =
-        spec.shape === 'arch'
-          ? 'hero-collage-card-arch'
-          : spec.shape === 'circle'
-            ? 'hero-collage-card-circle'
-            : '';
-
-      const card = document.createElement('button');
-      card.type = 'button';
-      card.className = `hero-collage-card ${shapeClass} group cursor-pointer focus-visible:outline-none`;
-      card.setAttribute('aria-label', `Abrir obra ${work.id} ${work.title}`);
-      card.dataset.parallaxDepth = spec.depth;
-      card.style.setProperty('--card-rot', spec.rot);
-      card.style.setProperty('--card-rot-mobile', spec.mobRot);
-
-      const labelPosClass =
-        spec.shape === 'circle'
-          ? 'bottom-4 left-1/2 -translate-x-1/2 max-w-[82%]'
-          : 'bottom-3 left-3 max-w-[calc(100%-1.5rem)]';
-
-      card.innerHTML = `
-        <img
-          src="${escapeHtml(work.cover)}"
-          alt="${safeTitle}"
-          loading="eager"
-          fetchpriority="${isLead ? 'high' : 'auto'}"
-          decoding="async"
-          referrerpolicy="no-referrer"
-          class="hero-collage-media"
-        />
-        <div class="warm-media-overlay" aria-hidden="true"></div>
-        <div class="absolute inset-0 bg-gradient-to-t from-[#080808]/80 via-transparent to-transparent pointer-events-none"></div>
-        <span
-          class="absolute ${labelPosClass} inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#080808]/85 nav-surface border border-white/15 group-hover:border-[#FF6A1A]/70 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4F4F0] transition-colors pointer-events-none"
-        >
-          <span class="text-[#FF6A1A] tabular-nums shrink-0">${escapeHtml(work.id)}</span>
-          <span class="truncate">${safeTitle}</span>
-        </span>
-      `;
-
-      const elevateSlot = () => {
-        if (!canUseDesktopPreview) return;
-        heroGalleryEl.classList.add('hero-collage-has-hover');
-        slot.classList.add('is-elevated');
-      };
-
-      const resetSlot = () => {
-        heroGalleryEl.classList.remove('hero-collage-has-hover');
-        slot.classList.remove('is-elevated');
-      };
-
-      card.addEventListener('mouseenter', elevateSlot);
-      card.addEventListener('mouseleave', resetSlot);
-      card.addEventListener('focus', elevateSlot);
-      card.addEventListener('blur', resetSlot);
-
-      card.addEventListener('click', () => {
-        if (work.type === 'PHOTO') {
-          openProjectGalleryModal(work, WORKS);
-        } else {
-          openDirectorModal(work);
-        }
-      });
-
-      slot.appendChild(card);
-      heroGalleryEl.appendChild(slot);
-    });
-  };
-
-  // =========================================================================
-  // 5. Simplified Audiovisual Works Index (Number, Title, Hook, Client·Year, VER PIEZA ↗)
+  // 4. Simplified Audiovisual Works Index + quickTo Floating Preview
   // =========================================================================
   const renderVideoWorksIndex = (/** @type {boolean} */ animate) => {
     if (!indexEl || !counterEl) return;
@@ -1700,6 +1000,7 @@ function initPortfolioApp() {
           No hay piezas audiovisuales bajo esta disciplina.
         </div>
       `;
+      bindDynamicWorkRows(indexEl);
       return;
     }
 
@@ -1710,6 +1011,10 @@ function initPortfolioApp() {
       const safeYear = escapeHtml(work.year);
       const safeCategory = escapeHtml(work.platform || formatWorkTypeLabel(work.type));
       const galleryCount = getProjectGallery(work).length;
+      const optCover = resolveOptimizedImage(work.cover, false);
+      const resolvedVideo = work.videoUrl ? resolveVideoSource(work.videoUrl) : null;
+      const dims = optCover.width && optCover.height ? `width="${optCover.width}" height="${optCover.height}"` : '';
+      const srcsetAttr = optCover.srcset ? `srcset="${escapeHtml(optCover.srcset)}" sizes="(max-width: 1023px) 92vw, 320px"` : '';
 
       const row = document.createElement('div');
       row.className =
@@ -1724,11 +1029,12 @@ function initPortfolioApp() {
           class="media-clip-reveal lg:hidden relative aspect-video w-full overflow-hidden rounded-md border border-white/15 bg-[#111111] cursor-pointer focus-visible:outline-none"
         >
           <img
-            src="${escapeHtml(work.cover)}"
+            src="${escapeHtml(optCover.src)}"
+            ${srcsetAttr}
+            ${dims}
             alt="${safeTitle}"
             loading="lazy"
             decoding="async"
-            referrerpolicy="no-referrer"
             class="w-full h-full object-cover"
           />
         </button>
@@ -1745,6 +1051,7 @@ function initPortfolioApp() {
             </span>
             <span class="work-row-title inline-flex items-center gap-3 font-display font-extrabold uppercase text-[clamp(1.6rem,3.6vw,3.35rem)] leading-[0.98] tracking-[-0.02em] text-[#F4F4F0]">
               <span>${safeTitle}</span>
+              <span class="work-row-hover-arrow font-mono text-xl md:text-2xl shrink-0" aria-hidden="true">↗</span>
               <span class="work-row-dot shrink-0" aria-hidden="true"></span>
             </span>
           </button>
@@ -1783,11 +1090,17 @@ function initPortfolioApp() {
         </div>
       `;
 
-      row.addEventListener('mouseenter', (event) => showFloatingPreview(work, event));
-      row.addEventListener('mousemove', (event) => {
-        if (previewVisible) updatePreviewCoords(event, false);
-      });
-      row.addEventListener('mouseleave', hideFloatingPreview);
+      const previewPayload = {
+        ...work,
+        optimizedCover: optCover.src,
+        typeLabel: formatWorkTypeLabel(work.type),
+        isDirectVideo: Boolean(resolvedVideo && resolvedVideo.isDirectVideo),
+        embedUrl: resolvedVideo ? resolvedVideo.embedUrl : '',
+      };
+
+      row.addEventListener('mouseenter', (event) => triggerFloatingPreview('show', event, previewPayload));
+      row.addEventListener('mousemove', (event) => triggerFloatingPreview('move', event));
+      row.addEventListener('mouseleave', () => triggerFloatingPreview('hide'));
 
       row.querySelectorAll('[data-open-director]').forEach((trigger) => {
         trigger.addEventListener('click', () => openDirectorModal(work));
@@ -1802,7 +1115,9 @@ function initPortfolioApp() {
 
       indexEl.appendChild(row);
     });
-    observeScrollReveals(indexEl);
+
+    bindDynamicWorkRows(indexEl);
+    if (animate) refreshScrollTriggers();
   };
 
   videoFilterButtons.forEach((btn) => {
@@ -1818,13 +1133,13 @@ function initPortfolioApp() {
         item.classList.toggle('border-white/15', !isActive);
         item.classList.toggle('text-[#8A8A85]', !isActive);
       });
-      hideFloatingPreview();
+      triggerFloatingPreview('hide');
       renderVideoWorksIndex(true);
     });
   });
 
   // =========================================================================
-  // 6. Visual-First Overlaid Landing Photography Mosaic (Excludes Hero Covers)
+  // 5. Visual-First Overlaid Landing Photography Mosaic (Excludes Hero Covers)
   // =========================================================================
   const workHasDedicatedGallery = (/** @type {WorkItem | undefined} */ work) => {
     if (!work) return false;
@@ -1869,23 +1184,12 @@ function initPortfolioApp() {
       : 'rect';
 
     if (specialShape === 'circle') {
-      return {
-        sizeClass: 'mosaic-card-square',
-        shapeClass: 'mosaic-card-circle',
-        shape: 'circle',
-      };
+      return { sizeClass: 'mosaic-card-square', shapeClass: 'mosaic-card-circle', shape: 'circle' };
     }
-
     if (specialShape === 'arch') {
-      const archBase =
-        photo.orientation === '1:1' ? 'mosaic-card-square' : 'mosaic-card-tall';
-      return {
-        sizeClass: archBase,
-        shapeClass: 'mosaic-card-arch',
-        shape: 'arch',
-      };
+      const archBase = photo.orientation === '1:1' ? 'mosaic-card-square' : 'mosaic-card-tall';
+      return { sizeClass: archBase, shapeClass: 'mosaic-card-arch', shape: 'arch' };
     }
-
     if (photo.orientation === '16:9') {
       return {
         sizeClass: idx % 4 === 0 ? 'mosaic-card-wide mosaic-card-wide-lg' : 'mosaic-card-wide',
@@ -1893,7 +1197,6 @@ function initPortfolioApp() {
         shape: 'rect',
       };
     }
-
     if (photo.orientation === '4:3') {
       return {
         sizeClass: idx % 4 === 0 ? 'mosaic-card-landscape mosaic-card-wide-lg' : 'mosaic-card-landscape',
@@ -1901,30 +1204,20 @@ function initPortfolioApp() {
         shape: 'rect',
       };
     }
-
     if (photo.orientation === '1:1') {
-      return {
-        sizeClass: 'mosaic-card-square',
-        shapeClass: '',
-        shape: 'rect',
-      };
+      return { sizeClass: 'mosaic-card-square', shapeClass: '', shape: 'rect' };
     }
-
-    return {
-      sizeClass: 'mosaic-card-tall',
-      shapeClass: '',
-      shape: 'rect',
-    };
+    return { sizeClass: 'mosaic-card-tall', shapeClass: '', shape: 'rect' };
   };
 
   const renderLandingPhotoMosaic = () => {
     if (!photoGridEl) return;
 
-    const heroCoverSrcs = new Set(
-      getHeroPickedWorks()
-        .map((work) => (work.cover || '').trim())
-        .filter(Boolean)
-    );
+    const heroCoverSrcs = new Set([
+      '/src/assets/images/cover_zona_boulder_1795716797906.jpg',
+      '/src/assets/images/hero_cinema_reel_1795716796890.jpg',
+      '/src/assets/images/cover_brotherhood_fight_1795716798496.jpg',
+    ]);
 
     const allPhotos = getAllPhotos();
     const mosaicPhotos = allPhotos
@@ -1949,6 +1242,9 @@ function initPortfolioApp() {
       const safeClient = escapeHtml(photo.client);
       const safeYear = escapeHtml(photo.year);
       const isCircle = layout.shape === 'circle';
+      const opt = resolveOptimizedImage(photo.src, false);
+      const dims = opt.width && opt.height ? `width="${opt.width}" height="${opt.height}"` : '';
+      const srcsetAttr = opt.srcset ? `data-srcset="${escapeHtml(opt.srcset)}" sizes="(max-width: 767px) 50vw, 33vw"` : '';
 
       const card = document.createElement('button');
       card.type = 'button';
@@ -1958,10 +1254,12 @@ function initPortfolioApp() {
       card.innerHTML = `
         <div class="mosaic-media-frame media-clip-reveal">
           <img
-            data-src="${escapeHtml(photo.src)}"
+            data-src="${escapeHtml(opt.src)}"
+            ${srcsetAttr}
+            ${dims}
             alt="${escapeHtml(photo.alt)}"
+            loading="lazy"
             decoding="async"
-            referrerpolicy="no-referrer"
             class="mosaic-img"
           />
         </div>
@@ -1988,12 +1286,11 @@ function initPortfolioApp() {
 
       photoGridEl.appendChild(card);
     });
+
     observeMosaicImages(photoGridEl);
-    observeScrollReveals(photoGridEl);
+    bindDynamicMosaicCards(photoGridEl);
   };
 
-  // Initial Renders
-  renderHeroGallery();
   renderVideoWorksIndex(false);
   renderLandingPhotoMosaic();
 }
@@ -2049,17 +1346,13 @@ function initCopyEmail() {
 document.addEventListener('DOMContentLoaded', () => {
   initHeroAmbientReelVideo();
   initSantiagoLiveClock();
-  initReactiveMarquee();
-  initAnimationVisibilityControl();
-  initNavbarScrollHide();
-  initScrollProgressAndSpy();
+  initMotionSystem();
   initNavbarGalleryDropdown();
   initCrossPageAnchorSmoothScroll();
   initMobileMenu();
   initPortfolioApp();
-  initScrollReveals();
-  initHeroParallax();
-  initCustomCursor();
+  observeMosaicImages(document);
   initProfileFallback();
   initCopyEmail();
+  refreshScrollTriggers();
 });

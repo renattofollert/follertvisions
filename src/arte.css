@@ -1,4 +1,7 @@
 /* FOLLERT CREATIONS — comic pop art */
+@view-transition {
+  navigation: auto;
+}
 :root { --arte-white: #FFFFFF; --arte-blue: #1D4ED8; --arte-red: #EF4444; --arte-black: #0A0A0A; }
 * { box-sizing: border-box; }
 body.arte-body { margin: 0; font-family: 'Inter', system-ui, sans-serif; background: var(--arte-white); color: var(--arte-black); overflow-x: hidden; }

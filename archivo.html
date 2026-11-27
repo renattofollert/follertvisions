@@ -9,19 +9,22 @@
     <link rel="canonical" href="https://follertvisions.cl/archivo.html" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
+    <link rel="preload" href="/fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/index.css" />
     <link rel="stylesheet" href="/src/typography.css" />
   </head>
   <body class="bg-[#080808] text-[#F4F4F0] selection:bg-[#FF6A1A] selection:text-[#080808]">
+    <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
     <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#FF6A1A] focus:text-[#080808] focus:px-4 focus:py-2 focus:rounded-full focus:font-mono focus:text-xs focus:uppercase">Saltar al contenido</a>
 
     <header class="sticky top-0 z-40 bg-[#080808]/92 backdrop-blur-md border-b border-white/[0.08]">
       <div class="max-w-[1400px] mx-auto px-5 md:px-10 h-[68px] flex items-center justify-between gap-6">
         <a href="/" class="shrink-0 inline-flex items-center hover:opacity-80 transition-opacity" aria-label="FOLLERTVISIONS® — inicio">
-          <img src="/logo-blanco.png" alt="FOLLERTVISIONS®" class="h-8 md:h-10 w-auto" />
+          <picture>
+            <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
+            <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" decoding="async" class="h-8 md:h-10 w-auto" />
+          </picture>
         </a>
         <nav aria-label="Navegación de galería" class="hidden md:flex items-center gap-6 font-sans text-sm text-[#8A8A85]">
           <a href="/" class="hover:text-[#FF6A1A] transition-colors">Inicio</a>
@@ -87,7 +90,10 @@
     <footer class="border-t border-white/[0.08] py-10">
       <div class="max-w-[1400px] mx-auto px-5 md:px-10 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8A8A85]">
-          <img src="/logo-blanco.png" alt="FOLLERTVISIONS®" class="h-5 w-auto opacity-85" />
+          <picture>
+            <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
+            <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="h-5 w-auto opacity-85" />
+          </picture>
           <span>· Santiago / Litoral Central, Chile</span>
         </div>
         <a href="/" class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8A8A85] hover:text-[#FF6A1A] transition-colors">Volver al inicio ↑</a>
