@@ -2,126 +2,315 @@
 
 /**
  * ============================================================================
- * CATÁLOGO DE FOTOGRAFÍA EDITORIAL — FOLLERTVISIONS®
- * Sin datos técnicos de equipo: solo concepto, serie, cliente y año.
+ * 02. ARCHIVO FOTOGRÁFICO MULTIFOTO — FOLLERTVISIONS®
+ * Estructura ordenada por series/proyectos para agregar múltiples fotos por
+ * rodaje o sesión sin duplicar metadatos repetitivos.
+ *
+ * Para sumar nuevas tandas de fotos:
+ * Agrega un objeto en PHOTO_SERIES o suma tomas dentro de `frames[]`.
+ * El catálogo calcula automáticamente los filtros de Fecha, Tema y Proyecto.
  * ============================================================================
  * @typedef {import('./videos.js').WorkItem} WorkItem
+ *
+ * @typedef {Object} PhotoFrameInput
+ * @property {string} id
+ * @property {string} src
+ * @property {string} caption
+ * @property {"4:5" | "3:4" | "4:3" | "16:9" | "1:1" | "9:16"} [orientation]
+ * @property {string} [camera]
+ * @property {boolean} [featured]
+ * @property {number} [order]
+ *
+ * @typedef {Object} PhotoSeries
+ * @property {string} seriesCode
+ * @property {string} projectId
+ * @property {string} project
+ * @property {string} theme
+ * @property {string} date       Formato YYYY-MM para orden cronológico exacto
+ * @property {string} dateLabel  Etiqueta visible (ej. "Abr 2026")
+ * @property {string} year
+ * @property {string} client
+ * @property {string} location
+ * @property {string} role
+ * @property {string} camera
+ * @property {string} summary
+ * @property {PhotoFrameInput[]} frames
+ *
+ * @typedef {Object} PhotoFrame
+ * @property {string} id
+ * @property {string} seriesCode
+ * @property {string} projectId
+ * @property {string} project
+ * @property {string} theme
+ * @property {string} date
+ * @property {string} dateLabel
+ * @property {string} year
+ * @property {string} client
+ * @property {string} location
+ * @property {string} role
+ * @property {string} camera
+ * @property {string} src
+ * @property {string} caption
+ * @property {string} orientation
+ * @property {number} frameIndex
+ * @property {number} seriesTotal
+ * @property {boolean} [featured]
+ * @property {number} [order]
  */
 
-/** @type {WorkItem[]} */
-export const PHOTO_WORKS = [
+/** @type {PhotoSeries[]} */
+export const PHOTO_SERIES = [
   {
-    id: '06',
-    type: 'PHOTO',
-    title: 'ARQUITECTURA EN TRÁNSITO',
-    hook: 'Cuerpo, hormigón y geometría urbana.',
-    client: 'Editorial Santiago Centro',
-    platform: 'Serie impresa & digital',
-    year: '2025',
-    role: 'Dirección de Arte & Fotografía',
-    format: 'Serie editorial · 3:4',
-    orientation: '3:4',
-    cover: '/src/assets/images/foto_editorial_santiago_1795717213462.jpg',
-    videoUrl: '',
-    brief:
-      'Cruzar indumentaria urbana con la brutalidad geométrica del centro de Santiago para una campaña editorial de temporada.',
-    execution:
-      'Composición frontal de líneas duras sobre hormigón crudo y temperatura nocturna controlada para aislar la silueta.',
-    tags: ['FOTOGRAFÍA', 'EDITORIAL'],
-  },
-  {
-    id: '07',
-    type: 'PHOTO',
-    title: 'TENSIÓN EN SUSPENSIÓN',
-    hook: 'El segundo exacto antes del agarre.',
-    client: 'Zona Boulder Casa Rengo',
-    platform: 'Archivo de campaña',
-    year: '2024',
-    role: 'Fotografía Deportiva',
-    format: 'Serie documental · 4:3',
-    orientation: '4:3',
-    cover: '/src/assets/images/foto_deporte_boulder_1795717214767.jpg',
-    videoUrl: '',
-    brief:
-      'Construir el sistema fotográfico de apoyo para el lanzamiento audiovisual, centrando la atención en el gesto físico puro.',
-    execution:
-      'Alto contraste sobre fondo negro para destacar tensión muscular, textura de roca y nube de magnesio en un solo cuadro.',
-    tags: ['FOTOGRAFÍA', 'DEPORTE'],
-  },
-  {
-    id: '08',
-    type: 'PHOTO',
-    title: 'MATERIA OSCURA',
-    hook: 'Objeto, piedra húmeda y reflejo contenido.',
-    client: 'Estudio Still Life',
-    platform: 'Dirección de arte producto',
-    year: '2025',
-    role: 'Dirección de Arte & Still Life',
-    format: 'Serie producto · 1:1',
-    orientation: '1:1',
-    cover: '/src/assets/images/foto_producto_minimalista_1795717557235.jpg',
-    videoUrl: '',
-    brief:
-      'Elevar la presencia de producto mediante densidad material y espacio negativo, prescindiendo de utilería decorativa.',
-    execution:
-      'Montaje sobre basalto mojado con iluminación rasante y destellos contenidos en azul marino y violeta profundo.',
-    tags: ['FOTOGRAFÍA', 'PRODUCTO'],
-  },
-  {
-    id: '09',
-    type: 'PHOTO',
-    title: 'SILENCIO ANTES DEL ASALTO',
-    hook: 'Presencia frontal sin artificios.',
-    client: 'Brotherhood Portraits',
-    platform: 'Retrato editorial',
-    year: '2024',
-    role: 'Retrato & Dirección',
-    format: 'Serie retrato · 3:4',
-    orientation: '3:4',
-    cover: '/src/assets/images/foto_retrato_estudio_1795717215359.jpg',
-    videoUrl: '',
-    brief:
-      'Capturar la concentración previa al combate desde una estética sobria que funcione como pieza clave de campaña.',
-    execution:
-      'Encuadre cerrado a nivel de mirada e iluminación lateral escultórica contra fondo azul medianoche.',
-    tags: ['FOTOGRAFÍA', 'RETRATO', 'DEPORTE'],
-  },
-  {
-    id: '10',
-    type: 'PHOTO',
-    title: 'PRIMER CONTACTO CON EL PACÍFICO',
-    hook: 'Frío, niebla y determinación al alba.',
-    client: 'Titanes del Mar',
-    platform: 'Crónica visual',
-    year: '2024',
+    seriesCode: '06',
+    projectId: 'casa-rengo',
+    project: 'Casa Rengo — Inauguración',
+    theme: 'Deporte',
+    date: '2026-04',
+    dateLabel: 'Abr 2026',
+    year: '2026',
+    client: 'Zona Boulder',
+    location: 'Ñuñoa, Santiago',
     role: 'Fotografía Documental',
-    format: 'Serie documental · 4:3',
-    orientation: '4:3',
-    cover: '/src/assets/images/cover_titanes_mar_1795716797957.jpg',
-    videoUrl: '',
-    brief:
-      'Registrar el ingreso de los nadadores al océano sin posar la escena, reforzando el tono real de la cobertura documental.',
-    execution:
-      'Toma a ras de rompeolas respetando la escala imponente del Litoral Central y la luz gris de primera hora.',
-    tags: ['FOTOGRAFÍA', 'DEPORTE', 'EDITORIAL'],
+    camera: 'Leica 35mm · f/2.0',
+    summary:
+      'Registro documental de escalada indoor en Ñuñoa. Tensión física, magnesio en suspensión y geometría arquitectónica.',
+    frames: [
+      {
+        id: 'CR-01',
+        src: '/src/assets/images/foto_deporte_boulder_1795717214767.jpg',
+        caption: 'Lectura de ruta bajo luz cenital y polvo de magnesio en suspensión.',
+        orientation: '4:3',
+      },
+      {
+        id: 'CR-02',
+        src: '/src/assets/images/serie_boulder_chalk_grip_1795740797542.jpg',
+        caption: 'Plano detalle de agarre sobre volumen geométrico de hormigón.',
+        orientation: '3:4',
+        featured: true,
+        order: 2,
+      },
+      {
+        id: 'CR-03',
+        src: '/src/assets/images/cover_zona_boulder_1795716797906.jpg',
+        caption: 'Escala espacial de la nave principal durante sesión inaugural.',
+        orientation: '16:9',
+      },
+    ],
   },
   {
-    id: '11',
-    type: 'PHOTO',
-    title: 'EL RITUAL DEL VENDAJE',
-    hook: 'Rutina, cuero gastado y foco absoluto.',
-    client: 'Brotherhood Fight Center',
-    platform: 'Serie de marca',
-    year: '2023',
-    role: 'Dirección de Arte & Fotografía',
-    format: 'Serie editorial · 16:9',
-    orientation: '16:9',
-    cover: '/src/assets/images/cover_brotherhood_fight_1795716798496.jpg',
-    videoUrl: '',
-    brief:
-      'Documentar la preparación silenciosa de los atletas para unificar lenguaje entre las piezas de video y el archivo gráfico.',
-    execution:
-      'Luz cenital puntual en contraste con sombras profundas para dar protagonismo al detalle de manos, tela y ring.',
-    tags: ['FOTOGRAFÍA', 'EDITORIAL', 'RETRATO'],
+    seriesCode: '07',
+    projectId: 'litoral-central',
+    project: 'Litoral Central — Serie Costera',
+    theme: 'Editorial',
+    date: '2026-03',
+    dateLabel: 'Mar 2026',
+    year: '2026',
+    client: 'Archivo Personal',
+    location: 'El Quisco — Algarrobo',
+    role: 'Fotografía Editorial',
+    camera: 'Formato Medio 6x7 · 90mm',
+    summary:
+      'Exploración visual entre El Quisco y Algarrobo. Luz dura de tarde y narrativa silenciosa de borde costero.',
+    frames: [
+      {
+        id: 'LC-01',
+        src: '/src/assets/images/reel_elquisco_vertical_1795717213334.jpg',
+        caption: 'Silueta y horizonte limpio con luz oblicua de última hora.',
+        orientation: '4:5',
+      },
+      {
+        id: 'LC-02',
+        src: '/src/assets/images/serie_litoral_rocas_mar_1795740797908.jpg',
+        caption: 'Cantil de granito costero frente a rompiente fría del Pacífico.',
+        orientation: '4:3',
+        featured: true,
+        order: 3,
+      },
+    ],
+  },
+  {
+    seriesCode: '08',
+    projectId: 'la-pata-mut',
+    project: 'La Pata — Mercado Urbano Tobalaba',
+    theme: 'Producto',
+    date: '2026-02',
+    dateLabel: 'Feb 2026',
+    year: '2026',
+    client: 'La Pata (MUT)',
+    location: 'Providencia, Santiago',
+    role: 'Fotografía Comercial & Producto',
+    camera: '50mm · Luz Direccional',
+    summary:
+      'Fotografía comercial y gastronómica en Santiago. Control de luz para destacar textura y color en entorno urbano.',
+    frames: [
+      {
+        id: 'LP-01',
+        src: '/src/assets/images/foto_producto_minimalista_1795717557235.jpg',
+        caption: 'Puesta minimalista de producto con control especular en barra.',
+        orientation: '1:1',
+        featured: true,
+        order: 4,
+      },
+      {
+        id: 'LP-02',
+        src: '/src/assets/images/serie_gastronomia_mut_1795740799151.jpg',
+        caption: 'Servicio sobre hormigón visto y acero cepillado en mercado urbano.',
+        orientation: '3:4',
+      },
+    ],
+  },
+  {
+    seriesCode: '09',
+    projectId: 'retrato-urbano',
+    project: 'Retrato Urbano — Santiago',
+    theme: 'Retrato',
+    date: '2026-01',
+    dateLabel: 'Ene 2026',
+    year: '2026',
+    client: 'Editorial / Personal',
+    location: 'Santiago Centro',
+    role: 'Retrato & Dirección',
+    camera: '85mm · f/2.8',
+    summary:
+      'Estudio de carácter con estética streetwear. Luz direccional y encuadre cerrado priorizando actitud y presencia.',
+    frames: [
+      {
+        id: 'RU-01',
+        src: '/src/assets/images/foto_retrato_estudio_1795717215359.jpg',
+        caption: 'Retrato cerrado de mirada firme con contraste lateral controlado.',
+        orientation: '4:5',
+      },
+      {
+        id: 'RU-02',
+        src: '/src/assets/images/serie_retrato_calle_santiago_1795740798081.jpg',
+        caption: 'Cuerpo entero frente a arquitectura brutalista de hormigón claro.',
+        orientation: '3:4',
+        featured: true,
+        order: 5,
+      },
+    ],
+  },
+  {
+    seriesCode: '10',
+    projectId: 'titanes-del-mar',
+    project: 'Titanes del Mar — Bloque Exterior',
+    theme: 'Deporte',
+    date: '2025-12',
+    dateLabel: 'Dic 2025',
+    year: '2025',
+    client: 'Zona Boulder',
+    location: 'Litoral Central',
+    role: 'Fotografía Deportiva',
+    camera: '70-200mm · 1/2000s',
+    summary:
+      'Acción deportiva en roca natural frente al Pacífico. Obturación rápida para congelar el movimiento crítico en ruta.',
+    frames: [
+      {
+        id: 'TM-01',
+        src: '/src/assets/images/cover_titanes_mar_1795716797957.jpg',
+        caption: 'Lance en bloque exterior con rompiente oceánica al fondo.',
+        orientation: '4:3',
+      },
+      {
+        id: 'TM-02',
+        src: '/src/assets/images/cover_brotherhood_fight_1795716798496.jpg',
+        caption: 'Preparación y foco físico previo a la ronda eliminatoria.',
+        orientation: '16:9',
+      },
+    ],
+  },
+  {
+    seriesCode: '11',
+    projectId: 'planta-mundo',
+    project: 'Planta Mundo — Catálogo Botánico',
+    theme: 'Producto',
+    date: '2025-10',
+    dateLabel: 'Oct 2025',
+    year: '2025',
+    client: 'Planta Mundo',
+    location: 'Santiago, CL',
+    role: 'Dirección de Arte & Producto',
+    camera: 'Macro 90mm · Difusión Natural',
+    summary:
+      'Dirección de arte y fotografía de producto orgánico, equilibrando luz natural suave y composición limpia.',
+    frames: [
+      {
+        id: 'PM-01',
+        src: '/src/assets/images/foto_editorial_santiago_1795717213462.jpg',
+        caption: 'Composición botánica en luz natural difundida sobre base mineral.',
+        orientation: '3:4',
+        featured: true,
+        order: 6,
+      },
+      {
+        id: 'PM-02',
+        src: '/src/assets/images/foto_producto_lente_1795717214582.jpg',
+        caption: 'Detalle de textura orgánica y óptica de estudio limpia.',
+        orientation: '4:3',
+      },
+    ],
   },
 ];
+
+/**
+ * Arreglo plano de todas las fotografías individuales derivadas de PHOTO_SERIES,
+ * ordenado por fecha descendente para alimentar filtros de Fecha, Tema y Proyecto.
+ * @type {PhotoFrame[]}
+ */
+export const PHOTO_FRAMES = PHOTO_SERIES.flatMap((series) =>
+  series.frames.map((frame, idx) => ({
+    id: frame.id,
+    seriesCode: series.seriesCode,
+    projectId: series.projectId,
+    project: series.project,
+    theme: series.theme,
+    date: series.date,
+    dateLabel: series.dateLabel,
+    year: series.year,
+    client: series.client,
+    location: series.location,
+    role: series.role,
+    camera: frame.camera || series.camera,
+    src: frame.src,
+    caption: frame.caption,
+    orientation: frame.orientation || '4:5',
+    frameIndex: idx + 1,
+    seriesTotal: series.frames.length,
+    featured: Boolean(frame.featured),
+    order: frame.order,
+  }))
+);
+
+/**
+ * Representación resumida por serie fotográfica para compatibilidad con WORKS
+ * (por ejemplo, selección lateral del Hero Grid).
+ * @type {WorkItem[]}
+ */
+export const PHOTO_WORKS = PHOTO_SERIES.map((series) => ({
+  id: series.seriesCode,
+  projectId: series.projectId,
+  type: 'PHOTO',
+  title: series.project.toUpperCase(),
+  hook: series.summary,
+  client: series.client,
+  platform: series.theme,
+  year: series.year,
+  date: series.date,
+  dateLabel: series.dateLabel,
+  role: series.role,
+  format: `${series.frames.length} tomas · ${series.camera}`,
+  orientation: series.frames[0]?.orientation || '4:5',
+  cover: series.frames[0]?.src || '',
+  videoUrl: '',
+  brief: series.summary,
+  execution: `${series.frames.length} fotografías catalogadas en ${series.location}.`,
+  tags: ['FOTOGRAFÍA', series.theme],
+  gallery: series.frames.map((frame) => ({
+    src: frame.src,
+    caption: frame.caption,
+    orientation: frame.orientation || '4:5',
+    alt: `${series.project} — ${frame.caption}`,
+    featured: Boolean(frame.featured),
+    order: frame.order,
+  })),
+}));

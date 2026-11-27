@@ -2,122 +2,180 @@
 
 /**
  * ============================================================================
- * CATÁLOGO DE VIDEO & CAMPAÑAS — FOLLERTVISIONS®
- * Agrega o edita piezas aquí sin tocar la lógica de la aplicación.
+ * 01. ARCHIVO AUDIOVISUAL — FOLLERTVISIONS®
+ * Agrega o edita piezas audiovisuales aquí sin tocar la lógica de la interfaz.
  * ============================================================================
+ * @typedef {Object} ProjectGalleryItem
+ * @property {string} src
+ * @property {string} caption
+ * @property {"16:9" | "9:16" | "3:4" | "4:3" | "4:5" | "1:1"} [orientation]
+ * @property {string} [alt]
+ * @property {boolean} [featured]
+ * @property {number} [order]
+ *
  * @typedef {Object} WorkItem
  * @property {string} id
+ * @property {string} [projectId]
  * @property {"VIDEO" | "PHOTO" | "CAMPAIGN"} type
+ * @property {boolean} [isReel]
  * @property {string} title
  * @property {string} hook
  * @property {string} client
  * @property {string} platform
  * @property {string} year
+ * @property {string} [date]
+ * @property {string} [dateLabel]
  * @property {string} role
  * @property {string} format
- * @property {"16:9" | "9:16" | "3:4" | "4:3" | "1:1"} orientation
+ * @property {"16:9" | "9:16" | "3:4" | "4:3" | "4:5" | "1:1"} orientation
  * @property {string} cover
  * @property {string} videoUrl
  * @property {string} brief
  * @property {string} execution
  * @property {string[]} tags
+ * @property {ProjectGalleryItem[]} [gallery]
+ * @property {boolean} [featured]
+ * @property {number} [order]
  */
 
 /** @type {WorkItem[]} */
 export const VIDEO_WORKS = [
   {
     id: '01',
+    projectId: 'casa-rengo',
     type: 'VIDEO',
+    isReel: true,
     title: 'ZONA BOULDER — CASA RENGO',
-    hook: 'La escalada como ritual nocturno.',
+    hook: 'Energía de comunidad y arquitectura del muro en Ñuñoa.',
     client: 'Zona Boulder',
-    platform: 'Campaña de lanzamiento',
-    year: '2024',
-    role: 'Dirección & Concepto Publicitario',
+    platform: 'Dirección & Video',
+    year: '2026',
+    date: '2026-04',
+    dateLabel: 'Abr 2026',
+    role: 'Dirección, Cámara & Montaje',
     format: 'Pieza audiovisual · 16:9',
     orientation: '16:9',
     cover: '/src/assets/images/cover_zona_boulder_1795716797906.jpg',
     videoUrl: 'https://www.youtube.com/watch?v=ysz5S6PUM-U',
     brief:
-      'Posicionar la sede Casa Rengo fuera del cliché motivacional del deporte urbano. El objetivo fue instalar la escalada en bloque como un código nocturno de precisión, foco mental y pertenencia.',
+      'Lanzamiento de la nueva sede en Ñuñoa bajo el rebranding de la marca. El objetivo fue capturar la energía de la comunidad y la arquitectura del muro sin caer en el típico video promocional de gimnasio.',
     execution:
-      'Planteamos planos cerrados sobre el magnesio en suspensión, el silencio previo al pegue y un montaje cortado al pulso seco del movimiento para sostener tensión desde el primer cuadro.',
-    tags: ['VIDEO', 'CAMPAÑAS', 'DIRECCIÓN & VIDEO', 'DEPORTE'],
+      'Dirección de cámara y montaje rítmico con cortes al movimiento. Óptica angular para dar escala espacial, luz natural contrastada y diseño sonoro sincronizado con cada movimiento en el bloque.',
+    tags: ['VIDEO', 'Dirección & Video', 'Deporte'],
   },
   {
     id: '02',
-    type: 'VIDEO',
-    title: 'TITANES DEL MAR — COBERTURA',
-    hook: 'Resistencia, océano y épica contenida.',
-    client: 'Titanes del Mar',
-    platform: 'Documental de marca',
-    year: '2024',
-    role: 'Dirección Documental & Montaje',
-    format: 'Crónica visual · 16:9',
+    type: 'CAMPAIGN',
+    title: 'ESCUDO — ¿TE LA JUGAI?',
+    hook: 'Remake plano a plano ejecutado bajo rigor publicitario.',
+    client: 'Proyecto Publicitario (Remake)',
+    platform: 'Arte & Campañas',
+    year: '2026',
+    date: '2026-03',
+    dateLabel: 'Mar 2026',
+    role: 'Dirección General & Dirección de Arte',
+    format: 'Campaña comercial · 16:9',
     orientation: '16:9',
-    cover: '/src/assets/images/cover_titanes_mar_1795716797957.jpg',
+    cover: '/src/assets/images/hero_cinema_reel_1795716796890.jpg',
     videoUrl: 'https://vimeo.com/76979871',
     brief:
-      'Convertir una travesía de aguas abiertas en el Pacífico en una pieza de marca con peso cinematográfico, evitando el resumen deportivo tradicional de evento.',
+      'Remake plano a plano del icónico comercial chileno, ejecutado como pieza de dirección publicitaria para validar rigor técnico, narrativa y tono de marca.',
     execution:
-      'Seguimiento a ras de agua con cámara contenida, priorizando la respiración entre brazadas, la escala real del mar frío y un montaje que respeta el desgaste físico del cruce.',
-    tags: ['VIDEO', 'DIRECCIÓN & VIDEO', 'DEPORTE'],
+      'Reconstrucción exacta de encuadres, dirección de arte, casting y continuidad lumínica. Control de timing actoral y etalonaje fiel al carácter irreverente de la campaña original.',
+    tags: ['VIDEO', 'Campañas', 'Arte & Campañas'],
+    gallery: [
+      {
+        src: '/src/assets/images/hero_cinema_reel_1795716796890.jpg',
+        caption: 'Cuadro principal de set y reconstrucción de encuadre publicitario.',
+        orientation: '16:9',
+        alt: 'Escudo — ¿Te la jugai? Cuadro principal de set',
+      },
+      {
+        src: '/src/assets/images/hero_minimal_aura_1795717556132.jpg',
+        caption: 'Prueba de iluminación cálida y textura cinematográfica en estudio.',
+        orientation: '4:5',
+        alt: 'Escudo — Estudio de iluminación y textura',
+        featured: true,
+        order: 1,
+      },
+    ],
   },
   {
     id: '03',
-    type: 'CAMPAIGN',
-    title: 'BROTHERHOOD FIGHT CENTER',
-    hook: 'La disciplina antes del ring.',
-    client: 'Brotherhood Fight Center',
-    platform: 'Campaña integral',
-    year: '2023',
-    role: 'Dirección Creativa & Arte',
-    format: 'Campaña de marca · 16:9',
+    projectId: 'titanes-del-mar',
+    type: 'VIDEO',
+    title: 'TITANES DEL MAR — COMPETENCIA OUTDOOR',
+    hook: 'Tensión competitiva y escalada en roca frente al mar.',
+    client: 'Zona Boulder',
+    platform: 'Dirección & Video',
+    year: '2026',
+    date: '2026-02',
+    dateLabel: 'Feb 2026',
+    role: 'Dirección & Realización Documental',
+    format: 'Documental outdoor · 16:9',
     orientation: '16:9',
-    cover: '/src/assets/images/cover_brotherhood_fight_1795716798496.jpg',
-    videoUrl: 'jNQXAC9IVRw',
+    cover: '/src/assets/images/cover_titanes_mar_1795716797957.jpg',
+    videoUrl: 'https://vimeo.com/1084537',
     brief:
-      'Diferenciar un club de boxeo y combate urbano de la estética estridente de gimnasio comercial, construyendo una identidad sobria basada en el oficio diario.',
+      'Cobertura documental y pieza promocional de competencia de escalada en roca frente al mar, transmitiendo tensión competitiva y cultura del Litoral Central.',
     execution:
-      'Luz cenital dura sobre vendajes, cuero gastado y sudor real; estructura narrativa armada en tres tiempos desde el vestuario hasta el primer round, con cortes secos de impacto.',
-    tags: ['VIDEO', 'CAMPAÑAS', 'ARTE & CAMPAÑAS', 'DEPORTE'],
+      'Cámara en mano en terreno, teleobjetivo para capturar expresiones de esfuerzo en el bloque y edición dinámica optimizada para retención en redes y difusión de marca.',
+    tags: ['VIDEO', 'Dirección & Video', 'Deporte'],
   },
   {
     id: '04',
     type: 'CAMPAIGN',
-    title: 'SANTIAGO NOCTURNO',
-    hook: 'La ciudad como pulso continuo.',
-    client: 'FOLLERTVISIONS®',
-    platform: 'Pieza de manifiesto',
+    title: 'KEM (CCU) — SPOT COMERCIAL',
+    hook: 'Presencia escénica y lectura rápida en set comercial.',
+    client: 'CCU / Kem',
+    platform: 'Arte & Campañas',
     year: '2025',
-    role: 'Dirección & Concepto',
-    format: 'Pieza vertical · 9:16',
+    date: '2025-11',
+    dateLabel: 'Nov 2025',
+    role: 'Talento / Actuación & Modelaje',
+    format: 'Spot comercial · 9:16',
     orientation: '9:16',
     cover: '/src/assets/images/reel_santiago_vertical_1795717212040.jpg',
     videoUrl: 'https://www.youtube.com/shorts/aqz-KE-bpKQ',
     brief:
-      'Sintetizar la mirada urbana de FOLLERTVISIONS® en formato vertical para marcas y agencias que buscan narrativa callejera con factura publicitaria.',
+      'Participación frente a cámara en campaña publicitaria masiva, aportando presencia escénica, naturalidad y lectura rápida de cámara en set comercial.',
     execution:
-      'Recorrido nocturno entre hormigón, tráfico y reflejos sobre asfalto húmedo, editado en ritmo continuo por corte directo de movimiento y diseño sonoro seco.',
-    tags: ['VIDEO', 'CAMPAÑAS', 'ARTE & CAMPAÑAS', 'EDITORIAL'],
+      'Actuación publicitaria y modelaje bajo dirección de set profesional, adaptando ritmo corporal y expresividad al timing estricto de difusión comercial.',
+    tags: ['VIDEO', 'Campañas', 'Arte & Campañas'],
   },
   {
     id: '05',
     type: 'VIDEO',
-    title: 'LITORAL CENTRAL — SWELL INVERNAL',
-    hook: 'La fuerza fría del Pacífico central.',
-    client: 'Archivo Costero',
-    platform: 'Ensayo audiovisual',
-    year: '2025',
-    role: 'Dirección & Montaje',
-    format: 'Pieza vertical · 9:16',
-    orientation: '9:16',
-    cover: '/src/assets/images/reel_elquisco_vertical_1795717213334.jpg',
-    videoUrl: 'https://vimeo.com/1084537',
+    title: 'BROTHERHOOD FIGHT CENTER',
+    hook: 'Disciplina, intensidad y carácter en Barrio Italia.',
+    client: 'Brotherhood Fight Center (Barrio Italia)',
+    platform: 'Dirección & Video',
+    year: '2026',
+    date: '2026-01',
+    dateLabel: 'Ene 2026',
+    role: 'Dirección & Fotografía',
+    format: 'Pieza de atmósfera · 16:9',
+    orientation: '16:9',
+    cover: '/src/assets/images/cover_brotherhood_fight_1795716798496.jpg',
+    videoUrl: 'jNQXAC9IVRw',
     brief:
-      'Retratar la crudeza invernal del Litoral Central desde una escala austera, poniendo la fuerza de la marejada como eje dramático.',
+      'Pieza de atmósfera y posicionamiento para centro de entrenamiento en Barrio Italia, enfocada en proyectar disciplina, intensidad y carácter de marca.',
     execution:
-      'Encuadres verticales estáticos y cortes rítmicos entre roca oscura y rompiente blanca, dejando que la cadencia natural del oleaje ordene el montaje.',
-    tags: ['VIDEO', 'DIRECCIÓN & VIDEO', 'EDITORIAL'],
+      'Iluminación de alto contraste, planos detalle de impacto y textura, con un montaje seco y cortes percusivos que marcan el pulso real del entrenamiento.',
+    tags: ['VIDEO', 'Dirección & Video', 'Deporte'],
+    gallery: [
+      {
+        src: '/src/assets/images/cover_brotherhood_fight_1795716798496.jpg',
+        caption: 'Atmósfera de cuadrilátero con luz dura direccional en Barrio Italia.',
+        orientation: '16:9',
+        alt: 'Brotherhood Fight Center — Atmósfera en cuadrilátero',
+      },
+      {
+        src: '/src/assets/images/foto_retrato_estudio_1795717215359.jpg',
+        caption: 'Estudio de carácter y presencia previo a sesión de sparring.',
+        orientation: '4:5',
+        alt: 'Brotherhood Fight Center — Retrato de carácter',
+      },
+    ],
   },
 ];
