@@ -8,6 +8,13 @@ export default defineConfig(() => {
     plugins: [
       tailwindcss(),
       {
+        name: 'inject-arte-bubble',
+        transformIndexHtml(html, ctx) {
+          if (!ctx.filename.endsWith('index.html')) return html;
+          return html.replace('</body>', '<script type="module" src="/src/arte-bubble.js"></script>\n  </body>');
+        },
+      },
+      {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
@@ -16,7 +23,6 @@ export default defineConfig(() => {
           }
           const distDir = path.resolve(__dirname, 'dist');
           const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
