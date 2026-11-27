@@ -267,28 +267,25 @@ function initHeroParallax() {
   if (!shapes.length && !collageCards.length) return;
 
   const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced || window.innerWidth < 768) return;
+  if (prefersReduced || window.innerWidth < 768) {
+    collageCards.forEach((card) => card.style.setProperty('--card-parallax-y', '0px'));
+    return;
+  }
+
+  // Sustracción: collage cards remain stationary, zero parallax drift
+  collageCards.forEach((card) => card.style.setProperty('--card-parallax-y', '0px'));
 
   let ticking = false;
   const applyParallax = () => {
     ticking = false;
-    if (window.innerWidth < 768) {
-      collageCards.forEach((card) => card.style.setProperty('--card-parallax-y', '0px'));
-      return;
-    }
     const scrollY = window.scrollY;
     if (scrollY > window.innerHeight * 1.35) return;
 
+    // Very subtle shape displacement (0.15 factor) to maintain quiet atmospheric depth
     shapes.forEach((shape) => {
-      const speed = Number(shape.dataset.parallaxSpeed || '0');
+      const speed = Number(shape.dataset.parallaxSpeed || '0') * 0.15;
       const offset = scrollY * speed;
       shape.style.setProperty('--parallax-y', `${offset.toFixed(1)}px`);
-    });
-
-    collageCards.forEach((card) => {
-      const depth = Number(card.dataset.parallaxDepth || '0');
-      const offset = scrollY * depth;
-      card.style.setProperty('--card-parallax-y', `${offset.toFixed(1)}px`);
     });
   };
 
@@ -305,10 +302,66 @@ function initHeroParallax() {
   applyParallax();
 }
 
+/**
+ * Auto-hides navbar on scroll down and reveals on scroll up.
+ * Stays visible if mobile menu is open or within 80px of page top.
+ */
+function initNavbarScrollHide() {
+  const header = document.getElementById('site-header');
+  const toggleBtn = document.getElementById('mobile-menu-toggle');
+  if (!header) return;
+
+  let lastScrollY = window.scrollY;
+  let isHidden = false;
+  let ticking = false;
+
+  const onScroll = () => {
+    ticking = false;
+    const currentScrollY = window.scrollY;
+    const isMobileMenuOpen = toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true';
+
+    // Keep navbar visible if mobile drawer is open or near top of the page
+    if (isMobileMenuOpen || currentScrollY <= 80) {
+      if (isHidden) {
+        header.classList.remove('nav-hidden');
+        isHidden = false;
+      }
+      lastScrollY = currentScrollY;
+      return;
+    }
+
+    const diff = currentScrollY - lastScrollY;
+
+    // Scrolling down: hide header
+    if (diff > 12 && !isHidden && currentScrollY > 120) {
+      header.classList.add('nav-hidden');
+      isHidden = true;
+    }
+    // Scrolling up: reveal header
+    else if (diff < -8 && isHidden) {
+      header.classList.remove('nav-hidden');
+      isHidden = false;
+    }
+
+    lastScrollY = currentScrollY;
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(onScroll);
+      }
+    },
+    { passive: true }
+  );
+}
+
 function initScrollProgressAndSpy() {
   const progressBar = document.getElementById('scroll-progress');
-  const navLinks = document.querySelectorAll('.nav-spy-link');
-  const sectionIds = ['audiovisual', 'fotografia', 'perfil', 'contacto'];
+  const navLinks = /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('.nav-spy-link'));
+  const sectionIds = ['audiovisual', 'perfil', 'contacto'];
   const sections = sectionIds
     .map((id) => document.getElementById(id))
     .filter((el) => el !== null);
@@ -320,6 +373,14 @@ function initScrollProgressAndSpy() {
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
     progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
+
+    if (window.scrollY < 180) {
+      navLinks.forEach((link) => {
+        link.classList.remove('is-active');
+        link.classList.remove('text-[#F4F4F0]');
+        link.classList.add('text-[#8A8A85]');
+      });
+    }
   };
 
   window.addEventListener(
@@ -339,15 +400,17 @@ function initScrollProgressAndSpy() {
       (entries) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
+          if (window.scrollY < 180) return;
           const activeId = entry.target.id;
           navLinks.forEach((link) => {
             const matches = link.getAttribute('data-nav-target') === activeId;
+            link.classList.toggle('is-active', matches);
             link.classList.toggle('text-[#F4F4F0]', matches);
             link.classList.toggle('text-[#8A8A85]', !matches);
           });
         });
       },
-      { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
+      { rootMargin: '-25% 0px -55% 0px', threshold: 0 }
     );
 
     sections.forEach((section) => spyObserver.observe(section));
@@ -359,6 +422,9 @@ function initMobileMenu() {
   const panel = document.getElementById('mobile-menu-panel');
   const iconOpen = document.getElementById('menu-icon-open');
   const iconClose = document.getElementById('menu-icon-close');
+  const accordionBtn = document.getElementById('mobile-gallery-accordion-btn');
+  const accordionPanel = document.getElementById('mobile-gallery-accordion-panel');
+  const accordionIcon = document.getElementById('mobile-accordion-icon');
 
   if (!toggleBtn || !panel || !iconOpen || !iconClose) return;
 
@@ -391,6 +457,18 @@ function initMobileMenu() {
     setOpen(!expanded);
   });
 
+  if (accordionBtn && accordionPanel) {
+    accordionBtn.addEventListener('click', () => {
+      const isExpanded = accordionBtn.getAttribute('aria-expanded') === 'true';
+      accordionBtn.setAttribute('aria-expanded', String(!isExpanded));
+      accordionPanel.classList.toggle('hidden', isExpanded);
+      accordionPanel.classList.toggle('flex', !isExpanded);
+      if (accordionIcon) {
+        accordionIcon.style.transform = isExpanded ? '' : 'rotate(180deg)';
+      }
+    });
+  }
+
   panel.querySelectorAll('.mobile-nav-link').forEach((link) => {
     link.addEventListener('click', () => setOpen(false));
   });
@@ -400,6 +478,109 @@ function initMobileMenu() {
       setOpen(false);
       toggleBtn.focus();
     }
+  });
+}
+
+function initNavbarGalleryDropdown() {
+  const container = document.getElementById('gallery-dropdown-container');
+  const btn = document.getElementById('gallery-dropdown-btn');
+  const menu = document.getElementById('gallery-dropdown-menu');
+  const chevron = document.getElementById('gallery-dropdown-chevron');
+
+  if (!container || !btn || !menu) return;
+
+  let isOpen = false;
+
+  const setDropdownOpen = (/** @type {boolean} */ open) => {
+    isOpen = open;
+    btn.setAttribute('aria-expanded', String(open));
+    if (chevron) {
+      chevron.style.transform = open ? 'rotate(180deg)' : '';
+      chevron.style.color = open ? 'var(--accent-orange)' : '';
+    }
+
+    if (open) {
+      menu.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        menu.classList.remove('is-closed');
+        menu.classList.add('is-open');
+      });
+    } else {
+      menu.classList.remove('is-open');
+      menu.classList.add('is-closed');
+      window.setTimeout(() => {
+        if (!isOpen) {
+          menu.classList.add('hidden');
+        }
+      }, 180);
+    }
+  };
+
+  btn.addEventListener('click', (event) => {
+    event.stopPropagation();
+    setDropdownOpen(!isOpen);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (isOpen && !container.contains(/** @type {Node} */ (event.target))) {
+      setDropdownOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (!isOpen) return;
+    if (event.key === 'Escape') {
+      setDropdownOpen(false);
+      btn.focus();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      const firstItem = /** @type {HTMLElement | null} */ (menu.querySelector('[role="menuitem"]'));
+      firstItem?.focus();
+    }
+  });
+
+  const menuItems = Array.from(menu.querySelectorAll('[role="menuitem"]'));
+  menuItems.forEach((item, idx) => {
+    item.addEventListener('keydown', (event) => {
+      const e = /** @type {KeyboardEvent} */ (event);
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        const next = menuItems[(idx + 1) % menuItems.length];
+        /** @type {HTMLElement} */ (next).focus();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        const prev = menuItems[(idx - 1 + menuItems.length) % menuItems.length];
+        /** @type {HTMLElement} */ (prev).focus();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        setDropdownOpen(false);
+        btn.focus();
+      }
+    });
+
+    item.addEventListener('click', () => {
+      setDropdownOpen(false);
+    });
+  });
+}
+
+function initCrossPageAnchorSmoothScroll() {
+  document.querySelectorAll('a[href^="/#"]').forEach((link) => {
+    link.addEventListener('click', (event) => {
+      const href = link.getAttribute('href') || '';
+      const hash = href.replace(/^\/#/, '');
+      const targetEl = document.getElementById(hash);
+      const isLanding =
+        window.location.pathname === '/' ||
+        window.location.pathname.endsWith('index.html') ||
+        window.location.pathname === '';
+
+      if (targetEl && isLanding) {
+        event.preventDefault();
+        targetEl.scrollIntoView({ behavior: 'smooth' });
+        history.pushState(null, '', `/#${hash}`);
+      }
+    });
   });
 }
 
@@ -1492,13 +1673,11 @@ function initPortfolioApp() {
     const allPhotos = getAllPhotos();
     const mosaicPhotos = allPhotos
       .filter((photo) => !heroCoverSrcs.has(photo.src))
-      .slice(0, 18);
+      .slice(0, 8);
 
-    const projectSet = new Set(mosaicPhotos.map((p) => p.projectId));
     if (photoCounterEl) {
       const frameWord = mosaicPhotos.length === 1 ? 'toma' : 'tomas';
-      const projWord = projectSet.size === 1 ? 'proyecto' : 'proyectos';
-      photoCounterEl.textContent = `${String(mosaicPhotos.length).padStart(2, '0')} ${frameWord} · ${projectSet.size} ${projWord}`;
+      photoCounterEl.textContent = `Adelanto curado · ${String(mosaicPhotos.length).padStart(2, '0')} ${frameWord}`;
     }
 
     photoGridEl.innerHTML = '';
@@ -1508,7 +1687,7 @@ function initPortfolioApp() {
     photoGridEl.className = 'photo-mosaic-grid pt-10 md:pt-14';
 
     mosaicPhotos.forEach((photo, idx) => {
-      const frameCode = formatContactSheetFrameCode(idx);
+      const numCode = String(idx + 1).padStart(2, '0');
       const layout = getMosaicCardLayout(photo, idx);
       const safeTitle = escapeHtml(photo.title);
       const safeClient = escapeHtml(photo.client);
@@ -1518,7 +1697,7 @@ function initPortfolioApp() {
       const card = document.createElement('button');
       card.type = 'button';
       card.className = `mosaic-card ${layout.sizeClass} ${layout.shapeClass} group focus-visible:outline-none`;
-      card.setAttribute('aria-label', `${photo.title} — ${frameCode}`);
+      card.setAttribute('aria-label', `${photo.title} — ${numCode}`);
 
       card.innerHTML = `
         <img
@@ -1534,16 +1713,16 @@ function initPortfolioApp() {
         <div class="mosaic-overlay p-4 md:p-5 flex flex-col justify-end ${
           isCircle ? 'items-center text-center px-6 pb-6' : ''
         }">
-          <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-[#FF6A1A] tabular-nums">
-            ${frameCode}
+          <span class="mosaic-label-code">
+            ${numCode}
           </span>
-          <span class="mt-1 font-display font-bold uppercase text-sm sm:text-base md:text-lg leading-[1.08] tracking-[-0.02em] text-[#F4F4F0] line-clamp-2">
+          <span class="mosaic-label-title">
             ${safeTitle}
           </span>
-          <span class="mt-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[#F4F4F0]/75 tabular-nums truncate max-w-full">
+          <span class="mosaic-label-meta">
             ${safeClient} · ${safeYear}
           </span>
-          <span class="mosaic-cta inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#FF6A1A]" aria-hidden="true">
+          <span class="mosaic-cta inline-flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[#FF6A1A]" aria-hidden="true">
             <span>Ver proyecto</span>
             <span>↗</span>
           </span>
@@ -1624,7 +1803,10 @@ document.addEventListener('DOMContentLoaded', () => {
   initHeroAmbientReelVideo();
   initReactiveMarquee();
   initAnimationVisibilityControl();
+  initNavbarScrollHide();
   initScrollProgressAndSpy();
+  initNavbarGalleryDropdown();
+  initCrossPageAnchorSmoothScroll();
   initMobileMenu();
   initScrollReveals();
   initPortfolioApp();
