@@ -2,19 +2,79 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FOLLERTVISIONS® — Dirección Audiovisual &amp; Creatividad</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>FOLLERTVISIONS® — Dirección Audiovisual | Renato Follert</title>
     <meta
       name="description"
-      content="Portafolio de FOLLERTVISIONS® (Renato Follert). Proyectos audiovisuales, campañas y fotografía editorial creados desde la independencia creativa."
+      content="Portafolio de FOLLERTVISIONS® (Renato Follert). Dirección audiovisual, campañas conceptuales y fotografía editorial junto a Infinima Films en Chile."
     />
-    <meta property="og:title" content="FOLLERTVISIONS® — Dirección Audiovisual &amp; Creatividad" />
+    <meta name="theme-color" content="#070709" />
+    <link rel="canonical" href="https://follertvisions.cl/" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23070709'/%3E%3Crect x='2' y='2' width='60' height='60' fill='none' stroke='%235B21B6' stroke-width='2'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' fill='%23F5F5F7' font-family='sans-serif' font-weight='700' font-size='26'%3EFV%3C/text%3E%3C/svg%3E"
+    />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:site_name" content="FOLLERTVISIONS®" />
+    <meta property="og:url" content="https://follertvisions.cl/" />
+    <meta property="og:title" content="FOLLERTVISIONS® — Dirección Audiovisual | Renato Follert" />
     <meta
       property="og:description"
-      content="Proyectos audiovisuales, campañas y fotografía editorial junto a Infinima Films."
+      content="Proyectos audiovisuales, campañas conceptuales y fotografía editorial creados desde la independencia creativa junto a Infinima Films."
     />
-    <meta property="og:type" content="website" />
+    <meta property="og:image" content="/src/assets/images/hero_minimal_aura_1795717556132.jpg" />
+
+    <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="FOLLERTVISIONS® — Dirección Audiovisual | Renato Follert" />
+    <meta
+      name="twitter:description"
+      content="Dirección audiovisual, campañas y fotografía editorial junto a Infinima Films (Santiago / El Quisco, Chile)."
+    />
+    <meta name="twitter:image" content="/src/assets/images/hero_minimal_aura_1795717556132.jpg" />
+
+    <!-- JSON-LD Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Person",
+            "name": "Renato Follert",
+            "alternateName": "FOLLERTVISIONS®",
+            "jobTitle": "Director Audiovisual & Creativo Publicitario",
+            "email": "mailto:renatofollert2@gmail.com",
+            "url": "https://follertvisions.cl/",
+            "sameAs": ["https://instagram.com/follertvisions"],
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Santiago / El Quisco",
+              "addressCountry": "CL"
+            },
+            "affiliation": {
+              "@type": "Organization",
+              "name": "Infinima Films"
+            }
+          },
+          {
+            "@type": "ProfessionalService",
+            "name": "FOLLERTVISIONS®",
+            "founder": "Renato Follert",
+            "description": "Dirección audiovisual, dirección de arte, campañas publicitarias y fotografía editorial junto a Infinima Films.",
+            "email": "renatofollert2@gmail.com",
+            "areaServed": "Chile",
+            "url": "https://follertvisions.cl/",
+            "sameAs": ["https://instagram.com/follertvisions"]
+          }
+        ]
+      }
+    </script>
+
+    <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -23,7 +83,7 @@
     />
     <link rel="stylesheet" href="/src/index.css" />
   </head>
-  <body class="bg-[#070709] text-[#F5F5F7] selection:bg-[#5B21B6] selection:text-[#F5F5F7] overflow-x-hidden">
+  <body class="bg-[#070709] text-[#F5F5F7] selection:bg-[#5B21B6] selection:text-[#F5F5F7]">
     <!-- Subtle Film Grain Overlay -->
     <div class="film-grain-overlay" aria-hidden="true"></div>
 
@@ -35,49 +95,53 @@
     </a>
 
     <!-- Minimalist Fixed Navbar -->
-    <header class="fixed top-0 inset-x-0 z-40 bg-[#070709]/80 backdrop-blur-xl border-b border-white/[0.08]">
-      <div class="max-w-[1400px] mx-auto px-6 md:px-12 h-18 flex items-center justify-between gap-8">
+    <header class="fixed top-0 inset-x-0 z-40 bg-[#070709]/90 nav-glass border-b border-white/[0.08]">
+      <div class="max-w-[1400px] mx-auto px-5 md:px-12 h-[72px] flex items-center justify-between gap-6">
         <!-- Zone 1: Brand Wordmark -->
         <a
           href="#"
-          class="font-display text-lg md:text-xl font-semibold tracking-[0.08em] uppercase text-[#F5F5F7] whitespace-nowrap shrink-0 hover:opacity-75 transition-opacity duration-200"
+          class="font-display text-base sm:text-lg md:text-xl font-semibold tracking-[0.08em] uppercase text-[#F5F5F7] whitespace-nowrap shrink-0 hover:opacity-75 transition-opacity duration-200"
         >
           FOLLERTVISIONS®
         </a>
 
-        <!-- Zone 2: Minimal Navigation Links -->
-        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-9 font-mono text-[11px] uppercase tracking-[0.18em] text-[#8E8E98]">
+        <!-- Zone 2: Navigation Links -->
+        <nav aria-label="Navegación principal" class="hidden md:flex items-center gap-8 lg:gap-10 font-mono text-[11px] uppercase tracking-[0.18em] text-[#8E8E98]">
           <a
             href="#video"
-            class="hover:text-[#F5F5F7] transition-colors duration-200 whitespace-nowrap shrink-0"
+            data-nav-target="video"
+            class="nav-spy-link py-2 hover:text-[#F5F5F7] transition-colors duration-200 whitespace-nowrap shrink-0"
           >
-            [01] VIDEO
+            VIDEO
           </a>
           <a
             href="#fotografia"
-            class="hover:text-[#F5F5F7] transition-colors duration-200 whitespace-nowrap shrink-0"
+            data-nav-target="fotografia"
+            class="nav-spy-link py-2 hover:text-[#F5F5F7] transition-colors duration-200 whitespace-nowrap shrink-0"
           >
-            [02] FOTOGRAFÍA
+            FOTOGRAFÍA
           </a>
           <a
             href="#perfil"
-            class="hover:text-[#F5F5F7] transition-colors duration-200 whitespace-nowrap shrink-0"
+            data-nav-target="perfil"
+            class="nav-spy-link py-2 hover:text-[#F5F5F7] transition-colors duration-200 whitespace-nowrap shrink-0"
           >
-            [03] PERFIL
+            PERFIL
           </a>
           <a
             href="#contacto"
-            class="hover:text-[#F5F5F7] transition-colors duration-200 whitespace-nowrap shrink-0"
+            data-nav-target="contacto"
+            class="nav-spy-link py-2 hover:text-[#F5F5F7] transition-colors duration-200 whitespace-nowrap shrink-0"
           >
-            [04] CONTACTO
+            CONTACTO
           </a>
         </nav>
 
-        <!-- Zone 3: Minimal Hairline Action + Mobile Toggle -->
+        <!-- Zone 3: Visible Primary Action + Mobile Toggle -->
         <div class="flex items-center gap-3 shrink-0">
           <a
             href="#contacto"
-            class="inline-flex items-center justify-center px-5 py-2.5 border border-white/15 hover:border-[#5B21B6] text-[#F5F5F7] font-mono text-[11px] uppercase tracking-[0.16em] rounded-full transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[40px]"
+            class="inline-flex items-center justify-center px-5 py-2.5 border border-white/25 bg-white/[0.04] hover:border-[#5B21B6] hover:bg-[#5B21B6]/20 text-[#F5F5F7] font-mono text-[11px] uppercase tracking-[0.16em] rounded-full transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap shrink-0 min-h-[44px]"
           >
             HABLEMOS
           </a>
@@ -87,8 +151,8 @@
             id="mobile-menu-toggle"
             aria-expanded="false"
             aria-controls="mobile-menu-panel"
-            aria-label="Abrir menú"
-            class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/15 text-[#F5F5F7] hover:border-[#5B21B6] transition-colors duration-200 shrink-0"
+            aria-label="Abrir menú de navegación"
+            class="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/20 bg-[#0B0B0E] text-[#F5F5F7] hover:border-[#5B21B6] transition-colors duration-200 shrink-0"
           >
             <svg id="menu-icon-open" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h16M4 16h16" />
@@ -100,29 +164,46 @@
         </div>
       </div>
 
-      <!-- Mobile Navigation Panel -->
+      <!-- Scroll Progress Hairline -->
+      <div id="scroll-progress" class="scroll-progress-bar" aria-hidden="true"></div>
+
+      <!-- Solid Opaque Mobile Navigation Drawer -->
       <nav
         id="mobile-menu-panel"
         aria-label="Navegación móvil"
-        class="hidden md:hidden border-t border-white/[0.08] bg-[#070709]/95 backdrop-blur-xl px-6 py-5"
+        class="hidden md:hidden mobile-menu-panel is-closed border-t border-white/[0.1] bg-[#070709] px-6 py-6 shadow-2xl"
       >
-        <div class="flex flex-col gap-3 font-mono text-[11px] uppercase tracking-[0.18em]">
-          <a href="#video" class="mobile-nav-link py-2 text-[#F5F5F7]/80 hover:text-[#F5F5F7]">[01] VIDEO</a>
-          <a href="#fotografia" class="mobile-nav-link py-2 text-[#F5F5F7]/80 hover:text-[#F5F5F7]">[02] FOTOGRAFÍA</a>
-          <a href="#perfil" class="mobile-nav-link py-2 text-[#F5F5F7]/80 hover:text-[#F5F5F7]">[03] PERFIL</a>
-          <a href="#contacto" class="mobile-nav-link py-2 text-[#F5F5F7]/80 hover:text-[#F5F5F7]">[04] CONTACTO</a>
+        <div class="flex flex-col gap-1 font-mono text-xs uppercase tracking-[0.2em]">
+          <a href="#video" class="mobile-nav-link min-h-[44px] flex items-center justify-between border-b border-white/[0.06] text-[#F5F5F7] hover:text-[#F5F5F7]/70">
+            <span>VIDEO</span>
+            <span class="text-[#8E8E98]">01</span>
+          </a>
+          <a href="#fotografia" class="mobile-nav-link min-h-[44px] flex items-center justify-between border-b border-white/[0.06] text-[#F5F5F7] hover:text-[#F5F5F7]/70">
+            <span>FOTOGRAFÍA</span>
+            <span class="text-[#8E8E98]">02</span>
+          </a>
+          <a href="#perfil" class="mobile-nav-link min-h-[44px] flex items-center justify-between border-b border-white/[0.06] text-[#F5F5F7] hover:text-[#F5F5F7]/70">
+            <span>PERFIL</span>
+            <span class="text-[#8E8E98]">03</span>
+          </a>
+          <a href="#contacto" class="mobile-nav-link min-h-[44px] flex items-center justify-between text-[#F5F5F7] hover:text-[#F5F5F7]/70">
+            <span>CONTACTO</span>
+            <span class="text-[#8E8E98]">04</span>
+          </a>
         </div>
       </nav>
     </header>
 
     <main id="contenido">
-      <!-- 100vh Futuristic Minimalist Hero -->
-      <section class="relative min-h-screen flex flex-col justify-between pt-28 pb-12 md:pb-16 border-b border-white/[0.08] overflow-hidden">
+      <!-- 100svh Cinematic Hero -->
+      <section class="relative min-h-[100vh] min-h-[100svh] flex flex-col justify-between pt-28 pb-10 md:pb-14 border-b border-white/[0.08] overflow-hidden">
         <!-- Silent Looping Atmospheric Backdrop + Diffused Navy & Purple Ambient Glow -->
         <div class="absolute inset-0 z-0 overflow-hidden bg-[#070709]" aria-hidden="true">
           <img
             src="/src/assets/images/hero_minimal_aura_1795717556132.jpg"
             alt=""
+            decoding="async"
+            fetchpriority="high"
             referrerpolicy="no-referrer"
             class="w-full h-full object-cover opacity-35 hero-aura-motion"
           />
@@ -132,45 +213,49 @@
             muted
             loop
             playsinline
+            preload="metadata"
             poster="/src/assets/images/hero_minimal_aura_1795717556132.jpg"
-            class="absolute inset-0 w-full h-full object-cover opacity-50 mix-blend-screen pointer-events-none"
+            class="hidden md:block absolute inset-0 w-full h-full object-cover opacity-50 mix-blend-screen pointer-events-none"
           ></video>
-          <!-- Diffused Navy (#0F2547) & Deep Purple (#5B21B6) Glow ONLY -->
-          <div class="absolute -top-40 -right-24 w-[620px] h-[620px] rounded-full bg-[#5B21B6]/20 blur-[140px]"></div>
-          <div class="absolute -bottom-44 -left-24 w-[680px] h-[680px] rounded-full bg-[#0F2547]/35 blur-[150px]"></div>
+          <!-- Diffused Navy (#0F2547) & Deep Purple (#5B21B6) Ambient Glow -->
+          <div class="hidden sm:block absolute -top-40 -right-24 w-[580px] h-[580px] rounded-full bg-[#5B21B6]/20 blur-[130px]"></div>
+          <div class="hidden sm:block absolute -bottom-44 -left-24 w-[620px] h-[620px] rounded-full bg-[#0F2547]/35 blur-[140px]"></div>
+          <div class="sm:hidden absolute inset-0 bg-[radial-gradient(circle_at_70%_25%,rgba(91,33,182,0.18),transparent_55%),radial-gradient(circle_at_25%_80%,rgba(15,37,71,0.28),transparent_60%)]"></div>
           <div class="absolute inset-0 bg-gradient-to-b from-[#070709]/80 via-[#070709]/35 to-[#070709]"></div>
         </div>
 
         <!-- Top Eyebrow -->
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-6 md:px-12 pt-4">
-          <p class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#8E8E98]">
+        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-12 pt-4">
+          <p class="hero-eyebrow font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#8E8E98]">
             FOLLERTVISIONS® — DIRECCIÓN AUDIOVISUAL &amp; CREATIVIDAD
           </p>
         </div>
 
-        <!-- Centered Editorial Statement -->
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-6 md:px-12 my-auto py-16 md:py-24">
+        <!-- Line-by-Line Hero Statement -->
+        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-12 my-auto py-12 md:py-20">
           <h1
-            class="font-display font-semibold uppercase text-[#F5F5F7] leading-[0.95] tracking-[0.02em] text-[clamp(2.5rem,6.4vw,6rem)] max-w-[16ch] [text-wrap:balance]"
+            class="font-display font-semibold uppercase text-[#F5F5F7] leading-[0.94] tracking-[0.02em] text-[clamp(2.35rem,6.5vw,6rem)]"
           >
-            DIRECCIÓN VISUAL CON PULSO PROPIO.
+            <span class="hero-line"><span>DIRECCIÓN VISUAL</span></span>
+            <span class="hero-line"><span>CON PULSO</span></span>
+            <span class="hero-line"><span>PROPIO.</span></span>
           </h1>
 
           <div class="mt-10 md:mt-14 grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <p class="lg:col-span-6 text-base md:text-lg font-light leading-relaxed text-[#F5F5F7]/75 max-w-[46ch]">
+            <p class="hero-sub lg:col-span-6 text-base md:text-lg font-light leading-relaxed text-[#F5F5F7]/80 max-w-[46ch]">
               Proyectos audiovisuales, campañas y fotografía editorial creados desde la independencia creativa.
             </p>
 
-            <div class="lg:col-span-6 flex flex-wrap lg:justify-end items-center gap-4">
+            <div class="hero-actions lg:col-span-6 flex flex-wrap lg:justify-end items-center gap-4">
               <a
                 href="#video"
-                class="inline-flex items-center justify-center px-7 py-3.5 bg-[#F5F5F7] hover:bg-white text-[#070709] font-mono text-[11px] font-medium uppercase tracking-[0.16em] rounded-full transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+                class="inline-flex items-center justify-center px-7 py-4 bg-[#F5F5F7] hover:bg-white text-[#070709] font-mono text-[11px] font-medium uppercase tracking-[0.16em] rounded-full transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap shrink-0 min-h-[46px]"
               >
                 EXPLORAR OBRA
               </a>
               <a
                 href="#perfil"
-                class="inline-flex items-center justify-center px-7 py-3.5 border border-white/15 hover:border-[#5B21B6] text-[#F5F5F7] font-mono text-[11px] uppercase tracking-[0.16em] rounded-full transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+                class="inline-flex items-center justify-center px-7 py-4 border border-white/20 hover:border-[#5B21B6] text-[#F5F5F7] font-mono text-[11px] uppercase tracking-[0.16em] rounded-full transition-all duration-200 hover:-translate-y-0.5 whitespace-nowrap shrink-0 min-h-[46px]"
               >
                 MANIFIESTO
               </a>
@@ -178,59 +263,62 @@
           </div>
         </div>
 
-        <!-- Bottom Minimalist Index -->
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-6 md:px-12">
+        <!-- Bottom Minimalist Index & Subtle Scroll Cue -->
+        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-12">
           <div class="pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.18em] text-[#8E8E98]">
             <span>SANTIAGO / EL QUISCO — CL</span>
-            <span>INFINIMA FILMS — DESDE 2021</span>
+            <span class="hidden sm:inline">INFINIMA FILMS — DESDE 2021</span>
+            <a href="#video" class="text-[#F5F5F7]/80 hover:text-[#F5F5F7] transition-colors duration-200">
+              SCROLL ↓
+            </a>
           </div>
         </div>
       </section>
 
-      <!-- MARQUEE BANNER 1: Ultra Minimalist Transparent + Hairline Borders -->
+      <!-- MARQUEE BANNER 1: Transparent + Hairline Borders -->
       <div
         class="marquee-wrapper relative overflow-hidden bg-transparent border-b border-white/[0.08] py-6 select-none"
         aria-label="Cinta editorial de dirección audiovisual"
       >
         <div class="marquee-track flex items-center" style="--marquee-duration: 36s;">
-          <div class="flex items-center gap-10 pr-10 font-display font-medium uppercase text-xl md:text-3xl tracking-[0.12em] text-[#F5F5F7]/90 whitespace-nowrap">
+          <div class="flex items-center gap-10 pr-10 font-display font-medium uppercase text-lg sm:text-xl md:text-3xl tracking-[0.12em] text-[#F5F5F7]/90 whitespace-nowrap">
             <span>DIRECCIÓN AUDIOVISUAL</span>
-            <span class="text-[#7C3AED]/80 text-base" aria-hidden="true">★</span>
+            <span class="text-[#5B21B6] text-base" aria-hidden="true">★</span>
             <span>RITMO &amp; IDENTIDAD</span>
-            <span class="text-[#3B82F6]/70 text-base" aria-hidden="true">★</span>
+            <span class="text-[#0F2547] text-base" aria-hidden="true">★</span>
             <span class="font-mono text-xs md:text-sm tracking-[0.22em] text-[#8E8E98]">INFINIMA FILMS</span>
-            <span class="text-[#7C3AED]/80 text-base" aria-hidden="true">★</span>
+            <span class="text-[#5B21B6] text-base" aria-hidden="true">★</span>
             <span>CORTADO AL FRAME</span>
-            <span class="text-[#3B82F6]/70 text-base" aria-hidden="true">★</span>
+            <span class="text-[#0F2547] text-base" aria-hidden="true">★</span>
           </div>
-          <div class="flex items-center gap-10 pr-10 font-display font-medium uppercase text-xl md:text-3xl tracking-[0.12em] text-[#F5F5F7]/90 whitespace-nowrap" aria-hidden="true">
+          <div class="flex items-center gap-10 pr-10 font-display font-medium uppercase text-lg sm:text-xl md:text-3xl tracking-[0.12em] text-[#F5F5F7]/90 whitespace-nowrap" aria-hidden="true">
             <span>DIRECCIÓN AUDIOVISUAL</span>
-            <span class="text-[#7C3AED]/80 text-base">★</span>
+            <span class="text-[#5B21B6] text-base">★</span>
             <span>RITMO &amp; IDENTIDAD</span>
-            <span class="text-[#3B82F6]/70 text-base">★</span>
+            <span class="text-[#0F2547] text-base">★</span>
             <span class="font-mono text-xs md:text-sm tracking-[0.22em] text-[#8E8E98]">INFINIMA FILMS</span>
-            <span class="text-[#7C3AED]/80 text-base">★</span>
+            <span class="text-[#5B21B6] text-base">★</span>
             <span>CORTADO AL FRAME</span>
-            <span class="text-[#3B82F6]/70 text-base">★</span>
+            <span class="text-[#0F2547] text-base">★</span>
           </div>
         </div>
       </div>
 
-      <!-- SECTION [01] VIDEO PORTFOLIO (16:9 & 9:16 + Universal Player + Kinetic Preview) -->
+      <!-- SECTION [01] VIDEO PORTFOLIO -->
       <section id="video" class="py-24 md:py-36 border-b border-white/[0.08]">
-        <div class="max-w-[1400px] mx-auto px-6 md:px-12">
-          <div class="reveal-item flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b border-white/[0.08]">
+        <div class="max-w-[1400px] mx-auto px-5 md:px-12">
+          <div class="reveal-item flex flex-col xl:flex-row xl:items-end justify-between gap-8 pb-10 border-b border-white/[0.08]">
             <div>
               <p class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#8E8E98]">
                 [01] PORTAFOLIO DE VIDEO
               </p>
-              <h2 class="mt-3 font-display font-semibold uppercase text-4xl md:text-6xl tracking-[0.03em] text-[#F5F5F7] leading-none">
-                DIRECCIÓN, SPOTS &amp; REELS
+              <h2 class="mt-3 font-display font-semibold uppercase text-3xl sm:text-4xl md:text-6xl tracking-[0.03em] text-[#F5F5F7] leading-none">
+                <span class="line-reveal-wrap"><span>DIRECCIÓN, SPOTS &amp; REELS</span></span>
               </h2>
             </div>
 
-            <!-- Minimalist Filter Controls -->
-            <div class="flex flex-wrap items-center gap-6">
+            <!-- Category Filters + View Mode Switcher -->
+            <div class="flex flex-wrap items-center justify-between xl:justify-end gap-4">
               <div
                 role="group"
                 aria-label="Filtrar portafolio de video"
@@ -240,7 +328,7 @@
                   type="button"
                   data-video-filter="TODO"
                   aria-pressed="true"
-                  class="video-filter-btn px-4 py-2 rounded-full border border-white/25 bg-white/[0.06] text-[#F5F5F7] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[38px]"
+                  class="video-filter-btn px-4 py-2 rounded-full border border-white/25 bg-white/[0.06] text-[#F5F5F7] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
                 >
                   TODO
                 </button>
@@ -248,7 +336,7 @@
                   type="button"
                   data-video-filter="DIRECCIÓN & VIDEO"
                   aria-pressed="false"
-                  class="video-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[38px]"
+                  class="video-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
                 >
                   DIRECCIÓN &amp; VIDEO
                 </button>
@@ -256,37 +344,70 @@
                   type="button"
                   data-video-filter="ARTE & CAMPAÑAS"
                   aria-pressed="false"
-                  class="video-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[38px]"
+                  class="video-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
                 >
                   ARTE &amp; CAMPAÑAS
                 </button>
               </div>
-              <span id="video-counter" class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8E98] tabular-nums" aria-live="polite">
-                05 PIEZAS
-              </span>
+
+              <div class="flex items-center gap-3">
+                <div role="group" aria-label="Modo de visualización" class="inline-flex items-center p-1 rounded-full border border-white/[0.1] bg-white/[0.02]">
+                  <button
+                    type="button"
+                    data-video-view="grid"
+                    aria-pressed="true"
+                    class="video-view-btn px-3.5 py-1.5 rounded-full bg-[#F5F5F7] text-[#070709] font-mono text-[10px] uppercase tracking-[0.14em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[36px]"
+                  >
+                    GRILLA
+                  </button>
+                  <button
+                    type="button"
+                    data-video-view="index"
+                    aria-pressed="false"
+                    class="video-view-btn px-3.5 py-1.5 rounded-full text-[#8E8E98] hover:text-[#F5F5F7] font-mono text-[10px] uppercase tracking-[0.14em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[36px]"
+                  >
+                    ÍNDICE
+                  </button>
+                </div>
+
+                <span id="video-counter" class="font-mono text-[10px] uppercase tracking-[0.18em] text-[#8E8E98] tabular-nums" aria-live="polite">
+                  05 PIEZAS
+                </span>
+              </div>
             </div>
           </div>
 
-          <!-- Dynamic 12-Col Video Grid (16:9 Horizontal + 9:16 Vertical) -->
-          <div id="video-grid" class="mt-12 grid grid-cols-1 md:grid-cols-12 gap-8 items-stretch"></div>
+          <!-- Dynamic 12-Col Video Grid -->
+          <div id="video-grid" class="mt-12 grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-8 items-stretch"></div>
+
+          <!-- Editorial Index View -->
+          <div id="video-index-shell" class="hidden relative mt-10">
+            <div id="video-index-list" class="border-t border-white/[0.08] divide-y divide-white/[0.08]"></div>
+            <div
+              id="floating-index-preview"
+              aria-hidden="true"
+              class="hidden lg:block pointer-events-none fixed z-30 w-72 aspect-video rounded-sm overflow-hidden border border-white/20 bg-[#070709] opacity-0 transition-opacity duration-200 shadow-2xl"
+            >
+              <img id="floating-index-img" src="" alt="" decoding="async" referrerpolicy="no-referrer" class="w-full h-full object-cover" />
+            </div>
+          </div>
         </div>
       </section>
 
-      <!-- SECTION [02] PHOTOGRAPHY PORTFOLIO (Clean Editorial Grid + Minimal Lightbox) -->
+      <!-- SECTION [02] PHOTOGRAPHY PORTFOLIO -->
       <section id="fotografia" class="py-24 md:py-36 border-b border-white/[0.08]">
-        <div class="max-w-[1400px] mx-auto px-6 md:px-12">
+        <div class="max-w-[1400px] mx-auto px-5 md:px-12">
           <div class="reveal-item flex flex-col lg:flex-row lg:items-end justify-between gap-8 pb-10 border-b border-white/[0.08]">
             <div>
               <p class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#8E8E98]">
                 [02] PORTAFOLIO DE FOTOGRAFÍA
               </p>
-              <h2 class="mt-3 font-display font-semibold uppercase text-4xl md:text-6xl tracking-[0.03em] text-[#F5F5F7] leading-none">
-                STILL FRAMES &amp; EDITORIAL
+              <h2 class="mt-3 font-display font-semibold uppercase text-3xl sm:text-4xl md:text-6xl tracking-[0.03em] text-[#F5F5F7] leading-none">
+                <span class="line-reveal-wrap"><span>STILL FRAMES &amp; EDITORIAL</span></span>
               </h2>
             </div>
 
-            <!-- Minimalist Photography Category Filters -->
-            <div class="flex flex-wrap items-center gap-6">
+            <div class="flex flex-wrap items-center gap-4">
               <div
                 role="group"
                 aria-label="Filtrar portafolio de fotografía"
@@ -296,7 +417,7 @@
                   type="button"
                   data-photo-filter="TODO"
                   aria-pressed="true"
-                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/25 bg-white/[0.06] text-[#F5F5F7] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[38px]"
+                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/25 bg-white/[0.06] text-[#F5F5F7] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
                 >
                   TODO
                 </button>
@@ -304,7 +425,7 @@
                   type="button"
                   data-photo-filter="EDITORIAL"
                   aria-pressed="false"
-                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[38px]"
+                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
                 >
                   EDITORIAL
                 </button>
@@ -312,7 +433,7 @@
                   type="button"
                   data-photo-filter="DEPORTE"
                   aria-pressed="false"
-                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[38px]"
+                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
                 >
                   DEPORTE
                 </button>
@@ -320,7 +441,7 @@
                   type="button"
                   data-photo-filter="PRODUCTO"
                   aria-pressed="false"
-                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[38px]"
+                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
                 >
                   PRODUCTO
                 </button>
@@ -328,7 +449,7 @@
                   type="button"
                   data-photo-filter="RETRATO"
                   aria-pressed="false"
-                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[38px]"
+                  class="photo-filter-btn px-4 py-2 rounded-full border border-white/[0.08] text-[#8E8E98] hover:text-[#F5F5F7] hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
                 >
                   RETRATO
                 </button>
@@ -339,39 +460,38 @@
             </div>
           </div>
 
-          <!-- Asymmetric Editorial Contact-Sheet Grid -->
           <div id="photo-grid" class="mt-12 grid grid-cols-1 md:grid-cols-12 gap-7"></div>
         </div>
       </section>
 
-      <!-- MARQUEE BANNER 2: Ultra Minimalist Transparent + Hairline Borders -->
+      <!-- MARQUEE BANNER 2: Transparent + Hairline Borders -->
       <div
         class="marquee-wrapper relative overflow-hidden bg-transparent border-b border-white/[0.08] py-6 select-none"
         aria-label="Cinta editorial de manifiesto"
       >
         <div class="marquee-track flex items-center" style="--marquee-duration: 40s;">
-          <div class="flex items-center gap-10 pr-10 font-display font-medium uppercase text-xl md:text-3xl tracking-[0.12em] text-[#F5F5F7]/90 whitespace-nowrap">
+          <div class="flex items-center gap-10 pr-10 font-display font-medium uppercase text-lg sm:text-xl md:text-3xl tracking-[0.12em] text-[#F5F5F7]/90 whitespace-nowrap">
             <span>NO HACEMOS VIDEOS BONITOS</span>
-            <span class="text-[#7C3AED]/80 text-base" aria-hidden="true">★</span>
+            <span class="text-[#5B21B6] text-base" aria-hidden="true">★</span>
             <span>CONSTRUIMOS PRESENCIA FÍSICA EN PANTALLA</span>
-            <span class="text-[#3B82F6]/70 text-base" aria-hidden="true">★</span>
+            <span class="text-[#0F2547] text-base" aria-hidden="true">★</span>
             <span class="font-mono text-xs md:text-sm tracking-[0.22em] text-[#8E8E98]">FOLLERTVISIONS®</span>
-            <span class="text-[#7C3AED]/80 text-base" aria-hidden="true">★</span>
+            <span class="text-[#5B21B6] text-base" aria-hidden="true">★</span>
           </div>
-          <div class="flex items-center gap-10 pr-10 font-display font-medium uppercase text-xl md:text-3xl tracking-[0.12em] text-[#F5F5F7]/90 whitespace-nowrap" aria-hidden="true">
+          <div class="flex items-center gap-10 pr-10 font-display font-medium uppercase text-lg sm:text-xl md:text-3xl tracking-[0.12em] text-[#F5F5F7]/90 whitespace-nowrap" aria-hidden="true">
             <span>NO HACEMOS VIDEOS BONITOS</span>
-            <span class="text-[#7C3AED]/80 text-base">★</span>
+            <span class="text-[#5B21B6] text-base">★</span>
             <span>CONSTRUIMOS PRESENCIA FÍSICA EN PANTALLA</span>
-            <span class="text-[#3B82F6]/70 text-base">★</span>
+            <span class="text-[#0F2547] text-base">★</span>
             <span class="font-mono text-xs md:text-sm tracking-[0.22em] text-[#8E8E98]">FOLLERTVISIONS®</span>
-            <span class="text-[#7C3AED]/80 text-base">★</span>
+            <span class="text-[#5B21B6] text-base">★</span>
           </div>
         </div>
       </div>
 
       <!-- SECTION [03] PROFILE / MANIFESTO -->
       <section id="perfil" class="py-24 md:py-36 border-b border-white/[0.08]">
-        <div class="max-w-[1400px] mx-auto px-6 md:px-12">
+        <div class="max-w-[1400px] mx-auto px-5 md:px-12">
           <div class="reveal-item mb-12 pb-6 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
             <p class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#8E8E98]">
               [03] PERFIL &amp; MANIFIESTO
@@ -384,7 +504,7 @@
           <div class="reveal-item grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <!-- Left: Editorial Portrait -->
             <div class="lg:col-span-5">
-              <figure class="editorial-card-hover border bg-[#0C0C0F] p-4 rounded-sm">
+              <figure class="editorial-card-hover border bg-[#0B0B0E] p-4 rounded-sm">
                 <div class="flex items-center justify-between pb-3 mb-3 border-b border-white/[0.08] font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E8E98]">
                   <span class="text-[#F5F5F7]">FIG 01. RENATO FOLLERT</span>
                   <span>RETRATO EDITORIAL</span>
@@ -394,13 +514,15 @@
                   <img
                     src="/src/assets/images/perfil_renato_follert_male_1795716810912.jpg"
                     alt="Retrato editorial de Renato Follert"
+                    loading="lazy"
+                    decoding="async"
                     referrerpolicy="no-referrer"
                     class="w-full h-full object-cover"
                     data-fallback-target="profile-fallback"
                   />
                   <div
                     id="profile-fallback"
-                    class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#0C0C0F] text-[#8E8E98]"
+                    class="hidden absolute inset-0 flex flex-col items-center justify-center p-6 text-center bg-[#0B0B0E] text-[#8E8E98]"
                   >
                     <span class="font-display text-xl uppercase tracking-wider text-[#F5F5F7]">RENATO FOLLERT</span>
                     <span class="font-mono text-[10px] uppercase tracking-widest mt-2">FOLLERTVISIONS®</span>
@@ -413,7 +535,8 @@
             <div class="lg:col-span-7 flex flex-col justify-between pt-2">
               <div>
                 <h2 class="font-display font-semibold uppercase text-3xl sm:text-5xl md:text-[3.5rem] leading-[1.02] tracking-[0.02em] text-[#F5F5F7] [text-wrap:balance]">
-                  LA FORMA EN QUE SE MIRA LO CAMBIA TODO.
+                  <span class="line-reveal-wrap"><span>LA FORMA EN QUE SE MIRA</span></span>
+                  <span class="line-reveal-wrap delay-2"><span>LO CAMBIA TODO.</span></span>
                 </h2>
 
                 <p class="mt-8 text-base md:text-lg font-light leading-[1.75] text-[#F5F5F7]/75 max-w-[56ch]">
@@ -453,53 +576,65 @@
       </section>
     </main>
 
-    <!-- [04] Minimalist Contact Footer -->
-    <footer id="contacto" class="relative bg-[#070709] pt-24 md:pt-32 pb-14 overflow-hidden">
-      <div class="max-w-[1400px] mx-auto px-6 md:px-12">
-        <p class="font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#8E8E98]">
-          [04] CONTACTO DIRECTO
-        </p>
+    <!-- [04] CINEMATIC FOOTER REVEAL -->
+    <footer id="contacto" class="footer-reveal relative bg-[#070709] text-[#F5F5F7]">
+      <div class="footer-reveal-inner min-h-screen flex flex-col justify-between px-6 md:px-12 pt-28 pb-10">
 
-        <h2 class="mt-4 font-display font-semibold uppercase text-[clamp(2.75rem,8.5vw,7.5rem)] leading-[0.94] tracking-[0.02em] text-[#F5F5F7]">
-          RODEMOS ALGO.
-        </h2>
-
-        <p class="mt-6 text-base md:text-lg font-light text-[#8E8E98] max-w-[50ch]">
-          Dirección audiovisual, campañas conceptuales o series editoriales junto a Infinima Films.
-        </p>
-
-        <div class="mt-10 flex flex-wrap items-center gap-4">
-          <a
-            href="mailto:renatofollert2@gmail.com"
-            class="inline-flex items-center justify-center gap-3 px-7 py-3.5 bg-[#F5F5F7] hover:bg-white text-[#070709] font-mono text-[11px] font-medium uppercase tracking-[0.16em] rounded-full transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[46px]"
-          >
-            <span>RENATOFOLLERT2@GMAIL.COM</span>
-            <span aria-hidden="true">↗</span>
-          </a>
-
-          <button
-            type="button"
-            id="copy-email-btn"
-            class="inline-flex items-center justify-center px-6 py-3.5 border border-white/15 hover:border-[#0F2547] hover:bg-white/[0.03] text-[#F5F5F7] font-mono text-[11px] uppercase tracking-[0.16em] rounded-full transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[46px]"
-          >
-            COPIAR CORREO
-          </button>
-
-          <a
-            href="https://instagram.com/follertvisions"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center justify-center gap-3 px-6 py-3.5 border border-white/15 hover:border-[#5B21B6] hover:bg-white/[0.03] text-[#F5F5F7] font-mono text-[11px] uppercase tracking-[0.16em] rounded-full transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[46px]"
-          >
-            <span>@FOLLERTVISIONS</span>
-            <span aria-hidden="true">↗</span>
-          </a>
+        <div class="max-w-[1400px] w-full mx-auto flex flex-wrap items-center justify-between gap-4 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.22em] text-[#8E8E98]">
+          <span>[04] CONTACTO DIRECTO</span>
+          <span>SANTIAGO / EL QUISCO — CL</span>
         </div>
 
-        <div class="mt-20 pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E8E98]">
-          <span>© 2026 FOLLERTVISIONS® — INFINIMA FILMS</span>
-          <span>SANTIAGO / EL QUISCO, CHILE</span>
+        <div class="footer-statement max-w-[1400px] w-full mx-auto my-auto py-12">
+          <h2 class="footer-title font-display font-semibold uppercase leading-[0.92] tracking-[0.02em] text-[#F5F5F7] text-[clamp(3rem,10vw,9rem)]">
+            <span class="footer-line"><span>RODEMOS</span></span>
+            <span class="footer-line"><span>ALGO.</span></span>
+          </h2>
+
+          <p class="footer-sub mt-8 max-w-[52ch] text-base md:text-lg font-light leading-relaxed text-[#F5F5F7]/70">
+            Dirección audiovisual, campañas conceptuales y fotografía editorial para marcas que quieren construir presencia real en pantalla.
+          </p>
         </div>
+
+        <div class="footer-actions max-w-[1400px] w-full mx-auto">
+          <div class="flex flex-wrap items-center gap-3.5 sm:gap-4">
+            <a
+              href="mailto:renatofollert2@gmail.com"
+              class="footer-cta group inline-flex items-center justify-center gap-3 sm:gap-4 px-6 sm:px-8 py-4 sm:py-5 bg-[#F5F5F7] text-[#070709] font-mono text-[10px] sm:text-[11px] md:text-xs font-medium uppercase tracking-[0.16em] sm:tracking-[0.18em] rounded-full transition-all duration-300 hover:bg-[#5B21B6] hover:text-white hover:-translate-y-0.5 max-w-full min-h-[48px]"
+            >
+              <span class="truncate">RENATOFOLLERT2@GMAIL.COM</span>
+              <span class="footer-arrow transition-transform duration-300 group-hover:translate-x-1 shrink-0">↗</span>
+            </a>
+
+            <button
+              type="button"
+              id="copy-email-btn"
+              class="inline-flex items-center justify-center gap-3 px-6 sm:px-7 py-4 sm:py-5 border border-white/15 text-[#F5F5F7] font-mono text-[10px] sm:text-[11px] md:text-xs uppercase tracking-[0.16em] sm:tracking-[0.18em] rounded-full transition-all duration-300 hover:border-[#5B21B6] hover:bg-white/[0.04] hover:-translate-y-0.5 min-h-[48px]"
+            >
+              COPIAR CORREO
+            </button>
+
+            <a
+              href="https://instagram.com/follertvisions"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center justify-center gap-3 px-6 sm:px-7 py-4 sm:py-5 border border-white/15 text-[#F5F5F7] font-mono text-[10px] sm:text-[11px] md:text-xs uppercase tracking-[0.16em] sm:tracking-[0.18em] rounded-full transition-all duration-300 hover:border-[#5B21B6] hover:bg-white/[0.04] hover:-translate-y-0.5 min-h-[48px]"
+            >
+              <span>@FOLLERTVISIONS</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <p class="mt-5 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.16em] text-[#8E8E98]">
+            Disponible para direcciones audiovisuales, campañas y colaboraciones creativas.
+          </p>
+
+          <div class="mt-14 pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E8E98]">
+            <span>© 2026 FOLLERTVISIONS® — INFINIMA FILMS</span>
+            <span>DIRECCIÓN AUDIOVISUAL · CHILE</span>
+          </div>
+        </div>
+
       </div>
     </footer>
 
@@ -507,10 +642,10 @@
     <dialog
       id="director-modal"
       aria-labelledby="modal-project-title"
-      class="m-auto w-[calc(100%-2rem)] max-w-4xl border border-white/[0.12] bg-[#0B0B0E] text-[#F5F5F7] p-0 shadow-2xl"
+      class="m-auto w-[calc(100%-1.5rem)] max-w-4xl border border-white/[0.14] bg-[#0B0B0E] text-[#F5F5F7] p-0 shadow-2xl"
     >
-      <div class="px-6 md:px-8 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E8E98]">
+      <div class="px-5 md:px-8 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E8E98]">
           <span class="text-[#F5F5F7]">PROYECTO <span id="modal-slate-code">01</span></span>
           <span id="modal-category-label"></span>
           <span id="modal-platform-badge" class="text-[#F5F5F7]/70"></span>
@@ -520,19 +655,19 @@
           type="button"
           id="modal-close-btn"
           aria-label="Cerrar ficha de proyecto"
-          class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/15 text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-xs transition-colors duration-200 shrink-0"
+          class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/25 bg-white/[0.04] text-[#F5F5F7] hover:border-[#5B21B6] hover:bg-[#5B21B6]/20 font-mono text-sm transition-colors duration-200 shrink-0"
         >
           ✕
         </button>
       </div>
 
-      <div class="p-6 md:p-8 max-h-[84vh] overflow-y-auto">
-        <!-- Universal Player Container (adapts 16:9 or 9:16) -->
+      <div class="p-5 md:p-8 max-h-[82svh] overflow-y-auto">
+        <!-- Universal Player Container (adapts 16:9 or 9:16 cleanly on mobile & desktop) -->
         <div id="modal-player-shell" class="relative w-full border border-white/[0.08] bg-[#070709] overflow-hidden"></div>
 
         <!-- Title & Conceptual Credits -->
         <div class="mt-7 pb-6 border-b border-white/[0.08]">
-          <h3 id="modal-project-title" class="font-display font-semibold uppercase text-2xl md:text-4xl tracking-[0.02em] text-[#F5F5F7] leading-tight"></h3>
+          <h3 id="modal-project-title" class="font-display font-semibold uppercase text-2xl sm:text-3xl md:text-5xl tracking-[0.02em] text-[#F5F5F7] leading-[1.05]"></h3>
 
           <dl class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-5 pt-5 border-t border-white/[0.08] font-mono text-[11px] uppercase tracking-wider">
             <div>
@@ -560,52 +695,87 @@
             <h4 class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E8E98] mb-2.5">
               CONCEPTO / BRIEF
             </h4>
-            <p id="modal-brief" class="text-sm leading-relaxed text-[#F5F5F7]/75 font-light"></p>
+            <p id="modal-brief" class="text-sm md:text-[15px] leading-relaxed text-[#F5F5F7]/80 font-light"></p>
           </div>
           <div>
             <h4 class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E8E98] mb-2.5">
               DIRECCIÓN &amp; EJECUCIÓN
             </h4>
-            <p id="modal-execution" class="text-sm leading-relaxed text-[#F5F5F7]/75 font-light"></p>
+            <p id="modal-execution" class="text-sm md:text-[15px] leading-relaxed text-[#F5F5F7]/80 font-light"></p>
+          </div>
+        </div>
+
+        <!-- Seamless Next/Prev Stepping -->
+        <div class="mt-8 pt-5 border-t border-white/[0.08] flex flex-wrap items-center justify-between gap-4">
+          <span id="modal-position-counter" class="font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E8E98] tabular-nums">
+            01 / 05
+          </span>
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              id="modal-prev-btn"
+              class="px-5 py-2.5 rounded-full border border-white/20 hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F5F7] transition-colors duration-200 min-h-[44px]"
+            >
+              ← ANTERIOR
+            </button>
+            <button
+              type="button"
+              id="modal-next-btn"
+              class="px-5 py-2.5 rounded-full border border-white/20 hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F5F7] transition-colors duration-200 min-h-[44px]"
+            >
+              SIGUIENTE →
+            </button>
           </div>
         </div>
       </div>
     </dialog>
 
-    <!-- Minimalist Photography Lightbox Modal (Zero Camera/EXIF Data) -->
+    <!-- Minimalist Photography Lightbox Modal -->
     <dialog
       id="photo-lightbox"
       aria-labelledby="lightbox-title"
-      class="m-auto w-[calc(100%-2rem)] max-w-5xl border border-white/[0.12] bg-[#070709] text-[#F5F5F7] p-0 shadow-2xl"
+      class="m-auto w-[calc(100%-1.5rem)] max-w-5xl border border-white/[0.14] bg-[#070709] text-[#F5F5F7] p-0 shadow-2xl"
     >
-      <div class="px-6 md:px-8 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-x-5 gap-y-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E8E98]">
+      <div class="px-5 md:px-8 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4">
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono text-[10px] uppercase tracking-[0.2em] text-[#8E8E98]">
           <span id="lightbox-frame-code" class="text-[#F5F5F7]">01</span>
           <span id="lightbox-category"></span>
+          <span id="lightbox-counter" class="tabular-nums">01 / 06</span>
         </div>
 
-        <button
-          type="button"
-          id="lightbox-close-btn"
-          aria-label="Cerrar visor de fotografía"
-          class="inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/15 text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-xs transition-colors duration-200 shrink-0"
-        >
-          ✕
-        </button>
+        <div class="flex items-center gap-2.5">
+          <button
+            type="button"
+            id="lightbox-zoom-btn"
+            aria-pressed="false"
+            class="px-4 py-2 rounded-full border border-white/20 hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F5F7] transition-colors duration-200 min-h-[44px]"
+          >
+            ZOOM +
+          </button>
+          <button
+            type="button"
+            id="lightbox-close-btn"
+            aria-label="Cerrar visor de fotografía"
+            class="inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/25 bg-white/[0.04] text-[#F5F5F7] hover:border-[#5B21B6] font-mono text-sm transition-colors duration-200 shrink-0"
+          >
+            ✕
+          </button>
+        </div>
       </div>
 
-      <div class="p-5 md:p-8 flex flex-col gap-6">
-        <div class="relative bg-[#0B0B0E] border border-white/[0.06] flex items-center justify-center overflow-hidden max-h-[68vh]">
+      <div id="lightbox-backdrop-zone" class="p-4 md:p-8 flex flex-col gap-5">
+        <div id="lightbox-stage" class="relative bg-[#0B0B0E] border border-white/[0.06] flex items-center justify-center overflow-hidden max-h-[64svh]">
           <img
             id="lightbox-image"
             src=""
             alt=""
+            decoding="async"
             referrerpolicy="no-referrer"
-            class="max-h-[66vh] w-auto max-w-full object-contain"
+            class="max-h-[62svh] w-auto max-w-full object-contain transition-transform duration-300 ease-out cursor-zoom-in"
           />
         </div>
 
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-5 pt-2">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-2">
           <div>
             <h3 id="lightbox-title" class="font-display font-semibold uppercase text-xl md:text-2xl tracking-[0.02em] text-[#F5F5F7]"></h3>
             <p id="lightbox-meta" class="mt-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-[#8E8E98]"></p>
@@ -615,14 +785,14 @@
             <button
               type="button"
               id="lightbox-prev-btn"
-              class="px-5 py-2.5 rounded-full border border-white/15 hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F5F7] transition-colors duration-200 min-h-[40px]"
+              class="px-5 py-2.5 rounded-full border border-white/20 hover:border-[#0F2547] font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F5F7] transition-colors duration-200 min-h-[44px]"
             >
               ← ANTERIOR
             </button>
             <button
               type="button"
               id="lightbox-next-btn"
-              class="px-5 py-2.5 rounded-full border border-white/15 hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F5F7] transition-colors duration-200 min-h-[40px]"
+              class="px-5 py-2.5 rounded-full border border-white/20 hover:border-[#5B21B6] font-mono text-[10px] uppercase tracking-[0.16em] text-[#F5F5F7] transition-colors duration-200 min-h-[44px]"
             >
               SIGUIENTE →
             </button>
