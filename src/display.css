@@ -18,3 +18,82 @@ html:root {
   letter-spacing: -0.03em;
   line-height: 0.96;
 }
+
+/* ============================================================================
+   SECTION COLOR CROSSFADES (Hobro-style: cada seccion tiene su clima)
+   ============================================================================ */
+
+/* Hero (oscuro) -> Statement (hueso) */
+#statement {
+  background-image: linear-gradient(
+    180deg,
+    #080808 0%,
+    #F4F4F0 16%,
+    #F4F4F0 84%,
+    #080808 100%
+  );
+}
+
+/* Statement (hueso) -> Trabajo (oscuro) */
+#audiovisual {
+  background-image: linear-gradient(
+    180deg,
+    #F4F4F0 0%,
+    #080808 12%,
+    #080808 100%
+  );
+}
+
+/* ============================================================================
+   SCROLL-DRIVEN GALLERY REVEAL (fotos y videos)
+   Progressive enhancement: solo en navegadores con animation-timeline: view()
+   ============================================================================ */
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .media-frame,
+    .mosaic-card,
+    .reveal-item {
+      animation: fv-rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 22%;
+    }
+
+    .media-frame .media-img,
+    .mosaic-card .media-img {
+      animation: fv-media-zoom linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 45%;
+    }
+  }
+}
+
+@keyframes fv-rise-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fv-media-zoom {
+  from {
+    transform: scale(1.08);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .media-frame,
+  .mosaic-card,
+  .reveal-item,
+  .media-frame .media-img,
+  .mosaic-card .media-img {
+    animation: none !important;
+  }
+}
