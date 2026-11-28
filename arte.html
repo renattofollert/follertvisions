@@ -3,362 +3,239 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#06131d" />
+    <meta name="theme-color" content="#001D39" />
+    <title>Follert Creations — Archivo creativo | Follertvisions®</title>
+    <meta name="description" content="Archivo creativo de Renato Follert: dirección de arte, diseño, fotografía y realización audiovisual. Explora 19 piezas girando la esfera." />
+    <link rel="canonical" href="https://follertvisions.cl/arte" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Follert Creations — Archivo creativo" />
     <meta property="og:description" content="Dirección de arte, diseño, fotografía y realización audiovisual por Renato Follert." />
     <meta property="og:url" content="https://follertvisions.cl/arte" />
     <meta property="og:image" content="https://follertvisions.cl/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="description" content="Archivo creativo de Renato Follert: dirección de arte, diseño, fotografía y realización audiovisual." />
-    <link rel="canonical" href="https://follertvisions.cl/arte" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-
     <link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" as="image" href="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp" />
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/arte.css" />
+    <noscript>
+      <style>
+        .cover { display: none !important; }
+        body.arte-page { overflow: auto; }
+        .stage { position: static; padding: 96px 20px 120px; }
+        .world { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; position: static; }
+        .orb { position: relative !important; left: auto !important; top: auto !important; opacity: 1 !important; transform: none !important; }
+        .emblem { display: none; }
+        .ui, .stage, .water { visibility: visible !important; }
+        .water { position: fixed; }
+      </style>
+    </noscript>
   </head>
 
   <body class="arte-page">
-    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <a class="skip-link" href="#stage">Saltar a la galería</a>
 
-    <header class="site-header">
-      <div class="site-header__inner">
-        <a class="brand" href="/" aria-label="Follertvisions, inicio">
-          <picture>
-            <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
-            <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="Follertvisions" width="2032" height="556" fetchpriority="high" />
-          </picture>
-        </a>
-        <nav class="main-nav" aria-label="Navegación principal">
-          <a href="/">Inicio</a>
-          <a href="/archivo">Galería</a>
-          <a href="/arte" aria-current="page">Arte</a>
-          <a class="main-nav__contact" href="/#contacto">Contacto <span aria-hidden="true">↗</span></a>
-        </nav>
+    <!-- Patrón seigaiha (olas japonesas) reutilizable -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <pattern id="seigaiha" width="96" height="48" patternUnits="userSpaceOnUse">
+          <g stroke="#BDD8E9" stroke-width="1.4">
+            <g fill="#0A4174">
+              <circle cx="0" cy="24" r="48"/><circle cx="96" cy="24" r="48"/>
+            </g>
+            <g fill="#0A4174"><circle cx="0" cy="24" r="38"/><circle cx="96" cy="24" r="38"/></g>
+            <g fill="#49769F"><circle cx="0" cy="24" r="28"/><circle cx="96" cy="24" r="28"/></g>
+            <g fill="#0A4174"><circle cx="0" cy="24" r="18"/><circle cx="96" cy="24" r="18"/></g>
+            <g fill="#001D39"><circle cx="0" cy="24" r="8"/><circle cx="96" cy="24" r="8"/></g>
+            <g fill="#0A4174"><circle cx="48" cy="48" r="48"/></g>
+            <g fill="#0A4174"><circle cx="48" cy="48" r="38"/></g>
+            <g fill="#49769F"><circle cx="48" cy="48" r="28"/></g>
+            <g fill="#0A4174"><circle cx="48" cy="48" r="18"/></g>
+            <g fill="#001D39"><circle cx="48" cy="48" r="8"/></g>
+          </g>
+        </pattern>
+      </defs>
+    </svg>
+
+    <!-- ===== PORTADA ===== -->
+    <section class="cover" id="cover" aria-label="Portada">
+      <img class="cover__wave" src="/textures/ola-ukiyoe.webp" alt="" onerror="this.remove()" draggable="false" />
+      <svg class="cover__sea" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#seigaiha)"/></svg>
+      <div class="cover__caustics" aria-hidden="true"></div>
+      <div class="cover__shade" aria-hidden="true"></div>
+
+      <div class="cover__copy">
+        <p class="cover__eyebrow">Archivo creativo · Santiago / Litoral Central, Chile</p>
+        <h1 class="cover__title">FOLLERT<span>CREATIONS</span></h1>
+        <p class="cover__lead">Dirección de arte, diseño, fotografía y realización audiovisual. Diecinueve piezas en una esfera que se explora con la mano.</p>
+      </div>
+
+      <button class="pill pill--glow cover__enter" id="enterBtn" type="button">
+        <span class="pill__dot" aria-hidden="true"></span> Entrar al archivo
+      </button>
+      <p class="cover__sign">Renato Follert · FOLLERTVISIONS®</p>
+    </section>
+
+    <!-- ===== ESCENA ===== -->
+    <div class="water" aria-hidden="true">
+      <div class="water__caustics water__caustics--a"></div>
+      <div class="water__caustics water__caustics--b"></div>
+      <div class="water__sea"><svg aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#seigaiha)"/></svg></div>
+      <div class="water__title">FOLLERT<br />CREATIONS</div>
+      <div class="water__vignette"></div>
+    </div>
+
+    <header class="topbar ui">
+      <a class="topbar__logo" href="/" aria-label="Follertvisions, inicio">
+        <picture>
+          <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
+          <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="Follertvisions" width="2032" height="556" />
+        </picture>
+      </a>
+
+      <div class="seg glass" role="group" aria-label="Filtrar por disciplina">
+        <button class="seg__btn is-active" type="button" data-filter="all" aria-pressed="true">Todo <span>19</span></button>
+        <button class="seg__btn" type="button" data-filter="arte" aria-pressed="false">Arte <span>8</span></button>
+        <button class="seg__btn" type="button" data-filter="fotografia" aria-pressed="false">Foto <span>6</span></button>
+        <button class="seg__btn" type="button" data-filter="audiovisual" aria-pressed="false">Audiovisual <span>5</span></button>
+      </div>
+
+      <div class="clock glass" aria-label="Hora en Santiago de Chile">
+        <span class="clock__place">33°26′S</span>
+        <time class="clock__time" id="clock" aria-hidden="true">00:00:00</time>
       </div>
     </header>
 
-    <div class="ambient" aria-hidden="true">
-      <div class="ambient__scene is-active" data-ambient="0" data-image="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp"></div>
-      <div class="ambient__scene" data-ambient="1" data-image="/optimized/images/hero_taller_alerce_1795716647860-1600w.webp"></div>
-      <div class="ambient__scene" data-ambient="2" data-image="/optimized/images/foto_deporte_boulder_1795717214767-1600w.webp"></div>
-      <div class="ambient__scene" data-ambient="3" data-image="/optimized/images/cover_zona_boulder_1795716797906-1600w.webp"></div>
-      <div class="ambient__scene" data-ambient="4" data-image="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp"></div>
-      <div class="ambient__scene" data-ambient="5" data-image="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp"></div>
-      <div class="ambient__veil"></div>
-      <div class="ambient__grain"></div>
-      <div class="ambient__caustics"></div>
-    </div>
-
-    <aside class="exploration-hud" aria-label="Progreso de exploración">
-      <nav class="chapter-nav" aria-label="Capítulos del archivo">
-        <a href="#orilla" data-chapter-link="orilla" aria-current="location"><span class="chapter-nav__dot"></span><span>01 · Orilla</span></a>
-        <a href="#arte-diseno" data-chapter-link="arte-diseno"><span class="chapter-nav__dot"></span><span>02 · Arte &amp; diseño</span></a>
-        <a href="#fotografia" data-chapter-link="fotografia"><span class="chapter-nav__dot"></span><span>03 · Fotografía</span></a>
-        <a href="#audiovisual" data-chapter-link="audiovisual"><span class="chapter-nav__dot"></span><span>04 · Audiovisual</span></a>
-        <a href="#proceso" data-chapter-link="proceso"><span class="chapter-nav__dot"></span><span>05 · Proceso</span></a>
-        <a href="#superficie" data-chapter-link="superficie"><span class="chapter-nav__dot"></span><span>06 · Superficie</span></a>
-      </nav>
-      <div class="hud-readout">
-        <span class="hud-readout__label">Profundidad</span>
-        <span class="hud-readout__value"><output data-hud-depth>0</output><span> m</span></span>
+    <main class="stage" id="stage" aria-label="Galería esférica de 19 piezas">
+      <div class="world" id="world">
+        <div class="emblem glass" aria-hidden="true">
+          <picture>
+            <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
+            <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="" draggable="false" />
+          </picture>
+        </div>
+        <button class="orb" type="button" data-orb data-slug="aura-minima" data-title="Aura mínima" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A1 · Dirección de arte" data-image="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" data-image-hd="/optimized/images/hero_minimal_aura_1795717556132-1600w.webp" aria-label="Abrir expediente: Aura mínima">
+          <span class="orb__img"><img src="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Aura mínima</b><i>A1 · Dirección de arte</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="taller-alerce" data-title="Taller Alerce" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A2 · Dirección de arte" data-image="/optimized/images/hero_taller_alerce_1795716647860-960w.webp" data-image-hd="/optimized/images/hero_taller_alerce_1795716647860-1600w.webp" aria-label="Abrir expediente: Taller Alerce">
+          <span class="orb__img"><img src="/optimized/images/hero_taller_alerce_1795716647860-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Taller Alerce</b><i>A2 · Dirección de arte</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="mut-gastronomia" data-title="MUT — Gastronomía" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A3 · Collage" data-image="/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp" aria-label="Abrir expediente: MUT — Gastronomía">
+          <span class="orb__img"><img src="/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>MUT — Gastronomía</b><i>A3 · Collage</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="santiago-vertical" data-title="Santiago vertical" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A4 · Collage urbano" data-image="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" aria-label="Abrir expediente: Santiago vertical">
+          <span class="orb__img"><img src="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Santiago vertical</b><i>A4 · Collage urbano</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="titanes-arte" data-title="Titanes del mar" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A5 · Experimentación" data-image="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" data-image-hd="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp" aria-label="Abrir expediente: Titanes del mar">
+          <span class="orb__img"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Titanes del mar</b><i>A5 · Experimentación</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="lente" data-title="Lente" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A6 · Estudio óptico" data-image="/optimized/images/foto_producto_lente_1795717214582-960w.webp" data-image-hd="/optimized/images/foto_producto_lente_1795717214582-1600w.webp" aria-label="Abrir expediente: Lente">
+          <span class="orb__img"><img src="/optimized/images/foto_producto_lente_1795717214582-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Lente</b><i>A6 · Estudio óptico</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="litoral-pintura" data-title="Litoral — Rocas y mar" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A7 · Pintura" data-image="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" data-image-hd="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp" aria-label="Abrir expediente: Litoral — Rocas y mar">
+          <span class="orb__img"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Litoral — Rocas y mar</b><i>A7 · Pintura</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="retrato-pintura" data-title="Retrato urbano" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A8 · Pintura" data-image="/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp" aria-label="Abrir expediente: Retrato urbano">
+          <span class="orb__img"><img src="/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Retrato urbano</b><i>A8 · Pintura</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="casa-rengo-foto" data-title="Casa Rengo" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 06 · Zona Boulder" data-image="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp" data-image-hd="/optimized/images/foto_deporte_boulder_1795717214767-1600w.webp" aria-label="Abrir expediente: Casa Rengo">
+          <span class="orb__img"><img src="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Casa Rengo</b><i>Serie 06 · Zona Boulder</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="litoral-central" data-title="Litoral Central" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 07 · El Quisco" data-image="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" data-image-hd="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp" aria-label="Abrir expediente: Litoral Central">
+          <span class="orb__img"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Litoral Central</b><i>Serie 07 · El Quisco</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="retrato-urbano" data-title="Retrato urbano" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 09 · Editorial" data-image="/optimized/images/foto_retrato_estudio_1795717215359-960w.webp" aria-label="Abrir expediente: Retrato urbano">
+          <span class="orb__img"><img src="/optimized/images/foto_retrato_estudio_1795717215359-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Retrato urbano</b><i>Serie 09 · Editorial</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="la-pata-mut" data-title="La Pata" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 08 · MUT" data-image="/optimized/images/foto_producto_minimalista_1795717557235-960w.webp" data-image-hd="/optimized/images/foto_producto_minimalista_1795717557235-1600w.webp" aria-label="Abrir expediente: La Pata">
+          <span class="orb__img"><img src="/optimized/images/foto_producto_minimalista_1795717557235-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>La Pata</b><i>Serie 08 · MUT</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="titanes-foto" data-title="Titanes del Mar" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 10 · Roca natural" data-image="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" data-image-hd="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp" aria-label="Abrir expediente: Titanes del Mar">
+          <span class="orb__img"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Titanes del Mar</b><i>Serie 10 · Roca natural</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="planta-mundo" data-title="Planta Mundo" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 11 · Botánica" data-image="/optimized/images/foto_editorial_santiago_1795717213462-960w.webp" aria-label="Abrir expediente: Planta Mundo">
+          <span class="orb__img"><img src="/optimized/images/foto_editorial_santiago_1795717213462-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Planta Mundo</b><i>Serie 11 · Botánica</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="zona-boulder" data-title="Zona Boulder — Casa Rengo" data-category="audiovisual" data-collection-label="Audiovisual &amp; campañas" data-code="Exp. 01 · Audiovisual" data-image="/optimized/images/cover_zona_boulder_1795716797906-960w.webp" data-image-hd="/optimized/images/cover_zona_boulder_1795716797906-1600w.webp" aria-label="Abrir expediente: Zona Boulder — Casa Rengo">
+          <span class="orb__img"><img src="/optimized/images/cover_zona_boulder_1795716797906-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Zona Boulder — Casa Rengo</b><i>Exp. 01 · Audiovisual</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="escudo-remake" data-title="Escudo — ¿Te la jugai?" data-category="audiovisual" data-collection-label="Audiovisual &amp; campañas" data-code="Exp. 02 · Campaña" data-image="/optimized/images/hero_cinema_reel_1795716796890-960w.webp" data-image-hd="/optimized/images/hero_cinema_reel_1795716796890-1600w.webp" aria-label="Abrir expediente: Escudo — ¿Te la jugai?">
+          <span class="orb__img"><img src="/optimized/images/hero_cinema_reel_1795716796890-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Escudo — ¿Te la jugai?</b><i>Exp. 02 · Campaña</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="titanes-video" data-title="Titanes del Mar" data-category="audiovisual" data-collection-label="Audiovisual &amp; campañas" data-code="Exp. 03 · Documental" data-image="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" data-image-hd="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp" aria-label="Abrir expediente: Titanes del Mar">
+          <span class="orb__img"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Titanes del Mar</b><i>Exp. 03 · Documental</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="brotherhood" data-title="Brotherhood Fight Center" data-category="audiovisual" data-collection-label="Audiovisual &amp; campañas" data-code="Exp. 05 · Atmósfera" data-image="/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp" data-image-hd="/optimized/images/cover_brotherhood_fight_1795716798496-1600w.webp" aria-label="Abrir expediente: Brotherhood Fight Center">
+          <span class="orb__img"><img src="/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>Brotherhood Fight Center</b><i>Exp. 05 · Atmósfera</i></span>
+        </button>
+        <button class="orb" type="button" data-orb data-slug="kem-spot" data-title="KEM — Spot comercial" data-category="audiovisual" data-collection-label="Audiovisual &amp; campañas" data-code="Exp. 04 · Spot CCU" data-image="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" aria-label="Abrir expediente: KEM — Spot comercial">
+          <span class="orb__img"><img src="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" alt="" loading="lazy" decoding="async" draggable="false" /></span>
+          <span class="orb__label"><b>KEM — Spot comercial</b><i>Exp. 04 · Spot CCU</i></span>
+        </button>
       </div>
-      <div class="hud-controls">
-        <button class="hud-btn" type="button" data-nav-prev aria-label="Sección anterior">←</button>
-        <button class="hud-btn" type="button" data-nav-next aria-label="Sección siguiente">→</button>
-        <button class="hud-btn hud-btn--audio" type="button" data-audio-toggle aria-label="Activar audio ambiental" disabled>♪</button>
-      </div>
-      <div class="hud-scroll-cue" aria-hidden="true"><span>Scroll to explore</span></div>
-    </aside>
-    <div class="reading-progress" aria-hidden="true"><span data-progress-bar></span></div>
-
-    <main id="contenido">
-      <!-- [01] ORILLA -->
-      <section class="chapter chapter--hero" id="orilla" data-chapter="0" aria-labelledby="hero-title">
-        <div class="chapter__inner page-shell">
-          <div class="chapter__copy">
-            <p class="eyebrow reveal"><span class="eyebrow__line"></span> Archivo creativo · Santiago / Litoral Central, Chile</p>
-            <h1 class="chapter__title chapter__title--hero reveal" id="hero-title">FOLLERT<br /><span>CREATIONS</span></h1>
-            <p class="chapter__lead reveal">Un archivo de dirección de arte, diseño, fotografía y realización audiovisual. Ideas, imágenes y proyectos reunidos bajo una misma mirada.</p>
-            <div class="chapter__actions reveal">
-              <a class="button button--light" href="#arte-diseno">Sumergirse en el archivo <span aria-hidden="true">↓</span></a>
-              <span class="chapter__signature">Renato Follert <span>·</span> FOLLERTVISIONS®</span>
-            </div>
-          </div>
-          <div class="chapter__coordinates reveal" aria-label="Coordenadas del archivo">
-            <span class="chapter__coordinates-label">Punto de observación</span>
-            <span class="chapter__coordinates-value">33°26′ S</span>
-            <span class="chapter__coordinates-note">Litoral Central · Chile</span>
-          </div>
-          <a class="scroll-cue" href="#arte-diseno" aria-label="Continuar hacia el archivo">
-            <span class="scroll-cue__track"><span></span></span>
-            <span>Desliza para explorar</span>
-          </a>
-        </div>
-        <div class="chapter__index" aria-hidden="true"><span>FC</span><span>ARCHIVE / 001</span></div>
-      </section>
-
-      <!-- [02] ARTE & DISEÑO -->
-      <section class="chapter chapter--collection" id="arte-diseno" data-chapter="1" data-collection="arte" aria-labelledby="arte-title">
-        <div class="chapter__inner page-shell">
-          <header class="chapter__heading reveal">
-            <div>
-              <p class="eyebrow"><span class="eyebrow__line"></span> 02 / Estrato litoral · 08 piezas</p>
-              <h2 id="arte-title" class="chapter__title">ARTE <em>&amp; DISEÑO</em></h2>
-            </div>
-            <div class="chapter__editorial">
-              <p>La dirección de arte es el punto donde la idea se vuelve forma. Aquí conviven pinturas, collages urbanos, estudios de luz y experimentación gráfica: piezas que trabajan con el color, la composición y el lenguaje de la imagen.</p>
-              <p>Cada obra nace de una observación del territorio —la costa, la ciudad, la luz— y se traduce en una propuesta visual que busca provocar antes que explicar.</p>
-              <p class="chapter__fact"><strong>Dato:</strong> 8 piezas que exploran la relación entre forma, color y territorio.</p>
-            </div>
-          </header>
-
-          <div class="project-grid">
-            <button class="project-card project-card--feature reveal" type="button" data-project-card data-slug="aura-minima" data-title="Aura mínima" data-category="arte" data-collection-label="Arte & diseño" data-code="A1 · Dirección de arte" data-image="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" data-alt="Imagen del proyecto Aura mínima">
-              <span class="project-card__image"><img src="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" alt="Imagen del proyecto Aura mínima" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>01 / 08</span><span>A1 · Dirección de arte</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Aura mínima</span><span class="project-card__open">Abrir expediente <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card project-card--portrait reveal" type="button" data-project-card data-slug="taller-alerce" data-title="Taller Alerce" data-category="arte" data-collection-label="Arte & diseño" data-code="A2 · Dirección de arte" data-image="/optimized/images/hero_taller_alerce_1795716647860-960w.webp" data-alt="Imagen del proyecto Taller Alerce">
-              <span class="project-card__image"><img src="/optimized/images/hero_taller_alerce_1795716647860-960w.webp" alt="Imagen del proyecto Taller Alerce" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>02 / 08</span><span>A2 · Dirección de arte</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Taller Alerce</span><span class="project-card__open">Abrir expediente <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card reveal" type="button" data-project-card data-slug="mut-gastronomia" data-title="MUT — Gastronomía" data-category="arte" data-collection-label="Arte & diseño" data-code="A3 · Collage" data-image="/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp" data-alt="Imagen del proyecto MUT Gastronomía">
-              <span class="project-card__image"><img src="/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp" alt="Imagen del proyecto MUT Gastronomía" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>03 / 08</span><span>A3 · Collage</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">MUT — Gastronomía</span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card reveal" type="button" data-project-card data-slug="santiago-vertical" data-title="Santiago vertical" data-category="arte" data-collection-label="Arte & diseño" data-code="A4 · Collage urbano" data-image="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" data-alt="Imagen del proyecto Santiago vertical">
-              <span class="project-card__image"><img src="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" alt="Imagen del proyecto Santiago vertical" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>04 / 08</span><span>A4 · Collage urbano</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Santiago vertical</span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card reveal" type="button" data-project-card data-slug="titanes-arte" data-title="Titanes del mar" data-category="arte" data-collection-label="Arte & diseño" data-code="A5 · Experimentación" data-image="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" data-alt="Imagen del proyecto Titanes del mar">
-              <span class="project-card__image"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" alt="Imagen del proyecto Titanes del mar" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>05 / 08</span><span>A5 · Experimentación</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Titanes del mar</span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card reveal" type="button" data-project-card data-slug="lente" data-title="Lente" data-category="arte" data-collection-label="Arte & diseño" data-code="A6 · Estudio óptico" data-image="/optimized/images/foto_producto_lente_1795717214582-960w.webp" data-alt="Imagen del proyecto Lente">
-              <span class="project-card__image"><img src="/optimized/images/foto_producto_lente_1795717214582-960w.webp" alt="Imagen del proyecto Lente" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>06 / 08</span><span>A6 · Estudio óptico</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Lente</span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card reveal" type="button" data-project-card data-slug="litoral-pintura" data-title="Litoral — Rocas y mar" data-category="arte" data-collection-label="Arte & diseño" data-code="A7 · Pintura" data-image="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" data-alt="Imagen de la serie Litoral, rocas y mar">
-              <span class="project-card__image"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" alt="Imagen de la serie Litoral, rocas y mar" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>07 / 08</span><span>A7 · Pintura</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Litoral — Rocas y mar</span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card reveal" type="button" data-project-card data-slug="retrato-pintura" data-title="Retrato urbano" data-category="arte" data-collection-label="Arte & diseño" data-code="A8 · Pintura" data-image="/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp" data-alt="Imagen de la serie Retrato urbano">
-              <span class="project-card__image"><img src="/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp" alt="Imagen de la serie Retrato urbano" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>08 / 08</span><span>A8 · Pintura</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Retrato urbano</span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-          </div>
-          <div class="collection-empty" hidden data-collection-empty>Sin piezas en esta colección.</div>
-        </div>
-      </section>
-
-      <!-- [03] FOTOGRAFÍA -->
-      <section class="chapter chapter--collection" id="fotografia" data-chapter="2" data-collection="fotografia" aria-labelledby="fotografia-title">
-        <div class="chapter__inner page-shell">
-          <header class="chapter__heading reveal">
-            <div>
-              <p class="eyebrow"><span class="eyebrow__line"></span> 03 / Zona crepuscular · 06 series</p>
-              <h2 id="fotografia-title" class="chapter__title">FOTO<em>GRAFÍA</em></h2>
-            </div>
-            <div class="chapter__editorial">
-              <p>La fotografía es observación antes que captura. Estas series documentales y editoriales recorren Santiago y el borde costero, buscando encuadres donde la luz, la textura y el silencio construyen una memoria visual.</p>
-              <p>Cada serie conserva su hoja de contacto y su óptica original: no se trata de perfeccionar la imagen, sino de respetar lo que el momento entregó.</p>
-              <p class="chapter__fact"><strong>Dato:</strong> 6 series entre Santiago y el Litoral Central.</p>
-            </div>
-          </header>
-
-          <div class="chapter__interactive reveal">
-            <label class="slider-label" for="bnw-slider">Desliza para revelar el color</label>
-            <input type="range" id="bnw-slider" min="0" max="100" value="0" data-bnw-slider aria-label="Revelar color" />
-            <div class="slider-preview" data-slider-preview>
-              <img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" alt="Vista previa del slider" />
-            </div>
-          </div>
-
-          <div class="project-grid">
-            <button class="project-card project-card--feature reveal" type="button" data-project-card data-slug="casa-rengo-foto" data-title="Casa Rengo" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 06 · Zona Boulder" data-image="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp" data-alt="Imagen de la serie fotográfica Casa Rengo">
-              <span class="project-card__image"><img src="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp" alt="Imagen de la serie fotográfica Casa Rengo" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>01 / 06</span><span>Serie 06 · Zona Boulder</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Casa Rengo</span><span class="project-card__open">Abrir expediente <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card project-card--portrait reveal" type="button" data-project-card data-slug="litoral-central" data-title="Litoral Central" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 07 · El Quisco" data-image="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" data-alt="Imagen de la serie fotográfica Litoral Central">
-              <span class="project-card__image"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" alt="Imagen de la serie fotográfica Litoral Central" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>02 / 06</span><span>Serie 07 · El Quisco</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Litoral Central</span><span class="project-card__open">Abrir expediente <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card reveal" type="button" data-project-card data-slug="retrato-urbano" data-title="Retrato urbano" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 09 · Editorial" data-image="/optimized/images/foto_retrato_estudio_1795717215359-960w.webp" data-alt="Imagen de la serie fotográfica Retrato urbano">
-              <span class="project-card__image"><img src="/optimized/images/foto_retrato_estudio_1795717215359-960w.webp" alt="Imagen de la serie fotográfica Retrato urbano" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>03 / 06</span><span>Serie 09 · Editorial</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Retrato urbano</span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card reveal" type="button" data-project-card data-slug="la-pata-mut" data-title="La Pata" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 08 · MUT" data-image="/optimized/images/foto_producto_minimalista_1795717557235-960w.webp" data-alt="Imagen de la serie fotográfica La Pata">
-              <span class="project-card__image"><img src="/optimized/images/foto_producto_minimalista_1795717557235-960w.webp" alt="Imagen de la serie fotográfica La Pata" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>04 / 06</span><span>Serie 08 · MUT</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">La Pata</span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card reveal" type="button" data-project-card data-slug="titanes-foto" data-title="Titanes del Mar" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 10 · Roca natural" data-image="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" data-alt="Imagen de la serie fotográfica Titanes del Mar">
-              <span class="project-card__image"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" alt="Imagen de la serie fotográfica Titanes del Mar" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>05 / 06</span><span>Serie 10 · Roca natural</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Titanes del Mar</span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card reveal" type="button" data-project-card data-slug="planta-mundo" data-title="Planta Mundo" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 11 · Botánica" data-image="/optimized/images/foto_editorial_santiago_1795717213462-960w.webp" data-alt="Imagen de la serie fotográfica Planta Mundo">
-              <span class="project-card__image"><img src="/optimized/images/foto_editorial_santiago_1795717213462-960w.webp" alt="Imagen de la serie fotográfica Planta Mundo" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>06 / 06</span><span>Serie 11 · Botánica</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Planta Mundo</span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-          </div>
-          <div class="collection-empty" hidden data-collection-empty>Sin piezas en esta colección.</div>
-        </div>
-      </section>
-
-      <!-- [04] AUDIOVISUAL & CAMPAÑAS -->
-      <section class="chapter chapter--collection" id="audiovisual" data-chapter="3" data-collection="audiovisual" aria-labelledby="audiovisual-title">
-        <div class="chapter__inner page-shell">
-          <header class="chapter__heading reveal">
-            <div>
-              <p class="eyebrow"><span class="eyebrow__line"></span> 04 / Zona abisal · 05 proyectos</p>
-              <h2 id="audiovisual-title" class="chapter__title">AUDIOVISUAL <em>&amp; CAMPAÑAS</em></h2>
-            </div>
-            <div class="chapter__editorial">
-              <p>La imagen en movimiento es ritmo antes que relato. Estos proyectos de dirección audiovisual y campañas comerciales conectan concepto, cámara y montaje para construir atmósferas que perduran más allá del segundo en que ocurren.</p>
-              <p>Del rodaje al spot, cada pieza busca un pulso propio: una forma de mirar que se reconoce incluso cuando cambia de formato.</p>
-              <p class="chapter__fact"><strong>Dato:</strong> 5 proyectos entre documental, campaña y spot comercial.</p>
-            </div>
-          </header>
-
-          <div class="chapter__interactive reveal">
-            <div class="reel" data-reel>
-              <img src="/optimized/images/cover_zona_boulder_1795716797906-960w.webp" alt="Frame 1" />
-              <img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" alt="Frame 2" />
-              <img src="/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp" alt="Frame 3" />
-            </div>
-          </div>
-
-          <div class="project-grid">
-            <button class="project-card project-card--feature reveal" type="button" data-project-card data-slug="zona-boulder" data-title="Zona Boulder — Casa Rengo" data-category="audiovisual" data-collection-label="Audiovisual & campañas" data-code="Exp. 01 · Audiovisual" data-image="/optimized/images/cover_zona_boulder_1795716797906-960w.webp" data-alt="Imagen del proyecto audiovisual Zona Boulder">
-              <span class="project-card__image"><img src="/optimized/images/cover_zona_boulder_1795716797906-960w.webp" alt="Imagen del proyecto audiovisual Zona Boulder" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>01 / 05</span><span>Exp. 01 · Audiovisual</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Zona Boulder <small>— Casa Rengo</small></span><span class="project-card__open">Abrir expediente <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card project-card--portrait reveal" type="button" data-project-card data-slug="escudo-remake" data-title="Escudo — ¿Te la jugai?" data-category="audiovisual" data-collection-label="Audiovisual & campañas" data-code="Exp. 02 · Campaña" data-image="/optimized/images/hero_cinema_reel_1795716796890-960w.webp" data-alt="Imagen de la campaña Escudo, ¿Te la jugai?">
-              <span class="project-card__image"><img src="/optimized/images/hero_cinema_reel_1795716796890-960w.webp" alt="Imagen de la campaña Escudo, ¿Te la jugai?" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>02 / 05</span><span>Exp. 02 · Campaña</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Escudo <small>— ¿Te la jugai?</small></span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card reveal" type="button" data-project-card data-slug="titanes-video" data-title="Titanes del Mar" data-category="audiovisual" data-collection-label="Audiovisual & campañas" data-code="Exp. 03 · Documental" data-image="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" data-alt="Imagen del proyecto audiovisual Titanes del Mar">
-              <span class="project-card__image"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" alt="Imagen del proyecto audiovisual Titanes del Mar" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>03 / 05</span><span>Exp. 03 · Documental</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Titanes del Mar</span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card reveal" type="button" data-project-card data-slug="brotherhood" data-title="Brotherhood Fight Center" data-category="audiovisual" data-collection-label="Audiovisual & campañas" data-code="Exp. 05 · Atmósfera" data-image="/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp" data-alt="Imagen del proyecto Brotherhood Fight Center">
-              <span class="project-card__image"><img src="/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp" alt="Imagen del proyecto Brotherhood Fight Center" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>05 / 05</span><span>Exp. 05 · Atmósfera</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">Brotherhood Fight Center</span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-            <button class="project-card reveal" type="button" data-project-card data-slug="kem-spot" data-title="KEM — Spot comercial" data-category="audiovisual" data-collection-label="Audiovisual & campañas" data-code="Exp. 04 · Spot CCU" data-image="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" data-alt="Imagen del spot comercial KEM">
-              <span class="project-card__image"><img src="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" alt="Imagen del spot comercial KEM" loading="lazy" decoding="async" /></span>
-              <span class="project-card__top"><span>04 / 05</span><span>Exp. 04 · Spot CCU</span></span>
-              <span class="project-card__bottom"><span class="project-card__name">KEM <small>— Spot comercial</small></span><span class="project-card__open">Abrir <b aria-hidden="true">↗</b></span></span>
-            </button>
-          </div>
-          <div class="collection-empty" hidden data-collection-empty>Sin piezas en esta colección.</div>
-        </div>
-      </section>
-
-      <!-- [05] PROCESO / MANIFIESTO -->
-      <section class="chapter chapter--manifesto" id="proceso" data-chapter="4" aria-labelledby="proceso-title">
-        <div class="chapter__inner page-shell">
-          <header class="chapter__heading reveal">
-            <div>
-              <p class="eyebrow"><span class="eyebrow__line"></span> 05 / Estrato profundo · Proceso</p>
-              <h2 id="proceso-title" class="chapter__title">EL <em>PROCESO</em></h2>
-            </div>
-            <div class="chapter__editorial">
-              <p>Todo proyecto nace de una pregunta: ¿qué quiero que sienta quien lo ve? Desde ahí, el proceso es una conversación entre observación, intuición y técnica.</p>
-              <p>No hay una fórmula. Hay una mirada que se afina con cada pieza, un territorio que se recorre, y una forma de traducir lo visto en imagen.</p>
-              <p class="chapter__fact"><strong>Dato:</strong> Cada proyecto parte de una pregunta, no de una respuesta.</p>
-            </div>
-          </header>
-
-          <div class="chapter__interactive reveal">
-            <div class="quiz" data-quiz>
-              <p class="quiz__question">¿Qué viene primero en tu proceso?</p>
-              <div class="quiz__options">
-                <button type="button" data-quiz-option data-correct="true">La observación</button>
-                <button type="button" data-quiz-option>La técnica</button>
-                <button type="button" data-quiz-option>El brief</button>
-              </div>
-              <p class="quiz__feedback" data-quiz-feedback hidden></p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- [06] SUPERFICIE / CIERRE -->
-      <section class="chapter chapter--outro" id="superficie" data-chapter="5" aria-labelledby="outro-title">
-        <div class="chapter__inner page-shell">
-          <p class="eyebrow reveal"><span class="eyebrow__line"></span> 06 / Ascenso</p>
-          <h2 class="chapter__title chapter__title--outro reveal" id="outro-title">LAS IDEAS<br /><em>NO SE QUEDAN</em><br />EN LA SUPERFICIE.</h2>
-          <div class="chapter__bottom reveal">
-            <p>Este archivo sigue en movimiento. ¿Hacemos algo que merezca ser explorado?</p>
-            <div class="chapter__actions">
-              <a class="button button--light" href="/#contacto">Iniciar una conversación <span aria-hidden="true">↗</span></a>
-              <a class="button" href="/archivo">Ver archivo completo <span aria-hidden="true">↗</span></a>
-              <a class="button" href="#orilla">Volver a la orilla <span aria-hidden="true">↑</span></a>
-            </div>
-          </div>
-        </div>
-      </section>
     </main>
 
-    <footer class="site-footer">
-      <div class="page-shell site-footer__inner">
-        <a class="site-footer__brand" href="/" aria-label="Follertvisions, inicio">
-          <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" alt="Follertvisions" width="2032" height="556" loading="lazy" decoding="async" />
-        </a>
-        <p>© <span data-current-year>2026</span> · Santiago / Litoral Central, Chile</p>
-        <a href="/#contacto">Contacto ↗</a>
-      </div>
-    </footer>
+    <div class="hint hint--left ui" aria-hidden="true">Arrastra para rotar</div>
+    <div class="hint hint--right ui" aria-live="polite">Explorados <output data-seen>0</output>/19 · Clic en una pieza para abrir</div>
 
-    <dialog class="project-dialog" id="project-dialog" aria-labelledby="dialog-title" aria-describedby="dialog-description">
-      <div class="project-dialog__shell">
-        <header class="project-dialog__top">
-          <p><span>FOLLERT CREATIONS</span><span data-dialog-counter>01 / 19</span></p>
-          <button class="dialog-close" type="button" data-dialog-close aria-label="Cerrar expediente">×</button>
+    <nav class="tabs glass ui" aria-label="Navegación principal">
+      <a href="/">Inicio</a>
+      <a href="/archivo">Galería</a>
+      <a href="/arte" aria-current="page">Arte</a>
+      <a href="/#contacto">Contacto</a>
+    </nav>
+
+    <!-- ===== EXPEDIENTE ===== -->
+    <dialog class="dossier" id="dossier" aria-labelledby="d-title" aria-describedby="d-desc">
+      <div class="dossier__shell">
+        <header class="dossier__top">
+          <p class="dossier__count"><span>FOLLERT CREATIONS</span> <span data-d-counter>01 / 19</span></p>
+          <button class="pill pill--soft" type="button" data-d-close>Cerrar <span aria-hidden="true">×</span></button>
         </header>
-        <div class="project-dialog__body">
-          <figure class="project-dialog__media">
-            <img id="dialog-image" src="" alt="" />
-            <figcaption>Archivo visual · FOLLERTVISIONS®</figcaption>
+
+        <div class="dossier__body">
+          <figure class="dossier__media">
+            <img id="d-image" src="" alt="" />
+            <button class="round round--prev" type="button" data-d-prev aria-label="Pieza anterior">‹</button>
+            <button class="round round--next" type="button" data-d-next aria-label="Pieza siguiente">›</button>
           </figure>
-          <div class="project-dialog__info">
-            <p class="eyebrow"><span class="eyebrow__line"></span><span id="dialog-collection">Colección</span></p>
-            <p class="project-dialog__code" id="dialog-code">Registro</p>
-            <h2 id="dialog-title">Proyecto</h2>
-            <p class="project-dialog__description" id="dialog-description"></p>
-            <dl class="project-dialog__meta">
-              <div><dt>Disciplina</dt><dd id="dialog-discipline">—</dd></div>
+
+          <div class="dossier__info">
+            <p class="dossier__eyebrow" id="d-collection">Colección</p>
+            <h2 class="dossier__title" id="d-title">Proyecto</h2>
+            <p class="dossier__desc" id="d-desc"></p>
+            <dl class="dossier__meta">
+              <div><dt>Código</dt><dd id="d-code">—</dd></div>
+              <div><dt>Disciplina</dt><dd id="d-discipline">—</dd></div>
               <div><dt>Archivo</dt><dd>Follert Creations</dd></div>
               <div><dt>Autor</dt><dd>Renato Follert</dd></div>
             </dl>
+            <div class="dossier__actions">
+              <a class="pill pill--primary" href="/#contacto">Consultar por esta pieza</a>
+              <a class="pill pill--soft" href="/archivo">Ver galería completa</a>
+            </div>
           </div>
         </div>
-        <footer class="project-dialog__footer">
-          <button type="button" data-dialog-prev><span aria-hidden="true">←</span> Anterior</button>
-          <span>Exploración de expedientes</span>
-          <button type="button" data-dialog-next>Siguiente <span aria-hidden="true">→</span></button>
-        </footer>
+
+        <div class="filmstrip" id="filmstrip" role="tablist" aria-label="Piezas visibles"></div>
       </div>
     </dialog>
 
