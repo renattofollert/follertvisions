@@ -12,7 +12,6 @@ optimizeImages();
 
 new MutationObserver(optimizeImages).observe(document.body, { childList: true, subtree: true });
 
-// Capa de grano cinematográfico sutil.
 const ensureGrain = () => {
   if (document.querySelector('.fv-grain')) return;
   const grain = document.createElement('div');
@@ -21,20 +20,19 @@ const ensureGrain = () => {
   document.body.appendChild(grain);
 };
 
-// Marquee editorial tras el hero en la landing.
-const ensureMarquee = () => {
+const ensureMarquee = (anchor, text) => {
   if (!location.pathname.includes('arte')) return;
-  if (document.querySelector('.fv-marquee')) return;
-  const hero = document.querySelector('.hero-section') || document.querySelector('section');
-  if (!hero || !hero.parentElement) return;
+  if (document.querySelector(`[data-fv-marquee="${text}"]`)) return;
+  const target = document.querySelector(anchor);
+  if (!target || !target.parentElement) return;
   const marquee = document.createElement('div');
   marquee.className = 'fv-marquee';
+  marquee.setAttribute('data-fv-marquee', text);
   marquee.setAttribute('aria-hidden', 'true');
-  marquee.innerHTML = '<div class="fv-marquee__track">DIRECCIÓN · CINE · FOTOGRAFÍA · CAMPAÑAS · ARCHIVO · DIRECCIÓN · CINE · FOTOGRAFÍA · CAMPAÑAS · ARCHIVO · </div>';
-  hero.parentElement.insertBefore(marquee, hero.nextSibling);
+  marquee.innerHTML = `<div class="fv-marquee__track">${text} ${text} </div>`;
+  target.parentElement.insertBefore(marquee, target);
 };
 
-// Titular display gigante en el hero de la landing.
 const ensureHeadline = () => {
   if (!location.pathname.includes('arte')) return;
   if (document.querySelector('.fv-headline')) return;
@@ -48,7 +46,6 @@ const ensureHeadline = () => {
   logoWrap.parentElement.insertBefore(headline, logoWrap);
 };
 
-// Velo ambiental sutil sobre la escena 3D en arte.
 const ensureAmbient = () => {
   if (!location.pathname.includes('arte')) return;
   if (document.querySelector('.fv-ambient')) return;
@@ -60,7 +57,8 @@ const ensureAmbient = () => {
 
 const init = () => {
   ensureGrain();
-  ensureMarquee();
+  ensureMarquee('.hero-section', 'DIRECCIÓN · CINE · FOTOGRAFÍA · CAMPAÑAS · ARCHIVO ·');
+  ensureMarquee('#statement', 'OBRA · RITMO · LUZ · MATERIA ·');
   ensureHeadline();
   ensureAmbient();
 };

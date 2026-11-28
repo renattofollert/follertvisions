@@ -8,7 +8,7 @@
   --fv-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Grano cinematográfico sutil para dar materia y evitar el look plano. */
+/* Grano cinematográfico sutil. */
 .fv-grain {
   position: fixed;
   inset: 0;
@@ -32,7 +32,7 @@
   mix-blend-mode: soft-light;
 }
 
-/* Hero más bold: limpiar competidores y amplificar el mensaje. */
+/* Hero más bold. */
 .hero-section .hero-outline-wrap,
 .hero-section .hero-counter-reveal,
 .hero-section #santiago-live-clock,
@@ -64,7 +64,46 @@
   color: var(--fv-muted) !important;
 }
 
-/* Transiciones más orgánicas en enlaces y botones. */
+/* Statement editorial más bold. */
+#statement {
+  background:
+    radial-gradient(120% 100% at 20% 0%, rgba(200, 85, 45, 0.06), transparent 60%),
+    var(--fv-paper) !important;
+}
+
+#statement h2 {
+  font-size: clamp(2rem, 6.5vw, 5.5rem) !important;
+  line-height: 1 !important;
+  letter-spacing: -0.03em !important;
+}
+
+#statement .statement-outline {
+  color: var(--fv-accent) !important;
+}
+
+/* Trabajo / Selected Work más bold. */
+#audiovisual {
+  background:
+    radial-gradient(100% 80% at 80% 20%, rgba(255, 77, 28, 0.05), transparent 60%),
+    var(--fv-canvas) !important;
+}
+
+#audiovisual h2,
+#audiovisual h3 {
+  font-size: clamp(1.8rem, 5vw, 4rem) !important;
+  line-height: 1.05 !important;
+  letter-spacing: -0.02em !important;
+}
+
+#audiovisual img {
+  transition: transform 700ms var(--fv-ease), opacity 700ms var(--fv-ease);
+}
+
+#audiovisual a:hover img {
+  transform: scale(1.03);
+}
+
+/* Transiciones más orgánicas. */
 a,
 button {
   transition: color 220ms var(--fv-ease), background-color 220ms var(--fv-ease), border-color 220ms var(--fv-ease), opacity 220ms var(--fv-ease), transform 220ms var(--fv-ease);
@@ -75,7 +114,7 @@ button {
   outline-offset: 3px;
 }
 
-/* Marquee editorial con presencia tipográfica. */
+/* Marquee editorial. */
 .fv-marquee {
   position: relative;
   z-index: 5;
@@ -84,7 +123,6 @@ button {
   padding: 14px 0;
   border-top: 1px solid var(--fv-line);
   border-bottom: 1px solid var(--fv-line);
-  font-family: var(--fv-display, inherit);
   font-size: clamp(1.1rem, 2.4vw, 1.8rem);
   letter-spacing: 0.02em;
   color: var(--fv-ink);
