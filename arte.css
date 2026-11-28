@@ -1,0 +1,810 @@
+/* ============================================================================
+   FOLLERT CREATIONS — Inmersión Costera & Archivo (Blue Marine Fluid Physics)
+   ============================================================================ */
+
+@view-transition { navigation: auto; }
+
+@font-face {
+  font-family: "Anton"; font-style: normal; font-display: swap; font-weight: 400;
+  src: url("/fonts/anton-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Source Serif 4"; font-style: normal; font-display: swap; font-weight: 400;
+  src: url("/fonts/source-serif-4-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Source Serif 4"; font-style: normal; font-display: swap; font-weight: 600;
+  src: url("/fonts/source-serif-4-latin-600-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono"; font-style: normal; font-display: swap; font-weight: 400;
+  src: url("/fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono"; font-style: normal; font-display: swap; font-weight: 500;
+  src: url("/fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+}
+
+:root {
+  --font-condensed: "Anton", Impact, sans-serif;
+  --font-serif: "Source Serif 4", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Paleta Batimétrica del Pacífico (Litoral Central) */
+  --ocean-abyss: #051019;
+  --ocean-deep: #091B29;
+  --ocean-pelagic: #0F2E42;
+  --sea-foam: #F4F1EA;
+  --sea-mist: rgba(244, 241, 234, 0.72);
+  --sea-aqua: #5AC8B8;
+  --sea-amber: #E5B96B;
+
+  --paper-bg: #FDFAF7;
+  --ink-dark: #16181A;
+  --rule-ocean: rgba(244, 241, 234, 0.14);
+  --rail-surface: #0B1924;
+  --rail-mobile-bg: rgba(5, 16, 25, 0.92);
+  --rail-tab-ink: rgba(244, 241, 234, 0.84);
+  --rail-tab-hover-bg: rgba(90, 200, 184, 0.12);
+
+  --container-offset: clamp(20px, 4vw, 44px);
+  --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background-color: var(--ocean-abyss);
+  color: var(--sea-foam);
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+body.arte-body {
+  position: relative;
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ocean-abyss);
+  color: var(--sea-foam);
+  font-family: var(--font-serif);
+  overflow-x: clip;
+}
+
+/* Textura sutil de película analógica */
+body.arte-body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  opacity: 0.032;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap;
+}
+:focus-visible { outline: 1.5px solid var(--sea-aqua); outline-offset: 3px; }
+
+/* ============================================================================
+   HEADER ETÉREO (Sin barra oscura rígida)
+   ============================================================================ */
+.arte-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  height: 64px;
+  background: linear-gradient(180deg, rgba(5, 16, 25, 0.72) 0%, rgba(5, 16, 25, 0) 100%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.arte-header-inner {
+  max-width: 1440px;
+  height: 100%;
+  margin: 0 auto;
+  padding-inline: var(--container-offset);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.arte-logo-img {
+  display: block;
+  height: clamp(1.25rem, 4vw, 1.7rem);
+  width: auto;
+  aspect-ratio: 2032 / 556;
+  object-fit: contain;
+}
+
+.arte-nav {
+  display: flex;
+  align-items: center;
+  gap: 1.6rem;
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+}
+
+.arte-nav a {
+  position: relative;
+  color: var(--sea-mist);
+  text-decoration: none;
+  padding-block: 0.4rem;
+  transition: color 240ms ease;
+}
+
+.arte-nav a::after {
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: 0;
+  height: 1px;
+  background-color: var(--sea-aqua);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 320ms var(--ease-fluid);
+}
+
+.arte-nav a:hover,
+.arte-nav a.is-active { color: var(--sea-foam); }
+.arte-nav a:hover::after,
+.arte-nav a.is-active::after { transform: scaleX(1); }
+
+/* ============================================================================
+   PURE-CSS RADIO STATE TOGGLER
+   ============================================================================ */
+.fc-main { position: relative; z-index: 2; flex: 1 0 auto; }
+.dossier-radio { position: fixed; opacity: 0; pointer-events: none; width: 1px; height: 1px; }
+
+#dossier-none:checked ~ .fc-shell .folder-stack-view { display: block; }
+#dossier-none:checked ~ .fc-shell .dossier-stage { display: none; }
+#dossier-none:not(:checked) ~ .fc-shell .folder-stack-view { display: none; }
+#dossier-none:not(:checked) ~ .fc-shell .dossier-stage {
+  display: grid;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 84px var(--container-offset) 5rem;
+}
+
+/* ============================================================================
+   ESCENARIO FLUIDO & LINTERNA ORGÁNICA (Sin CSS transition en transform)
+   ============================================================================ */
+.journey {
+  --p: 0; --depth: 0; --mx: 50vw; --my: 50vh; --px: 0; --py: 0; --lr: 230px;
+  position: relative;
+  isolation: isolate;
+  background-color: var(--ocean-abyss);
+}
+
+.journey-stage {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 30%, var(--ocean-pelagic), var(--ocean-abyss) 80%);
+}
+
+.stage-scene {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1400ms var(--ease-fluid);
+}
+.journey[data-scene="0"] .stage-scene[data-scene="0"],
+.journey[data-scene="1"] .stage-scene[data-scene="1"],
+.journey[data-scene="2"] .stage-scene[data-scene="2"],
+.journey[data-scene="3"] .stage-scene[data-scene="3"],
+.journey[data-scene="4"] .stage-scene[data-scene="4"] { opacity: 1; }
+
+/* Movimiento gobernado 100% por el bucle lerp de JS = cero tirones */
+.stage-img {
+  position: absolute;
+  inset: -5%;
+  width: 110%;
+  height: 110%;
+  object-fit: cover;
+  transform-origin: 50% 55%;
+  transform: translate3d(calc(var(--px) * -18px), calc(var(--py) * -12px + var(--p) * -28px), 0) scale(calc(1.03 + var(--p) * 0.14));
+  will-change: transform;
+}
+
+.stage-img--base {
+  filter: grayscale(0.85) brightness(0.46) contrast(1.08) hue-rotate(175deg) saturate(1.25);
+}
+
+/* Linterna suave con borde ultra difuminado */
+.stage-flash {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(circle var(--lr) at var(--mx) var(--my), #000 0%, rgba(0,0,0,0.65) 35%, rgba(0,0,0,0.18) 68%, transparent 100%);
+  mask-image: radial-gradient(circle var(--lr) at var(--mx) var(--my), #000 0%, rgba(0,0,0,0.65) 35%, rgba(0,0,0,0.18) 68%, transparent 100%);
+}
+
+.stage-img--color {
+  filter: brightness(0.96) saturate(1.18) contrast(1.04);
+}
+
+.stage-tint {
+  position: absolute;
+  inset: 0;
+  background: var(--tint);
+  mix-blend-mode: multiply;
+}
+
+.stage-caustics {
+  position: absolute;
+  inset: -20%;
+  opacity: max(0.06, calc(0.28 - var(--depth) * 0.25));
+  background:
+    radial-gradient(ellipse 40% 25% at 30% 25%, rgba(90, 200, 184, 0.25), transparent 70%),
+    radial-gradient(ellipse 35% 30% at 72% 45%, rgba(244, 241, 234, 0.16), transparent 70%);
+  mix-blend-mode: screen;
+  animation: caustic-drift 16s ease-in-out infinite alternate;
+}
+
+@keyframes caustic-drift {
+  0% { transform: translate3d(-2%, -2%, 0) scale(1) rotate(-1deg); }
+  100% { transform: translate3d(3%, 2%, 0) scale(1.06) rotate(2deg); }
+}
+
+.stage-rays {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  opacity: max(0, calc(0.85 - var(--depth) * 2.1));
+}
+.stage-rays span {
+  position: absolute;
+  top: -20%;
+  width: clamp(120px, 18vw, 280px);
+  height: 145%;
+  background: linear-gradient(180deg, rgba(215, 239, 234, 0.18) 0%, rgba(90, 200, 184, 0.05) 50%, transparent 82%);
+  transform-origin: top center;
+  animation: ray-breathe 18s ease-in-out infinite;
+}
+.stage-rays span:nth-child(1) { left: 12%; animation-delay: -3s; }
+.stage-rays span:nth-child(2) { left: 46%; width: clamp(90px, 12vw, 190px); animation-duration: 22s; animation-delay: -9s; }
+.stage-rays span:nth-child(3) { left: 74%; animation-duration: 20s; animation-delay: -5s; }
+
+@keyframes ray-breathe {
+  0%, 100% { transform: rotate(12deg) scaleX(1); opacity: 0.45; }
+  50% { transform: rotate(19deg) scaleX(1.15); opacity: 0.75; }
+}
+
+.stage-plankton { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.stage-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 65% 50%, transparent 32%, rgba(5, 16, 25, 0.72) 100%),
+    linear-gradient(90deg, rgba(5, 16, 25, 0.82) 0%, rgba(5, 16, 25, 0.35) 55%, rgba(5, 16, 25, 0.15) 100%);
+}
+
+/* ============================================================================
+   ESCENAS & TIPOGRAFÍA EDITORIAL
+   ============================================================================ */
+.scene { position: relative; z-index: 2; min-height: 165svh; }
+.scene--outro { min-height: 135svh; }
+
+.scene-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 84px var(--container-offset) clamp(2rem, 5vh, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+@media (min-width: 960px) { .scene-pin { padding-right: 210px; } }
+.scene-pin--center { justify-content: center; }
+
+.scene-copy {
+  margin-block: auto;
+  max-width: 48rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+}
+
+.scene-eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--sea-aqua);
+}
+
+.scene-title {
+  margin: 0;
+  font-family: var(--font-condensed);
+  font-weight: 400;
+  font-size: clamp(3.2rem, 9vw, 7.8rem);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--sea-foam);
+  text-shadow: 0 12px 48px rgba(3, 10, 18, 0.55);
+}
+.scene-title--hero { font-size: clamp(3.8rem, 11.5vw, 8.8rem); }
+
+.scene-lead {
+  margin: 0;
+  max-width: 46ch;
+  font-family: var(--font-serif);
+  font-size: clamp(1.05rem, 1.45vw, 1.28rem);
+  line-height: 1.65;
+  color: rgba(244, 241, 234, 0.88);
+}
+
+.scene-dive {
+  margin-top: 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.7rem 1.35rem;
+  border-radius: 999px;
+  border: 1px solid rgba(90, 200, 184, 0.42);
+  background: rgba(9, 27, 41, 0.42);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  color: var(--sea-foam);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  text-decoration: none;
+  transition: border-color 280ms ease, background-color 280ms ease, transform 320ms var(--ease-fluid);
+}
+.scene-dive:hover {
+  border-color: var(--sea-aqua);
+  background: rgba(90, 200, 184, 0.16);
+  transform: translateY(-2px);
+}
+.dive-pulse { display: inline-block; animation: float-y 2.6s ease-in-out infinite; }
+@keyframes float-y { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
+
+/* ============================================================================
+   NODOS ESPACIALES FLOTANTES (Constelación con paralaje y deriva orgánica)
+   ============================================================================ */
+.ocean-nodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  padding-top: 1rem;
+}
+
+.ocean-node {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.45rem 1rem 0.45rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(7, 22, 34, 0.52);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(244, 241, 234, 0.16);
+  cursor: pointer;
+  z-index: 4;
+  transition:
+    border-color 280ms ease,
+    background-color 280ms ease,
+    box-shadow 340ms var(--ease-fluid);
+}
+
+/* Escritorio: dispersión espacial libre sobre el océano con paralaje */
+@media (min-width: 1024px) {
+  .scene-pin {
+    justify-content: center;
+  }
+
+  .scene-copy {
+    position: relative;
+    z-index: 5;
+    max-width: 34rem;
+    margin-block: 0;
+  }
+
+  .ocean-nodes {
+    position: absolute;
+    inset: 64px 0 0 0;
+    padding: 0;
+    pointer-events: none;
+  }
+
+  .ocean-node {
+    position: absolute;
+    left: var(--x, 60%);
+    top: var(--y, 50%);
+    pointer-events: auto;
+    /* Paralaje individual según profundidad (--z) + deriva vertical continua */
+    transform: translate3d(
+      calc(var(--px) * -22px * var(--z, 1)),
+      calc(var(--py) * -16px * var(--z, 1)),
+      0
+    );
+    animation: node-drift 7.5s ease-in-out infinite alternate;
+    animation-delay: var(--d, 0s);
+  }
+
+  .ocean-node:hover,
+  .ocean-node:focus-visible {
+    animation-play-state: paused;
+    z-index: 25;
+  }
+}
+
+@keyframes node-drift {
+  0% { margin-top: -7px; }
+  100% { margin-top: 7px; }
+}
+
+.ocean-node:hover,
+.ocean-node:focus-visible {
+  border-color: var(--sea-aqua);
+  background: rgba(14, 45, 65, 0.86);
+  box-shadow: 0 14px 34px rgba(2, 9, 16, 0.58), 0 0 22px rgba(90, 200, 184, 0.18);
+}
+
+/* Pulso tipo sonar/medusa */
+.node-beacon {
+  position: relative;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.node-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid var(--sea-aqua);
+  opacity: 0.55;
+  animation: sonar-pulse 3.6s ease-out infinite;
+  animation-delay: var(--d, 0s);
+}
+
+.node-core {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--sea-aqua);
+  transition: transform 280ms var(--ease-fluid), background-color 260ms ease;
+}
+
+.ocean-node:hover .node-core,
+.ocean-node:focus-visible .node-core {
+  transform: scale(1.4);
+  background-color: var(--sea-amber);
+}
+
+@keyframes sonar-pulse {
+  0% { transform: scale(0.65); opacity: 0.8; }
+  100% { transform: scale(1.65); opacity: 0; }
+}
+
+/* Tarjeta visual flotante que emerge al pasar el cursor */
+.node-preview {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  width: 156px;
+  aspect-ratio: 4 / 3;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(244, 241, 234, 0.35);
+  box-shadow: 0 20px 40px rgba(2, 8, 15, 0.72);
+  opacity: 0;
+  pointer-events: none;
+  transform: translate3d(-50%, 10px, 0) scale(0.92);
+  transition: opacity 280ms var(--ease-fluid), transform 360ms var(--ease-fluid);
+  z-index: 30;
+}
+
+/* Si el nodo está muy arriba (--y < 30%), abre el preview hacia abajo para no cortarse con el header */
+.ocean-node[style*="--y: 1"] .node-preview,
+.ocean-node[style*="--y: 2"] .node-preview {
+  bottom: auto;
+  top: calc(100% + 14px);
+  transform: translate3d(-50%, -10px, 0) scale(0.92);
+}
+
+.node-preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.ocean-node:hover .node-preview,
+.ocean-node:focus-visible .node-preview {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+}
+
+.node-info {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.node-code {
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--sea-aqua);
+}
+
+.node-title {
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--sea-foam);
+  line-height: 1.2;
+}
+
+
+/* ============================================================================
+   HUD FLOTANTE SIN CAJAS (Tipo sonda batimétrica)
+   ============================================================================ */
+.arte-hud {
+  --hud-depth: 0;
+  position: fixed;
+  inset: 64px 0 0 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 400ms var(--ease-fluid);
+  font-family: var(--font-mono);
+}
+#dossier-none:checked ~ .arte-hud { opacity: 1; visibility: visible; }
+
+.hud-progress {
+  position: absolute;
+  top: 50%;
+  right: var(--container-offset);
+  transform: translateY(-50%);
+  pointer-events: auto;
+}
+.hud-progress-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.hud-progress a {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.65rem;
+  color: rgba(244, 241, 234, 0.48);
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  text-decoration: none;
+  transition: color 240ms ease;
+}
+.hud-progress-name { opacity: 0; transform: translateX(6px); transition: opacity 240ms ease, transform 280ms var(--ease-fluid); }
+.hud-progress a:hover .hud-progress-name,
+.hud-progress a[aria-current="location"] .hud-progress-name { opacity: 1; transform: none; }
+
+.hud-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(244, 241, 234, 0.55);
+  transition: all 280ms var(--ease-fluid);
+}
+.hud-progress a:hover,
+.hud-progress a[aria-current="location"] { color: var(--sea-foam); }
+.hud-progress a[aria-current="location"] .hud-dot {
+  background-color: var(--sea-aqua);
+  border-color: var(--sea-aqua);
+  box-shadow: 0 0 12px var(--sea-aqua);
+  transform: scale(1.35);
+}
+
+.hud-depth {
+  position: absolute;
+  left: var(--container-offset);
+  bottom: 26px;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+.hud-depth-scale { display: flex; align-items: center; gap: 0.65rem; }
+.hud-depth-track {
+  display: block;
+  width: 72px;
+  height: 1.5px;
+  background: rgba(244, 241, 234, 0.22);
+  overflow: hidden;
+}
+.hud-depth-fill {
+  display: block;
+  height: 100%;
+  background: var(--sea-aqua);
+  transform-origin: left center;
+  transform: scaleX(var(--hud-depth));
+}
+.hud-depth-value { font-size: 0.78rem; color: var(--sea-foam); font-variant-numeric: tabular-nums; }
+.hud-seen { font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.16em; color: var(--sea-mist); }
+
+.hud-coords {
+  position: absolute;
+  right: var(--container-offset);
+  bottom: 26px;
+  font-size: 0.625rem;
+  letter-spacing: 0.16em;
+  color: var(--sea-mist);
+}
+
+/* ============================================================================
+   EXPEDIENTES ABIERTOS (.dossier-stage / .dossier-sheet / .dossier-rail)
+   (Conserva la estética táctil de papel archivo + pestañas laterales)
+   ============================================================================ */
+.dossier-stage { grid-template-columns: minmax(0, 1fr) 310px; gap: 2rem; align-items: start; }
+@keyframes dossier-sheet-in { from { opacity: 0; transform: translate3d(0, 18px, 0); } to { opacity: 1; transform: none; } }
+
+.dossier-sheet {
+  display: none; position: relative; background-color: var(--paper-bg); color: var(--ink-dark);
+  border-radius: 6px 10px 10px 6px;
+  padding: clamp(1.5rem, 3.5vw, 3rem) clamp(1.25rem, 3.5vw, 3rem) clamp(2rem, 4vw, 3.5rem) clamp(2.85rem, 5vw, 4.75rem);
+  box-shadow: inset 0 0 56px rgba(138, 109, 70, 0.11), 0 28px 64px rgba(0, 0, 0, 0.62);
+  overflow: hidden;
+}
+.dossier-sheet::after {
+  content: ""; position: absolute; top: 0; bottom: 0; left: clamp(2.2rem, 3.8vw, 3.5rem);
+  width: 1px; background-color: rgba(215, 30, 30, 0.18); pointer-events: none;
+}
+.dossier-holes {
+  position: absolute; top: 3rem; bottom: 3rem; left: clamp(0.65rem, 1.3vw, 1.1rem);
+  width: 1.05rem; display: flex; flex-direction: column; justify-content: space-between; pointer-events: none;
+}
+.dossier-holes span {
+  display: block; width: 1.05rem; height: 1.05rem; border-radius: 9999px;
+  background-color: var(--ocean-abyss); box-shadow: inset 0 2px 4px rgba(0,0,0,0.75);
+}
+.dossier-sheet-body { position: relative; z-index: 2; }
+.dossier-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; padding-bottom: 1.15rem; border-bottom: 1px solid rgba(25,25,25,0.16); }
+.dossier-folio-meta { display: inline-flex; align-items: center; gap: 0.65rem; font-family: var(--font-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.14em; color: rgba(25,25,25,0.8); }
+.dossier-cat-tag { display: inline-block; padding: 0.25rem 0.6rem; background-color: var(--cat-color, #191919); color: var(--cat-ink, #FDFAF7); font-weight: 500; border-radius: 3px; }
+.dossier-controls { display: inline-flex; align-items: center; gap: 0.45rem; }
+.dossier-nav-btn, .dossier-close-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0.4rem 0.85rem;
+  border: 1px solid rgba(25,25,25,0.28); border-radius: 4px; background: transparent; color: #191919;
+  font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.12em; cursor: pointer;
+}
+.dossier-nav-btn:hover, .dossier-close-btn:hover { background: #191919; color: #FDFAF7; }
+.dossier-title { margin: 1.5rem 0 0; font-family: var(--font-condensed); font-weight: 400; font-size: clamp(2.25rem, 5vw, 4.2rem); line-height: 0.95; text-transform: uppercase; color: #191919; }
+.dossier-media-stage { position: relative; margin-top: 2rem; }
+.dossier-clip { position: absolute; top: -18px; left: 1.4rem; width: 30px; height: 58px; z-index: 4; pointer-events: none; }
+.dossier-photo-frame { display: block; background: #EAE4DC; padding: 0.55rem; border: 1px solid rgba(25,25,25,0.18); }
+.dossier-photo { display: block; width: 100%; max-height: 540px; object-fit: cover; filter: grayscale(1) contrast(1.06); transition: filter 420ms var(--ease-fluid); }
+.dossier-photo-frame:hover .dossier-photo { filter: grayscale(0) contrast(1); }
+.dossier-photo-caption { margin: 0.55rem 0 0; font-family: var(--font-mono); font-size: 0.6875rem; color: rgba(25,25,25,0.72); display: flex; justify-content: space-between; }
+.dossier-copy { margin-top: 1.75rem; max-width: 64ch; font-size: clamp(1.02rem, 1.3vw, 1.15rem); line-height: 1.72; }
+.dossier-lead { margin: 0; }
+.dossier-lead::first-letter { float: left; font-weight: 600; font-size: 3.7rem; line-height: 0.82; padding-right: 0.6rem; padding-top: 0.22rem; color: var(--cat-ink-drop, #191919); }
+.dossier-secondary-p { margin: 1rem 0 0; color: rgba(25,25,25,0.88); }
+.dossier-stamps { margin-top: 2rem; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); border-top: 1px solid rgba(25,25,25,0.25); border-left: 1px solid rgba(25,25,25,0.25); }
+.dossier-stamp { padding: 0.75rem 0.9rem; border-right: 1px solid rgba(25,25,25,0.25); border-bottom: 1px solid rgba(25,25,25,0.25); }
+.dossier-stamp-label { display: block; font-family: var(--font-mono); font-size: 0.625rem; text-transform: uppercase; letter-spacing: 0.15em; color: rgba(25,25,25,0.64); }
+.dossier-stamp-value { display: block; margin-top: 0.3rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; }
+.dossier-subframes { margin-top: 2rem; padding-top: 1.25rem; border-top: 1px dashed rgba(25,25,25,0.24); }
+.dossier-subframes-label { margin: 0 0 0.85rem; font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.14em; }
+.dossier-subframes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; }
+.dossier-subframe { margin: 0; padding: 0.45rem; background: #EAE4DC; border: 1px solid rgba(25,25,25,0.16); }
+.dossier-subframe img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; filter: grayscale(1); transition: filter 360ms ease; }
+.dossier-subframe:hover img { filter: grayscale(0); }
+.dossier-subframe figcaption { margin-top: 0.45rem; font-family: var(--font-mono); font-size: 0.65rem; line-height: 1.45; }
+.dossier-external-row { margin-top: 1.75rem; }
+.dossier-action-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0.55rem 1.15rem; background: #191919; color: #FDFAF7; font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.12em; text-decoration: none; border-radius: 4px; }
+
+/* Rail derecho */
+.dossier-rail { position: sticky; top: 84px; max-height: calc(100svh - 104px); overflow-y: auto; scrollbar-width: thin; }
+.rail-head { display: flex; justify-content: space-between; margin-bottom: 0.85rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--rule-ocean); font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--sea-mist); }
+.rail-back-btn { color: var(--sea-aqua); cursor: pointer; text-decoration: underline; }
+.rail-groups { display: flex; flex-direction: column; gap: 0.85rem; }
+.rail-group { border-radius: 8px; overflow: hidden; border: 1px solid var(--rule-ocean); background-color: var(--rail-surface); }
+.rail-group-title { margin: 0; padding: 0.45rem 0.75rem; background-color: var(--rail-bg); color: var(--rail-ink); font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.14em; display: flex; justify-content: space-between; }
+.rail-tabs { display: flex; flex-direction: column; }
+.rail-tab { display: flex; justify-content: space-between; gap: 0.5rem; min-height: 40px; padding: 0.55rem 0.75rem; font-size: 0.92rem; color: var(--rail-tab-ink); border-top: 1px solid var(--rule-ocean); cursor: pointer; transition: transform 200ms var(--ease-fluid), background-color 180ms ease; }
+.rail-tab:hover { transform: translateX(-4px); background-color: var(--rail-tab-hover-bg); color: var(--sea-foam); }
+.rail-tab-code { font-family: var(--font-mono); font-size: 0.65rem; opacity: 0.75; }
+
+/* Activación CSS de los 19 expedientes */
+#exp-zona-boulder:checked ~ .fc-shell [data-dossier="zona-boulder"],
+#exp-titanes-video:checked ~ .fc-shell [data-dossier="titanes-video"],
+#exp-brotherhood:checked ~ .fc-shell [data-dossier="brotherhood"],
+#exp-casa-rengo-foto:checked ~ .fc-shell [data-dossier="casa-rengo-foto"],
+#exp-litoral-central:checked ~ .fc-shell [data-dossier="litoral-central"],
+#exp-la-pata-mut:checked ~ .fc-shell [data-dossier="la-pata-mut"],
+#exp-retrato-urbano:checked ~ .fc-shell [data-dossier="retrato-urbano"],
+#exp-titanes-foto:checked ~ .fc-shell [data-dossier="titanes-foto"],
+#exp-planta-mundo:checked ~ .fc-shell [data-dossier="planta-mundo"],
+#exp-aura-minima:checked ~ .fc-shell [data-dossier="aura-minima"],
+#exp-taller-alerce:checked ~ .fc-shell [data-dossier="taller-alerce"],
+#exp-mut-gastronomia:checked ~ .fc-shell [data-dossier="mut-gastronomia"],
+#exp-santiago-vertical:checked ~ .fc-shell [data-dossier="santiago-vertical"],
+#exp-titanes-arte:checked ~ .fc-shell [data-dossier="titanes-arte"],
+#exp-lente:checked ~ .fc-shell [data-dossier="lente"],
+#exp-litoral-pintura:checked ~ .fc-shell [data-dossier="litoral-pintura"],
+#exp-retrato-pintura:checked ~ .fc-shell [data-dossier="retrato-pintura"],
+#exp-escudo-remake:checked ~ .fc-shell [data-dossier="escudo-remake"],
+#exp-kem-spot:checked ~ .fc-shell [data-dossier="kem-spot"] {
+  display: block;
+  animation: dossier-sheet-in 380ms var(--ease-fluid);
+}
+
+#exp-zona-boulder:checked ~ .fc-shell .rail-tab[for="exp-zona-boulder"],
+#exp-titanes-video:checked ~ .fc-shell .rail-tab[for="exp-titanes-video"],
+#exp-brotherhood:checked ~ .fc-shell .rail-tab[for="exp-brotherhood"],
+#exp-casa-rengo-foto:checked ~ .fc-shell .rail-tab[for="exp-casa-rengo-foto"],
+#exp-litoral-central:checked ~ .fc-shell .rail-tab[for="exp-litoral-central"],
+#exp-la-pata-mut:checked ~ .fc-shell .rail-tab[for="exp-la-pata-mut"],
+#exp-retrato-urbano:checked ~ .fc-shell .rail-tab[for="exp-retrato-urbano"],
+#exp-titanes-foto:checked ~ .fc-shell .rail-tab[for="exp-titanes-foto"],
+#exp-planta-mundo:checked ~ .fc-shell .rail-tab[for="exp-planta-mundo"],
+#exp-aura-minima:checked ~ .fc-shell .rail-tab[for="exp-aura-minima"],
+#exp-taller-alerce:checked ~ .fc-shell .rail-tab[for="exp-taller-alerce"],
+#exp-mut-gastronomia:checked ~ .fc-shell .rail-tab[for="exp-mut-gastronomia"],
+#exp-santiago-vertical:checked ~ .fc-shell .rail-tab[for="exp-santiago-vertical"],
+#exp-titanes-arte:checked ~ .fc-shell .rail-tab[for="exp-titanes-arte"],
+#exp-lente:checked ~ .fc-shell .rail-tab[for="exp-lente"],
+#exp-litoral-pintura:checked ~ .fc-shell .rail-tab[for="exp-litoral-pintura"],
+#exp-retrato-pintura:checked ~ .fc-shell .rail-tab[for="exp-retrato-pintura"],
+#exp-escudo-remake:checked ~ .fc-shell .rail-tab[for="exp-escudo-remake"],
+#exp-kem-spot:checked ~ .fc-shell .rail-tab[for="exp-kem-spot"] {
+  background-color: var(--rail-bg);
+  color: var(--rail-ink);
+  font-weight: 600;
+  transform: translateX(-4px);
+}
+
+/* Footer */
+.arte-footer {
+  position: relative; z-index: 2; border-top: 1px solid var(--rule-ocean); background-color: var(--ocean-abyss);
+}
+.arte-footer-inner {
+  max-width: 1440px; margin: 0 auto; padding: 1.4rem var(--container-offset);
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+  font-family: var(--font-mono); font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--sea-mist);
+}
+.arte-footer-brand, .arte-footer-actions { display: inline-flex; align-items: center; gap: 1rem; }
+.arte-footer-logo-img { height: 1.2rem; width: auto; opacity: 0.85; }
+.arte-footer-export-btn {
+  background: transparent; color: var(--sea-foam); border: 1px solid var(--rule-ocean);
+  padding: 0.5rem 1rem; border-radius: 999px; font-family: var(--font-mono); font-size: 0.625rem;
+  text-transform: uppercase; letter-spacing: 0.14em; cursor: pointer;
+}
+.arte-footer-export-btn:hover { border-color: var(--sea-aqua); color: var(--sea-aqua); }
+.arte-footer a { color: var(--sea-foam); text-decoration: none; }
+.arte-footer a:hover { color: var(--sea-aqua); }
+
+/* Responsive móvil */
+@media (max-width: 959px) {
+  .scene, .scene--outro { min-height: 0; }
+  .scene-pin { position: relative; height: auto; min-height: 100svh; padding-bottom: 3rem; }
+  .node-preview, .hud-coords, .hud-progress-name { display: none; }
+  .hud-progress { right: 12px; }
+  .dossier-stage { grid-template-columns: 1fr; }
+  .dossier-rail { order: -1; position: sticky; top: 64px; z-index: 30; background: var(--rail-mobile-bg); padding-block: 0.5rem; }
+  .rail-groups { flex-direction: row; overflow-x: auto; gap: 0.5rem; }
+  .rail-group, .rail-tabs { display: contents; }
+  .rail-group-title { display: none; }
+  .rail-tab { flex: 0 0 auto; border: 1px solid var(--rule-ocean); border-radius: 999px; white-space: nowrap; }
+}

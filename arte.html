@@ -8,12 +8,11 @@
       name="description"
       content="Galería curada y archivo interactivo de FOLLERTVISIONS®: arte, diseño, fotografía costera, audiovisual y campañas por Renato Follert."
     />
-    <meta name="theme-color" content="#191919" />
+    <meta name="theme-color" content="#06131D" />
     <link rel="canonical" href="https://follertvisions.cl/arte" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!-- Self-hosted WOFF2 Critical Font Preloads -->
     <link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/arte.css" />
@@ -21,7 +20,7 @@
   <body class="arte-body">
     <a href="#contenido" class="sr-only sr-only-focusable">Saltar al contenido</a>
 
-    <!-- 57px Sticky Blurred Header -->
+    <!-- Header etéreo sin caja pesada -->
     <header class="arte-header">
       <div class="arte-header-inner">
         <a href="/" class="arte-logo" aria-label="FOLLERTVISIONS® — inicio">
@@ -34,7 +33,7 @@
               height="556"
               fetchpriority="high"
               decoding="async"
-              class="header-logo-img arte-logo-img"
+              class="arte-logo-img"
             />
           </picture>
         </a>
@@ -48,7 +47,7 @@
     </header>
 
     <main id="contenido" class="fc-main">
-      <!-- Pure-CSS Radio State Controller (zero-JS open/close/switch) -->
+      <!-- Pure-CSS Radio State Controller (19 expedientes intactos) -->
       <input class="dossier-radio" type="radio" tabindex="-1" name="dossier" id="dossier-none" checked aria-hidden="true" />
       <input class="dossier-radio" type="radio" tabindex="-1" name="dossier" id="exp-zona-boulder" data-slug="zona-boulder" aria-hidden="true" />
       <input class="dossier-radio" type="radio" tabindex="-1" name="dossier" id="exp-titanes-video" data-slug="titanes-video" aria-hidden="true" />
@@ -70,118 +69,102 @@
       <input class="dossier-radio" type="radio" tabindex="-1" name="dossier" id="exp-escudo-remake" data-slug="escudo-remake" aria-hidden="true" />
       <input class="dossier-radio" type="radio" tabindex="-1" name="dossier" id="exp-kem-spot" data-slug="kem-spot" aria-hidden="true" />
 
-
-      <!-- HUD inmersivo: visible solo con el recorrido; se oculta al abrir un expediente -->
+      <!-- HUD Minimalista tipo sonda oceánica (sin cajas cuadradas) -->
       <div class="arte-hud">
-        <span class="hud-corner hud-corner--tl" aria-hidden="true"></span>
-        <span class="hud-corner hud-corner--tr" aria-hidden="true"></span>
-        <span class="hud-corner hud-corner--bl" aria-hidden="true"></span>
-        <span class="hud-corner hud-corner--br" aria-hidden="true"></span>
-
         <nav class="hud-progress" aria-label="Progreso de exploración">
-          <span class="hud-progress-title" aria-hidden="true">Exploración</span>
           <ol class="hud-progress-list">
-            <li><a href="#shore" data-hud-target="shore"><span class="hud-progress-code">[01]</span><span class="hud-progress-name">Orilla</span></a></li>
-            <li><a href="#sala-arte" data-hud-target="sala-arte"><span class="hud-progress-code">[02]</span><span class="hud-progress-name">Arte &amp; diseño</span></a></li>
-            <li><a href="#sala-fotografia" data-hud-target="sala-fotografia"><span class="hud-progress-code">[03]</span><span class="hud-progress-name">Fotografía</span></a></li>
-            <li><a href="#sala-audiovisual" data-hud-target="sala-audiovisual"><span class="hud-progress-code">[04]</span><span class="hud-progress-name">Audiovisual</span></a></li>
-            <li><a href="#cierre" data-hud-target="cierre"><span class="hud-progress-code">[05]</span><span class="hud-progress-name">Cierre</span></a></li>
+            <li><a href="#shore" data-hud-target="shore"><span class="hud-dot"></span><span class="hud-progress-name">01 · Orilla</span></a></li>
+            <li><a href="#sala-arte" data-hud-target="sala-arte"><span class="hud-dot"></span><span class="hud-progress-name">02 · Arte &amp; Diseño</span></a></li>
+            <li><a href="#sala-fotografia" data-hud-target="sala-fotografia"><span class="hud-dot"></span><span class="hud-progress-name">03 · Fotografía</span></a></li>
+            <li><a href="#sala-audiovisual" data-hud-target="sala-audiovisual"><span class="hud-dot"></span><span class="hud-progress-name">04 · Audiovisual</span></a></li>
+            <li><a href="#cierre" data-hud-target="cierre"><span class="hud-dot"></span><span class="hud-progress-name">05 · Superficie</span></a></li>
           </ol>
         </nav>
 
         <div class="hud-depth" aria-hidden="true">
-          <span class="hud-depth-label">Profundidad</span>
-          <span class="hud-depth-value"><output data-hud-depth>0</output><span class="hud-depth-unit"> m</span></span>
-          <span class="hud-depth-bar"><span class="hud-depth-fill"></span></span>
-          <span class="hud-seen">Hallazgos <output data-seen>0</output>/19</span>
+          <div class="hud-depth-scale">
+            <span class="hud-depth-track"><span class="hud-depth-fill"></span></span>
+            <span class="hud-depth-value">−<output data-hud-depth>0</output>m</span>
+          </div>
+          <span class="hud-seen">Archivo <output data-seen>0</output>/19</span>
         </div>
 
-        <div class="hud-coords" aria-hidden="true">33°26'S — EL QUISCO / ALGARROBO, CL</div>
+        <div class="hud-coords" aria-hidden="true">33°26'S · LITORAL CENTRAL, CL</div>
       </div>
 
       <div class="fc-shell">
-        <!-- STATE 1: RECORRIDO INMERSIVO -->
         <div class="folder-stack-view">
-          <!-- ================================================================
-               RECORRIDO INMERSIVO — 5 escenas con escenario fijo (cámara que avanza al hacer scroll).
-               Deep link: ?section=1..5. Cada hallazgo es una etiqueta (label) que abre su expediente (CSS puro).
-               ================================================================ -->
           <div class="journey" data-journey data-scene="0">
+            <!-- Escenario fijo con profundidad multicapa y luz orgánica -->
             <div class="journey-stage" aria-hidden="true">
-          <div class="stage-scene" data-scene="0" style="--tint: rgba(8,38,58,.55)">
-            <img class="stage-img stage-img--base" src="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp" srcset="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp 960w, /optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp 1600w" fetchpriority="high" decoding="async" sizes="100vw" alt="" />
-            <div class="stage-flash"><img class="stage-img stage-img--color" src="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp" srcset="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp 960w, /optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp 1600w" fetchpriority="high" decoding="async" sizes="100vw" alt="" /></div>
-            <div class="stage-tint"></div>
-          </div>
-          <div class="stage-scene" data-scene="1" style="--tint: rgba(30,18,52,.50)">
-            <img class="stage-img stage-img--base" data-src="/optimized/images/hero_taller_alerce_1795716647860-1600w.webp" data-srcset="/optimized/images/hero_taller_alerce_1795716647860-960w.webp 960w, /optimized/images/hero_taller_alerce_1795716647860-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" />
-            <div class="stage-flash"><img class="stage-img stage-img--color" data-src="/optimized/images/hero_taller_alerce_1795716647860-1600w.webp" data-srcset="/optimized/images/hero_taller_alerce_1795716647860-960w.webp 960w, /optimized/images/hero_taller_alerce_1795716647860-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" /></div>
-            <div class="stage-tint"></div>
-          </div>
-          <div class="stage-scene" data-scene="2" style="--tint: rgba(8,22,48,.55)">
-            <img class="stage-img stage-img--base" data-src="/optimized/images/foto_deporte_boulder_1795717214767-1600w.webp" data-srcset="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp 960w, /optimized/images/foto_deporte_boulder_1795717214767-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" />
-            <div class="stage-flash"><img class="stage-img stage-img--color" data-src="/optimized/images/foto_deporte_boulder_1795717214767-1600w.webp" data-srcset="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp 960w, /optimized/images/foto_deporte_boulder_1795717214767-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" /></div>
-            <div class="stage-tint"></div>
-          </div>
-          <div class="stage-scene" data-scene="3" style="--tint: rgba(6,14,32,.62)">
-            <img class="stage-img stage-img--base" data-src="/optimized/images/cover_zona_boulder_1795716797906-1600w.webp" data-srcset="/optimized/images/cover_zona_boulder_1795716797906-960w.webp 960w, /optimized/images/cover_zona_boulder_1795716797906-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" />
-            <div class="stage-flash"><img class="stage-img stage-img--color" data-src="/optimized/images/cover_zona_boulder_1795716797906-1600w.webp" data-srcset="/optimized/images/cover_zona_boulder_1795716797906-960w.webp 960w, /optimized/images/cover_zona_boulder_1795716797906-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" /></div>
-            <div class="stage-tint"></div>
-          </div>
-          <div class="stage-scene" data-scene="4" style="--tint: rgba(3,6,12,.70)">
-            <img class="stage-img stage-img--base" data-src="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp" data-srcset="/optimized/images/cover_titanes_mar_1795716797957-960w.webp 960w, /optimized/images/cover_titanes_mar_1795716797957-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" />
-            <div class="stage-flash"><img class="stage-img stage-img--color" data-src="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp" data-srcset="/optimized/images/cover_titanes_mar_1795716797957-960w.webp 960w, /optimized/images/cover_titanes_mar_1795716797957-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" /></div>
-            <div class="stage-tint"></div>
-          </div>
-              <div class="stage-shade"></div>
-              <div class="stage-rays"><span></span><span></span><span></span><span></span></div>
+              <div class="stage-scene" data-scene="0" style="--tint: rgba(12, 46, 66, 0.36)">
+                <img class="stage-img stage-img--base" src="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp" srcset="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp 960w, /optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp 1600w" fetchpriority="high" decoding="async" sizes="100vw" alt="" />
+                <div class="stage-flash"><img class="stage-img stage-img--color" src="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp" srcset="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp 960w, /optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp 1600w" fetchpriority="high" decoding="async" sizes="100vw" alt="" /></div>
+                <div class="stage-tint"></div>
+              </div>
+              <div class="stage-scene" data-scene="1" style="--tint: rgba(14, 42, 56, 0.44)">
+                <img class="stage-img stage-img--base" data-src="/optimized/images/hero_taller_alerce_1795716647860-1600w.webp" data-srcset="/optimized/images/hero_taller_alerce_1795716647860-960w.webp 960w, /optimized/images/hero_taller_alerce_1795716647860-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" />
+                <div class="stage-flash"><img class="stage-img stage-img--color" data-src="/optimized/images/hero_taller_alerce_1795716647860-1600w.webp" data-srcset="/optimized/images/hero_taller_alerce_1795716647860-960w.webp 960w, /optimized/images/hero_taller_alerce_1795716647860-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" /></div>
+                <div class="stage-tint"></div>
+              </div>
+              <div class="stage-scene" data-scene="2" style="--tint: rgba(9, 28, 48, 0.48)">
+                <img class="stage-img stage-img--base" data-src="/optimized/images/foto_deporte_boulder_1795717214767-1600w.webp" data-srcset="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp 960w, /optimized/images/foto_deporte_boulder_1795717214767-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" />
+                <div class="stage-flash"><img class="stage-img stage-img--color" data-src="/optimized/images/foto_deporte_boulder_1795717214767-1600w.webp" data-srcset="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp 960w, /optimized/images/foto_deporte_boulder_1795717214767-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" /></div>
+                <div class="stage-tint"></div>
+              </div>
+              <div class="stage-scene" data-scene="3" style="--tint: rgba(6, 18, 34, 0.56)">
+                <img class="stage-img stage-img--base" data-src="/optimized/images/cover_zona_boulder_1795716797906-1600w.webp" data-srcset="/optimized/images/cover_zona_boulder_1795716797906-960w.webp 960w, /optimized/images/cover_zona_boulder_1795716797906-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" />
+                <div class="stage-flash"><img class="stage-img stage-img--color" data-src="/optimized/images/cover_zona_boulder_1795716797906-1600w.webp" data-srcset="/optimized/images/cover_zona_boulder_1795716797906-960w.webp 960w, /optimized/images/cover_zona_boulder_1795716797906-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" /></div>
+                <div class="stage-tint"></div>
+              </div>
+              <div class="stage-scene" data-scene="4" style="--tint: rgba(4, 11, 22, 0.65)">
+                <img class="stage-img stage-img--base" data-src="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp" data-srcset="/optimized/images/cover_titanes_mar_1795716797957-960w.webp 960w, /optimized/images/cover_titanes_mar_1795716797957-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" />
+                <div class="stage-flash"><img class="stage-img stage-img--color" data-src="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp" data-srcset="/optimized/images/cover_titanes_mar_1795716797957-960w.webp 960w, /optimized/images/cover_titanes_mar_1795716797957-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" /></div>
+                <div class="stage-tint"></div>
+              </div>
+
+              <div class="stage-caustics"></div>
+              <div class="stage-rays"><span></span><span></span><span></span></div>
               <canvas class="stage-plankton"></canvas>
-              <div class="stage-vignette"></div>
+              <div class="stage-shade"></div>
             </div>
 
             <!-- [01] SUPERFICIE -->
             <section id="shore" class="scene scene--surface" data-scene="0" aria-labelledby="fc-main-title">
               <div class="scene-pin">
-                <div class="scene-top reveal" style="--i:0">
-                  <span>[01] GALERÍA DE CREACIONES · LITORAL CENTRAL</span>
-                  <span>33°26'S — EL QUISCO / ALGARROBO, CL</span>
-                </div>
                 <div class="scene-copy">
+                  <span class="scene-eyebrow reveal" style="--i:0">01 / SUPERFICIE · EL QUISCO — ALGARROBO</span>
                   <h1 id="fc-main-title" class="scene-title scene-title--hero reveal" style="--i:1">FOLLERT CREATIONS</h1>
-                  <p class="scene-lead reveal" style="--i:2">Ventana costera de FOLLERTVISIONS®: creaciones plásticas, fotografía analógica, dirección de arte y piezas audiovisuales. Un recorrido en cuatro profundidades.</p>
-                  <a class="scene-dive reveal" style="--i:3" href="#sala-arte"><span>Respira. Sumérgete</span><span aria-hidden="true">↓</span></a>
+                  <p class="scene-lead reveal" style="--i:2">Archivo curado de dirección de arte, fotografía y realización audiovisual. Desciende por cuatro estratos del Pacífico y abre cada pieza en su expediente.</p>
+                  <a class="scene-dive reveal" style="--i:3" href="#sala-arte">
+                    <span>Sumergirse en el archivo</span>
+                    <span class="dive-pulse" aria-hidden="true">↓</span>
+                  </a>
                 </div>
-                <div class="finds reveal" style="--i:4" role="tablist" aria-label="Hallazgos en la orilla">
-                  <label for="exp-litoral-central" tabindex="0" role="tab" aria-controls="sheet-litoral-central" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" loading="lazy" decoding="async" alt="Litoral Central" /></span>
-                    <span class="find-code">[07] SERIE COSTERA · FOTO</span>
-                    <span class="find-title">Litoral Central</span>
-                    <span class="find-meta">El Quisco — Algarrobo</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-litoral-pintura" tabindex="0" role="tab" aria-controls="sheet-litoral-pintura" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" loading="lazy" decoding="async" alt="Litoral — Rocas y Mar" /></span>
-                    <span class="find-code">[A7] PINTURA · TERRITORIO</span>
-                    <span class="find-title">Litoral — Rocas y Mar</span>
-                    <span class="find-meta">Pintura</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-aura-minima" tabindex="0" role="tab" aria-controls="sheet-aura-minima" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" loading="lazy" decoding="async" alt="Aura Mínima" /></span>
-                    <span class="find-code">[A1] DIRECCIÓN DE ARTE</span>
-                    <span class="find-title">Aura Mínima</span>
-                    <span class="find-meta">Estudio lumínico</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-titanes-video" tabindex="0" role="tab" aria-controls="sheet-titanes-video" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" loading="lazy" decoding="async" alt="Titanes del Mar" /></span>
-                    <span class="find-code">[03] DOCUMENTAL OUTDOOR</span>
-                    <span class="find-title">Titanes del Mar</span>
-                    <span class="find-meta">Competencia outdoor</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                </div>
-                <div class="scroll-hint reveal" style="--i:5" aria-hidden="true"><span>Scroll para explorar</span><i></i></div>
+
+                <!-- Nodos orgánicos flotantes estilo Blue Marine (en vez de tarjetas en caja) -->
+                <div class="ocean-nodes reveal" style="--i:4" role="tablist" aria-label="Hallazgos en la orilla">
+  <label for="exp-litoral-central" tabindex="0" role="tab" aria-controls="sheet-litoral-central" class="ocean-node" style="--x: 56%; --y: 24%; --z: 1.1; --d: 0s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">SERIE 07 · FOTO</span><span class="node-title">Litoral Central</span></span>
+  </label>
+  <label for="exp-litoral-pintura" tabindex="0" role="tab" aria-controls="sheet-litoral-pintura" class="ocean-node" style="--x: 74%; --y: 42%; --z: 0.85; --d: -1.4s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">A7 · PINTURA</span><span class="node-title">Litoral — Rocas y Mar</span></span>
+  </label>
+  <label for="exp-aura-minima" tabindex="0" role="tab" aria-controls="sheet-aura-minima" class="ocean-node" style="--x: 51%; --y: 62%; --z: 1.25; --d: -2.7s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">A1 · DIRECCIÓN DE ARTE</span><span class="node-title">Aura Mínima</span></span>
+  </label>
+  <label for="exp-titanes-video" tabindex="0" role="tab" aria-controls="sheet-titanes-video" class="ocean-node" style="--x: 71%; --y: 74%; --z: 0.95; --d: -0.9s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">EXP. 03 · DOCUMENTAL</span><span class="node-title">Titanes del Mar</span></span>
+  </label>
+</div>
               </div>
             </section>
 
@@ -189,68 +172,52 @@
             <section id="sala-arte" class="scene" data-scene="1" aria-labelledby="title-sala-arte">
               <div class="scene-pin">
                 <div class="scene-copy">
-                  <span class="scene-eyebrow reveal" style="--i:0">[02] REGISTRO VECTORIAL · 8 OBRAS</span>
+                  <span class="scene-eyebrow reveal" style="--i:0">02 / ESTRATO LITORAL · 8 PIEZAS</span>
                   <h2 id="title-sala-arte" class="scene-title reveal" style="--i:1">ARTE &amp; DISEÑO</h2>
-                  <p class="scene-lead reveal" style="--i:2">Pinturas, collages urbanos, estudios de luz y experimentación visual. Mueve el cursor para encender la linterna sobre la costa; cada obra abre su ficha completa.</p>
+                  <p class="scene-lead reveal" style="--i:2">Pinturas, collages urbanos y estudios de luz. Pasa el cursor sobre la marea para revelar el color y selecciona un punto para abrir su ficha.</p>
                 </div>
-                <div class="finds reveal" style="--i:4" role="tablist" aria-label="Obras de Arte y Diseño">
-                  <label for="exp-aura-minima" tabindex="0" role="tab" aria-controls="sheet-aura-minima" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" loading="lazy" decoding="async" alt="Aura mínima" /></span>
-                    <span class="find-code">A1 · DIRECCIÓN DE ARTE</span>
-                    <span class="find-title">Aura mínima</span>
-                    <span class="find-meta">2026 · Estudio lumínico</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-taller-alerce" tabindex="0" role="tab" aria-controls="sheet-taller-alerce" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/hero_taller_alerce_1795716647860-960w.webp" loading="lazy" decoding="async" alt="Taller Alerce" /></span>
-                    <span class="find-code">A2 · DIRECCIÓN DE ARTE</span>
-                    <span class="find-title">Taller Alerce</span>
-                    <span class="find-meta">2026 · Puesta en escena</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-mut-gastronomia" tabindex="0" role="tab" aria-controls="sheet-mut-gastronomia" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp" loading="lazy" decoding="async" alt="MUT — Gastronomía" /></span>
-                    <span class="find-code">A3 · COLLAGE</span>
-                    <span class="find-title">MUT — Gastronomía</span>
-                    <span class="find-meta">2026 · Providencia</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-santiago-vertical" tabindex="0" role="tab" aria-controls="sheet-santiago-vertical" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" loading="lazy" decoding="async" alt="Santiago vertical" /></span>
-                    <span class="find-code">A4 · COLLAGE URBANO</span>
-                    <span class="find-title">Santiago vertical</span>
-                    <span class="find-meta">2026 · Ritmo vertical</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-titanes-arte" tabindex="0" role="tab" aria-controls="sheet-titanes-arte" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" loading="lazy" decoding="async" alt="Titanes del mar" /></span>
-                    <span class="find-code">A5 · LOCURAS</span>
-                    <span class="find-title">Titanes del mar</span>
-                    <span class="find-meta">2026 · Litoral Central</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-lente" tabindex="0" role="tab" aria-controls="sheet-lente" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/foto_producto_lente_1795717214582-960w.webp" loading="lazy" decoding="async" alt="Lente" /></span>
-                    <span class="find-code">A6 · LOCURAS</span>
-                    <span class="find-title">Lente</span>
-                    <span class="find-meta">2026 · Estudio óptico</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-litoral-pintura" tabindex="0" role="tab" aria-controls="sheet-litoral-pintura" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" loading="lazy" decoding="async" alt="Litoral — rocas y mar" /></span>
-                    <span class="find-code">A7 · PINTURAS</span>
-                    <span class="find-title">Litoral — rocas y mar</span>
-                    <span class="find-meta">2026 · Geología costera</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-retrato-pintura" tabindex="0" role="tab" aria-controls="sheet-retrato-pintura" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp" loading="lazy" decoding="async" alt="Retrato urbano" /></span>
-                    <span class="find-code">A8 · PINTURAS</span>
-                    <span class="find-title">Retrato urbano</span>
-                    <span class="find-meta">2026 · Santiago Centro</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                </div>
+                <div class="ocean-nodes reveal" style="--i:3" role="tablist" aria-label="Obras de Arte y Diseño">
+  <label for="exp-aura-minima" tabindex="0" role="tab" aria-controls="sheet-aura-minima" class="ocean-node" style="--x: 52%; --y: 17%; --z: 1.15; --d: -0.4s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">A1 · DIRECCIÓN DE ARTE</span><span class="node-title">Aura mínima</span></span>
+  </label>
+  <label for="exp-taller-alerce" tabindex="0" role="tab" aria-controls="sheet-taller-alerce" class="ocean-node" style="--x: 73%; --y: 23%; --z: 0.9; --d: -1.8s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/hero_taller_alerce_1795716647860-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">A2 · DIRECCIÓN DE ARTE</span><span class="node-title">Taller Alerce</span></span>
+  </label>
+  <label for="exp-mut-gastronomia" tabindex="0" role="tab" aria-controls="sheet-mut-gastronomia" class="ocean-node" style="--x: 59%; --y: 36%; --z: 1.25; --d: -2.5s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">A3 · COLLAGE</span><span class="node-title">MUT — Gastronomía</span></span>
+  </label>
+  <label for="exp-santiago-vertical" tabindex="0" role="tab" aria-controls="sheet-santiago-vertical" class="ocean-node" style="--x: 78%; --y: 44%; --z: 0.85; --d: -1.1s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">A4 · COLLAGE URBANO</span><span class="node-title">Santiago vertical</span></span>
+  </label>
+  <label for="exp-titanes-arte" tabindex="0" role="tab" aria-controls="sheet-titanes-arte" class="ocean-node" style="--x: 49%; --y: 53%; --z: 1.05; --d: -3.1s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">A5 · EXPERIMENTACIÓN</span><span class="node-title">Titanes del mar</span></span>
+  </label>
+  <label for="exp-lente" tabindex="0" role="tab" aria-controls="sheet-lente" class="ocean-node" style="--x: 68%; --y: 59%; --z: 1.2; --d: -0.7s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/foto_producto_lente_1795717214582-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">A6 · ESTUDIO ÓPTICO</span><span class="node-title">Lente</span></span>
+  </label>
+  <label for="exp-litoral-pintura" tabindex="0" role="tab" aria-controls="sheet-litoral-pintura" class="ocean-node" style="--x: 53%; --y: 74%; --z: 0.95; --d: -2.2s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">A7 · PINTURAS</span><span class="node-title">Litoral — rocas y mar</span></span>
+  </label>
+  <label for="exp-retrato-pintura" tabindex="0" role="tab" aria-controls="sheet-retrato-pintura" class="ocean-node" style="--x: 75%; --y: 77%; --z: 1.1; --d: -1.6s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">A8 · PINTURAS</span><span class="node-title">Retrato urbano</span></span>
+  </label>
+</div>
               </div>
             </section>
 
@@ -258,54 +225,42 @@
             <section id="sala-fotografia" class="scene" data-scene="2" aria-labelledby="title-sala-foto">
               <div class="scene-pin">
                 <div class="scene-copy">
-                  <span class="scene-eyebrow reveal" style="--i:0">[03] REGISTRO FOTOGRÁFICO · 6 SERIES</span>
-                  <h2 id="title-sala-foto" class="scene-title reveal" style="--i:1">SALA DE FOTOGRAFÍA</h2>
-                  <p class="scene-lead reveal" style="--i:2">Seis series documentales y editoriales entre Santiago y el Litoral Central. El mundo se ve en blanco y negro: la linterna del cursor revela el color.</p>
+                  <span class="scene-eyebrow reveal" style="--i:0">03 / ZONA CREPUSCULAR · 6 SERIES</span>
+                  <h2 id="title-sala-foto" class="scene-title reveal" style="--i:1">FOTOGRAFÍA</h2>
+                  <p class="scene-lead reveal" style="--i:2">Seis series documentales y editoriales entre Santiago y el borde costero. Cada registro conserva su hoja de contacto y óptica original.</p>
                 </div>
-                <div class="finds reveal" style="--i:4" role="tablist" aria-label="Series de fotografía">
-                  <label for="exp-casa-rengo-foto" tabindex="0" role="tab" aria-controls="sheet-casa-rengo-foto" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp" loading="lazy" decoding="async" alt="Casa Rengo — Inauguración" /></span>
-                    <span class="find-code">SERIE 06 · ZONA BOULDER</span>
-                    <span class="find-title">Casa Rengo — Inauguración</span>
-                    <span class="find-meta">Serie fotográfica</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-litoral-central" tabindex="0" role="tab" aria-controls="sheet-litoral-central" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" loading="lazy" decoding="async" alt="Litoral Central — Serie Costera" /></span>
-                    <span class="find-code">SERIE 07 · EL QUISCO — ALGARROBO</span>
-                    <span class="find-title">Litoral Central — Serie Costera</span>
-                    <span class="find-meta">Serie fotográfica</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-retrato-urbano" tabindex="0" role="tab" aria-controls="sheet-retrato-urbano" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/foto_retrato_estudio_1795717215359-960w.webp" loading="lazy" decoding="async" alt="Retrato Urbano — Santiago" /></span>
-                    <span class="find-code">SERIE 09 · EDITORIAL</span>
-                    <span class="find-title">Retrato Urbano — Santiago</span>
-                    <span class="find-meta">Serie fotográfica</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-la-pata-mut" tabindex="0" role="tab" aria-controls="sheet-la-pata-mut" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/foto_producto_minimalista_1795717557235-960w.webp" loading="lazy" decoding="async" alt="La Pata — Mercado Urbano Tobalaba" /></span>
-                    <span class="find-code">SERIE 08 · LA PATA (MUT)</span>
-                    <span class="find-title">La Pata — Mercado Urbano Tobalaba</span>
-                    <span class="find-meta">Serie fotográfica</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-titanes-foto" tabindex="0" role="tab" aria-controls="sheet-titanes-foto" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" loading="lazy" decoding="async" alt="Titanes del Mar — Bloque Exterior" /></span>
-                    <span class="find-code">SERIE 10 · LITORAL CENTRAL</span>
-                    <span class="find-title">Titanes del Mar — Bloque Exterior</span>
-                    <span class="find-meta">Serie fotográfica</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-planta-mundo" tabindex="0" role="tab" aria-controls="sheet-planta-mundo" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/foto_editorial_santiago_1795717213462-960w.webp" loading="lazy" decoding="async" alt="Planta Mundo" /></span>
-                    <span class="find-code">SERIE 11 · CATÁLOGO BOTÁNICO</span>
-                    <span class="find-title">Planta Mundo</span>
-                    <span class="find-meta">Serie fotográfica</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                </div>
+                <div class="ocean-nodes reveal" style="--i:3" role="tablist" aria-label="Series de fotografía">
+  <label for="exp-casa-rengo-foto" tabindex="0" role="tab" aria-controls="sheet-casa-rengo-foto" class="ocean-node" style="--x: 54%; --y: 20%; --z: 1.2; --d: -0.6s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">SERIE 06 · ZONA BOULDER</span><span class="node-title">Casa Rengo</span></span>
+  </label>
+  <label for="exp-litoral-central" tabindex="0" role="tab" aria-controls="sheet-litoral-central" class="ocean-node" style="--x: 75%; --y: 29%; --z: 0.9; --d: -2.1s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">SERIE 07 · EL QUISCO</span><span class="node-title">Litoral Central</span></span>
+  </label>
+  <label for="exp-retrato-urbano" tabindex="0" role="tab" aria-controls="sheet-retrato-urbano" class="ocean-node" style="--x: 50%; --y: 44%; --z: 1.05; --d: -1.3s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/foto_retrato_estudio_1795717215359-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">SERIE 09 · EDITORIAL</span><span class="node-title">Retrato Urbano</span></span>
+  </label>
+  <label for="exp-la-pata-mut" tabindex="0" role="tab" aria-controls="sheet-la-pata-mut" class="ocean-node" style="--x: 71%; --y: 52%; --z: 1.25; --d: -2.8s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/foto_producto_minimalista_1795717557235-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">SERIE 08 · MUT</span><span class="node-title">La Pata</span></span>
+  </label>
+  <label for="exp-titanes-foto" tabindex="0" role="tab" aria-controls="sheet-titanes-foto" class="ocean-node" style="--x: 55%; --y: 68%; --z: 0.95; --d: -0.3s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">SERIE 10 · ROCA NATURAL</span><span class="node-title">Titanes del Mar</span></span>
+  </label>
+  <label for="exp-planta-mundo" tabindex="0" role="tab" aria-controls="sheet-planta-mundo" class="ocean-node" style="--x: 76%; --y: 75%; --z: 1.15; --d: -1.9s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/foto_editorial_santiago_1795717213462-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">SERIE 11 · BOTÁNICA</span><span class="node-title">Planta Mundo</span></span>
+  </label>
+</div>
               </div>
             </section>
 
@@ -313,47 +268,37 @@
             <section id="sala-audiovisual" class="scene" data-scene="3" aria-labelledby="title-sala-av">
               <div class="scene-pin">
                 <div class="scene-copy">
-                  <span class="scene-eyebrow reveal" style="--i:0">[04] DIRECCIÓN AUDIOVISUAL · 5 PROYECTOS</span>
+                  <span class="scene-eyebrow reveal" style="--i:0">04 / ZONA ABISAL · 5 PROYECTOS</span>
                   <h2 id="title-sala-av" class="scene-title reveal" style="--i:1">AUDIOVISUAL &amp; CAMPAÑAS</h2>
-                  <p class="scene-lead reveal" style="--i:2">Piezas de dirección audiovisual y campañas comerciales: del rodaje al spot, cada proyecto con su cliente, rol y formato.</p>
+                  <p class="scene-lead reveal" style="--i:2">Dirección de cámara, montaje rítmico y actuación en campañas comerciales y documentales outdoor.</p>
                 </div>
-                <div class="finds reveal" style="--i:4" role="tablist" aria-label="Proyectos audiovisuales y campañas">
-                  <label for="exp-zona-boulder" tabindex="0" role="tab" aria-controls="sheet-zona-boulder" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/cover_zona_boulder_1795716797906-960w.webp" loading="lazy" decoding="async" alt="Zona Boulder — Casa Rengo" /></span>
-                    <span class="find-code">EXP. 01 · AUDIOVISUAL</span>
-                    <span class="find-title">Zona Boulder — Casa Rengo</span>
-                    <span class="find-meta">Año 2026</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-titanes-video" tabindex="0" role="tab" aria-controls="sheet-titanes-video" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" loading="lazy" decoding="async" alt="Titanes del Mar — Competencia Outdoor" /></span>
-                    <span class="find-code">EXP. 03 · AUDIOVISUAL</span>
-                    <span class="find-title">Titanes del Mar — Competencia Outdoor</span>
-                    <span class="find-meta">Año 2026</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-brotherhood" tabindex="0" role="tab" aria-controls="sheet-brotherhood" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp" loading="lazy" decoding="async" alt="Brotherhood Fight Center" /></span>
-                    <span class="find-code">EXP. 05 · AUDIOVISUAL</span>
-                    <span class="find-title">Brotherhood Fight Center</span>
-                    <span class="find-meta">Año 2026</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-escudo-remake" tabindex="0" role="tab" aria-controls="sheet-escudo-remake" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/hero_cinema_reel_1795716796890-960w.webp" loading="lazy" decoding="async" alt="Escudo — ¿Te la jugai?" /></span>
-                    <span class="find-code">EXP. 02 · CAMPAÑAS</span>
-                    <span class="find-title">Escudo — ¿Te la jugai?</span>
-                    <span class="find-meta">Año 2026</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                  <label for="exp-kem-spot" tabindex="0" role="tab" aria-controls="sheet-kem-spot" aria-selected="false" class="find-card">
-                    <span class="find-thumb"><img src="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" loading="lazy" decoding="async" alt="KEM (CCU) — Spot comercial" /></span>
-                    <span class="find-code">EXP. 04 · CAMPAÑAS</span>
-                    <span class="find-title">KEM (CCU) — Spot comercial</span>
-                    <span class="find-meta">Año 2025</span>
-                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
-                  </label>
-                </div>
+                <div class="ocean-nodes reveal" style="--i:3" role="tablist" aria-label="Proyectos audiovisuales y campañas">
+  <label for="exp-zona-boulder" tabindex="0" role="tab" aria-controls="sheet-zona-boulder" class="ocean-node" style="--x: 53%; --y: 22%; --z: 1.2; --d: -0.8s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/cover_zona_boulder_1795716797906-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">EXP. 01 · AUDIOVISUAL</span><span class="node-title">Zona Boulder — Casa Rengo</span></span>
+  </label>
+  <label for="exp-titanes-video" tabindex="0" role="tab" aria-controls="sheet-titanes-video" class="ocean-node" style="--x: 73%; --y: 34%; --z: 0.9; --d: -2.4s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">EXP. 03 · DOCUMENTAL</span><span class="node-title">Titanes del Mar</span></span>
+  </label>
+  <label for="exp-brotherhood" tabindex="0" role="tab" aria-controls="sheet-brotherhood" class="ocean-node" style="--x: 50%; --y: 50%; --z: 1.1; --d: -1.5s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">EXP. 05 · ATMÓSFERA</span><span class="node-title">Brotherhood Fight Center</span></span>
+  </label>
+  <label for="exp-escudo-remake" tabindex="0" role="tab" aria-controls="sheet-escudo-remake" class="ocean-node" style="--x: 72%; --y: 62%; --z: 1.25; --d: -0.2s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/hero_cinema_reel_1795716796890-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">EXP. 02 · CAMPAÑA</span><span class="node-title">Escudo — ¿Te la jugai?</span></span>
+  </label>
+  <label for="exp-kem-spot" tabindex="0" role="tab" aria-controls="sheet-kem-spot" class="ocean-node" style="--x: 56%; --y: 76%; --z: 0.95; --d: -2.9s">
+    <span class="node-beacon"><span class="node-ring"></span><span class="node-core"></span></span>
+    <span class="node-preview"><img src="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" loading="lazy" decoding="async" alt="" /></span>
+    <span class="node-info"><span class="node-code">EXP. 04 · SPOT CCU</span><span class="node-title">KEM — Spot comercial</span></span>
+  </label>
+</div>
               </div>
             </section>
 
@@ -361,13 +306,13 @@
             <section id="cierre" class="scene scene--outro" data-scene="4" aria-labelledby="title-cierre">
               <div class="scene-pin scene-pin--center">
                 <div class="scene-copy">
-                  <span class="scene-eyebrow reveal" style="--i:0">[05] FIN DEL RECORRIDO</span>
+                  <span class="scene-eyebrow reveal" style="--i:0">05 / ASCENSO</span>
                   <h2 id="title-cierre" class="scene-title reveal" style="--i:1">VUELVE A LA SUPERFICIE</h2>
-                  <p class="scene-lead reveal" style="--i:2">Abriste <output data-seen>0</output> de 19 hallazgos. Cada expediente guarda el proceso, el cliente y el rol detrás de la pieza.</p>
+                  <p class="scene-lead reveal" style="--i:2">Exploraste <output data-seen>0</output> de 19 expedientes del archivo. ¿Creamos la próxima pieza juntos?</p>
                   <div class="scene-actions reveal" style="--i:3">
-                    <a class="scene-cta scene-cta--primary" href="/#contacto">Hablemos <span aria-hidden="true">→</span></a>
-                    <a class="scene-cta" href="/archivo">Ver archivo completo <span aria-hidden="true">↗</span></a>
-                    <a class="scene-cta" href="#shore">Volver a la orilla <span aria-hidden="true">↑</span></a>
+                    <a class="scene-cta scene-cta--primary" href="/#contacto">Iniciar conversación →</a>
+                    <a class="scene-cta" href="/archivo">Índice completo ↗</a>
+                    <a class="scene-cta" href="#shore">Volver a la orilla ↑</a>
                   </div>
                 </div>
               </div>
@@ -376,902 +321,14 @@
         </div>
 
         <!-- ================================================================
-             STATE 2: OPEN DOSSIER STAGE (AGED PAPER + FIXED RIGHT TABS INDEX)
+             STATE 2: OPEN DOSSIER STAGE (Mantén aquí tus 19 <article class="dossier-sheet"> y <aside class="dossier-rail"> exactos)
              ================================================================ -->
         <div class="dossier-stage" aria-live="polite">
           <div class="dossier-sheets-col">
-            <!-- 01. AUDIOVISUAL: ZONA BOULDER -->
-            <article id="sheet-zona-boulder" data-dossier="zona-boulder" role="tabpanel" class="dossier-sheet" style="--cat-color: #D71E1E; --cat-ink: #FDFAF7; --cat-ink-drop: #D71E1E;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta">
-                    <span class="dossier-cat-tag">Audiovisual</span>
-                    <span>Exp. 01 · Abr 2026</span>
-                  </div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Zona Boulder — Casa Rengo</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true">
-                    <path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/>
-                  </svg>
-                  <figure class="dossier-photo-frame">
-                    <img
-                      src="/optimized/images/cover_zona_boulder_1795716797906-960w.webp"
-                      srcset="/optimized/images/cover_zona_boulder_1795716797906-960w.webp 960w, /optimized/images/cover_zona_boulder_1795716797906-1600w.webp 1376w"
-                      sizes="(max-width: 959px) 90vw, 760px"
-                      width="960"
-                      height="536"
-                      loading="lazy"
-                      decoding="async"
-                      alt="Zona Boulder — Casa Rengo en Ñuñoa"
-                      class="dossier-photo"
-                    />
-                    <figcaption class="dossier-photo-caption">
-                      <span>Energía de comunidad y arquitectura del muro en Ñuñoa.</span>
-                      <span>B/N → Color</span>
-                    </figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy">
-                  <p class="dossier-lead">Lanzamiento de la nueva sede en Ñuñoa bajo el rebranding de la marca. El objetivo fue capturar la energía de la comunidad y la arquitectura del muro sin caer en el típico video promocional de gimnasio.</p>
-                  <p class="dossier-secondary-p">Dirección de cámara y montaje rítmico con cortes al movimiento. Óptica angular para dar escala espacial, luz natural contrastada y diseño sonoro sincronizado con cada movimiento en el bloque.</p>
-                </div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Cliente</dt><dd class="dossier-stamp-value">Zona Boulder</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">Abr 2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Rol</dt><dd class="dossier-stamp-value">Dirección, Cámara &amp; Montaje</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Ñuñoa, Santiago</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Formato</dt><dd class="dossier-stamp-value">Pieza audiovisual · 16:9</dd></div>
-                </dl>
-                <div class="dossier-external-row">
-                  <a href="/archivo?tipo=video" class="dossier-action-link">Ver en archivo audiovisual ↗</a>
-                </div>
-              </div>
-            </article>
-
-            <!-- 03. AUDIOVISUAL: TITANES DEL MAR -->
-            <article id="sheet-titanes-video" data-dossier="titanes-video" role="tabpanel" class="dossier-sheet" style="--cat-color: #D71E1E; --cat-ink: #FDFAF7; --cat-ink-drop: #D71E1E;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta">
-                    <span class="dossier-cat-tag">Audiovisual</span>
-                    <span>Exp. 03 · Feb 2026</span>
-                  </div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Titanes del Mar — Competencia Outdoor</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true">
-                    <path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/>
-                  </svg>
-                  <figure class="dossier-photo-frame">
-                    <img
-                      src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp"
-                      srcset="/optimized/images/cover_titanes_mar_1795716797957-960w.webp 960w, /optimized/images/cover_titanes_mar_1795716797957-1600w.webp 1376w"
-                      sizes="(max-width: 959px) 90vw, 760px"
-                      width="960"
-                      height="536"
-                      loading="lazy"
-                      decoding="async"
-                      alt="Titanes del Mar — Competencia Outdoor frente al océano"
-                      class="dossier-photo"
-                    />
-                    <figcaption class="dossier-photo-caption">
-                      <span>Tensión competitiva y escalada en roca frente al mar.</span>
-                      <span>B/N → Color</span>
-                    </figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy">
-                  <p class="dossier-lead">Cobertura documental y pieza promocional de competencia de escalada en roca frente al mar, transmitiendo tensión competitiva y cultura del Litoral Central.</p>
-                  <p class="dossier-secondary-p">Cámara en mano en terreno, teleobjetivo para capturar expresiones de esfuerzo en el bloque y edición dinámica optimizada para retención en redes y difusión de marca.</p>
-                </div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Cliente</dt><dd class="dossier-stamp-value">Zona Boulder</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">Feb 2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Rol</dt><dd class="dossier-stamp-value">Dirección &amp; Realización Documental</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Litoral Central</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Formato</dt><dd class="dossier-stamp-value">Documental outdoor · 16:9</dd></div>
-                </dl>
-                <div class="dossier-external-row">
-                  <a href="/archivo?tipo=video" class="dossier-action-link">Ver en archivo audiovisual ↗</a>
-                </div>
-              </div>
-            </article>
-
-            <!-- 05. AUDIOVISUAL: BROTHERHOOD FIGHT CENTER -->
-            <article id="sheet-brotherhood" data-dossier="brotherhood" role="tabpanel" class="dossier-sheet" style="--cat-color: #D71E1E; --cat-ink: #FDFAF7; --cat-ink-drop: #D71E1E;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta">
-                    <span class="dossier-cat-tag">Audiovisual</span>
-                    <span>Exp. 05 · Ene 2026</span>
-                  </div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Brotherhood Fight Center</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true">
-                    <path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/>
-                  </svg>
-                  <figure class="dossier-photo-frame">
-                    <img
-                      src="/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp"
-                      srcset="/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp 960w, /optimized/images/cover_brotherhood_fight_1795716798496-1600w.webp 1376w"
-                      sizes="(max-width: 959px) 90vw, 760px"
-                      width="960"
-                      height="536"
-                      loading="lazy"
-                      decoding="async"
-                      alt="Brotherhood Fight Center — Atmósfera en cuadrilátero"
-                      class="dossier-photo"
-                    />
-                    <figcaption class="dossier-photo-caption">
-                      <span>Atmósfera de cuadrilátero con luz dura direccional en Barrio Italia.</span>
-                      <span>B/N → Color</span>
-                    </figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy">
-                  <p class="dossier-lead">Pieza de atmósfera y posicionamiento para centro de entrenamiento en Barrio Italia, enfocada en proyectar disciplina, intensidad y carácter de marca.</p>
-                  <p class="dossier-secondary-p">Iluminación de alto contraste, planos detalle de impacto y textura, con un montaje seco y cortes percusivos que marcan el pulso real del entrenamiento.</p>
-                </div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Cliente</dt><dd class="dossier-stamp-value">Brotherhood Fight Center</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">Ene 2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Rol</dt><dd class="dossier-stamp-value">Dirección &amp; Fotografía</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Barrio Italia, Santiago</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Formato</dt><dd class="dossier-stamp-value">Pieza de atmósfera · 16:9</dd></div>
-                </dl>
-                <div class="dossier-subframes">
-                  <p class="dossier-subframes-label">Hoja de contacto adjunta</p>
-                  <div class="dossier-subframes-grid">
-                    <figure class="dossier-subframe">
-                      <img src="/optimized/images/foto_retrato_estudio_1795717215359-960w.webp" width="896" height="1200" loading="lazy" decoding="async" alt="Brotherhood Fight Center — Retrato de carácter" />
-                      <figcaption>Estudio de carácter y presencia previo a sesión de sparring.</figcaption>
-                    </figure>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- 06. FOTOGRAFÍA: CASA RENGO -->
-            <article id="sheet-casa-rengo-foto" data-dossier="casa-rengo-foto" role="tabpanel" class="dossier-sheet" style="--cat-color: #1E4BD7; --cat-ink: #FDFAF7; --cat-ink-drop: #1E4BD7;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta">
-                    <span class="dossier-cat-tag">Fotografía</span>
-                    <span>Serie 06 · Abr 2026</span>
-                  </div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Casa Rengo — Inauguración</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true">
-                    <path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/>
-                  </svg>
-                  <figure class="dossier-photo-frame">
-                    <img
-                      src="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp"
-                      srcset="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp 960w, /optimized/images/foto_deporte_boulder_1795717214767-1600w.webp 1200w"
-                      sizes="(max-width: 959px) 90vw, 760px"
-                      width="960"
-                      height="716"
-                      loading="lazy"
-                      decoding="async"
-                      alt="Casa Rengo — Lectura de ruta bajo luz cenital"
-                      class="dossier-photo"
-                    />
-                    <figcaption class="dossier-photo-caption">
-                      <span>Lectura de ruta bajo luz cenital y polvo de magnesio en suspensión.</span>
-                      <span>B/N → Color</span>
-                    </figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy">
-                  <p class="dossier-lead">Registro documental de escalada indoor en Ñuñoa. Tensión física, magnesio en suspensión y geometría arquitectónica en la inauguración de la sede.</p>
-                </div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Cliente</dt><dd class="dossier-stamp-value">Zona Boulder</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">Abr 2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Rol</dt><dd class="dossier-stamp-value">Fotografía Documental</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Ñuñoa, Santiago</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Formato</dt><dd class="dossier-stamp-value">3 tomas · Leica 35mm · f/2.0</dd></div>
-                </dl>
-                <div class="dossier-subframes">
-                  <p class="dossier-subframes-label">Tomas de la serie</p>
-                  <div class="dossier-subframes-grid">
-                    <figure class="dossier-subframe">
-                      <img src="/optimized/images/serie_boulder_chalk_grip_1795740797542-960w.webp" width="896" height="1200" loading="lazy" decoding="async" alt="CR-02 — Agarre sobre volumen geométrico" />
-                      <figcaption>CR-02 · Plano detalle de agarre sobre volumen geométrico de hormigón.</figcaption>
-                    </figure>
-                    <figure class="dossier-subframe">
-                      <img src="/optimized/images/cover_zona_boulder_1795716797906-960w.webp" width="960" height="536" loading="lazy" decoding="async" alt="CR-03 — Nave principal" />
-                      <figcaption>CR-03 · Escala espacial de la nave principal durante sesión inaugural.</figcaption>
-                    </figure>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- 07. FOTOGRAFÍA: LITORAL CENTRAL -->
-            <article id="sheet-litoral-central" data-dossier="litoral-central" role="tabpanel" class="dossier-sheet" style="--cat-color: #1E4BD7; --cat-ink: #FDFAF7; --cat-ink-drop: #1E4BD7;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta">
-                    <span class="dossier-cat-tag">Fotografía</span>
-                    <span>Serie 07 · Mar 2026</span>
-                  </div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Litoral Central — Serie Costera</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true">
-                    <path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/>
-                  </svg>
-                  <figure class="dossier-photo-frame">
-                    <img
-                      src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp"
-                      srcset="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp 960w, /optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp 1200w"
-                      sizes="(max-width: 959px) 90vw, 760px"
-                      width="960"
-                      height="716"
-                      loading="lazy"
-                      decoding="async"
-                      alt="Litoral Central — Cantil de granito costero"
-                      class="dossier-photo"
-                    />
-                    <figcaption class="dossier-photo-caption">
-                      <span>Cantil de granito costero frente a rompiente fría del Pacífico.</span>
-                      <span>B/N → Color</span>
-                    </figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy">
-                  <p class="dossier-lead">Exploración visual entre El Quisco y Algarrobo. Luz dura de tarde y narrativa silenciosa de borde costero frente al Pacífico.</p>
-                </div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Cliente</dt><dd class="dossier-stamp-value">Archivo Personal</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">Mar 2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Rol</dt><dd class="dossier-stamp-value">Fotografía Editorial</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">El Quisco — Algarrobo</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Formato</dt><dd class="dossier-stamp-value">2 tomas · Medio 6x7 · 90mm</dd></div>
-                </dl>
-                <div class="dossier-subframes">
-                  <p class="dossier-subframes-label">Tomas de la serie</p>
-                  <div class="dossier-subframes-grid">
-                    <figure class="dossier-subframe">
-                      <img src="/optimized/images/reel_elquisco_vertical_1795717213334-960w.webp" width="768" height="1376" loading="lazy" decoding="async" alt="LC-01 — Silueta y horizonte limpio" />
-                      <figcaption>LC-01 · Silueta y horizonte limpio con luz oblicua de última hora.</figcaption>
-                    </figure>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- 08. FOTOGRAFÍA: LA PATA MUT -->
-            <article id="sheet-la-pata-mut" data-dossier="la-pata-mut" role="tabpanel" class="dossier-sheet" style="--cat-color: #1E4BD7; --cat-ink: #FDFAF7; --cat-ink-drop: #1E4BD7;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta">
-                    <span class="dossier-cat-tag">Fotografía</span>
-                    <span>Serie 08 · Feb 2026</span>
-                  </div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">La Pata — Mercado Urbano Tobalaba</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true">
-                    <path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/>
-                  </svg>
-                  <figure class="dossier-photo-frame">
-                    <img
-                      src="/optimized/images/foto_producto_minimalista_1795717557235-960w.webp"
-                      srcset="/optimized/images/foto_producto_minimalista_1795717557235-960w.webp 960w, /optimized/images/foto_producto_minimalista_1795717557235-1600w.webp 1024w"
-                      sizes="(max-width: 959px) 90vw, 760px"
-                      width="960"
-                      height="960"
-                      loading="lazy"
-                      decoding="async"
-                      alt="La Pata — Puesta minimalista de producto"
-                      class="dossier-photo"
-                    />
-                    <figcaption class="dossier-photo-caption">
-                      <span>Puesta minimalista de producto con control especular en barra.</span>
-                      <span>B/N → Color</span>
-                    </figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy">
-                  <p class="dossier-lead">Fotografía comercial y gastronómica en Santiago. Control de luz para destacar textura y color en entorno urbano dentro de Mercado Urbano Tobalaba.</p>
-                </div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Cliente</dt><dd class="dossier-stamp-value">La Pata (MUT)</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">Feb 2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Rol</dt><dd class="dossier-stamp-value">Fotografía Comercial &amp; Producto</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Providencia, Santiago</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Formato</dt><dd class="dossier-stamp-value">2 tomas · 50mm · Luz Direccional</dd></div>
-                </dl>
-                <div class="dossier-subframes">
-                  <p class="dossier-subframes-label">Tomas de la serie</p>
-                  <div class="dossier-subframes-grid">
-                    <figure class="dossier-subframe">
-                      <img src="/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp" width="896" height="1200" loading="lazy" decoding="async" alt="LP-02 — Servicio sobre hormigón visto" />
-                      <figcaption>LP-02 · Servicio sobre hormigón visto y acero cepillado en mercado urbano.</figcaption>
-                    </figure>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- 09. FOTOGRAFÍA: RETRATO URBANO -->
-            <article id="sheet-retrato-urbano" data-dossier="retrato-urbano" role="tabpanel" class="dossier-sheet" style="--cat-color: #1E4BD7; --cat-ink: #FDFAF7; --cat-ink-drop: #1E4BD7;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta">
-                    <span class="dossier-cat-tag">Fotografía</span>
-                    <span>Serie 09 · Ene 2026</span>
-                  </div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Retrato Urbano — Santiago</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true">
-                    <path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/>
-                  </svg>
-                  <figure class="dossier-photo-frame">
-                    <img
-                      src="/optimized/images/foto_retrato_estudio_1795717215359-960w.webp"
-                      width="896"
-                      height="1200"
-                      loading="lazy"
-                      decoding="async"
-                      alt="Retrato Urbano — Santiago Centro"
-                      class="dossier-photo"
-                    />
-                    <figcaption class="dossier-photo-caption">
-                      <span>Retrato cerrado de mirada firme con contraste lateral controlado.</span>
-                      <span>B/N → Color</span>
-                    </figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy">
-                  <p class="dossier-lead">Estudio de carácter con estética streetwear en Santiago Centro. Luz direccional y encuadre cerrado priorizando actitud y presencia frente a arquitectura brutalista.</p>
-                </div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Cliente</dt><dd class="dossier-stamp-value">Editorial / Personal</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">Ene 2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Rol</dt><dd class="dossier-stamp-value">Retrato &amp; Dirección</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Santiago Centro</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Formato</dt><dd class="dossier-stamp-value">2 tomas · 85mm · f/2.8</dd></div>
-                </dl>
-                <div class="dossier-subframes">
-                  <p class="dossier-subframes-label">Tomas de la serie</p>
-                  <div class="dossier-subframes-grid">
-                    <figure class="dossier-subframe">
-                      <img src="/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp" width="896" height="1200" loading="lazy" decoding="async" alt="RU-02 — Cuerpo entero frente a hormigón" />
-                      <figcaption>RU-02 · Cuerpo entero frente a arquitectura brutalista de hormigón claro.</figcaption>
-                    </figure>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- 10. FOTOGRAFÍA: TITANES DEL MAR -->
-            <article id="sheet-titanes-foto" data-dossier="titanes-foto" role="tabpanel" class="dossier-sheet" style="--cat-color: #1E4BD7; --cat-ink: #FDFAF7; --cat-ink-drop: #1E4BD7;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta">
-                    <span class="dossier-cat-tag">Fotografía</span>
-                    <span>Serie 10 · Dic 2025</span>
-                  </div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Titanes del Mar — Bloque Exterior</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true">
-                    <path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/>
-                  </svg>
-                  <figure class="dossier-photo-frame">
-                    <img
-                      src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp"
-                      srcset="/optimized/images/cover_titanes_mar_1795716797957-960w.webp 960w, /optimized/images/cover_titanes_mar_1795716797957-1600w.webp 1376w"
-                      sizes="(max-width: 959px) 90vw, 760px"
-                      width="960"
-                      height="536"
-                      loading="lazy"
-                      decoding="async"
-                      alt="Titanes del Mar — Lance en bloque exterior"
-                      class="dossier-photo"
-                    />
-                    <figcaption class="dossier-photo-caption">
-                      <span>Lance en bloque exterior con rompiente oceánica al fondo.</span>
-                      <span>B/N → Color</span>
-                    </figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy">
-                  <p class="dossier-lead">Acción deportiva en roca natural frente al Pacífico. Obturación rápida para congelar el movimiento crítico en ruta durante la jornada en el Litoral Central.</p>
-                </div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Cliente</dt><dd class="dossier-stamp-value">Zona Boulder</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">Dic 2025</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Rol</dt><dd class="dossier-stamp-value">Fotografía Deportiva</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Litoral Central</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Formato</dt><dd class="dossier-stamp-value">2 tomas · 70-200mm · 1/2000s</dd></div>
-                </dl>
-                <div class="dossier-subframes">
-                  <p class="dossier-subframes-label">Tomas de la serie</p>
-                  <div class="dossier-subframes-grid">
-                    <figure class="dossier-subframe">
-                      <img src="/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp" width="960" height="536" loading="lazy" decoding="async" alt="TM-02 — Preparación y foco físico" />
-                      <figcaption>TM-02 · Preparación y foco físico previo a la ronda eliminatoria.</figcaption>
-                    </figure>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- 11. FOTOGRAFÍA: PLANTA MUNDO -->
-            <article id="sheet-planta-mundo" data-dossier="planta-mundo" role="tabpanel" class="dossier-sheet" style="--cat-color: #1E4BD7; --cat-ink: #FDFAF7; --cat-ink-drop: #1E4BD7;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta">
-                    <span class="dossier-cat-tag">Fotografía</span>
-                    <span>Serie 11 · Oct 2025</span>
-                  </div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Planta Mundo — Catálogo Botánico</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true">
-                    <path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/>
-                  </svg>
-                  <figure class="dossier-photo-frame">
-                    <img
-                      src="/optimized/images/foto_editorial_santiago_1795717213462-960w.webp"
-                      width="896"
-                      height="1200"
-                      loading="lazy"
-                      decoding="async"
-                      alt="Planta Mundo — Composición botánica"
-                      class="dossier-photo"
-                    />
-                    <figcaption class="dossier-photo-caption">
-                      <span>Composición botánica en luz natural difundida sobre base mineral.</span>
-                      <span>B/N → Color</span>
-                    </figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy">
-                  <p class="dossier-lead">Dirección de arte y fotografía de producto orgánico, equilibrando luz natural suave y composición limpia sobre bases minerales.</p>
-                </div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Cliente</dt><dd class="dossier-stamp-value">Planta Mundo</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">Oct 2025</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Rol</dt><dd class="dossier-stamp-value">Dirección de Arte &amp; Producto</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Santiago, CL</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Formato</dt><dd class="dossier-stamp-value">2 tomas · Macro 90mm</dd></div>
-                </dl>
-                <div class="dossier-subframes">
-                  <p class="dossier-subframes-label">Tomas de la serie</p>
-                  <div class="dossier-subframes-grid">
-                    <figure class="dossier-subframe">
-                      <img src="/optimized/images/foto_producto_lente_1795717214582-960w.webp" width="960" height="960" loading="lazy" decoding="async" alt="PM-02 — Detalle de textura orgánica" />
-                      <figcaption>PM-02 · Detalle de textura orgánica y óptica de estudio limpia.</figcaption>
-                    </figure>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <!-- ARTE Y DISEÑO (08 REAL ITEMS) -->
-            <article id="sheet-aura-minima" data-dossier="aura-minima" role="tabpanel" class="dossier-sheet" style="--cat-color: #0C7866; --cat-ink: #FDFAF7; --cat-ink-drop: #0C7866;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta"><span class="dossier-cat-tag">Arte y diseño</span><span>Arte 01 · 2026</span></div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Aura mínima</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true"><path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/></svg>
-                  <figure class="dossier-photo-frame">
-                    <img src="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" srcset="/optimized/images/hero_minimal_aura_1795717556132-960w.webp 960w, /optimized/images/hero_minimal_aura_1795717556132-1600w.webp 1376w" sizes="(max-width: 959px) 90vw, 760px" width="960" height="536" loading="lazy" decoding="async" alt="Aura mínima" class="dossier-photo" />
-                    <figcaption class="dossier-photo-caption"><span>Aura mínima — Dirección de arte.</span><span>B/N → Color</span></figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy"><p class="dossier-lead">Dirección de arte y composición visual. Estudio lumínico cálido y equilibrio formal dentro del archivo independiente de experimentación visual Follert Creations.</p></div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Disciplina</dt><dd class="dossier-stamp-value">Dirección de arte</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Autoría</dt><dd class="dossier-stamp-value">Renato Follert</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Santiago, CL</dd></div>
-                </dl>
-              </div>
-            </article>
-
-            <article id="sheet-taller-alerce" data-dossier="taller-alerce" role="tabpanel" class="dossier-sheet" style="--cat-color: #0C7866; --cat-ink: #FDFAF7; --cat-ink-drop: #0C7866;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta"><span class="dossier-cat-tag">Arte y diseño</span><span>Arte 02 · 2026</span></div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Taller Alerce</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true"><path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/></svg>
-                  <figure class="dossier-photo-frame">
-                    <img src="/optimized/images/hero_taller_alerce_1795716647860-960w.webp" srcset="/optimized/images/hero_taller_alerce_1795716647860-960w.webp 960w, /optimized/images/hero_taller_alerce_1795716647860-1600w.webp 1376w" sizes="(max-width: 959px) 90vw, 760px" width="960" height="536" loading="lazy" decoding="async" alt="Taller Alerce" class="dossier-photo" />
-                    <figcaption class="dossier-photo-caption"><span>Taller Alerce — Puesta en escena.</span><span>B/N → Color</span></figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy"><p class="dossier-lead">Dirección de arte y puesta en escena enfocada en materialidad noble, atmósfera de taller y textura arquitectónica.</p></div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Disciplina</dt><dd class="dossier-stamp-value">Dirección de arte</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Autoría</dt><dd class="dossier-stamp-value">Renato Follert</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Santiago, CL</dd></div>
-                </dl>
-              </div>
-            </article>
-
-            <article id="sheet-mut-gastronomia" data-dossier="mut-gastronomia" role="tabpanel" class="dossier-sheet" style="--cat-color: #0C7866; --cat-ink: #FDFAF7; --cat-ink-drop: #0C7866;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta"><span class="dossier-cat-tag">Arte y diseño</span><span>Arte 03 · 2026</span></div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">MUT — Gastronomía</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true"><path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/></svg>
-                  <figure class="dossier-photo-frame">
-                    <img src="/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp" width="896" height="1200" loading="lazy" decoding="async" alt="MUT — Gastronomía" class="dossier-photo" />
-                    <figcaption class="dossier-photo-caption"><span>MUT — Gastronomía — Collage visual.</span><span>B/N → Color</span></figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy"><p class="dossier-lead">Collage visual y experimentación de marca sobre superficies urbanas, ritmo gastronómico y contraste material en Mercado Urbano Tobalaba.</p></div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Disciplina</dt><dd class="dossier-stamp-value">Collage</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Autoría</dt><dd class="dossier-stamp-value">Renato Follert</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Providencia, Santiago</dd></div>
-                </dl>
-              </div>
-            </article>
-
-            <article id="sheet-santiago-vertical" data-dossier="santiago-vertical" role="tabpanel" class="dossier-sheet" style="--cat-color: #0C7866; --cat-ink: #FDFAF7; --cat-ink-drop: #0C7866;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta"><span class="dossier-cat-tag">Arte y diseño</span><span>Arte 04 · 2026</span></div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Santiago vertical</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true"><path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/></svg>
-                  <figure class="dossier-photo-frame">
-                    <img src="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" width="768" height="1376" loading="lazy" decoding="async" alt="Santiago vertical" class="dossier-photo" />
-                    <figcaption class="dossier-photo-caption"><span>Santiago vertical — Collage urbano.</span><span>B/N → Color</span></figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy"><p class="dossier-lead">Collage urbano y ritmo visual en formato vertical, explorando tensión gráfica, textura de ciudad y cadencia contemporánea en Santiago.</p></div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Disciplina</dt><dd class="dossier-stamp-value">Collage</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Autoría</dt><dd class="dossier-stamp-value">Renato Follert</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Santiago, CL</dd></div>
-                </dl>
-              </div>
-            </article>
-
-            <article id="sheet-titanes-arte" data-dossier="titanes-arte" role="tabpanel" class="dossier-sheet" style="--cat-color: #0C7866; --cat-ink: #FDFAF7; --cat-ink-drop: #0C7866;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta"><span class="dossier-cat-tag">Arte y diseño</span><span>Arte 05 · 2026</span></div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Titanes del mar</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true"><path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/></svg>
-                  <figure class="dossier-photo-frame">
-                    <img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" srcset="/optimized/images/cover_titanes_mar_1795716797957-960w.webp 960w, /optimized/images/cover_titanes_mar_1795716797957-1600w.webp 1376w" sizes="(max-width: 959px) 90vw, 760px" width="960" height="536" loading="lazy" decoding="async" alt="Titanes del mar" class="dossier-photo" />
-                    <figcaption class="dossier-photo-caption"><span>Titanes del mar — Experimentación visual.</span><span>B/N → Color</span></figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy"><p class="dossier-lead">Experimentación visual y cultura pop surgida a partir del imaginario costero, mezclando energía deportiva y gráfica libre.</p></div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Disciplina</dt><dd class="dossier-stamp-value">Locuras</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Autoría</dt><dd class="dossier-stamp-value">Renato Follert</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Litoral Central</dd></div>
-                </dl>
-              </div>
-            </article>
-
-            <article id="sheet-lente" data-dossier="lente" role="tabpanel" class="dossier-sheet" style="--cat-color: #0C7866; --cat-ink: #FDFAF7; --cat-ink-drop: #0C7866;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta"><span class="dossier-cat-tag">Arte y diseño</span><span>Arte 06 · 2026</span></div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Lente</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true"><path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/></svg>
-                  <figure class="dossier-photo-frame">
-                    <img src="/optimized/images/foto_producto_lente_1795717214582-960w.webp" srcset="/optimized/images/foto_producto_lente_1795717214582-960w.webp 960w, /optimized/images/foto_producto_lente_1795717214582-1600w.webp 1024w" sizes="(max-width: 959px) 90vw, 760px" width="960" height="960" loading="lazy" decoding="async" alt="Lente" class="dossier-photo" />
-                    <figcaption class="dossier-photo-caption"><span>Lente — Experimentación de objeto.</span><span>B/N → Color</span></figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy"><p class="dossier-lead">Locura visual y experimentación de objeto centrada en óptica, reflejo cristalino y estudio formal de herramienta cinematográfica.</p></div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Disciplina</dt><dd class="dossier-stamp-value">Locuras</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Autoría</dt><dd class="dossier-stamp-value">Renato Follert</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Santiago, CL</dd></div>
-                </dl>
-              </div>
-            </article>
-
-            <article id="sheet-litoral-pintura" data-dossier="litoral-pintura" role="tabpanel" class="dossier-sheet" style="--cat-color: #0C7866; --cat-ink: #FDFAF7; --cat-ink-drop: #0C7866;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta"><span class="dossier-cat-tag">Arte y diseño</span><span>Arte 07 · 2026</span></div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Litoral — rocas y mar</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true"><path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/></svg>
-                  <figure class="dossier-photo-frame">
-                    <img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" srcset="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp 960w, /optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp 1200w" sizes="(max-width: 959px) 90vw, 760px" width="960" height="716" loading="lazy" decoding="async" alt="Litoral — rocas y mar" class="dossier-photo" />
-                    <figcaption class="dossier-photo-caption"><span>Litoral — rocas y mar — Pintura visual.</span><span>B/N → Color</span></figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy"><p class="dossier-lead">Pintura visual y territorio enfocada en la geología costera del Litoral Central y la fuerza mineral del borde oceánico.</p></div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Disciplina</dt><dd class="dossier-stamp-value">Pinturas</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Autoría</dt><dd class="dossier-stamp-value">Renato Follert</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Litoral Central</dd></div>
-                </dl>
-              </div>
-            </article>
-
-            <article id="sheet-retrato-pintura" data-dossier="retrato-pintura" role="tabpanel" class="dossier-sheet" style="--cat-color: #0C7866; --cat-ink: #FDFAF7; --cat-ink-drop: #0C7866;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta"><span class="dossier-cat-tag">Arte y diseño</span><span>Arte 08 · 2026</span></div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Retrato urbano — Santiago</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true"><path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/></svg>
-                  <figure class="dossier-photo-frame">
-                    <img src="/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp" width="896" height="1200" loading="lazy" decoding="async" alt="Retrato urbano — Santiago" class="dossier-photo" />
-                    <figcaption class="dossier-photo-caption"><span>Retrato urbano — Santiago — Pintura visual.</span><span>B/N → Color</span></figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy"><p class="dossier-lead">Pintura visual y retrato urbano sobre presencia humana y arquitectura de hormigón claro en las calles de Santiago.</p></div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Disciplina</dt><dd class="dossier-stamp-value">Pinturas</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Autoría</dt><dd class="dossier-stamp-value">Renato Follert</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Santiago Centro</dd></div>
-                </dl>
-              </div>
-            </article>
-
-            <!-- CAMPAÑAS (#F2B705) -->
-            <article id="sheet-escudo-remake" data-dossier="escudo-remake" role="tabpanel" class="dossier-sheet" style="--cat-color: #F2B705; --cat-ink: #191919; --cat-ink-drop: #191919;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta"><span class="dossier-cat-tag">Campañas</span><span>Exp. 02 · Mar 2026</span></div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">Escudo — ¿Te la jugai?</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true"><path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/></svg>
-                  <figure class="dossier-photo-frame">
-                    <img src="/optimized/images/hero_cinema_reel_1795716796890-960w.webp" srcset="/optimized/images/hero_cinema_reel_1795716796890-960w.webp 960w, /optimized/images/hero_cinema_reel_1795716796890-1600w.webp 1376w" sizes="(max-width: 959px) 90vw, 760px" width="960" height="536" loading="lazy" decoding="async" alt="Escudo — ¿Te la jugai? Cuadro principal de set" class="dossier-photo" />
-                    <figcaption class="dossier-photo-caption"><span>Cuadro principal de set y reconstrucción de encuadre publicitario.</span><span>B/N → Color</span></figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy">
-                  <p class="dossier-lead">Remake plano a plano del icónico comercial chileno, ejecutado como pieza de dirección publicitaria para validar rigor técnico, narrativa y tono de marca.</p>
-                  <p class="dossier-secondary-p">Reconstrucción exacta de encuadres, dirección de arte, casting y continuidad lumínica. Control de timing actoral y etalonaje fiel al carácter irreverente de la campaña original.</p>
-                </div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Cliente</dt><dd class="dossier-stamp-value">Proyecto Publicitario (Remake)</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">Mar 2026</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Rol</dt><dd class="dossier-stamp-value">Dirección General &amp; Dirección de Arte</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Santiago, CL</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Formato</dt><dd class="dossier-stamp-value">Campaña comercial · 16:9</dd></div>
-                </dl>
-                <div class="dossier-subframes">
-                  <p class="dossier-subframes-label">Pruebas de set adjuntas</p>
-                  <div class="dossier-subframes-grid">
-                    <figure class="dossier-subframe">
-                      <img src="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" width="960" height="536" loading="lazy" decoding="async" alt="Escudo — Estudio de iluminación cálida" />
-                      <figcaption>Prueba de iluminación cálida y textura cinematográfica en estudio.</figcaption>
-                    </figure>
-                  </div>
-                </div>
-              </div>
-            </article>
-
-            <article id="sheet-kem-spot" data-dossier="kem-spot" role="tabpanel" class="dossier-sheet" style="--cat-color: #F2B705; --cat-ink: #191919; --cat-ink-drop: #191919;">
-              <div class="dossier-holes" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <div class="dossier-sheet-body">
-                <div class="dossier-topbar">
-                  <div class="dossier-folio-meta"><span class="dossier-cat-tag">Campañas</span><span>Exp. 04 · Nov 2025</span></div>
-                  <div class="dossier-controls">
-                    <button type="button" class="dossier-nav-btn" data-dossier-prev aria-label="Expediente anterior">← Ant</button>
-                    <button type="button" class="dossier-nav-btn" data-dossier-next aria-label="Siguiente expediente">Sig →</button>
-                    <label for="dossier-none" tabindex="0" role="button" class="dossier-close-btn">Cerrar ✕</label>
-                  </div>
-                </div>
-                <h2 class="dossier-title">KEM (CCU) — Spot comercial</h2>
-                <div class="dossier-media-stage">
-                  <svg class="dossier-clip" viewBox="0 0 32 64" fill="none" aria-hidden="true"><path d="M9 44V16C9 9.373 14.373 4 21 4C26.523 4 30 8.477 30 14V48C30 55.18 24.18 61 17 61C9.82 61 4 55.18 4 48V18" stroke="#71717A" stroke-width="2.4" stroke-linecap="round"/></svg>
-                  <figure class="dossier-photo-frame">
-                    <img src="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" width="768" height="1376" loading="lazy" decoding="async" alt="KEM (CCU) — Spot comercial" class="dossier-photo" />
-                    <figcaption class="dossier-photo-caption"><span>Presencia escénica y lectura rápida en set comercial.</span><span>B/N → Color</span></figcaption>
-                  </figure>
-                </div>
-                <div class="dossier-copy">
-                  <p class="dossier-lead">Participación frente a cámara en campaña publicitaria masiva, aportando presencia escénica, naturalidad y lectura rápida de cámara en set comercial.</p>
-                  <p class="dossier-secondary-p">Actuación publicitaria y modelaje bajo dirección de set profesional, adaptando ritmo corporal y expresividad al timing estricto de difusión comercial.</p>
-                </div>
-                <dl class="dossier-stamps">
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Cliente</dt><dd class="dossier-stamp-value">CCU / Kem</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Año</dt><dd class="dossier-stamp-value">Nov 2025</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Rol</dt><dd class="dossier-stamp-value">Talento / Actuación &amp; Modelaje</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Ubicación</dt><dd class="dossier-stamp-value">Santiago, CL</dd></div>
-                  <div class="dossier-stamp"><dt class="dossier-stamp-label">Formato</dt><dd class="dossier-stamp-value">Spot comercial · 9:16</dd></div>
-                </dl>
-              </div>
-            </article>
+            <!-- PEGA AQUÍ LOS 19 <article id="sheet-..." class="dossier-sheet"> DE TU ARCHIVO ORIGINAL -->
           </div>
-
-          <!-- PINNED RIGHT-HAND LIVE FOLDER TABS INDEX -->
           <aside class="dossier-rail" aria-label="Índice vivo de expedientes">
-            <div class="rail-head">
-              <span>Índice de galería</span>
-              <label for="dossier-none" tabindex="0" role="button" class="rail-back-btn">Volver a galería</label>
-            </div>
-
-            <div class="rail-groups" role="tablist" aria-label="Cambiar de expediente">
-              <div class="rail-group" style="--rail-bg: #D71E1E; --rail-ink: #FDFAF7;">
-                <h3 class="rail-group-title"><span>Audiovisual</span><span>03</span></h3>
-                <div class="rail-tabs">
-                  <label for="exp-zona-boulder" tabindex="0" role="tab" aria-controls="sheet-zona-boulder" class="rail-tab"><span>Zona Boulder — Casa Rengo</span><span class="rail-tab-code">01</span></label>
-                  <label for="exp-titanes-video" tabindex="0" role="tab" aria-controls="sheet-titanes-video" class="rail-tab"><span>Titanes del Mar</span><span class="rail-tab-code">03</span></label>
-                  <label for="exp-brotherhood" tabindex="0" role="tab" aria-controls="sheet-brotherhood" class="rail-tab"><span>Brotherhood Fight Center</span><span class="rail-tab-code">05</span></label>
-                </div>
-              </div>
-
-              <div class="rail-group" style="--rail-bg: #1E4BD7; --rail-ink: #FDFAF7;">
-                <h3 class="rail-group-title"><span>Fotografía</span><span>06</span></h3>
-                <div class="rail-tabs">
-                  <label for="exp-casa-rengo-foto" tabindex="0" role="tab" aria-controls="sheet-casa-rengo-foto" class="rail-tab"><span>Casa Rengo — Inauguración</span><span class="rail-tab-code">06</span></label>
-                  <label for="exp-litoral-central" tabindex="0" role="tab" aria-controls="sheet-litoral-central" class="rail-tab"><span>Litoral Central</span><span class="rail-tab-code">07</span></label>
-                  <label for="exp-la-pata-mut" tabindex="0" role="tab" aria-controls="sheet-la-pata-mut" class="rail-tab"><span>La Pata — MUT</span><span class="rail-tab-code">08</span></label>
-                  <label for="exp-retrato-urbano" tabindex="0" role="tab" aria-controls="sheet-retrato-urbano" class="rail-tab"><span>Retrato Urbano</span><span class="rail-tab-code">09</span></label>
-                  <label for="exp-titanes-foto" tabindex="0" role="tab" aria-controls="sheet-titanes-foto" class="rail-tab"><span>Titanes — Bloque Exterior</span><span class="rail-tab-code">10</span></label>
-                  <label for="exp-planta-mundo" tabindex="0" role="tab" aria-controls="sheet-planta-mundo" class="rail-tab"><span>Planta Mundo</span><span class="rail-tab-code">11</span></label>
-                </div>
-              </div>
-
-              <div class="rail-group" style="--rail-bg: #0C7866; --rail-ink: #FDFAF7;">
-                <h3 class="rail-group-title"><span>Arte y diseño</span><span>08</span></h3>
-                <div class="rail-tabs">
-                  <label for="exp-aura-minima" tabindex="0" role="tab" aria-controls="sheet-aura-minima" class="rail-tab"><span>Aura mínima</span><span class="rail-tab-code">A1</span></label>
-                  <label for="exp-taller-alerce" tabindex="0" role="tab" aria-controls="sheet-taller-alerce" class="rail-tab"><span>Taller Alerce</span><span class="rail-tab-code">A2</span></label>
-                  <label for="exp-mut-gastronomia" tabindex="0" role="tab" aria-controls="sheet-mut-gastronomia" class="rail-tab"><span>MUT — Gastronomía</span><span class="rail-tab-code">A3</span></label>
-                  <label for="exp-santiago-vertical" tabindex="0" role="tab" aria-controls="sheet-santiago-vertical" class="rail-tab"><span>Santiago vertical</span><span class="rail-tab-code">A4</span></label>
-                  <label for="exp-titanes-arte" tabindex="0" role="tab" aria-controls="sheet-titanes-arte" class="rail-tab"><span>Titanes del mar</span><span class="rail-tab-code">A5</span></label>
-                  <label for="exp-lente" tabindex="0" role="tab" aria-controls="sheet-lente" class="rail-tab"><span>Lente</span><span class="rail-tab-code">A6</span></label>
-                  <label for="exp-litoral-pintura" tabindex="0" role="tab" aria-controls="sheet-litoral-pintura" class="rail-tab"><span>Litoral — rocas y mar</span><span class="rail-tab-code">A7</span></label>
-                  <label for="exp-retrato-pintura" tabindex="0" role="tab" aria-controls="sheet-retrato-pintura" class="rail-tab"><span>Retrato urbano</span><span class="rail-tab-code">A8</span></label>
-                </div>
-              </div>
-
-              <div class="rail-group" style="--rail-bg: #F2B705; --rail-ink: #191919;">
-                <h3 class="rail-group-title"><span>Campañas</span><span>02</span></h3>
-                <div class="rail-tabs">
-                  <label for="exp-escudo-remake" tabindex="0" role="tab" aria-controls="sheet-escudo-remake" class="rail-tab"><span>Escudo — ¿Te la jugai?</span><span class="rail-tab-code">02</span></label>
-                  <label for="exp-kem-spot" tabindex="0" role="tab" aria-controls="sheet-kem-spot" class="rail-tab"><span>KEM (CCU) — Spot</span><span class="rail-tab-code">04</span></label>
-                </div>
-              </div>
-            </div>
+            <!-- PEGA AQUÍ EL <aside class="dossier-rail"> DE TU ARCHIVO ORIGINAL -->
           </aside>
         </div>
       </div>
@@ -1282,33 +339,19 @@
         <div class="arte-footer-brand">
           <picture>
             <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
-            <img
-              src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png"
-              alt="FOLLERTVISIONS®"
-              width="2032"
-              height="556"
-              loading="lazy"
-              decoding="async"
-              class="arte-footer-logo-img"
-            />
+            <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="arte-footer-logo-img" />
           </picture>
           <span>© 2026 · Santiago / Litoral Central, Chile</span>
         </div>
-        <div style="display: flex; align-items: center; gap: 1rem;">
-          <button
-            type="button"
-            onclick="triggerExport(this)"
-            class="arte-footer-export-btn"
-          >
-            Exportar Portafolio
-          </button>
+        <div class="arte-footer-actions">
+          <button type="button" onclick="triggerExport(this)" class="arte-footer-export-btn">Exportar Portafolio</button>
           <a href="/">Volver al inicio ↑</a>
         </div>
       </div>
     </footer>
 
     <script>
-      /* Recorrido inmersivo de /arte — mejora progresiva (sin JS la galería sigue siendo navegable) */
+      /* Física orgánica con amortiguación exponencial (lerp) estilo The Sea We Breathe */
       (function () {
         var J = document.querySelector('[data-journey]');
         if (!J) return;
@@ -1321,7 +364,18 @@
         var N = scenes.length;
         var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
-        var cur = -1, ticking = false, journeyVisible = true;
+        var lerp = function (a, b, t) { return a + (b - a) * t; };
+
+        var cur = -1;
+        var state = {
+          p: 0, targetP: 0,
+          depth: 0, targetDepth: 0,
+          mx: window.innerWidth * 0.5, targetMx: window.innerWidth * 0.5,
+          my: window.innerHeight * 0.5, targetMy: window.innerHeight * 0.5,
+          px: 0, targetPx: 0,
+          py: 0, targetPy: 0,
+          vel: 0, lastScrollY: window.scrollY
+        };
 
         function loadScene(i) {
           if (i < 0 || i >= N || !layers[i]) return;
@@ -1332,7 +386,7 @@
         }
 
         function setScene(i) {
-          if (i === cur) return;
+          if (i === cur || i < 0 || i >= N) return;
           cur = i;
           J.setAttribute('data-scene', String(i));
           scenes.forEach(function (s, k) { s.classList.toggle('is-active', k === i); });
@@ -1355,110 +409,122 @@
             entries.forEach(function (e) {
               if (e.isIntersecting) setScene(scenes.indexOf(e.target));
             });
-          }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+          }, { rootMargin: '-42% 0px -42% 0px', threshold: 0 });
           scenes.forEach(function (s) { io.observe(s); });
-
-          var vis = new IntersectionObserver(function (entries) {
-            journeyVisible = entries[0].isIntersecting;
-            if (journeyVisible) startPlankton();
-          }, { threshold: 0 });
-          vis.observe(J);
         } else {
           setScene(0);
         }
         loadScene(0); loadScene(1);
 
-        function update() {
-          ticking = false;
-          if (cur < 0) return;
-          var vh = window.innerHeight;
-          var sr = scenes[cur].getBoundingClientRect();
-          var travel = Math.max(vh * 0.6, sr.height - vh);
-          J.style.setProperty('--p', clamp(-sr.top / travel, 0, 1).toFixed(4));
+        function readTargets() {
+          var vh = window.innerHeight || 1;
           var jr = J.getBoundingClientRect();
-          var d = clamp(-jr.top / Math.max(1, jr.height - vh), 0, 1);
-          J.style.setProperty('--depth', d.toFixed(4));
-          if (hud) hud.style.setProperty('--hud-depth', d.toFixed(4));
-          if (depthEl) depthEl.textContent = Math.round(d * 40);
+          state.targetDepth = clamp(-jr.top / Math.max(1, jr.height - vh), 0, 1);
+          if (cur >= 0) {
+            var sr = scenes[cur].getBoundingClientRect();
+            var travel = Math.max(vh * 0.65, sr.height - vh);
+            state.targetP = clamp(-sr.top / travel, 0, 1);
+          }
+          var dy = window.scrollY - state.lastScrollY;
+          state.lastScrollY = window.scrollY;
+          state.vel = clamp(state.vel + dy * 0.04, -18, 18);
         }
-        function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onScroll, { passive: true });
-        update();
+
+        window.addEventListener('scroll', readTargets, { passive: true });
+        window.addEventListener('resize', readTargets, { passive: true });
+        readTargets();
 
         var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
-        J.style.setProperty('--lr', fine ? '190px' : '130px');
-        var pending = null;
-        function onPointer(ev) {
-          pending = ev;
-          if (onPointer.raf) return;
-          onPointer.raf = requestAnimationFrame(function () {
-            onPointer.raf = 0;
-            if (!pending) return;
-            var x = pending.clientX, y = pending.clientY;
-            J.style.setProperty('--mx', x + 'px');
-            J.style.setProperty('--my', y + 'px');
-            if (!reduce) {
-              J.style.setProperty('--px', ((x / window.innerWidth) * 2 - 1).toFixed(3));
-              J.style.setProperty('--py', ((y / window.innerHeight) * 2 - 1).toFixed(3));
-            }
-          });
-        }
-        window.addEventListener('pointermove', onPointer, { passive: true });
-        window.addEventListener('pointerdown', onPointer, { passive: true });
+        J.style.setProperty('--lr', fine ? '230px' : '150px');
+        window.addEventListener('pointermove', function (ev) {
+          state.targetMx = ev.clientX;
+          state.targetMy = ev.clientY;
+          if (!reduce) {
+            state.targetPx = (ev.clientX / window.innerWidth) * 2 - 1;
+            state.targetPy = (ev.clientY / window.innerHeight) * 2 - 1;
+          }
+        }, { passive: true });
 
+        /* Plancton bioluminiscente orgánico */
         var cv = J.querySelector('.stage-plankton');
         var ctx = cv && cv.getContext ? cv.getContext('2d') : null;
-        var parts = [], W = 0, H = 0, running = false, lastY = window.scrollY;
+        var parts = [], W = 0, H = 0;
         function seed() {
-          var n = W < 760 ? 18 : 46;
+          var n = W < 760 ? 22 : 55;
           parts = [];
           for (var i = 0; i < n; i++) {
-            parts.push({ x: Math.random() * W, y: Math.random() * H, r: 0.6 + Math.random() * 1.7,
-              s: 0.12 + Math.random() * 0.4, a: 0.2 + Math.random() * 0.5, ph: Math.random() * 6.28, z: 0.4 + Math.random() });
+            parts.push({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              r: 0.7 + Math.random() * 1.9,
+              s: 0.1 + Math.random() * 0.32,
+              a: 0.14 + Math.random() * 0.42,
+              ph: Math.random() * 6.283,
+              z: 0.35 + Math.random() * 0.85
+            });
           }
         }
         function sizeCanvas() {
           if (!ctx) return;
           var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
           W = cv.clientWidth; H = cv.clientHeight;
-          cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
+          cv.width = Math.max(1, Math.round(W * dpr));
+          cv.height = Math.max(1, Math.round(H * dpr));
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          seed(); draw(0);
-        }
-        function draw(t) {
-          ctx.clearRect(0, 0, W, H);
-          var dy = (lastY - window.scrollY) * 0.25; lastY = window.scrollY;
-          for (var i = 0; i < parts.length; i++) {
-            var p = parts[i];
-            if (!reduce) {
-              p.y -= p.s * p.z; p.y += dy * p.z;
-              p.x += Math.sin(t / 1800 + p.ph) * 0.18;
-              if (p.y < -4) { p.y = H + 4; p.x = Math.random() * W; }
-              if (p.y > H + 8) p.y = -4;
-              if (p.x < -4) p.x = W + 4; if (p.x > W + 4) p.x = -4;
-            }
-            ctx.globalAlpha = p.a;
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.z, 0, 6.2832);
-            ctx.fillStyle = '#FDFAF7'; ctx.fill();
-          }
-        }
-        function loop(t) {
-          if (!running) return;
-          if (!journeyVisible || document.hidden || reduce) { running = false; return; }
-          draw(t); requestAnimationFrame(loop);
-        }
-        function startPlankton() {
-          if (!ctx || reduce || running) return;
-          running = true; requestAnimationFrame(loop);
+          seed();
         }
         if (ctx) {
           sizeCanvas();
           window.addEventListener('resize', sizeCanvas, { passive: true });
-          document.addEventListener('visibilitychange', function () { if (!document.hidden) startPlankton(); });
-          startPlankton();
         }
 
+        /* Bucle principal de física fluida (60/120fps sin saltos CSS) */
+        function tick(t) {
+          var ease = reduce ? 1 : 0.075;
+          var cursorEase = reduce ? 1 : 0.12;
+
+          state.p = lerp(state.p, state.targetP, ease);
+          state.depth = lerp(state.depth, state.targetDepth, ease);
+          state.mx = lerp(state.mx, state.targetMx, cursorEase);
+          state.my = lerp(state.my, state.targetMy, cursorEase);
+          state.px = lerp(state.px, state.targetPx, ease);
+          state.py = lerp(state.py, state.targetPy, ease);
+          state.vel = lerp(state.vel, 0, 0.09);
+
+          J.style.setProperty('--p', state.p.toFixed(4));
+          J.style.setProperty('--depth', state.depth.toFixed(4));
+          J.style.setProperty('--mx', state.mx.toFixed(1) + 'px');
+          J.style.setProperty('--my', state.my.toFixed(1) + 'px');
+          J.style.setProperty('--px', state.px.toFixed(4));
+          J.style.setProperty('--py', state.py.toFixed(4));
+
+          if (hud) hud.style.setProperty('--hud-depth', state.depth.toFixed(4));
+          if (depthEl) depthEl.textContent = Math.round(state.depth * 40);
+
+          if (ctx && !document.hidden) {
+            ctx.clearRect(0, 0, W, H);
+            for (var i = 0; i < parts.length; i++) {
+              var p = parts[i];
+              if (!reduce) {
+                p.y -= (p.s + state.vel * 0.14) * p.z;
+                p.x += Math.sin(t * 0.00055 + p.ph) * 0.22 * p.z;
+                if (p.y < -6) { p.y = H + 6; p.x = Math.random() * W; }
+                if (p.y > H + 6) { p.y = -6; }
+                if (p.x < -6) p.x = W + 6;
+                if (p.x > W + 6) p.x = -6;
+              }
+              ctx.globalAlpha = p.a * (0.65 + 0.35 * Math.sin(t * 0.0012 + p.ph));
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r * p.z, 0, 6.2832);
+              ctx.fillStyle = '#D7EFEA';
+              ctx.fill();
+            }
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+
+        /* Contador de expedientes vistos */
         var seen = [];
         try { seen = JSON.parse(sessionStorage.getItem('arte_seen') || '[]'); } catch (e) {}
         function paintSeen() {
@@ -1475,13 +541,6 @@
           });
         });
         paintSeen();
-
-        try {
-          var q = parseInt(new URL(window.location.href).searchParams.get('section') || '', 10);
-          if (q >= 1 && q <= N && (!window.location.hash || window.location.hash.indexOf('#sala-') === 0 || window.location.hash === '#shore' || window.location.hash === '#cierre')) {
-            requestAnimationFrame(function () { scenes[q - 1].scrollIntoView({ behavior: 'auto', block: 'start' }); });
-          }
-        } catch (e) {}
       })();
     </script>
     <script type="module" src="/src/arte-gallery.js"></script>
