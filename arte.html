@@ -71,9 +71,7 @@
       <input class="dossier-radio" type="radio" tabindex="-1" name="dossier" id="exp-kem-spot" data-slug="kem-spot" aria-hidden="true" />
 
 
-      <!-- ================================================================
-           HUD INMERSIVO (solo con la galería visible; se oculta al abrir un expediente)
-           ================================================================ -->
+      <!-- HUD inmersivo: visible solo con el recorrido; se oculta al abrir un expediente -->
       <div class="arte-hud">
         <span class="hud-corner hud-corner--tl" aria-hidden="true"></span>
         <span class="hud-corner hud-corner--tr" aria-hidden="true"></span>
@@ -87,6 +85,7 @@
             <li><a href="#sala-arte" data-hud-target="sala-arte"><span class="hud-progress-code">[02]</span><span class="hud-progress-name">Arte &amp; diseño</span></a></li>
             <li><a href="#sala-fotografia" data-hud-target="sala-fotografia"><span class="hud-progress-code">[03]</span><span class="hud-progress-name">Fotografía</span></a></li>
             <li><a href="#sala-audiovisual" data-hud-target="sala-audiovisual"><span class="hud-progress-code">[04]</span><span class="hud-progress-name">Audiovisual</span></a></li>
+            <li><a href="#cierre" data-hud-target="cierre"><span class="hud-progress-code">[05]</span><span class="hud-progress-name">Cierre</span></a></li>
           </ol>
         </nav>
 
@@ -94,428 +93,286 @@
           <span class="hud-depth-label">Profundidad</span>
           <span class="hud-depth-value"><output data-hud-depth>0</output><span class="hud-depth-unit"> m</span></span>
           <span class="hud-depth-bar"><span class="hud-depth-fill"></span></span>
+          <span class="hud-seen">Hallazgos <output data-seen>0</output>/19</span>
         </div>
 
         <div class="hud-coords" aria-hidden="true">33°26'S — EL QUISCO / ALGARROBO, CL</div>
       </div>
 
       <div class="fc-shell">
-        <!-- ================================================================
-             STATE 1: ALTERNATING GALLERY LANDING (REAL -> VECTOR -> REAL -> VECTOR)
-             ================================================================ -->
+        <!-- STATE 1: RECORRIDO INMERSIVO -->
         <div class="folder-stack-view">
-          <!-- [01] BLOQUE REAL: LA ORILLA (CENITAL & MAREA EN EL QUISCO) -->
-          <section id="shore" class="shore-hero" aria-labelledby="fc-main-title">
-            <div class="shore-backdrop" aria-hidden="true">
-              <img
-                src="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp"
-                srcset="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp 960w, /optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp 1200w"
-                sizes="100vw"
-                alt=""
-                fetchpriority="high"
-                decoding="async"
-                class="shore-backdrop-img"
-              />
-              <div class="shore-tide-wash"></div>
-
-              <div class="shore-rays" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
-              <svg class="shore-wave shore-wave--back" viewBox="0 0 2880 120" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0,120 L0,46.0 L36,49.7 L72,53.2 L108,56.3 L144,58.9 L180,60.8 L216,62.0 L252,62.4 L288,62.2 L324,61.3 L360,60.0 L396,58.3 L432,56.4 L468,54.5 L504,52.7 L540,51.0 L576,49.6 L612,48.4 L648,47.4 L684,46.7 L720,46.0 L756,45.3 L792,44.6 L828,43.6 L864,42.4 L900,41.0 L936,39.3 L972,37.5 L1008,35.6 L1044,33.7 L1080,32.0 L1116,30.7 L1152,29.8 L1188,29.6 L1224,30.0 L1260,31.2 L1296,33.1 L1332,35.7 L1368,38.8 L1404,42.3 L1440,46.0 L1476,49.7 L1512,53.2 L1548,56.3 L1584,58.9 L1620,60.8 L1656,62.0 L1692,62.4 L1728,62.2 L1764,61.3 L1800,60.0 L1836,58.3 L1872,56.4 L1908,54.5 L1944,52.7 L1980,51.0 L2016,49.6 L2052,48.4 L2088,47.4 L2124,46.7 L2160,46.0 L2196,45.3 L2232,44.6 L2268,43.6 L2304,42.4 L2340,41.0 L2376,39.3 L2412,37.5 L2448,35.6 L2484,33.7 L2520,32.0 L2556,30.7 L2592,29.8 L2628,29.6 L2664,30.0 L2700,31.2 L2736,33.1 L2772,35.7 L2808,38.8 L2844,42.3 L2880,46.0 L2880,120 Z"/></svg>
-              <svg class="shore-wave shore-wave--front" viewBox="0 0 2880 120" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0,120 L0,69.2 L40,67.3 L80,65.3 L120,63.4 L160,61.7 L200,60.2 L240,59.1 L280,58.2 L320,57.6 L360,57.1 L400,56.7 L440,56.2 L480,55.6 L520,54.9 L560,54.1 L600,53.1 L640,52.0 L680,51.0 L720,50.2 L760,49.8 L800,49.7 L840,50.2 L880,51.3 L920,53.0 L960,55.2 L1000,57.8 L1040,60.6 L1080,63.5 L1120,66.3 L1160,68.8 L1200,70.7 L1240,72.0 L1280,72.7 L1320,72.7 L1360,72.0 L1400,70.8 L1440,69.2 L1480,67.3 L1520,65.3 L1560,63.4 L1600,61.7 L1640,60.2 L1680,59.1 L1720,58.2 L1760,57.6 L1800,57.1 L1840,56.7 L1880,56.2 L1920,55.6 L1960,54.9 L2000,54.1 L2040,53.1 L2080,52.0 L2120,51.0 L2160,50.2 L2200,49.8 L2240,49.7 L2280,50.2 L2320,51.3 L2360,53.0 L2400,55.2 L2440,57.8 L2480,60.6 L2520,63.5 L2560,66.3 L2600,68.8 L2640,70.7 L2680,72.0 L2720,72.7 L2760,72.7 L2800,72.0 L2840,70.8 L2880,69.2 L2880,120 Z"/></svg>
-              <div class="shore-vignette"></div>
-            </div>
-
-            <div class="shore-inner">
-              <div class="shore-top-meta">
-                <span>[01] GALERÍA DE CREACIONES · LITORAL CENTRAL</span>
-                <span>33°26'S — EL QUISCO / ALGARROBO, CL</span>
-              </div>
-
-              <div class="shore-title-block">
-                <h1 id="fc-main-title" class="fc-title">FOLLERT CREATIONS</h1>
-                <p class="fc-subtitle">
-                  <span>Ventana costera de FOLLERTVISIONS®: creaciones plásticas, fotografía analógica, dirección de arte y piezas audiovisuales.</span>
-                  <span>Explora los hallazgos en la orilla o recorre cada sala para abrir su expediente.</span>
-                </p>
-                <nav class="shore-jump-nav" aria-label="Saltar a sala de exposición">
-                  <a href="#sala-arte">[02] ARTE &amp; DISEÑO</a>
-                  <a href="#sala-fotografia">[03] FOTOGRAFÍA</a>
-                  <a href="#sala-audiovisual">[04] AUDIOVISUAL &amp; CAMPAÑAS</a>
-                </nav>
-                <a class="shore-dive" href="#sala-arte"><span>Respira. Sumérgete</span><span aria-hidden="true">↓</span></a>
-              </div>
-
-              <!-- Coordenadas / Conchitas Reales en la Orilla -->
-              <div class="shore-pins-grid" role="tablist" aria-label="Hallazgos destacados en la orilla">
-                <label for="exp-litoral-central" tabindex="0" role="tab" aria-controls="sheet-litoral-central" aria-selected="false" class="shore-pin">
-                  <span class="shore-pin-node" aria-hidden="true"><span class="shore-pin-dot"></span></span>
-                  <span class="shore-pin-line" aria-hidden="true"></span>
-                  <span class="shore-pin-body">
-                    <span class="shore-pin-code">[07] SERIE COSTERA · FOTO</span>
-                    <span class="shore-pin-name">Litoral Central</span>
-                  </span>
-                </label>
-
-                <label for="exp-litoral-pintura" tabindex="0" role="tab" aria-controls="sheet-litoral-pintura" aria-selected="false" class="shore-pin">
-                  <span class="shore-pin-node" aria-hidden="true"><span class="shore-pin-dot"></span></span>
-                  <span class="shore-pin-line" aria-hidden="true"></span>
-                  <span class="shore-pin-body">
-                    <span class="shore-pin-code">[A7] PINTURA · TERRITORIO</span>
-                    <span class="shore-pin-name">Litoral — Rocas y Mar</span>
-                  </span>
-                </label>
-
-                <label for="exp-aura-minima" tabindex="0" role="tab" aria-controls="sheet-aura-minima" aria-selected="false" class="shore-pin">
-                  <span class="shore-pin-node" aria-hidden="true"><span class="shore-pin-dot"></span></span>
-                  <span class="shore-pin-line" aria-hidden="true"></span>
-                  <span class="shore-pin-body">
-                    <span class="shore-pin-code">[A1] DIRECCIÓN DE ARTE</span>
-                    <span class="shore-pin-name">Aura Mínima</span>
-                  </span>
-                </label>
-
-                <label for="exp-titanes-video" tabindex="0" role="tab" aria-controls="sheet-titanes-video" aria-selected="false" class="shore-pin">
-                  <span class="shore-pin-node" aria-hidden="true"><span class="shore-pin-dot"></span></span>
-                  <span class="shore-pin-line" aria-hidden="true"></span>
-                  <span class="shore-pin-body">
-                    <span class="shore-pin-code">[03] DOCUMENTAL OUTDOOR</span>
-                    <span class="shore-pin-name">Titanes del Mar</span>
-                  </span>
-                </label>
-              </div>
-            </div>
-          </section>
-
-          <!-- MARQUEE EDITORIAL 1 -->
-          <div class="gallery-marquee gallery-marquee--light" aria-hidden="true">
-            <div class="gallery-marquee-track">
-              <span>FOLLERT CREATIONS</span><span>★</span><span>CIUDAD &amp; COSTA</span><span>★</span><span>GALERÍA DE ARTE &amp; ARCHIVO</span><span>★</span><span>33°26'S LITORAL CENTRAL</span><span>★</span>
-              <span>FOLLERT CREATIONS</span><span>★</span><span>CIUDAD &amp; COSTA</span><span>★</span><span>GALERÍA DE ARTE &amp; ARCHIVO</span><span>★</span><span>33°26'S LITORAL CENTRAL</span><span>★</span>
-            </div>
+          <!-- ================================================================
+               RECORRIDO INMERSIVO — 5 escenas con escenario fijo (cámara que avanza al hacer scroll).
+               Deep link: ?section=1..5. Cada hallazgo es una etiqueta (label) que abre su expediente (CSS puro).
+               ================================================================ -->
+          <div class="journey" data-journey data-scene="0">
+            <div class="journey-stage" aria-hidden="true">
+          <div class="stage-scene" data-scene="0" style="--tint: rgba(8,38,58,.55)">
+            <img class="stage-img stage-img--base" src="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp" srcset="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp 960w, /optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp 1600w" fetchpriority="high" decoding="async" sizes="100vw" alt="" />
+            <div class="stage-flash"><img class="stage-img stage-img--color" src="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp" srcset="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp 960w, /optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp 1600w" fetchpriority="high" decoding="async" sizes="100vw" alt="" /></div>
+            <div class="stage-tint"></div>
           </div>
-
-          <!-- [02] BLOQUE VECTORIAL PURO: ARTE Y DISEÑO (TINTAS PLANAS & GRILLA SUIZA) -->
-          <section id="sala-arte" class="gallery-band gallery-band--vector-light" aria-labelledby="title-sala-arte">
-            <!-- Cintas de Oleaje Vectorial Puro (SVG) -->
-            <svg class="vector-wave-ribbon" viewBox="0 0 1440 160" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0,45 L240,120 L480,35 L720,115 L960,30 L1200,110 L1440,40 L1440,160 L0,160 Z" fill="#0F2547" />
-              <path d="M0,85 L240,40 L480,125 L720,50 L960,130 L1200,45 L1440,115 L1440,160 L0,160 Z" fill="#1E4BD7" />
-              <path d="M0,122 L240,95 L480,142 L720,90 L960,145 L1200,98 L1440,135 L1440,160 L0,160 Z" fill="#0C7866" />
-            </svg>
-
-            <div class="band-container">
-              <header class="band-header">
-                <div>
-                  <span class="band-eyebrow">[02] REGISTRO VECTORIAL · TINTAS PLANAS</span>
-                  <h2 id="title-sala-arte" class="band-title">ARTE &amp; DISEÑO</h2>
-                </div>
-                <p class="band-desc">
-                  Pinturas, collages urbanos, estudios de luz y experimentación visual. Cada baliza vectorial despliega la ficha completa de obra.
-                </p>
-              </header>
-
-              <div class="vector-art-grid" role="tablist" aria-label="Obras de Arte y Diseño">
-                <!-- A1 -->
-                <label for="exp-aura-minima" tabindex="0" role="tab" aria-controls="sheet-aura-minima" aria-selected="false" class="vector-art-card">
-                  <div class="vector-art-top">
-                    <span class="vector-code">A1 · DIRECCIÓN DE ARTE</span>
-                    <svg class="vector-shell-icon" viewBox="0 0 40 40" aria-hidden="true">
-                      <polygon points="20,4 36,28 28,36 12,36 4,28" fill="currentColor" />
-                      <line x1="20" y1="4" x2="20" y2="36" stroke="#FDFAF7" stroke-width="2" />
-                      <line x1="20" y1="4" x2="12" y2="36" stroke="#FDFAF7" stroke-width="1.5" />
-                      <line x1="20" y1="4" x2="28" y2="36" stroke="#FDFAF7" stroke-width="1.5" />
-                    </svg>
-                  </div>
-                  <div class="vector-art-thumb">
-                    <img src="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" width="960" height="536" loading="lazy" decoding="async" alt="Aura mínima" />
-                  </div>
-                  <div class="vector-art-foot">
-                    <h3 class="vector-art-title">Aura mínima</h3>
-                    <span class="vector-art-meta">2026 · Estudio lumínico</span>
-                  </div>
-                </label>
-
-                <!-- A2 -->
-                <label for="exp-taller-alerce" tabindex="0" role="tab" aria-controls="sheet-taller-alerce" aria-selected="false" class="vector-art-card">
-                  <div class="vector-art-top">
-                    <span class="vector-code">A2 · DIRECCIÓN DE ARTE</span>
-                    <svg class="vector-shell-icon" viewBox="0 0 40 40" aria-hidden="true">
-                      <polygon points="20,4 34,34 6,34" fill="currentColor" />
-                      <rect x="16" y="18" width="8" height="16" fill="#FDFAF7" />
-                    </svg>
-                  </div>
-                  <div class="vector-art-thumb">
-                    <img src="/optimized/images/hero_taller_alerce_1795716647860-960w.webp" width="960" height="536" loading="lazy" decoding="async" alt="Taller Alerce" />
-                  </div>
-                  <div class="vector-art-foot">
-                    <h3 class="vector-art-title">Taller Alerce</h3>
-                    <span class="vector-art-meta">2026 · Puesta en escena</span>
-                  </div>
-                </label>
-
-                <!-- A3 -->
-                <label for="exp-mut-gastronomia" tabindex="0" role="tab" aria-controls="sheet-mut-gastronomia" aria-selected="false" class="vector-art-card">
-                  <div class="vector-art-top">
-                    <span class="vector-code">A3 · COLLAGE</span>
-                    <svg class="vector-shell-icon" viewBox="0 0 40 40" aria-hidden="true">
-                      <circle cx="20" cy="20" r="14" fill="currentColor" />
-                      <polygon points="20,6 34,20 20,34 6,20" fill="#FDFAF7" />
-                    </svg>
-                  </div>
-                  <div class="vector-art-thumb">
-                    <img src="/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp" width="896" height="1200" loading="lazy" decoding="async" alt="MUT — Gastronomía" />
-                  </div>
-                  <div class="vector-art-foot">
-                    <h3 class="vector-art-title">MUT — Gastronomía</h3>
-                    <span class="vector-art-meta">2026 · Providencia</span>
-                  </div>
-                </label>
-
-                <!-- A4 -->
-                <label for="exp-santiago-vertical" tabindex="0" role="tab" aria-controls="sheet-santiago-vertical" aria-selected="false" class="vector-art-card">
-                  <div class="vector-art-top">
-                    <span class="vector-code">A4 · COLLAGE URBANO</span>
-                    <svg class="vector-shell-icon" viewBox="0 0 40 40" aria-hidden="true">
-                      <rect x="10" y="4" width="20" height="32" fill="currentColor" />
-                      <line x1="10" y1="14" x2="30" y2="14" stroke="#FDFAF7" stroke-width="2" />
-                      <line x1="10" y1="26" x2="30" y2="26" stroke="#FDFAF7" stroke-width="2" />
-                    </svg>
-                  </div>
-                  <div class="vector-art-thumb">
-                    <img src="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" width="768" height="1376" loading="lazy" decoding="async" alt="Santiago vertical" />
-                  </div>
-                  <div class="vector-art-foot">
-                    <h3 class="vector-art-title">Santiago vertical</h3>
-                    <span class="vector-art-meta">2026 · Ritmo vertical</span>
-                  </div>
-                </label>
-
-                <!-- A5 -->
-                <label for="exp-titanes-arte" tabindex="0" role="tab" aria-controls="sheet-titanes-arte" aria-selected="false" class="vector-art-card">
-                  <div class="vector-art-top">
-                    <span class="vector-code">A5 · LOCURAS</span>
-                    <svg class="vector-shell-icon" viewBox="0 0 40 40" aria-hidden="true">
-                      <polygon points="4,28 20,6 36,28" fill="currentColor" />
-                      <rect x="4" y="31" width="32" height="4" fill="currentColor" />
-                    </svg>
-                  </div>
-                  <div class="vector-art-thumb">
-                    <img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" width="960" height="536" loading="lazy" decoding="async" alt="Titanes del mar" />
-                  </div>
-                  <div class="vector-art-foot">
-                    <h3 class="vector-art-title">Titanes del mar</h3>
-                    <span class="vector-art-meta">2026 · Litoral Central</span>
-                  </div>
-                </label>
-
-                <!-- A6 -->
-                <label for="exp-lente" tabindex="0" role="tab" aria-controls="sheet-lente" aria-selected="false" class="vector-art-card">
-                  <div class="vector-art-top">
-                    <span class="vector-code">A6 · LOCURAS</span>
-                    <svg class="vector-shell-icon" viewBox="0 0 40 40" aria-hidden="true">
-                      <circle cx="20" cy="20" r="15" fill="none" stroke="currentColor" stroke-width="4" />
-                      <circle cx="20" cy="20" r="6" fill="currentColor" />
-                    </svg>
-                  </div>
-                  <div class="vector-art-thumb">
-                    <img src="/optimized/images/foto_producto_lente_1795717214582-960w.webp" width="960" height="960" loading="lazy" decoding="async" alt="Lente" />
-                  </div>
-                  <div class="vector-art-foot">
-                    <h3 class="vector-art-title">Lente</h3>
-                    <span class="vector-art-meta">2026 · Estudio óptico</span>
-                  </div>
-                </label>
-
-                <!-- A7 -->
-                <label for="exp-litoral-pintura" tabindex="0" role="tab" aria-controls="sheet-litoral-pintura" aria-selected="false" class="vector-art-card">
-                  <div class="vector-art-top">
-                    <span class="vector-code">A7 · PINTURAS</span>
-                    <svg class="vector-shell-icon" viewBox="0 0 40 40" aria-hidden="true">
-                      <path d="M4,26 L14,12 L24,22 L36,10 L36,34 L4,34 Z" fill="currentColor" />
-                    </svg>
-                  </div>
-                  <div class="vector-art-thumb">
-                    <img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" width="960" height="716" loading="lazy" decoding="async" alt="Litoral — rocas y mar" />
-                  </div>
-                  <div class="vector-art-foot">
-                    <h3 class="vector-art-title">Litoral — rocas y mar</h3>
-                    <span class="vector-art-meta">2026 · Geología costera</span>
-                  </div>
-                </label>
-
-                <!-- A8 -->
-                <label for="exp-retrato-pintura" tabindex="0" role="tab" aria-controls="sheet-retrato-pintura" aria-selected="false" class="vector-art-card">
-                  <div class="vector-art-top">
-                    <span class="vector-code">A8 · PINTURAS</span>
-                    <svg class="vector-shell-icon" viewBox="0 0 40 40" aria-hidden="true">
-                      <polygon points="8,6 32,6 26,34 14,34" fill="currentColor" />
-                    </svg>
-                  </div>
-                  <div class="vector-art-thumb">
-                    <img src="/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp" width="896" height="1200" loading="lazy" decoding="async" alt="Retrato urbano — Santiago" />
-                  </div>
-                  <div class="vector-art-foot">
-                    <h3 class="vector-art-title">Retrato urbano</h3>
-                    <span class="vector-art-meta">2026 · Santiago Centro</span>
-                  </div>
-                </label>
-              </div>
+          <div class="stage-scene" data-scene="1" style="--tint: rgba(30,18,52,.50)">
+            <img class="stage-img stage-img--base" data-src="/optimized/images/hero_taller_alerce_1795716647860-1600w.webp" data-srcset="/optimized/images/hero_taller_alerce_1795716647860-960w.webp 960w, /optimized/images/hero_taller_alerce_1795716647860-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" />
+            <div class="stage-flash"><img class="stage-img stage-img--color" data-src="/optimized/images/hero_taller_alerce_1795716647860-1600w.webp" data-srcset="/optimized/images/hero_taller_alerce_1795716647860-960w.webp 960w, /optimized/images/hero_taller_alerce_1795716647860-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" /></div>
+            <div class="stage-tint"></div>
+          </div>
+          <div class="stage-scene" data-scene="2" style="--tint: rgba(8,22,48,.55)">
+            <img class="stage-img stage-img--base" data-src="/optimized/images/foto_deporte_boulder_1795717214767-1600w.webp" data-srcset="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp 960w, /optimized/images/foto_deporte_boulder_1795717214767-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" />
+            <div class="stage-flash"><img class="stage-img stage-img--color" data-src="/optimized/images/foto_deporte_boulder_1795717214767-1600w.webp" data-srcset="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp 960w, /optimized/images/foto_deporte_boulder_1795717214767-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" /></div>
+            <div class="stage-tint"></div>
+          </div>
+          <div class="stage-scene" data-scene="3" style="--tint: rgba(6,14,32,.62)">
+            <img class="stage-img stage-img--base" data-src="/optimized/images/cover_zona_boulder_1795716797906-1600w.webp" data-srcset="/optimized/images/cover_zona_boulder_1795716797906-960w.webp 960w, /optimized/images/cover_zona_boulder_1795716797906-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" />
+            <div class="stage-flash"><img class="stage-img stage-img--color" data-src="/optimized/images/cover_zona_boulder_1795716797906-1600w.webp" data-srcset="/optimized/images/cover_zona_boulder_1795716797906-960w.webp 960w, /optimized/images/cover_zona_boulder_1795716797906-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" /></div>
+            <div class="stage-tint"></div>
+          </div>
+          <div class="stage-scene" data-scene="4" style="--tint: rgba(3,6,12,.70)">
+            <img class="stage-img stage-img--base" data-src="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp" data-srcset="/optimized/images/cover_titanes_mar_1795716797957-960w.webp 960w, /optimized/images/cover_titanes_mar_1795716797957-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" />
+            <div class="stage-flash"><img class="stage-img stage-img--color" data-src="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp" data-srcset="/optimized/images/cover_titanes_mar_1795716797957-960w.webp 960w, /optimized/images/cover_titanes_mar_1795716797957-1600w.webp 1600w" decoding="async" sizes="100vw" alt="" /></div>
+            <div class="stage-tint"></div>
+          </div>
+              <div class="stage-shade"></div>
+              <div class="stage-rays"><span></span><span></span><span></span><span></span></div>
+              <canvas class="stage-plankton"></canvas>
+              <div class="stage-vignette"></div>
             </div>
-          </section>
 
-          <!-- [03] BLOQUE REAL: SALA DE FOTOGRAFÍA (CUARTO OSCURO & CONTACTO) -->
-          <section id="sala-fotografia" class="gallery-band gallery-band--real-dark" aria-labelledby="title-sala-foto">
-            <div class="band-container">
-              <header class="band-header">
-                <div>
-                  <span class="band-eyebrow">[03] REGISTRO FOTOGRÁFICO · B/N → COLOR</span>
-                  <h2 id="title-sala-foto" class="band-title">SALA DE FOTOGRAFÍA</h2>
+            <!-- [01] SUPERFICIE -->
+            <section id="shore" class="scene scene--surface" data-scene="0" aria-labelledby="fc-main-title">
+              <div class="scene-pin">
+                <div class="scene-top reveal" style="--i:0">
+                  <span>[01] GALERÍA DE CREACIONES · LITORAL CENTRAL</span>
+                  <span>33°26'S — EL QUISCO / ALGARROBO, CL</span>
                 </div>
-                <p class="band-desc">
-                  Seis series documentales y editoriales entre Santiago y el Litoral Central. Pasa el cursor para revelar el color y abre la hoja de contacto.
-                </p>
-              </header>
-
-              <div class="photo-gallery-masonry" role="tablist" aria-label="Series fotográficas">
-                <!-- Serie 06 -->
-                <label for="exp-casa-rengo-foto" tabindex="0" role="tab" aria-controls="sheet-casa-rengo-foto" aria-selected="false" class="photo-exhibit photo-exhibit--wide">
-                  <figure class="photo-exhibit-frame">
-                    <img src="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp" width="960" height="716" loading="lazy" decoding="async" alt="Casa Rengo — Inauguración" />
-                  </figure>
-                  <div class="photo-exhibit-meta">
-                    <span class="photo-exhibit-code">SERIE 06 · ZONA BOULDER</span>
-                    <h3 class="photo-exhibit-title">Casa Rengo — Inauguración</h3>
-                  </div>
-                </label>
-
-                <!-- Serie 07 -->
-                <label for="exp-litoral-central" tabindex="0" role="tab" aria-controls="sheet-litoral-central" aria-selected="false" class="photo-exhibit">
-                  <figure class="photo-exhibit-frame">
-                    <img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" width="960" height="716" loading="lazy" decoding="async" alt="Litoral Central — Serie Costera" />
-                  </figure>
-                  <div class="photo-exhibit-meta">
-                    <span class="photo-exhibit-code">SERIE 07 · EL QUISCO — ALGARROBO</span>
-                    <h3 class="photo-exhibit-title">Litoral Central — Serie Costera</h3>
-                  </div>
-                </label>
-
-                <!-- Serie 09 -->
-                <label for="exp-retrato-urbano" tabindex="0" role="tab" aria-controls="sheet-retrato-urbano" aria-selected="false" class="photo-exhibit">
-                  <figure class="photo-exhibit-frame">
-                    <img src="/optimized/images/foto_retrato_estudio_1795717215359-960w.webp" width="896" height="1200" loading="lazy" decoding="async" alt="Retrato Urbano — Santiago" />
-                  </figure>
-                  <div class="photo-exhibit-meta">
-                    <span class="photo-exhibit-code">SERIE 09 · EDITORIAL</span>
-                    <h3 class="photo-exhibit-title">Retrato Urbano — Santiago</h3>
-                  </div>
-                </label>
-
-                <!-- Serie 08 -->
-                <label for="exp-la-pata-mut" tabindex="0" role="tab" aria-controls="sheet-la-pata-mut" aria-selected="false" class="photo-exhibit">
-                  <figure class="photo-exhibit-frame">
-                    <img src="/optimized/images/foto_producto_minimalista_1795717557235-960w.webp" width="960" height="960" loading="lazy" decoding="async" alt="La Pata — Mercado Urbano Tobalaba" />
-                  </figure>
-                  <div class="photo-exhibit-meta">
-                    <span class="photo-exhibit-code">SERIE 08 · LA PATA (MUT)</span>
-                    <h3 class="photo-exhibit-title">La Pata — Mercado Urbano Tobalaba</h3>
-                  </div>
-                </label>
-
-                <!-- Serie 10 -->
-                <label for="exp-titanes-foto" tabindex="0" role="tab" aria-controls="sheet-titanes-foto" aria-selected="false" class="photo-exhibit photo-exhibit--wide">
-                  <figure class="photo-exhibit-frame">
-                    <img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" width="960" height="536" loading="lazy" decoding="async" alt="Titanes del Mar — Bloque Exterior" />
-                  </figure>
-                  <div class="photo-exhibit-meta">
-                    <span class="photo-exhibit-code">SERIE 10 · LITORAL CENTRAL</span>
-                    <h3 class="photo-exhibit-title">Titanes del Mar — Bloque Exterior</h3>
-                  </div>
-                </label>
-
-                <!-- Serie 11 -->
-                <label for="exp-planta-mundo" tabindex="0" role="tab" aria-controls="sheet-planta-mundo" aria-selected="false" class="photo-exhibit">
-                  <figure class="photo-exhibit-frame">
-                    <img src="/optimized/images/foto_editorial_santiago_1795717213462-960w.webp" width="896" height="1200" loading="lazy" decoding="async" alt="Planta Mundo — Catálogo Botánico" />
-                  </figure>
-                  <div class="photo-exhibit-meta">
-                    <span class="photo-exhibit-code">SERIE 11 · CATÁLOGO BOTÁNICO</span>
-                    <h3 class="photo-exhibit-title">Planta Mundo</h3>
-                  </div>
-                </label>
-              </div>
-            </div>
-          </section>
-
-          <!-- [04] BLOQUE VECTORIAL PURO: AUDIOVISUAL & CAMPAÑAS (CARTOGRAFÍA DE SET) -->
-          <section id="sala-audiovisual" class="gallery-band gallery-band--vector-abyss" aria-labelledby="title-sala-av">
-            <div class="band-container">
-              <header class="band-header">
-                <div>
-                  <span class="band-eyebrow">[04] REGISTRO VECTORIAL · CARTOGRAFÍA DE RODAJE</span>
-                  <h2 id="title-sala-av" class="band-title">AUDIOVISUAL &amp; CAMPAÑAS</h2>
+                <div class="scene-copy">
+                  <h1 id="fc-main-title" class="scene-title scene-title--hero reveal" style="--i:1">FOLLERT CREATIONS</h1>
+                  <p class="scene-lead reveal" style="--i:2">Ventana costera de FOLLERTVISIONS®: creaciones plásticas, fotografía analógica, dirección de arte y piezas audiovisuales. Un recorrido en cuatro profundidades.</p>
+                  <a class="scene-dive reveal" style="--i:3" href="#sala-arte"><span>Respira. Sumérgete</span><span aria-hidden="true">↓</span></a>
                 </div>
-                <p class="band-desc">
-                  Piezas de dirección audiovisual y campañas comerciales trazadas como balizas sobre grilla arquitectónica.
-                </p>
-              </header>
-
-              <div class="radar-grid" role="tablist" aria-label="Piezas audiovisuales y campañas">
-                <!-- Exp 01 -->
-                <label for="exp-zona-boulder" tabindex="0" role="tab" aria-controls="sheet-zona-boulder" aria-selected="false" class="radar-card radar-card--av">
-                  <div class="radar-card-head">
-                    <span class="radar-beacon">EXP. 01 · AUDIOVISUAL</span>
-                    <span class="radar-year">2026</span>
-                  </div>
-                  <h3 class="radar-card-title">Zona Boulder — Casa Rengo</h3>
-                  <p class="radar-card-sub">Dirección, Cámara &amp; Montaje · Ñuñoa, Santiago</p>
-                  <span class="radar-card-cta">Abrir expediente →</span>
-                </label>
-
-                <!-- Exp 03 -->
-                <label for="exp-titanes-video" tabindex="0" role="tab" aria-controls="sheet-titanes-video" aria-selected="false" class="radar-card radar-card--av">
-                  <div class="radar-card-head">
-                    <span class="radar-beacon">EXP. 03 · AUDIOVISUAL</span>
-                    <span class="radar-year">2026</span>
-                  </div>
-                  <h3 class="radar-card-title">Titanes del Mar — Competencia Outdoor</h3>
-                  <p class="radar-card-sub">Realización Documental · Litoral Central</p>
-                  <span class="radar-card-cta">Abrir expediente →</span>
-                </label>
-
-                <!-- Exp 05 -->
-                <label for="exp-brotherhood" tabindex="0" role="tab" aria-controls="sheet-brotherhood" aria-selected="false" class="radar-card radar-card--av">
-                  <div class="radar-card-head">
-                    <span class="radar-beacon">EXP. 05 · AUDIOVISUAL</span>
-                    <span class="radar-year">2026</span>
-                  </div>
-                  <h3 class="radar-card-title">Brotherhood Fight Center</h3>
-                  <p class="radar-card-sub">Dirección &amp; Fotografía · Barrio Italia</p>
-                  <span class="radar-card-cta">Abrir expediente →</span>
-                </label>
-
-                <!-- Exp 02 -->
-                <label for="exp-escudo-remake" tabindex="0" role="tab" aria-controls="sheet-escudo-remake" aria-selected="false" class="radar-card radar-card--camp">
-                  <div class="radar-card-head">
-                    <span class="radar-beacon">EXP. 02 · CAMPAÑAS</span>
-                    <span class="radar-year">2026</span>
-                  </div>
-                  <h3 class="radar-card-title">Escudo — ¿Te la jugai?</h3>
-                  <p class="radar-card-sub">Dirección General &amp; Arte · Remake Comercial</p>
-                  <span class="radar-card-cta">Abrir expediente →</span>
-                </label>
-
-                <!-- Exp 04 -->
-                <label for="exp-kem-spot" tabindex="0" role="tab" aria-controls="sheet-kem-spot" aria-selected="false" class="radar-card radar-card--camp">
-                  <div class="radar-card-head">
-                    <span class="radar-beacon">EXP. 04 · CAMPAÑAS</span>
-                    <span class="radar-year">2025</span>
-                  </div>
-                  <h3 class="radar-card-title">KEM (CCU) — Spot comercial</h3>
-                  <p class="radar-card-sub">Talento / Actuación &amp; Modelaje · Santiago</p>
-                  <span class="radar-card-cta">Abrir expediente →</span>
-                </label>
+                <div class="finds reveal" style="--i:4" role="tablist" aria-label="Hallazgos en la orilla">
+                  <label for="exp-litoral-central" tabindex="0" role="tab" aria-controls="sheet-litoral-central" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" loading="lazy" decoding="async" alt="Litoral Central" /></span>
+                    <span class="find-code">[07] SERIE COSTERA · FOTO</span>
+                    <span class="find-title">Litoral Central</span>
+                    <span class="find-meta">El Quisco — Algarrobo</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-litoral-pintura" tabindex="0" role="tab" aria-controls="sheet-litoral-pintura" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" loading="lazy" decoding="async" alt="Litoral — Rocas y Mar" /></span>
+                    <span class="find-code">[A7] PINTURA · TERRITORIO</span>
+                    <span class="find-title">Litoral — Rocas y Mar</span>
+                    <span class="find-meta">Pintura</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-aura-minima" tabindex="0" role="tab" aria-controls="sheet-aura-minima" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" loading="lazy" decoding="async" alt="Aura Mínima" /></span>
+                    <span class="find-code">[A1] DIRECCIÓN DE ARTE</span>
+                    <span class="find-title">Aura Mínima</span>
+                    <span class="find-meta">Estudio lumínico</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-titanes-video" tabindex="0" role="tab" aria-controls="sheet-titanes-video" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" loading="lazy" decoding="async" alt="Titanes del Mar" /></span>
+                    <span class="find-code">[03] DOCUMENTAL OUTDOOR</span>
+                    <span class="find-title">Titanes del Mar</span>
+                    <span class="find-meta">Competencia outdoor</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                </div>
+                <div class="scroll-hint reveal" style="--i:5" aria-hidden="true"><span>Scroll para explorar</span><i></i></div>
               </div>
-            </div>
-          </section>
+            </section>
+
+            <!-- [02] ARTE & DISEÑO -->
+            <section id="sala-arte" class="scene" data-scene="1" aria-labelledby="title-sala-arte">
+              <div class="scene-pin">
+                <div class="scene-copy">
+                  <span class="scene-eyebrow reveal" style="--i:0">[02] REGISTRO VECTORIAL · 8 OBRAS</span>
+                  <h2 id="title-sala-arte" class="scene-title reveal" style="--i:1">ARTE &amp; DISEÑO</h2>
+                  <p class="scene-lead reveal" style="--i:2">Pinturas, collages urbanos, estudios de luz y experimentación visual. Mueve el cursor para encender la linterna sobre la costa; cada obra abre su ficha completa.</p>
+                </div>
+                <div class="finds reveal" style="--i:4" role="tablist" aria-label="Obras de Arte y Diseño">
+                  <label for="exp-aura-minima" tabindex="0" role="tab" aria-controls="sheet-aura-minima" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" loading="lazy" decoding="async" alt="Aura mínima" /></span>
+                    <span class="find-code">A1 · DIRECCIÓN DE ARTE</span>
+                    <span class="find-title">Aura mínima</span>
+                    <span class="find-meta">2026 · Estudio lumínico</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-taller-alerce" tabindex="0" role="tab" aria-controls="sheet-taller-alerce" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/hero_taller_alerce_1795716647860-960w.webp" loading="lazy" decoding="async" alt="Taller Alerce" /></span>
+                    <span class="find-code">A2 · DIRECCIÓN DE ARTE</span>
+                    <span class="find-title">Taller Alerce</span>
+                    <span class="find-meta">2026 · Puesta en escena</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-mut-gastronomia" tabindex="0" role="tab" aria-controls="sheet-mut-gastronomia" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp" loading="lazy" decoding="async" alt="MUT — Gastronomía" /></span>
+                    <span class="find-code">A3 · COLLAGE</span>
+                    <span class="find-title">MUT — Gastronomía</span>
+                    <span class="find-meta">2026 · Providencia</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-santiago-vertical" tabindex="0" role="tab" aria-controls="sheet-santiago-vertical" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" loading="lazy" decoding="async" alt="Santiago vertical" /></span>
+                    <span class="find-code">A4 · COLLAGE URBANO</span>
+                    <span class="find-title">Santiago vertical</span>
+                    <span class="find-meta">2026 · Ritmo vertical</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-titanes-arte" tabindex="0" role="tab" aria-controls="sheet-titanes-arte" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" loading="lazy" decoding="async" alt="Titanes del mar" /></span>
+                    <span class="find-code">A5 · LOCURAS</span>
+                    <span class="find-title">Titanes del mar</span>
+                    <span class="find-meta">2026 · Litoral Central</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-lente" tabindex="0" role="tab" aria-controls="sheet-lente" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/foto_producto_lente_1795717214582-960w.webp" loading="lazy" decoding="async" alt="Lente" /></span>
+                    <span class="find-code">A6 · LOCURAS</span>
+                    <span class="find-title">Lente</span>
+                    <span class="find-meta">2026 · Estudio óptico</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-litoral-pintura" tabindex="0" role="tab" aria-controls="sheet-litoral-pintura" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" loading="lazy" decoding="async" alt="Litoral — rocas y mar" /></span>
+                    <span class="find-code">A7 · PINTURAS</span>
+                    <span class="find-title">Litoral — rocas y mar</span>
+                    <span class="find-meta">2026 · Geología costera</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-retrato-pintura" tabindex="0" role="tab" aria-controls="sheet-retrato-pintura" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp" loading="lazy" decoding="async" alt="Retrato urbano" /></span>
+                    <span class="find-code">A8 · PINTURAS</span>
+                    <span class="find-title">Retrato urbano</span>
+                    <span class="find-meta">2026 · Santiago Centro</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <!-- [03] FOTOGRAFÍA -->
+            <section id="sala-fotografia" class="scene" data-scene="2" aria-labelledby="title-sala-foto">
+              <div class="scene-pin">
+                <div class="scene-copy">
+                  <span class="scene-eyebrow reveal" style="--i:0">[03] REGISTRO FOTOGRÁFICO · 6 SERIES</span>
+                  <h2 id="title-sala-foto" class="scene-title reveal" style="--i:1">SALA DE FOTOGRAFÍA</h2>
+                  <p class="scene-lead reveal" style="--i:2">Seis series documentales y editoriales entre Santiago y el Litoral Central. El mundo se ve en blanco y negro: la linterna del cursor revela el color.</p>
+                </div>
+                <div class="finds reveal" style="--i:4" role="tablist" aria-label="Series de fotografía">
+                  <label for="exp-casa-rengo-foto" tabindex="0" role="tab" aria-controls="sheet-casa-rengo-foto" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp" loading="lazy" decoding="async" alt="Casa Rengo — Inauguración" /></span>
+                    <span class="find-code">SERIE 06 · ZONA BOULDER</span>
+                    <span class="find-title">Casa Rengo — Inauguración</span>
+                    <span class="find-meta">Serie fotográfica</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-litoral-central" tabindex="0" role="tab" aria-controls="sheet-litoral-central" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" loading="lazy" decoding="async" alt="Litoral Central — Serie Costera" /></span>
+                    <span class="find-code">SERIE 07 · EL QUISCO — ALGARROBO</span>
+                    <span class="find-title">Litoral Central — Serie Costera</span>
+                    <span class="find-meta">Serie fotográfica</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-retrato-urbano" tabindex="0" role="tab" aria-controls="sheet-retrato-urbano" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/foto_retrato_estudio_1795717215359-960w.webp" loading="lazy" decoding="async" alt="Retrato Urbano — Santiago" /></span>
+                    <span class="find-code">SERIE 09 · EDITORIAL</span>
+                    <span class="find-title">Retrato Urbano — Santiago</span>
+                    <span class="find-meta">Serie fotográfica</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-la-pata-mut" tabindex="0" role="tab" aria-controls="sheet-la-pata-mut" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/foto_producto_minimalista_1795717557235-960w.webp" loading="lazy" decoding="async" alt="La Pata — Mercado Urbano Tobalaba" /></span>
+                    <span class="find-code">SERIE 08 · LA PATA (MUT)</span>
+                    <span class="find-title">La Pata — Mercado Urbano Tobalaba</span>
+                    <span class="find-meta">Serie fotográfica</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-titanes-foto" tabindex="0" role="tab" aria-controls="sheet-titanes-foto" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" loading="lazy" decoding="async" alt="Titanes del Mar — Bloque Exterior" /></span>
+                    <span class="find-code">SERIE 10 · LITORAL CENTRAL</span>
+                    <span class="find-title">Titanes del Mar — Bloque Exterior</span>
+                    <span class="find-meta">Serie fotográfica</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-planta-mundo" tabindex="0" role="tab" aria-controls="sheet-planta-mundo" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/foto_editorial_santiago_1795717213462-960w.webp" loading="lazy" decoding="async" alt="Planta Mundo" /></span>
+                    <span class="find-code">SERIE 11 · CATÁLOGO BOTÁNICO</span>
+                    <span class="find-title">Planta Mundo</span>
+                    <span class="find-meta">Serie fotográfica</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <!-- [04] AUDIOVISUAL & CAMPAÑAS -->
+            <section id="sala-audiovisual" class="scene" data-scene="3" aria-labelledby="title-sala-av">
+              <div class="scene-pin">
+                <div class="scene-copy">
+                  <span class="scene-eyebrow reveal" style="--i:0">[04] DIRECCIÓN AUDIOVISUAL · 5 PROYECTOS</span>
+                  <h2 id="title-sala-av" class="scene-title reveal" style="--i:1">AUDIOVISUAL &amp; CAMPAÑAS</h2>
+                  <p class="scene-lead reveal" style="--i:2">Piezas de dirección audiovisual y campañas comerciales: del rodaje al spot, cada proyecto con su cliente, rol y formato.</p>
+                </div>
+                <div class="finds reveal" style="--i:4" role="tablist" aria-label="Proyectos audiovisuales y campañas">
+                  <label for="exp-zona-boulder" tabindex="0" role="tab" aria-controls="sheet-zona-boulder" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/cover_zona_boulder_1795716797906-960w.webp" loading="lazy" decoding="async" alt="Zona Boulder — Casa Rengo" /></span>
+                    <span class="find-code">EXP. 01 · AUDIOVISUAL</span>
+                    <span class="find-title">Zona Boulder — Casa Rengo</span>
+                    <span class="find-meta">Año 2026</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-titanes-video" tabindex="0" role="tab" aria-controls="sheet-titanes-video" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" loading="lazy" decoding="async" alt="Titanes del Mar — Competencia Outdoor" /></span>
+                    <span class="find-code">EXP. 03 · AUDIOVISUAL</span>
+                    <span class="find-title">Titanes del Mar — Competencia Outdoor</span>
+                    <span class="find-meta">Año 2026</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-brotherhood" tabindex="0" role="tab" aria-controls="sheet-brotherhood" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp" loading="lazy" decoding="async" alt="Brotherhood Fight Center" /></span>
+                    <span class="find-code">EXP. 05 · AUDIOVISUAL</span>
+                    <span class="find-title">Brotherhood Fight Center</span>
+                    <span class="find-meta">Año 2026</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-escudo-remake" tabindex="0" role="tab" aria-controls="sheet-escudo-remake" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/hero_cinema_reel_1795716796890-960w.webp" loading="lazy" decoding="async" alt="Escudo — ¿Te la jugai?" /></span>
+                    <span class="find-code">EXP. 02 · CAMPAÑAS</span>
+                    <span class="find-title">Escudo — ¿Te la jugai?</span>
+                    <span class="find-meta">Año 2026</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                  <label for="exp-kem-spot" tabindex="0" role="tab" aria-controls="sheet-kem-spot" aria-selected="false" class="find-card">
+                    <span class="find-thumb"><img src="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp" loading="lazy" decoding="async" alt="KEM (CCU) — Spot comercial" /></span>
+                    <span class="find-code">EXP. 04 · CAMPAÑAS</span>
+                    <span class="find-title">KEM (CCU) — Spot comercial</span>
+                    <span class="find-meta">Año 2025</span>
+                    <span class="find-cta" aria-hidden="true">Abrir expediente →</span>
+                  </label>
+                </div>
+              </div>
+            </section>
+
+            <!-- [05] CIERRE -->
+            <section id="cierre" class="scene scene--outro" data-scene="4" aria-labelledby="title-cierre">
+              <div class="scene-pin scene-pin--center">
+                <div class="scene-copy">
+                  <span class="scene-eyebrow reveal" style="--i:0">[05] FIN DEL RECORRIDO</span>
+                  <h2 id="title-cierre" class="scene-title reveal" style="--i:1">VUELVE A LA SUPERFICIE</h2>
+                  <p class="scene-lead reveal" style="--i:2">Abriste <output data-seen>0</output> de 19 hallazgos. Cada expediente guarda el proceso, el cliente y el rol detrás de la pieza.</p>
+                  <div class="scene-actions reveal" style="--i:3">
+                    <a class="scene-cta scene-cta--primary" href="/#contacto">Hablemos <span aria-hidden="true">→</span></a>
+                    <a class="scene-cta" href="/archivo">Ver archivo completo <span aria-hidden="true">↗</span></a>
+                    <a class="scene-cta" href="#shore">Volver a la orilla <span aria-hidden="true">↑</span></a>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
         </div>
 
         <!-- ================================================================
@@ -1451,40 +1308,180 @@
     </footer>
 
     <script>
-      /* HUD inmersivo: profundidad y escena activa (progresivo; sin esto la galería funciona igual) */
+      /* Recorrido inmersivo de /arte — mejora progresiva (sin JS la galería sigue siendo navegable) */
       (function () {
-        var depthEl = document.querySelector('[data-hud-depth]');
+        var J = document.querySelector('[data-journey]');
+        if (!J) return;
+        J.classList.add('journey-js');
+
         var hud = document.querySelector('.arte-hud');
-        if (!depthEl || !hud) return;
-        var MAX_DEPTH = 40, ticking = false;
+        var depthEl = document.querySelector('[data-hud-depth]');
+        var scenes = [].slice.call(J.querySelectorAll('.scene'));
+        var layers = [].slice.call(J.querySelectorAll('.stage-scene'));
+        var N = scenes.length;
+        var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+        var cur = -1, ticking = false, journeyVisible = true;
+
+        function loadScene(i) {
+          if (i < 0 || i >= N || !layers[i]) return;
+          [].forEach.call(layers[i].querySelectorAll('img[data-src]'), function (im) {
+            if (im.dataset.srcset) { im.srcset = im.dataset.srcset; im.removeAttribute('data-srcset'); }
+            im.src = im.dataset.src; im.removeAttribute('data-src');
+          });
+        }
+
+        function setScene(i) {
+          if (i === cur) return;
+          cur = i;
+          J.setAttribute('data-scene', String(i));
+          scenes.forEach(function (s, k) { s.classList.toggle('is-active', k === i); });
+          loadScene(i); loadScene(i + 1); loadScene(i - 1);
+          if (hud) {
+            [].forEach.call(hud.querySelectorAll('[data-hud-target]'), function (a) {
+              if (a.getAttribute('data-hud-target') === scenes[i].id) a.setAttribute('aria-current', 'location');
+              else a.removeAttribute('aria-current');
+            });
+          }
+          try {
+            var u = new URL(window.location.href);
+            u.searchParams.set('section', String(i + 1));
+            history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+          } catch (e) {}
+        }
+
+        if ('IntersectionObserver' in window) {
+          var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+              if (e.isIntersecting) setScene(scenes.indexOf(e.target));
+            });
+          }, { rootMargin: '-45% 0px -45% 0px', threshold: 0 });
+          scenes.forEach(function (s) { io.observe(s); });
+
+          var vis = new IntersectionObserver(function (entries) {
+            journeyVisible = entries[0].isIntersecting;
+            if (journeyVisible) startPlankton();
+          }, { threshold: 0 });
+          vis.observe(J);
+        } else {
+          setScene(0);
+        }
+        loadScene(0); loadScene(1);
+
         function update() {
-          var doc = document.documentElement;
-          var max = Math.max(1, doc.scrollHeight - window.innerHeight);
-          var p = Math.min(1, Math.max(0, window.scrollY / max));
-          depthEl.textContent = Math.round(p * MAX_DEPTH);
-          hud.style.setProperty('--hud-depth', p.toFixed(4));
           ticking = false;
+          if (cur < 0) return;
+          var vh = window.innerHeight;
+          var sr = scenes[cur].getBoundingClientRect();
+          var travel = Math.max(vh * 0.6, sr.height - vh);
+          J.style.setProperty('--p', clamp(-sr.top / travel, 0, 1).toFixed(4));
+          var jr = J.getBoundingClientRect();
+          var d = clamp(-jr.top / Math.max(1, jr.height - vh), 0, 1);
+          J.style.setProperty('--depth', d.toFixed(4));
+          if (hud) hud.style.setProperty('--hud-depth', d.toFixed(4));
+          if (depthEl) depthEl.textContent = Math.round(d * 40);
         }
         function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onScroll, { passive: true });
         update();
 
-        if (!('IntersectionObserver' in window)) return;
-        var links = {};
-        hud.querySelectorAll('[data-hud-target]').forEach(function (a) { links[a.getAttribute('data-hud-target')] = a; });
-        var io = new IntersectionObserver(function (entries) {
-          entries.forEach(function (e) {
-            if (!e.isIntersecting) return;
-            Object.keys(links).forEach(function (k) { links[k].removeAttribute('aria-current'); });
-            var l = links[e.target.id];
-            if (l) l.setAttribute('aria-current', 'location');
+        var fine = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+        J.style.setProperty('--lr', fine ? '190px' : '130px');
+        var pending = null;
+        function onPointer(ev) {
+          pending = ev;
+          if (onPointer.raf) return;
+          onPointer.raf = requestAnimationFrame(function () {
+            onPointer.raf = 0;
+            if (!pending) return;
+            var x = pending.clientX, y = pending.clientY;
+            J.style.setProperty('--mx', x + 'px');
+            J.style.setProperty('--my', y + 'px');
+            if (!reduce) {
+              J.style.setProperty('--px', ((x / window.innerWidth) * 2 - 1).toFixed(3));
+              J.style.setProperty('--py', ((y / window.innerHeight) * 2 - 1).toFixed(3));
+            }
           });
-        }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
-        Object.keys(links).forEach(function (id) {
-          var el = document.getElementById(id);
-          if (el) io.observe(el);
+        }
+        window.addEventListener('pointermove', onPointer, { passive: true });
+        window.addEventListener('pointerdown', onPointer, { passive: true });
+
+        var cv = J.querySelector('.stage-plankton');
+        var ctx = cv && cv.getContext ? cv.getContext('2d') : null;
+        var parts = [], W = 0, H = 0, running = false, lastY = window.scrollY;
+        function seed() {
+          var n = W < 760 ? 18 : 46;
+          parts = [];
+          for (var i = 0; i < n; i++) {
+            parts.push({ x: Math.random() * W, y: Math.random() * H, r: 0.6 + Math.random() * 1.7,
+              s: 0.12 + Math.random() * 0.4, a: 0.2 + Math.random() * 0.5, ph: Math.random() * 6.28, z: 0.4 + Math.random() });
+          }
+        }
+        function sizeCanvas() {
+          if (!ctx) return;
+          var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          W = cv.clientWidth; H = cv.clientHeight;
+          cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          seed(); draw(0);
+        }
+        function draw(t) {
+          ctx.clearRect(0, 0, W, H);
+          var dy = (lastY - window.scrollY) * 0.25; lastY = window.scrollY;
+          for (var i = 0; i < parts.length; i++) {
+            var p = parts[i];
+            if (!reduce) {
+              p.y -= p.s * p.z; p.y += dy * p.z;
+              p.x += Math.sin(t / 1800 + p.ph) * 0.18;
+              if (p.y < -4) { p.y = H + 4; p.x = Math.random() * W; }
+              if (p.y > H + 8) p.y = -4;
+              if (p.x < -4) p.x = W + 4; if (p.x > W + 4) p.x = -4;
+            }
+            ctx.globalAlpha = p.a;
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r * p.z, 0, 6.2832);
+            ctx.fillStyle = '#FDFAF7'; ctx.fill();
+          }
+        }
+        function loop(t) {
+          if (!running) return;
+          if (!journeyVisible || document.hidden || reduce) { running = false; return; }
+          draw(t); requestAnimationFrame(loop);
+        }
+        function startPlankton() {
+          if (!ctx || reduce || running) return;
+          running = true; requestAnimationFrame(loop);
+        }
+        if (ctx) {
+          sizeCanvas();
+          window.addEventListener('resize', sizeCanvas, { passive: true });
+          document.addEventListener('visibilitychange', function () { if (!document.hidden) startPlankton(); });
+          startPlankton();
+        }
+
+        var seen = [];
+        try { seen = JSON.parse(sessionStorage.getItem('arte_seen') || '[]'); } catch (e) {}
+        function paintSeen() {
+          [].forEach.call(document.querySelectorAll('[data-seen]'), function (o) { o.textContent = String(seen.length); });
+        }
+        [].forEach.call(document.querySelectorAll('.dossier-radio[data-slug]'), function (r) {
+          if (r.checked && seen.indexOf(r.dataset.slug) < 0) seen.push(r.dataset.slug);
+          r.addEventListener('change', function () {
+            if (r.checked && seen.indexOf(r.dataset.slug) < 0) {
+              seen.push(r.dataset.slug);
+              try { sessionStorage.setItem('arte_seen', JSON.stringify(seen)); } catch (e) {}
+              paintSeen();
+            }
+          });
         });
+        paintSeen();
+
+        try {
+          var q = parseInt(new URL(window.location.href).searchParams.get('section') || '', 10);
+          if (q >= 1 && q <= N && (!window.location.hash || window.location.hash.indexOf('#sala-') === 0 || window.location.hash === '#shore' || window.location.hash === '#cierre')) {
+            requestAnimationFrame(function () { scenes[q - 1].scrollIntoView({ behavior: 'auto', block: 'start' }); });
+          }
+        } catch (e) {}
       })();
     </script>
     <script type="module" src="/src/arte-gallery.js"></script>
