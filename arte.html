@@ -70,13 +70,42 @@
       <input class="dossier-radio" type="radio" tabindex="-1" name="dossier" id="exp-escudo-remake" data-slug="escudo-remake" aria-hidden="true" />
       <input class="dossier-radio" type="radio" tabindex="-1" name="dossier" id="exp-kem-spot" data-slug="kem-spot" aria-hidden="true" />
 
+
+      <!-- ================================================================
+           HUD INMERSIVO (solo con la galería visible; se oculta al abrir un expediente)
+           ================================================================ -->
+      <div class="arte-hud">
+        <span class="hud-corner hud-corner--tl" aria-hidden="true"></span>
+        <span class="hud-corner hud-corner--tr" aria-hidden="true"></span>
+        <span class="hud-corner hud-corner--bl" aria-hidden="true"></span>
+        <span class="hud-corner hud-corner--br" aria-hidden="true"></span>
+
+        <nav class="hud-progress" aria-label="Progreso de exploración">
+          <span class="hud-progress-title" aria-hidden="true">Exploración</span>
+          <ol class="hud-progress-list">
+            <li><a href="#shore" data-hud-target="shore"><span class="hud-progress-code">[01]</span><span class="hud-progress-name">Orilla</span></a></li>
+            <li><a href="#sala-arte" data-hud-target="sala-arte"><span class="hud-progress-code">[02]</span><span class="hud-progress-name">Arte &amp; diseño</span></a></li>
+            <li><a href="#sala-fotografia" data-hud-target="sala-fotografia"><span class="hud-progress-code">[03]</span><span class="hud-progress-name">Fotografía</span></a></li>
+            <li><a href="#sala-audiovisual" data-hud-target="sala-audiovisual"><span class="hud-progress-code">[04]</span><span class="hud-progress-name">Audiovisual</span></a></li>
+          </ol>
+        </nav>
+
+        <div class="hud-depth" aria-hidden="true">
+          <span class="hud-depth-label">Profundidad</span>
+          <span class="hud-depth-value"><output data-hud-depth>0</output><span class="hud-depth-unit"> m</span></span>
+          <span class="hud-depth-bar"><span class="hud-depth-fill"></span></span>
+        </div>
+
+        <div class="hud-coords" aria-hidden="true">33°26'S — EL QUISCO / ALGARROBO, CL</div>
+      </div>
+
       <div class="fc-shell">
         <!-- ================================================================
              STATE 1: ALTERNATING GALLERY LANDING (REAL -> VECTOR -> REAL -> VECTOR)
              ================================================================ -->
         <div class="folder-stack-view">
           <!-- [01] BLOQUE REAL: LA ORILLA (CENITAL & MAREA EN EL QUISCO) -->
-          <section class="shore-hero" aria-labelledby="fc-main-title">
+          <section id="shore" class="shore-hero" aria-labelledby="fc-main-title">
             <div class="shore-backdrop" aria-hidden="true">
               <img
                 src="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp"
@@ -1416,6 +1445,43 @@
       </div>
     </footer>
 
+    <script>
+      /* HUD inmersivo: profundidad y escena activa (progresivo; sin esto la galería funciona igual) */
+      (function () {
+        var depthEl = document.querySelector('[data-hud-depth]');
+        var hud = document.querySelector('.arte-hud');
+        if (!depthEl || !hud) return;
+        var MAX_DEPTH = 40, ticking = false;
+        function update() {
+          var doc = document.documentElement;
+          var max = Math.max(1, doc.scrollHeight - window.innerHeight);
+          var p = Math.min(1, Math.max(0, window.scrollY / max));
+          depthEl.textContent = Math.round(p * MAX_DEPTH);
+          hud.style.setProperty('--hud-depth', p.toFixed(4));
+          ticking = false;
+        }
+        function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll, { passive: true });
+        update();
+
+        if (!('IntersectionObserver' in window)) return;
+        var links = {};
+        hud.querySelectorAll('[data-hud-target]').forEach(function (a) { links[a.getAttribute('data-hud-target')] = a; });
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            Object.keys(links).forEach(function (k) { links[k].removeAttribute('aria-current'); });
+            var l = links[e.target.id];
+            if (l) l.setAttribute('aria-current', 'location');
+          });
+        }, { rootMargin: '-45% 0px -50% 0px', threshold: 0 });
+        Object.keys(links).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) io.observe(el);
+        });
+      })();
+    </script>
     <script type="module" src="/src/arte-gallery.js"></script>
   </body>
 </html>
