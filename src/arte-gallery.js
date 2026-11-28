@@ -11,8 +11,7 @@ import '@fontsource/bangers';
 import './arte-vector.css';
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, PlaneGeometry, ShaderMaterial,
-  Vector2, Vector3, Vector4, Raycaster, TextureLoader, Points, BufferGeometry,
-  Float32BufferAttribute, AdditiveBlending, LinearSRGBColorSpace, ColorManagement, CanvasTexture
+  Vector2, Vector3, Vector4, Raycaster, TextureLoader, LinearSRGBColorSpace, ColorManagement, CanvasTexture
 } from 'three';
 
 (() => {
@@ -362,44 +361,7 @@ import {
   bg.renderOrder = -10;
   scene.add(bg);
 
-  /* ---- Burbujas: anillos vectoriales ---- */
   const isSmall = Math.min(window.innerWidth, window.innerHeight) < 700;
-  const bubbleCount = isSmall ? 40 : 90;
-  const bubbleGeo = new BufferGeometry();
-  const bp = new Float32Array(bubbleCount * 3), bs = new Float32Array(bubbleCount);
-  for (let i = 0; i < bubbleCount; i++) {
-    bp[i * 3] = (Math.random() - 0.5) * 12;
-    bp[i * 3 + 1] = Math.random() * 8 - 4;
-    bp[i * 3 + 2] = (Math.random() - 0.5) * 6;
-    bs[i] = 0.3 + Math.random() * 0.9;
-  }
-  bubbleGeo.setAttribute('position', new Float32BufferAttribute(bp, 3));
-  bubbleGeo.setAttribute('aSeed', new Float32BufferAttribute(bs, 1));
-  const bubbleU = { uTime: { value: 0 }, uScale: { value: 300 }, uFoam: { value: C.c200 } };
-  const bubbles = new Points(bubbleGeo, new ShaderMaterial({
-    uniforms: bubbleU, transparent: true, depthTest: false, depthWrite: false, blending: AdditiveBlending,
-    vertexShader: `
-      uniform float uTime; uniform float uScale; attribute float aSeed; varying float vA;
-      void main(){
-        vec3 p = position;
-        p.y = mod(p.y + uTime * (0.12 + aSeed * 0.22) + 4.0, 8.0) - 4.0;
-        p.x += sin(uTime * 0.4 * aSeed + position.y) * 0.25;
-        vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        gl_PointSize = (3.0 + aSeed * 7.0) * uScale / -mv.z;
-        vA = 0.3 + aSeed * 0.4;
-        gl_Position = projectionMatrix * mv;
-      }`,
-    fragmentShader: `
-      uniform vec3 uFoam; varying float vA;
-      void main(){
-        float d = length(gl_PointCoord - 0.5) * 2.0;
-        float ring = smoothstep(1.0, 0.9, d) * smoothstep(0.62, 0.76, d);
-        gl_FragColor = vec4(uFoam, ring * vA);
-      }`
-  }));
-  bubbles.frustumCulled = false;
-  bubbles.renderOrder = -5;
-  scene.add(bubbles);
 
   /* ---- Texturas (carga progresiva y caché) ---- */
   const loader = new TextureLoader();
@@ -610,7 +572,6 @@ import {
     const base = aspect < 0.8 ? 1.3 : 1;
     items.forEach((it) => { it.base = base; });
     bgU.uAspect.value = aspect;
-    bubbleU.uScale.value = H * dpr * 0.5;
   }
   applySize();
   new ResizeObserver(applySize).observe(stage);
@@ -752,9 +713,7 @@ import {
     group.rotation.set(S.rotX, S.rotY, 0);
     group.updateMatrixWorld(true);
 
-    const t = reduce ? 0 : ms / 1000;
-    bgU.uTime.value = t;
-    bubbleU.uTime.value = t;
+    bgU.uTime.value = reduce ? 0 : ms / 1000;
 
     const hoverTarget = S.hover || S.focus;
     const lf = 1 - Math.pow(1 - 0.08, k);
