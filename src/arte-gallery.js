@@ -938,11 +938,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   fillLight.position.set(-10, 5, 14);
   scene.add(hemiLight, keyLight, fillLight);
 
-  /* ---- 1. Sky Dome + Ray-Marched 3D Volumetric Cumulus Clouds ---- */
+  /* ---- 1. Sky Dome + Ray-Marched 3D Volumetric Multi-Layer Cumulus Clouds ---- */
   const skyGeo = new SphereGeometry(180, 36, 22);
   const skyUniforms = {
     uTime: { value: 0 },
-    uSteps: { value: isSoftwareGl ? 6.0 : 12.0 },
+    uSteps: { value: isSoftwareGl ? 6.0 : 14.0 },
     uOctaves: { value: isSoftwareGl ? 3.0 : 4.0 },
     uSunDir: { value: sunDir },
     uSkyZenith: { value: COLORS.skyZenith },
@@ -964,10 +964,24 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   skyMesh.renderOrder = -20;
   scene.add(skyMesh);
 
-  /* ---- 2. Deep Dark Choppy Coastal Ocean ---- */
-  const oceanSegs = isSoftwareGl ? 72 : 140;
+  /* ---- 2. Deep Dark Choppy Coastal Ocean (Perspective-Dense Grid) ---- */
+  const oceanSegs = isSoftwareGl ? 76 : 152;
   const oceanGeo = new PlaneGeometry(260, 260, oceanSegs, oceanSegs);
   oceanGeo.rotateX(-Math.PI / 2);
+  const oPos = oceanGeo.attributes.position;
+  for (let vi = 0; vi < oPos.count; vi++) {
+    const ox = oPos.getX(vi);
+    const oz = oPos.getZ(vi);
+    const r = Math.hypot(ox, oz);
+    if (r > 0.0001) {
+      const nr = r / 130.0;
+      const warpedR = Math.pow(nr, 1.62) * 148.0;
+      const factor = warpedR / r;
+      oPos.setX(vi, ox * factor);
+      oPos.setZ(vi, oz * factor);
+    }
+  }
+  oPos.needsUpdate = true;
   const oceanUniforms = {
     uTime: { value: 0 },
     uSunDir: { value: sunDir },
