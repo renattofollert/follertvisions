@@ -103,6 +103,56 @@
   transform: scale(1.03);
 }
 
+/* Perfil más humano y directo. */
+#perfil {
+  background:
+    radial-gradient(100% 80% at 20% 80%, rgba(200, 85, 45, 0.05), transparent 60%),
+    var(--fv-canvas) !important;
+}
+
+#perfil h2 {
+  font-size: clamp(2rem, 5.5vw, 4.5rem) !important;
+  line-height: 1.05 !important;
+  letter-spacing: -0.02em !important;
+}
+
+#perfil p {
+  max-width: 60ch;
+  line-height: 1.7;
+  color: var(--fv-ink);
+}
+
+/* Contacto directo y cálido. */
+#contacto {
+  background:
+    radial-gradient(120% 100% at 80% 0%, rgba(255, 77, 28, 0.07), transparent 60%),
+    var(--fv-paper) !important;
+}
+
+#contacto h2 {
+  font-size: clamp(2.5rem, 7vw, 6rem) !important;
+  line-height: 0.95 !important;
+  letter-spacing: -0.03em !important;
+}
+
+#contacto a {
+  color: var(--fv-accent) !important;
+}
+
+/* Archivo: más respiración y jerarquía. */
+body[class*="archivo"] main,
+body[class*="archivo"] section {
+  padding-top: 96px !important;
+  padding-bottom: 96px !important;
+}
+
+body[class*="archivo"] h1,
+body[class*="archivo"] h2 {
+  font-size: clamp(2rem, 6vw, 5rem) !important;
+  line-height: 1 !important;
+  letter-spacing: -0.03em !important;
+}
+
 /* Transiciones más orgánicas. */
 a,
 button {

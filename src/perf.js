@@ -59,6 +59,7 @@ const init = () => {
   ensureGrain();
   ensureMarquee('.hero-section', 'DIRECCIÓN · CINE · FOTOGRAFÍA · CAMPAÑAS · ARCHIVO ·');
   ensureMarquee('#statement', 'OBRA · RITMO · LUZ · MATERIA ·');
+  ensureMarquee('#perfil', 'RENATO · FOLLERT · SANTIAGO · LITORAL ·');
   ensureHeadline();
   ensureAmbient();
 };
