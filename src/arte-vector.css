@@ -1,48 +1,49 @@
 /* ==========================================================================
-   FOLLERT CREATIONS — Capa de estilo vectorial
-   Ukiyo-e (olas y nubes en espiral) + liquid glass + paleta azul.
-   Todo se dibuja con formas: SVG en la portada, shaders vectoriales en la escena.
+   FOLLERT CREATIONS — ARCHIVO ABISAL · capa de estilo
+   Sonar + constelación + fichas de exploración. Líneas finas, sin sombras duras.
    Se carga después de arte.css y sobrescribe lo necesario.
    ========================================================================== */
 
-/* ---------- Portada: ilustración vectorial ---------- */
-.cover {
-  background: url("/textures/cover-ukiyoe.svg") center bottom / cover no-repeat, linear-gradient(180deg, var(--storm) 0%, var(--c800) 80%, var(--c950) 100%);
+:root {
+  --abyss: #04121f;
+  --deep: #072135;
+  --signal: #1e6fb8;
+  --bio: #7ff3e3;
+  --foam: #eaf6f6;
+  --coral: #ff7a59;
 }
+
+/* ---------- Portada ---------- */
+.cover { background: url("/textures/cover-abisal.svg") center / cover no-repeat, var(--abyss); }
 .cover__wave, .cover__sea, .cover__caustics { display: none; }
-.cover__shade { background: radial-gradient(ellipse at 28% 40%, transparent 30%, rgb(var(--c950-rgb) / 0.62) 100%); }
-.cover__eyebrow { display: inline-block; padding: 8px 14px; border: 2px solid var(--c950); border-radius: 999px; background: var(--c200); color: var(--c950); box-shadow: 4px 4px 0 var(--c950); font-size: 10px; letter-spacing: 0.2em; }
-.cover__title {
-  font-size: clamp(4.2rem, 14vw, 12rem);
-  color: var(--white);
-  -webkit-text-stroke: 7px var(--c950);
-  paint-order: stroke fill;
-  text-shadow: 8px 8px 0 var(--c950);
-}
-.cover__title span { color: var(--c300); -webkit-text-stroke: 7px var(--c950); }
-.cover__lead { max-width: 46ch; padding: 14px 18px; border: 2px solid var(--c950); border-radius: 18px 18px 18px 6px; background: rgb(var(--c200-rgb) / 0.94); color: var(--c950); box-shadow: 5px 5px 0 var(--c950); font-weight: 400; }
-.cover__sign { color: var(--c200); text-shadow: 2px 2px 0 var(--c950); }
-.pill { border: 2px solid var(--c950); }
-.pill--glow { color: var(--c950); background: linear-gradient(180deg, var(--c200), var(--c300)); box-shadow: 5px 5px 0 var(--c950), 0 0 26px rgb(var(--c300-rgb) / 0.7); }
-.pill--glow:hover { box-shadow: 7px 7px 0 var(--c950), 0 0 34px rgb(var(--c300-rgb) / 0.9); }
-.pill__dot { background: var(--c950); box-shadow: none; }
+.cover__shade { background: radial-gradient(ellipse at 50% 62%, transparent 30%, rgb(4 18 31 / 0.7) 100%); }
+.cover__eyebrow { display: inline-block; padding: 7px 12px; border: 1px solid rgb(127 243 227 / 0.45); border-radius: 2px; background: rgb(4 18 31 / 0.6); color: var(--bio); box-shadow: none; font-size: 10px; letter-spacing: 0.24em; }
+.cover__title { font-size: clamp(4.2rem, 14vw, 12rem); color: var(--foam); -webkit-text-stroke: 0; paint-order: normal; text-shadow: 0 0 44px rgb(127 243 227 / 0.25); }
+.cover__title span { color: transparent; -webkit-text-stroke: 1.5px var(--bio); text-shadow: none; }
+.cover__lead { max-width: 46ch; padding: 0 0 0 14px; border: 0; border-left: 1px solid var(--bio); border-radius: 0; background: none; color: rgb(234 246 246 / 0.82); box-shadow: none; font-weight: 400; }
+.cover__sign { color: rgb(234 246 246 / 0.6); text-shadow: none; }
+.pill { border: 1px solid rgb(127 243 227 / 0.7); background: rgb(4 18 31 / 0.55); color: var(--foam); box-shadow: none; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.pill--glow { background: rgb(4 18 31 / 0.55); color: var(--foam); box-shadow: 0 0 28px rgb(127 243 227 / 0.25); }
+.pill--glow:hover { background: rgb(127 243 227 / 0.16); box-shadow: 0 0 38px rgb(127 243 227 / 0.4); }
+.pill__dot { background: var(--bio); box-shadow: 0 0 12px var(--bio); }
 
-/* ---------- Interfaz de cristal con contorno vectorial ---------- */
-.glass { border: 2px solid rgb(var(--c950-rgb) / 0.85); box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.7), inset 0 -10px 18px rgb(var(--c800-rgb) / 0.2), 3px 4px 0 rgb(var(--c950-rgb) / 0.7); }
-.seg__btn.is-active, .tabs a[aria-current="page"] { color: var(--c950); background: linear-gradient(180deg, var(--c200), var(--c300)); box-shadow: inset 0 1px 0 #fff, 0 0 0 2px var(--c950); }
-.hint { color: var(--c200); text-shadow: 1px 1px 0 var(--c950); }
-.tip { border: 2px solid var(--c950); border-radius: 14px 14px 14px 4px; background: var(--c200); box-shadow: 4px 4px 0 var(--c950); }
+/* ---------- Interfaz ---------- */
+.glass { border: 1px solid rgb(127 243 227 / 0.22); background: rgb(4 18 31 / 0.55); color: var(--foam); box-shadow: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.seg__btn.is-active, .tabs a[aria-current="page"] { color: var(--abyss); background: var(--bio); box-shadow: none; }
+.hint { color: rgb(234 246 246 / 0.6); text-shadow: none; }
+.tip { border: 1px solid rgb(127 243 227 / 0.5); border-radius: 2px; background: rgb(4 18 31 / 0.88); color: var(--foam); box-shadow: none; }
 
-/* ---------- Expediente ---------- */
-.dossier { border: 3px solid var(--c950); background: linear-gradient(180deg, #fff, var(--c200)); box-shadow: 10px 10px 0 var(--c950), 0 40px 120px rgb(var(--c950-rgb) / 0.7); }
-.dossier__shell::before { content: ""; display: block; height: 18px; margin: -6px 0 14px; opacity: 0.7; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='18'%3E%3Cg fill='none' stroke='%230A4174' stroke-width='2'%3E%3Ccircle cx='0' cy='18' r='16'/%3E%3Ccircle cx='0' cy='18' r='10'/%3E%3Ccircle cx='48' cy='18' r='16'/%3E%3Ccircle cx='48' cy='18' r='10'/%3E%3Ccircle cx='24' cy='18' r='16'/%3E%3Ccircle cx='24' cy='18' r='10'/%3E%3C/g%3E%3C/svg%3E") repeat-x left bottom / 48px 18px; }
-.dossier__media { border: 3px solid var(--c950); box-shadow: 8px 8px 0 var(--c800); }
-.dossier__title { color: var(--c800); text-shadow: 3px 3px 0 var(--c200); }
-.round { border: 2px solid var(--c950); box-shadow: 3px 3px 0 var(--c950); }
-.filmstrip button { border-color: var(--c950); }
-.filmstrip button[aria-selected="true"] { border-color: var(--c300); box-shadow: 0 0 0 2px var(--c950), 0 0 16px rgb(var(--c300-rgb) / 0.9); }
+/* ---------- Expediente: ficha de exploración ---------- */
+.dossier { border: 1px solid rgb(127 243 227 / 0.3); border-radius: 2px; background: linear-gradient(180deg, var(--deep), var(--abyss)); color: var(--foam); box-shadow: 0 40px 140px rgb(0 0 0 / 0.7), 0 0 60px rgb(127 243 227 / 0.08); }
+.dossier *:not(img):not(svg) { color: var(--foam); }
+.dossier #d-code, .dossier #d-collection { color: var(--bio); }
+.dossier__shell::before { content: ""; display: block; height: 1px; margin: -6px 0 16px; background: linear-gradient(90deg, var(--bio), transparent); opacity: 0.7; }
+.dossier__media { border: 1px solid rgb(127 243 227 / 0.3); box-shadow: none; background: rgb(4 18 31 / 0.5); }
+.dossier__title { color: var(--foam); text-shadow: none; }
+.round { border: 1px solid rgb(127 243 227 / 0.5); box-shadow: none; background: transparent; }
+.filmstrip button { border-color: rgb(127 243 227 / 0.25); }
+.filmstrip button[aria-selected="true"] { border-color: var(--bio); box-shadow: 0 0 16px rgb(127 243 227 / 0.5); }
 
 @media (max-width: 760px) {
-  .cover__title { -webkit-text-stroke-width: 5px; text-shadow: 5px 5px 0 var(--c950); }
-  .cover__title span { -webkit-text-stroke-width: 5px; }
+  .cover__title span { -webkit-text-stroke-width: 1px; }
 }
