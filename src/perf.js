@@ -21,5 +21,34 @@ const ensureGrain = () => {
   document.body.appendChild(grain);
 };
 
-if (document.body) ensureGrain();
-else document.addEventListener('DOMContentLoaded', ensureGrain, { once: true });
+// Marquee editorial tras el hero en la landing.
+const ensureMarquee = () => {
+  if (!location.pathname.includes('arte')) return;
+  if (document.querySelector('.fv-marquee')) return;
+  const hero = document.querySelector('.hero-section') || document.querySelector('section');
+  if (!hero || !hero.parentElement) return;
+  const marquee = document.createElement('div');
+  marquee.className = 'fv-marquee';
+  marquee.setAttribute('aria-hidden', 'true');
+  marquee.innerHTML = '<div class="fv-marquee__track">DIRECCIÓN · CINE · FOTOGRAFÍA · CAMPAÑAS · ARCHIVO · DIRECCIÓN · CINE · FOTOGRAFÍA · CAMPAÑAS · ARCHIVO · </div>';
+  hero.parentElement.insertBefore(marquee, hero.nextSibling);
+};
+
+// Velo ambiental sutil sobre la escena 3D en arte.
+const ensureAmbient = () => {
+  if (!location.pathname.includes('arte')) return;
+  if (document.querySelector('.fv-ambient')) return;
+  const ambient = document.createElement('div');
+  ambient.className = 'fv-ambient';
+  ambient.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(ambient);
+};
+
+const init = () => {
+  ensureGrain();
+  ensureMarquee();
+  ensureAmbient();
+};
+
+if (document.body) init();
+else document.addEventListener('DOMContentLoaded', init, { once: true });

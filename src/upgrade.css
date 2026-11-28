@@ -20,6 +20,18 @@
   background-size: 180px 180px;
 }
 
+/* Velo ambiental cálido sobre la escena 3D de arte. */
+.fv-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(120% 90% at 15% 10%, rgba(255, 77, 28, 0.10), transparent 60%),
+    radial-gradient(100% 80% at 85% 90%, rgba(200, 85, 45, 0.08), transparent 65%);
+  mix-blend-mode: soft-light;
+}
+
 /* Transiciones más orgánicas en enlaces y botones. */
 a,
 button {
@@ -31,10 +43,20 @@ button {
   outline-offset: 3px;
 }
 
-/* Utilidad de marquee editorial para ritmos visuales. */
+/* Marquee editorial con presencia tipográfica. */
 .fv-marquee {
+  position: relative;
+  z-index: 5;
   overflow: hidden;
   white-space: nowrap;
+  padding: 14px 0;
+  border-top: 1px solid var(--fv-line);
+  border-bottom: 1px solid var(--fv-line);
+  font-family: var(--fv-display, inherit);
+  font-size: clamp(1.1rem, 2.4vw, 1.8rem);
+  letter-spacing: 0.02em;
+  color: var(--fv-ink);
+  background: linear-gradient(90deg, rgba(255, 77, 28, 0.06), transparent 40%, rgba(255, 77, 28, 0.06));
 }
 
 .fv-marquee__track {
