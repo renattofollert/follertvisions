@@ -1,18 +1,18 @@
 /* ==========================================================================
-   FOLLERT CREATIONS — Esfera WebGL con Three.js
-   - Piezas como planos con shader propio (bordes redondeados por SDF, sin MSAA).
-   - Agua y cáusticas en un render target a media resolución, a 30 fps.
-   - Resolución adaptativa; no dibuja con pestaña oculta, portada o expediente abierto.
-   - Logo central dibujado en canvas con tipografía cómic (Bangers).
+   FOLLERT CREATIONS — Esfera WebGL vectorial (Three.js)
+   - Todo se dibuja con formas: fondo de bandas y olas (shader), piezas como
+     estampas de dos tonos con contorno, sello central tipo sunburst.
+   - Sin render targets: shaders baratos, resolución adaptativa.
+   - No dibuja con pestaña oculta, portada o expediente abierto.
    - Sin WebGL: rejilla de tarjetas como alternativa.
    ========================================================================== */
 
 import '@fontsource/bangers';
+import './arte-vector.css';
 import {
   WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, PlaneGeometry, ShaderMaterial,
   Vector2, Vector3, Vector4, Raycaster, TextureLoader, Points, BufferGeometry,
-  Float32BufferAttribute, AdditiveBlending, LinearSRGBColorSpace, ColorManagement,
-  WebGLRenderTarget, LinearFilter, CanvasTexture
+  Float32BufferAttribute, AdditiveBlending, LinearSRGBColorSpace, ColorManagement, CanvasTexture
 } from 'three';
 
 (() => {
@@ -291,66 +291,80 @@ import {
   scene.add(group);
   const R = 2.0;
   const CARD = new Vector2(1.0, 1.333);
-  const PAD = 0.35;
+  const PAD = 0.4;
   const camU = { value: 8.4 };
   const rU = { value: R };
 
-  /* ---- Agua + cáusticas (render target a media resolución) ---- */
-  const bgScene = new Scene();
-  const bgU = { uTime: { value: 0 }, uAspect: { value: 1 }, uC950: { value: C.c950 }, uC800: { value: C.c800 }, uC600: { value: C.c600 }, uC300: { value: C.c300 }, uC200: { value: C.c200 } };
-  const bgMat = new ShaderMaterial({
+  /* ---- Fondo vectorial: bandas de color, sol y filas de olas ---- */
+  const bgU = {
+    uTime: { value: 0 }, uAspect: { value: 1 },
+    uC950: { value: C.c950 }, uC800: { value: C.c800 }, uC600: { value: C.c600 }, uC500: { value: C.c500 },
+    uC400: { value: C.c400 }, uC300: { value: C.c300 }, uC200: { value: C.c200 }
+  };
+  const bg = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
     uniforms: bgU, depthTest: false, depthWrite: false,
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
     fragmentShader: `
       uniform float uTime; uniform float uAspect;
-      uniform vec3 uC950, uC800, uC600, uC300, uC200;
+      uniform vec3 uC950, uC800, uC600, uC500, uC400, uC300, uC200;
       varying vec2 vUv;
-      float caustic(vec2 p, float t){
-        vec2 i = p; float c = 1.0; float inten = 0.005;
-        for (int n = 0; n < 4; n++) {
-          float tt = t * (1.0 - (3.5 / float(n + 1)));
-          i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
-          c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / inten), p.y / (cos(i.y + tt) / inten)));
-        }
-        c /= 4.0;
-        c = 1.17 - pow(c, 1.4);
-        return clamp(pow(abs(c), 8.0), 0.0, 1.0);
+      vec3 ramp(float t){
+        t = clamp(t, 0.0, 1.0);
+        vec3 c = mix(uC950, uC800, smoothstep(0.0, 0.2, t));
+        c = mix(c, uC600, smoothstep(0.2, 0.4, t));
+        c = mix(c, uC500, smoothstep(0.4, 0.55, t));
+        c = mix(c, uC400, smoothstep(0.55, 0.7, t));
+        c = mix(c, uC300, smoothstep(0.7, 0.85, t));
+        c = mix(c, uC200, smoothstep(0.85, 1.0, t));
+        return c;
+      }
+      float ring(float d, float w){
+        float aa = max(fwidth(d), 0.0004);
+        return 1.0 - smoothstep(w - aa, w + aa, abs(d));
       }
       void main(){
-        float y = 1.0 - vUv.y;
-        vec3 col = mix(uC300, uC600, smoothstep(0.0, 0.26, y));
-        col = mix(col, uC800, smoothstep(0.22, 0.60, y));
-        col = mix(col, uC950, smoothstep(0.55, 1.0, y));
-        vec2 uv = vUv * vec2(uAspect, 1.0) * 1.1;
-        vec2 p = mod(uv * 6.28318, 6.28318) - 250.0;
-        float cs = caustic(p, uTime * 0.45 + 23.0);
-        float fade = mix(0.6, 0.08, smoothstep(0.0, 0.95, y));
-        col += uC200 * cs * fade * 0.5;
-        float ray = sin(vUv.x * 8.0 + uTime * 0.12 + sin(vUv.y * 3.0 + uTime * 0.07)) * 0.5 + 0.5;
-        col += uC300 * ray * 0.05 * (1.0 - y);
-        float v = smoothstep(0.35, 1.05, length((vUv - 0.5) * vec2(1.0, 0.9)));
-        col = mix(col, uC950, v * 0.6);
+        vec2 p = vec2(vUv.x * uAspect, vUv.y);
+        float t = uTime;
+        float g = vUv.y + 0.012 * sin(p.x * 7.0 + t * 0.35) + 0.006 * sin(p.x * 17.0 - t * 0.5);
+        float bands = 7.0;
+        vec3 col = ramp(floor(g * bands) / (bands - 1.0));
+        float edge = 1.0 - smoothstep(0.0, 0.03, fract(g * bands));
+        col = mix(col, uC200, 0.12 * edge);
+
+        vec2 sc = vec2(uAspect * 0.5, 0.80);
+        float sd = length(p - sc);
+        float aaS = max(fwidth(sd), 0.0004);
+        float sun = 1.0 - smoothstep(0.115 - aaS, 0.115 + aaS, sd);
+        col = mix(col, uC200, sun * 0.92);
+        col = mix(col, uC950, ring(sd - 0.12, 0.003) * 0.6);
+        col = mix(col, uC300, ring(sd - 0.165, 0.0015) * 0.55);
+
+        for (int i = 0; i < 5; i++) {
+          float fi = float(i);
+          float base = 0.30 - fi * 0.055;
+          float h = base + (0.020 + fi * 0.004) * sin(p.x * (5.0 + fi * 1.3) + fi * 1.9 + t * (0.35 + fi * 0.08));
+          h += 0.012 * abs(sin(p.x * (14.0 + fi * 2.0) + t * 0.2 + fi));
+          float dd = vUv.y - h;
+          float aa = max(fwidth(dd), 0.0004);
+          float below = 1.0 - smoothstep(-aa, aa, dd);
+          col = mix(col, ramp(0.34 - fi * 0.065), below);
+          float foam = (1.0 - smoothstep(0.0, 0.012, h - vUv.y)) * below;
+          col = mix(col, uC200, foam * 0.9);
+          col = mix(col, uC950, ring(dd, 0.0025) * 0.85);
+        }
+
+        float v = smoothstep(0.55, 1.15, length((vUv - 0.5) * vec2(1.0, 0.9)));
+        col = mix(col, uC950, v * 0.45);
         gl_FragColor = vec4(col, 1.0);
       }`
-  });
-  const bgMesh = new Mesh(new PlaneGeometry(2, 2), bgMat);
-  bgMesh.frustumCulled = false;
-  bgScene.add(bgMesh);
-  const rt = new WebGLRenderTarget(2, 2, { depthBuffer: false, minFilter: LinearFilter, magFilter: LinearFilter });
+  }));
+  bg.frustumCulled = false;
+  bg.renderOrder = -10;
+  scene.add(bg);
 
-  const blitMat = new ShaderMaterial({
-    uniforms: { uTex: { value: rt.texture } }, depthTest: false, depthWrite: false,
-    vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
-    fragmentShader: `uniform sampler2D uTex; varying vec2 vUv; void main(){ gl_FragColor = vec4(texture2D(uTex, vUv).rgb, 1.0); }`
-  });
-  const blit = new Mesh(new PlaneGeometry(2, 2), blitMat);
-  blit.frustumCulled = false;
-  blit.renderOrder = -10;
-  scene.add(blit);
-
-  /* ---- Burbujas ---- */
+  /* ---- Burbujas: anillos vectoriales ---- */
   const isSmall = Math.min(window.innerWidth, window.innerHeight) < 700;
-  const bubbleCount = isSmall ? 50 : 110;
+  const bubbleCount = isSmall ? 40 : 90;
   const bubbleGeo = new BufferGeometry();
   const bp = new Float32Array(bubbleCount * 3), bs = new Float32Array(bubbleCount);
   for (let i = 0; i < bubbleCount; i++) {
@@ -371,15 +385,15 @@ import {
         p.y = mod(p.y + uTime * (0.12 + aSeed * 0.22) + 4.0, 8.0) - 4.0;
         p.x += sin(uTime * 0.4 * aSeed + position.y) * 0.25;
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
-        gl_PointSize = (2.0 + aSeed * 5.0) * uScale / -mv.z;
-        vA = 0.25 + aSeed * 0.35;
+        gl_PointSize = (3.0 + aSeed * 7.0) * uScale / -mv.z;
+        vA = 0.3 + aSeed * 0.4;
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: `
       uniform vec3 uFoam; varying float vA;
       void main(){
         float d = length(gl_PointCoord - 0.5) * 2.0;
-        float ring = smoothstep(1.0, 0.82, d) * (0.35 + 0.65 * smoothstep(0.45, 0.95, d));
+        float ring = smoothstep(1.0, 0.9, d) * smoothstep(0.62, 0.76, d);
         gl_FragColor = vec4(uFoam, ring * vA);
       }`
   }));
@@ -400,7 +414,7 @@ import {
     return p;
   }
 
-  /* ---- Cartas ---- */
+  /* ---- Piezas: estampa de dos tonos con contorno, sombra dura y trama ---- */
   const cardGeo = new PlaneGeometry(CARD.x + PAD * 2, CARD.y + PAD * 2);
   const cardVert = `
     uniform float uCam; uniform float uR; varying vec2 vUv; varying float vFront;
@@ -413,7 +427,7 @@ import {
   const cardFrag = `
     uniform sampler2D uMap; uniform vec2 uTexScale; uniform float uLoaded, uAlpha, uHover;
     uniform vec2 uCard, uPlane; uniform vec4 uRad;
-    uniform vec3 uSky, uFoam, uDeep, uMid;
+    uniform vec3 uSky, uFoam, uDeep, uC800, uC600, uC400;
     varying vec2 vUv; varying float vFront;
     float sdRound(vec2 p, vec2 b, vec4 r){
       r.xy = (p.x > 0.0) ? r.xy : r.zw;
@@ -421,29 +435,44 @@ import {
       vec2 q = abs(p) - b + r.x;
       return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r.x;
     }
+    vec3 duo(float l){
+      l = clamp(l, 0.0, 1.0);
+      vec3 c = mix(uDeep, uC800, smoothstep(0.0, 0.25, l));
+      c = mix(c, uC600, smoothstep(0.25, 0.5, l));
+      c = mix(c, uC400, smoothstep(0.5, 0.75, l));
+      c = mix(c, uFoam, smoothstep(0.75, 1.0, l));
+      return c;
+    }
     void main(){
       vec2 p = (vUv - 0.5) * uPlane;
       float d = sdRound(p, uCard * 0.5, uRad);
+      float ds = sdRound(p - vec2(0.06, -0.06), uCard * 0.5, uRad);
       float aa = max(fwidth(d), 0.0005);
       float shape = 1.0 - smoothstep(-aa, aa, d);
+      float shadow = (1.0 - smoothstep(-aa, aa, ds)) * (1.0 - shape);
       vec2 cuv = p / uCard + 0.5;
       vec2 tuv = (cuv - 0.5) * uTexScale + 0.5;
       vec3 img = texture2D(uMap, tuv).rgb;
-      vec3 ph = mix(uMid, uDeep, 1.0 - cuv.y);
-      vec3 col = mix(ph, img, uLoaded);
-      float lum = dot(col, vec3(0.299, 0.587, 0.114));
-      col = mix(vec3(lum), col, mix(0.82, 1.1, uHover));
-      col = mix(col, uDeep, (1.0 - vFront) * 0.55);
-      float sheen = smoothstep(0.6, 0.0, cuv.x * 0.7 + (1.0 - cuv.y) * 0.7);
-      col += uFoam * sheen * 0.16;
-      col = mix(col, uDeep, smoothstep(0.4, 0.0, cuv.y) * 0.32);
-      float bw = 0.014;
-      float border = smoothstep(-bw - aa, -bw, d) * shape;
-      col = mix(col, mix(uFoam, vec3(1.0), 0.4), border * (0.6 + 0.4 * uHover));
-      float glow = exp(-max(d, 0.0) * 12.0) * uHover * 0.9 * (1.0 - shape);
-      vec3 outc = mix(uSky, col, shape);
-      float a = (shape + (1.0 - shape) * glow) * uAlpha * (0.2 + 0.8 * vFront);
-      gl_FragColor = vec4(outc, a);
+      float lum = dot(img, vec3(0.299, 0.587, 0.114));
+      float post = floor(lum * 5.0 + 0.5) / 5.0;
+      vec3 ph = duo(0.12 + 0.4 * cuv.y);
+      vec3 styled = mix(ph, duo(mix(lum, post, 0.7)), uLoaded);
+      vec3 natural = mix(ph, img, uLoaded);
+      vec3 col = mix(styled, natural, uHover);
+      float dotR = 0.36 * smoothstep(0.55, 0.0, cuv.y);
+      float ht = (1.0 - smoothstep(dotR - 0.08, dotR + 0.08, length(fract(p * 38.0) - 0.5))) * step(0.001, dotR);
+      col = mix(col, uDeep, ht * 0.5 * (1.0 - uHover * 0.7));
+      col = mix(col, uDeep, (1.0 - vFront) * 0.5);
+      float ow = 0.03;
+      float outline = smoothstep(-ow - aa, -ow + aa, d);
+      col = mix(col, uDeep, outline);
+      float inner = smoothstep(-ow - 0.014 - aa, -ow - 0.014, d) * (1.0 - smoothstep(-ow - aa, -ow, d));
+      col = mix(col, uFoam, inner * 0.95);
+      float glow = exp(-max(d, 0.0) * 11.0) * uHover * 0.95 * (1.0 - shape);
+      vec3 outside = mix(uDeep, uSky, clamp(glow * 1.6, 0.0, 1.0));
+      vec3 outc = mix(outside, col, shape);
+      float a = clamp(shape + (1.0 - shape) * max(shadow * 0.65, glow), 0.0, 1.0);
+      gl_FragColor = vec4(outc, a * uAlpha * (0.2 + 0.8 * vFront));
     }`;
 
   items.forEach((it) => {
@@ -451,7 +480,8 @@ import {
       uniforms: {
         uMap: { value: null }, uTexScale: { value: new Vector2(1, 1) }, uLoaded: { value: 0 }, uAlpha: { value: 0 }, uHover: { value: 0 },
         uCard: { value: CARD }, uPlane: { value: new Vector2(CARD.x + PAD * 2, CARD.y + PAD * 2) }, uRad: { value: new Vector4(0.22, 0.22, 0.22, 0.07) },
-        uCam: camU, uR: rU, uSky: { value: C.c300 }, uFoam: { value: C.c200 }, uDeep: { value: C.c950 }, uMid: { value: C.c600 }
+        uCam: camU, uR: rU, uSky: { value: C.c300 }, uFoam: { value: C.c200 }, uDeep: { value: C.c950 },
+        uC800: { value: C.c800 }, uC600: { value: C.c600 }, uC400: { value: C.c400 }
       },
       vertexShader: cardVert, fragmentShader: cardFrag, transparent: true, depthTest: false, depthWrite: false
     });
@@ -516,28 +546,36 @@ import {
     return cv;
   }
 
-  /* ---- Emblema central (disco de cristal + logo cómic) ---- */
-  const emblemU = { uLogo: { value: null }, uLogoOn: { value: 0 }, uSky: { value: C.c300 }, uFoam: { value: C.c200 }, uAlpha: { value: 0 } };
-  const emblem = new Mesh(new PlaneGeometry(1.8, 1.8), new ShaderMaterial({
+  /* ---- Sello central: sunburst + anillos + logo ---- */
+  const emblemU = {
+    uLogo: { value: null }, uLogoOn: { value: 0 }, uAlpha: { value: 0 },
+    uFoam: { value: C.c200 }, uDeep: { value: C.c950 }, uC800: { value: C.c800 }, uC600: { value: C.c600 }
+  };
+  const emblem = new Mesh(new PlaneGeometry(1.9, 1.9), new ShaderMaterial({
     uniforms: emblemU, transparent: true, depthTest: false, depthWrite: false,
     vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
     fragmentShader: `
-      uniform sampler2D uLogo; uniform float uLogoOn, uAlpha; uniform vec3 uSky, uFoam; varying vec2 vUv;
+      uniform sampler2D uLogo; uniform float uLogoOn, uAlpha; uniform vec3 uFoam, uDeep, uC800, uC600; varying vec2 vUv;
       void main(){
         vec2 p = vUv - 0.5;
         float r = length(p) * 2.0;
         float aa = max(fwidth(r), 0.002);
-        float disc = 1.0 - smoothstep(1.0 - aa, 1.0 + aa, r);
-        float rim = smoothstep(0.93, 0.985, r) * disc;
-        float hl = smoothstep(0.7, 0.0, length(p - vec2(-0.18, 0.2)) * 2.0) * 0.35;
-        vec3 col = mix(uSky, uFoam, r * 0.6) + hl;
-        float a = disc * (0.12 + 0.14 * r) + rim * 0.55 + hl * disc * 0.4;
-        vec2 lp = vec2(p.x / 0.9 + 0.5, p.y / 0.45 + 0.5);
+        float disc = 1.0 - smoothstep(0.92 - aa, 0.92 + aa, r);
+        float rs = length(p - vec2(0.03, -0.03)) * 2.0;
+        float shadow = (1.0 - smoothstep(0.92 - aa, 0.92 + aa, rs)) * (1.0 - disc);
+        float rays = smoothstep(-0.1, 0.1, sin(atan(p.y, p.x) * 6.0));
+        vec3 col = mix(uC800, uC600, rays * smoothstep(0.3, 0.9, r));
+        float outline = smoothstep(0.86 - aa, 0.86 + aa, r);
+        col = mix(col, uDeep, outline);
+        float il = 1.0 - smoothstep(0.012, 0.012 + aa * 2.0, abs(r - 0.8));
+        col = mix(col, uFoam, il);
+        vec2 lp = vec2(p.x / 0.82 + 0.5, p.y / 0.41 + 0.5);
         float inLogo = step(0.0, lp.x) * step(lp.x, 1.0) * step(0.0, lp.y) * step(lp.y, 1.0);
         vec4 lg = texture2D(uLogo, lp) * inLogo * uLogoOn;
         col = mix(col, lg.rgb, lg.a);
-        a = max(a, lg.a);
-        gl_FragColor = vec4(col, a * uAlpha);
+        vec3 outc = mix(uDeep, col, disc);
+        float a = max(max(disc, shadow * 0.65), lg.a);
+        gl_FragColor = vec4(outc, a * uAlpha);
       }`
   }));
   emblem.frustumCulled = false;
@@ -556,7 +594,7 @@ import {
   }
 
   /* ---------- Tamaño y resolución adaptativa ---------- */
-  let W = 1, H = 1, dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1.5 : 1.75);
+  let W = 1, H = 1, dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1.5 : 2);
   function applySize() {
     W = Math.max(1, stage.clientWidth);
     H = Math.max(1, stage.clientHeight);
@@ -573,7 +611,6 @@ import {
     items.forEach((it) => { it.base = base; });
     bgU.uAspect.value = aspect;
     bubbleU.uScale.value = H * dpr * 0.5;
-    rt.setSize(Math.max(2, Math.floor(W * dpr * 0.5)), Math.max(2, Math.floor(H * dpr * 0.5)));
   }
   applySize();
   new ResizeObserver(applySize).observe(stage);
@@ -682,7 +719,7 @@ import {
   /* ---------- Bucle ---------- */
   const tmp = new Vector3();
   const easeOut = (t) => 1 - Math.pow(1 - t, 3);
-  let last = 0, frameN = 0, perfAcc = 0, perfN = 0, running = false;
+  let last = 0, perfAcc = 0, perfN = 0, running = false;
 
   function frame(ms) {
     if (doc.hidden || !S.entered || dialog.open) { last = 0; return; }
@@ -751,12 +788,6 @@ import {
     emblem.scale.setScalar((camera.aspect < 0.8 ? 1.25 : 1) * (0.7 + 0.3 * ie));
 
     placeTip(hoverTarget && hoverTarget.z > -0.15 ? hoverTarget : null);
-
-    if ((frameN++ & 1) === 0) {
-      renderer.setRenderTarget(rt);
-      renderer.render(bgScene, camera);
-      renderer.setRenderTarget(null);
-    }
     renderer.render(scene, camera);
   }
 
