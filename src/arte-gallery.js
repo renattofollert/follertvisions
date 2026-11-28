@@ -1,11 +1,13 @@
-/* ============================================================================
+/* ==========================================================================
    FOLLERT CREATIONS — Interacciones del archivo
-   - Navegación por capítulos y cambio de atmósfera.
+   - Journey lineal: capítulos, profundidad, prev/next.
+   - Ambient: cambio de escena por capítulo.
    - Revelado progresivo respetando prefers-reduced-motion.
-   - Búsqueda y filtros combinables.
+   - Slider B/N a color, reel visual, quiz simple.
+   - Audio ambiental (placeholder, deshabilitado hasta que subas un archivo).
    - Expedientes en diálogo accesible con anterior/siguiente.
    - Progreso y contador de piezas exploradas.
-   ============================================================================ */
+   ========================================================================== */
 
 (() => {
   'use strict';
@@ -48,9 +50,12 @@
     firstAmbient.style.setProperty('--scene-image', `url("${firstAmbient.dataset.image}")`);
     firstAmbient.dataset.loaded = 'true';
   }
+  let currentChapter = 0;
+
   function activateChapter(chapter) {
     const chapterId = chapter.id === 'archivo' ? 'orilla' : chapter.id;
-    const sceneIndex = chapter.dataset.chapter || '0';
+    const sceneIndex = Number(chapter.dataset.chapter || '0');
+    currentChapter = sceneIndex;
 
     navLinks.forEach((link) => {
       if (link.dataset.chapterLink === chapterId) link.setAttribute('aria-current', 'location');
@@ -59,14 +64,15 @@
 
     ambientScenes.forEach((scene) => {
       const sceneNumber = Number(scene.dataset.ambient);
-      const activeNumber = Number(sceneIndex);
-      const shouldLoad = Math.abs(sceneNumber - activeNumber) <= 1;
+      const shouldLoad = Math.abs(sceneNumber - sceneIndex) <= 1;
       if (shouldLoad && !scene.dataset.loaded && scene.dataset.image) {
         scene.style.setProperty('--scene-image', `url("${scene.dataset.image}")`);
         scene.dataset.loaded = 'true';
       }
-      scene.classList.toggle('is-active', scene.dataset.ambient === sceneIndex);
+      scene.classList.toggle('is-active', sceneNumber === sceneIndex);
     });
+
+    updateDepth();
   }
 
   if ('IntersectionObserver' in window) {
@@ -79,18 +85,35 @@
     chapters.forEach((chapter) => chapterObserver.observe(chapter));
   }
 
-  /* 3. Progreso de lectura, actualizado en un único frame por scroll. */
+  /* 3. Profundidad en metros (0-40) según el capítulo activo. */
+  const depthOutput = $('[data-hud-depth]');
+  function updateDepth() {
+    if (!depthOutput) return;
+    const depthPerChapter = 40 / (chapters.length - 1);
+    const depth = Math.round(currentChapter * depthPerChapter);
+    depthOutput.textContent = String(depth);
+  }
+
+  /* 4. Prev / Next: salta a la sección anterior o siguiente. */
+  const prevBtn = $('[data-nav-prev]');
+  const nextBtn = $('[data-nav-next]');
+  function goToChapter(direction) {
+    const targetIndex = clamp(currentChapter + direction, 0, chapters.length - 1);
+    const target = chapters[targetIndex];
+    if (target) target.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+  }
+  if (prevBtn) prevBtn.addEventListener('click', () => goToChapter(-1));
+  if (nextBtn) nextBtn.addEventListener('click', () => goToChapter(1));
+
+  /* 5. Progreso de lectura, actualizado en un único frame por scroll. */
   const progressBar = $('[data-progress-bar]');
-  const progressOutput = $('[data-scroll-progress]');
   let scrollFrame = 0;
 
   function updateProgress() {
     scrollFrame = 0;
     const scrollable = document.documentElement.scrollHeight - window.innerHeight;
     const ratio = scrollable > 0 ? clamp(window.scrollY / scrollable, 0, 1) : 0;
-    const percentage = Math.round(ratio * 100);
     if (progressBar) progressBar.style.transform = `scaleX(${ratio})`;
-    if (progressOutput) progressOutput.textContent = String(percentage);
   }
 
   window.addEventListener('scroll', () => {
@@ -99,7 +122,7 @@
   window.addEventListener('resize', updateProgress, { passive: true });
   updateProgress();
 
-  /* 4. Parallax mínimo en escritorio: responde al cursor, no compite con el scroll. */
+  /* 6. Parallax mínimo en escritorio: responde al cursor, no compite con el scroll. */
   if (finePointer && !reducedMotion) {
     let pointerFrame = 0;
     window.addEventListener('pointermove', (event) => {
@@ -114,74 +137,74 @@
     }, { passive: true });
   }
 
-  /* 5. Búsqueda y filtros: ambos criterios se aplican a la vez. */
-  const searchInput = $('#project-search');
-  const filterButtons = $$('[data-filter]');
-  const resultsOutput = $('[data-results-count]');
-  const totalOutput = $('[data-total-projects]');
-  const activeFilters = { category: 'all', query: '' };
-
-  if (totalOutput) totalOutput.textContent = String(cards.length);
-  const seenOutput = $('[data-seen-count]');
-  function paintSeenCount() {
-    if (seenOutput) seenOutput.textContent = String(openedSlugs.size);
+  /* 7. Slider B/N a color (Fotografía). */
+  const bnwSlider = $('[data-bnw-slider]');
+  const sliderPreview = $('[data-slider-preview]');
+  if (bnwSlider && sliderPreview) {
+    const previewImg = sliderPreview.querySelector('img');
+    bnwSlider.addEventListener('input', () => {
+      const value = Number(bnwSlider.value);
+      if (previewImg) {
+        if (value > 50) previewImg.classList.add('is-color');
+        else previewImg.classList.remove('is-color');
+      }
+    });
   }
 
-  function applyFilters() {
-    const query = activeFilters.query.trim().toLocaleLowerCase('es');
-    let visibleCount = 0;
-
-    cards.forEach((card) => {
-      const categoryMatches = activeFilters.category === 'all' || card.dataset.category === activeFilters.category;
-      const searchable = [card.dataset.title, card.dataset.code, card.dataset.collectionLabel]
-        .filter(Boolean)
-        .join(' ')
-        .toLocaleLowerCase('es');
-      const queryMatches = !query || searchable.includes(query);
-      const visible = categoryMatches && queryMatches;
-      card.hidden = !visible;
-      if (visible) visibleCount += 1;
+  /* 8. Reel visual (Audiovisual): carrusel de frames con auto-avance. */
+  const reel = $('[data-reel]');
+  if (reel && !reducedMotion) {
+    const frames = Array.from(reel.querySelectorAll('img'));
+    let frameIndex = 0;
+    setInterval(() => {
+      frameIndex = (frameIndex + 1) % frames.length;
+      frames.forEach((img, i) => {
+        img.style.opacity = i === frameIndex ? '1' : '0.3';
+      });
+    }, 3000);
+    frames.forEach((img, i) => {
+      img.style.transition = 'opacity 600ms ease';
+      img.style.opacity = i === 0 ? '1' : '0.3';
     });
-
-    collections.forEach((collection) => {
-      const collectionCards = $$('[data-project-card]', collection);
-      const hasVisibleCard = collectionCards.some((card) => !card.hidden);
-      collection.hidden = !hasVisibleCard;
-      const emptyState = $('[data-collection-empty]', collection);
-      if (emptyState) emptyState.hidden = hasVisibleCard;
-    });
-
-    if (resultsOutput) resultsOutput.textContent = String(visibleCount);
-    filterButtons.forEach((button) => {
-      const active = button.dataset.filter === activeFilters.category;
-      button.classList.toggle('is-active', active);
-      button.setAttribute('aria-pressed', String(active));
-    });
-
-    const noResults = visibleCount === 0;
-    let globalEmpty = $('[data-global-empty]');
-    if (noResults && !globalEmpty) {
-      globalEmpty = document.createElement('p');
-      globalEmpty.className = 'collection-empty';
-      globalEmpty.dataset.globalEmpty = '';
-      globalEmpty.textContent = 'No encontramos piezas con esa búsqueda. Prueba con otro término.';
-      $('.archive-tools')?.insertAdjacentElement('afterend', globalEmpty);
-    }
-    if (globalEmpty) globalEmpty.hidden = !noResults;
   }
 
-  filterButtons.forEach((button) => {
-    button.addEventListener('click', () => {
-      activeFilters.category = button.dataset.filter || 'all';
-      applyFilters();
+  /* 9. Quiz simple (Proceso): 1 pregunta genérica, luego personalizas. */
+  const quiz = $('[data-quiz]');
+  if (quiz) {
+    const options = Array.from(quiz.querySelectorAll('[data-quiz-option]'));
+    const feedback = $('[data-quiz-feedback]');
+    options.forEach((option) => {
+      option.addEventListener('click', () => {
+        const isCorrect = option.dataset.correct === 'true';
+        options.forEach((o) => {
+          o.classList.remove('is-correct', 'is-wrong');
+          if (o.dataset.correct === 'true') o.classList.add('is-correct');
+          else if (o === option) o.classList.add('is-wrong');
+        });
+        if (feedback) {
+          feedback.hidden = false;
+          feedback.textContent = isCorrect
+            ? 'Correcto. Todo parte de la observación.'
+            : 'Casi. La observación viene primero.';
+        }
+      });
     });
-  });
-  searchInput?.addEventListener('input', () => {
-    activeFilters.query = searchInput.value || '';
-    applyFilters();
-  });
+  }
 
-  /* 6. Expedientes: descripción editorial por colección sin inventar datos de cada obra. */
+  /* 10. Audio ambiental (placeholder): deshabilitado hasta que subas un archivo. */
+  const audioToggle = $('[data-audio-toggle]');
+  if (audioToggle) {
+    audioToggle.addEventListener('click', () => {
+      // Placeholder: cuando subas un archivo de audio, reemplaza esto por:
+      // const audio = new Audio('/ruta/a/tu/audio.mp3');
+      // audio.loop = true;
+      // audio.play();
+      // audioToggle.textContent = '♪';
+      // audioToggle.setAttribute('aria-label', 'Desactivar audio ambiental');
+    });
+  }
+
+  /* 11. Expedientes: descripción editorial por colección sin inventar datos de cada obra. */
   const collectionDescriptions = {
     arte: 'Esta pieza forma parte de la colección de Arte & Diseño: un espacio dedicado a la dirección de arte, la composición y la exploración del lenguaje visual.',
     fotografia: 'Este registro pertenece a la colección de Fotografía, que reúne series desarrolladas entre Santiago y el litoral central.',
@@ -295,12 +318,17 @@
     }
   });
 
+  /* 12. Contador de expedientes vistos. */
+  const seenOutput = $('[data-seen-count]');
+  function paintSeenCount() {
+    if (seenOutput) seenOutput.textContent = String(openedSlugs.size);
+  }
   paintSeenCount();
 
-  /* Año dinámico en el footer. */
+  /* 13. Año dinámico en el footer. */
   const yearOutput = $('[data-current-year]');
   if (yearOutput) yearOutput.textContent = String(new Date().getFullYear());
 
-  /* Iniciar con las colecciones y el contador sincronizados. */
-  applyFilters();
+  /* 14. Iniciar con el primer capítulo activo. */
+  if (chapters.length) activateChapter(chapters[0]);
 })();
