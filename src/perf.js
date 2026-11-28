@@ -34,6 +34,20 @@ const ensureMarquee = () => {
   hero.parentElement.insertBefore(marquee, hero.nextSibling);
 };
 
+// Titular display gigante en el hero de la landing.
+const ensureHeadline = () => {
+  if (!location.pathname.includes('arte')) return;
+  if (document.querySelector('.fv-headline')) return;
+  const hero = document.querySelector('.hero-section');
+  if (!hero) return;
+  const logoWrap = hero.querySelector('.hero-logo-reveal');
+  if (!logoWrap) return;
+  const headline = document.createElement('h2');
+  headline.className = 'fv-headline';
+  headline.innerHTML = 'Creamos imágenes<br><em>con pulso.</em>';
+  logoWrap.parentElement.insertBefore(headline, logoWrap);
+};
+
 // Velo ambiental sutil sobre la escena 3D en arte.
 const ensureAmbient = () => {
   if (!location.pathname.includes('arte')) return;
@@ -47,6 +61,7 @@ const ensureAmbient = () => {
 const init = () => {
   ensureGrain();
   ensureMarquee();
+  ensureHeadline();
   ensureAmbient();
 };
 

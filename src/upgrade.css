@@ -32,6 +32,38 @@
   mix-blend-mode: soft-light;
 }
 
+/* Hero más bold: limpiar competidores y amplificar el mensaje. */
+.hero-section .hero-outline-wrap,
+.hero-section .hero-counter-reveal,
+.hero-section #santiago-live-clock,
+.hero-section .hero-nav-card {
+  display: none !important;
+}
+
+.fv-headline {
+  font-size: clamp(2.5rem, 7vw, 6rem);
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  font-weight: 800;
+  color: var(--fv-ink);
+  margin-bottom: 24px;
+  text-wrap: balance;
+}
+
+.fv-headline em {
+  font-style: italic;
+  color: var(--fv-accent);
+}
+
+.hero-section .hero-logo-reveal {
+  width: clamp(260px, 38vw, 560px) !important;
+}
+
+.hero-section .hero-caption-reveal {
+  font-size: 13px !important;
+  color: var(--fv-muted) !important;
+}
+
 /* Transiciones más orgánicas en enlaces y botones. */
 a,
 button {
