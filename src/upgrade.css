@@ -20,15 +20,15 @@
   background-size: 180px 180px;
 }
 
-/* Velo ambiental cálido sobre la escena 3D de arte. */
+/* Velo ambiental cálido sobre la escena 3D de arte, más sutil. */
 .fv-ambient {
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(120% 90% at 15% 10%, rgba(255, 77, 28, 0.10), transparent 60%),
-    radial-gradient(100% 80% at 85% 90%, rgba(200, 85, 45, 0.08), transparent 65%);
+    radial-gradient(120% 90% at 15% 10%, rgba(255, 77, 28, 0.06), transparent 60%),
+    radial-gradient(100% 80% at 85% 90%, rgba(200, 85, 45, 0.05), transparent 65%);
   mix-blend-mode: soft-light;
 }
 
@@ -41,12 +41,12 @@
 }
 
 .fv-headline {
-  font-size: clamp(2.5rem, 7vw, 6rem);
+  font-size: clamp(2.25rem, 7vw, 6rem);
   line-height: 0.95;
   letter-spacing: -0.03em;
   font-weight: 800;
   color: var(--fv-ink);
-  margin-bottom: 24px;
+  margin-bottom: 20px;
   text-wrap: balance;
 }
 
@@ -56,7 +56,7 @@
 }
 
 .hero-section .hero-logo-reveal {
-  width: clamp(260px, 38vw, 560px) !important;
+  width: clamp(240px, 36vw, 520px) !important;
 }
 
 .hero-section .hero-caption-reveal {
@@ -64,15 +64,23 @@
   color: var(--fv-muted) !important;
 }
 
-/* Statement editorial más bold. */
+/* Anclas con margen para header fijo. */
+#statement,
+#audiovisual,
+#perfil,
+#contacto {
+  scroll-margin-top: 90px;
+}
+
+/* Statement editorial. */
 #statement {
   background:
-    radial-gradient(120% 100% at 20% 0%, rgba(200, 85, 45, 0.06), transparent 60%),
+    radial-gradient(120% 100% at 20% 0%, rgba(200, 85, 45, 0.05), transparent 60%),
     var(--fv-paper) !important;
 }
 
 #statement h2 {
-  font-size: clamp(2rem, 6.5vw, 5.5rem) !important;
+  font-size: clamp(1.9rem, 6vw, 5rem) !important;
   line-height: 1 !important;
   letter-spacing: -0.03em !important;
 }
@@ -81,16 +89,16 @@
   color: var(--fv-accent) !important;
 }
 
-/* Trabajo / Selected Work más bold. */
+/* Trabajo / Selected Work. */
 #audiovisual {
   background:
-    radial-gradient(100% 80% at 80% 20%, rgba(255, 77, 28, 0.05), transparent 60%),
+    radial-gradient(100% 80% at 80% 20%, rgba(255, 77, 28, 0.04), transparent 60%),
     var(--fv-canvas) !important;
 }
 
 #audiovisual h2,
 #audiovisual h3 {
-  font-size: clamp(1.8rem, 5vw, 4rem) !important;
+  font-size: clamp(1.7rem, 4.5vw, 3.6rem) !important;
   line-height: 1.05 !important;
   letter-spacing: -0.02em !important;
 }
@@ -103,15 +111,15 @@
   transform: scale(1.03);
 }
 
-/* Perfil más humano y directo. */
+/* Perfil. */
 #perfil {
   background:
-    radial-gradient(100% 80% at 20% 80%, rgba(200, 85, 45, 0.05), transparent 60%),
+    radial-gradient(100% 80% at 20% 80%, rgba(200, 85, 45, 0.04), transparent 60%),
     var(--fv-canvas) !important;
 }
 
 #perfil h2 {
-  font-size: clamp(2rem, 5.5vw, 4.5rem) !important;
+  font-size: clamp(1.9rem, 5vw, 4rem) !important;
   line-height: 1.05 !important;
   letter-spacing: -0.02em !important;
 }
@@ -122,15 +130,15 @@
   color: var(--fv-ink);
 }
 
-/* Contacto directo y cálido. */
+/* Contacto. */
 #contacto {
   background:
-    radial-gradient(120% 100% at 80% 0%, rgba(255, 77, 28, 0.07), transparent 60%),
+    radial-gradient(120% 100% at 80% 0%, rgba(255, 77, 28, 0.05), transparent 60%),
     var(--fv-paper) !important;
 }
 
 #contacto h2 {
-  font-size: clamp(2.5rem, 7vw, 6rem) !important;
+  font-size: clamp(2.25rem, 6.5vw, 5.5rem) !important;
   line-height: 0.95 !important;
   letter-spacing: -0.03em !important;
 }
@@ -139,21 +147,21 @@
   color: var(--fv-accent) !important;
 }
 
-/* Archivo: más respiración y jerarquía. */
+/* Archivo: respiración. */
 body[class*="archivo"] main,
 body[class*="archivo"] section {
-  padding-top: 96px !important;
-  padding-bottom: 96px !important;
+  padding-top: 80px !important;
+  padding-bottom: 80px !important;
 }
 
 body[class*="archivo"] h1,
 body[class*="archivo"] h2 {
-  font-size: clamp(2rem, 6vw, 5rem) !important;
+  font-size: clamp(1.9rem, 5.5vw, 4.5rem) !important;
   line-height: 1 !important;
   letter-spacing: -0.03em !important;
 }
 
-/* Transiciones más orgánicas. */
+/* Transiciones. */
 a,
 button {
   transition: color 220ms var(--fv-ease), background-color 220ms var(--fv-ease), border-color 220ms var(--fv-ease), opacity 220ms var(--fv-ease), transform 220ms var(--fv-ease);
@@ -170,23 +178,38 @@ button {
   z-index: 5;
   overflow: hidden;
   white-space: nowrap;
-  padding: 14px 0;
+  padding: 12px 0;
   border-top: 1px solid var(--fv-line);
   border-bottom: 1px solid var(--fv-line);
-  font-size: clamp(1.1rem, 2.4vw, 1.8rem);
+  font-size: clamp(1rem, 2.2vw, 1.7rem);
   letter-spacing: 0.02em;
   color: var(--fv-ink);
-  background: linear-gradient(90deg, rgba(255, 77, 28, 0.06), transparent 40%, rgba(255, 77, 28, 0.06));
+  background: linear-gradient(90deg, rgba(255, 77, 28, 0.05), transparent 40%, rgba(255, 77, 28, 0.05));
 }
 
 .fv-marquee__track {
   display: inline-block;
-  animation: fv-marquee 28s linear infinite;
+  animation: fv-marquee 30s linear infinite;
 }
 
 @keyframes fv-marquee {
   to {
     transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 767px) {
+  .fv-marquee {
+    font-size: 0.95rem;
+    padding: 10px 0;
+  }
+
+  .fv-headline {
+    font-size: clamp(2rem, 9vw, 3.5rem);
+  }
+
+  .hero-section .hero-logo-reveal {
+    width: clamp(200px, 60vw, 320px) !important;
   }
 }
 
