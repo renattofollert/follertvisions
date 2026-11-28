@@ -5,7 +5,11 @@
  * @typedef {Object} OptimizedImageMeta
  * @property {string} src
  * @property {string} srcHi
+ * @property {string} [srcSm]
+ * @property {string} [avifSrc]
+ * @property {string} [avifSrcHi]
  * @property {string} srcset
+ * @property {string} [avifSrcset]
  * @property {number} w
  * @property {number} h
  * @property {number} w960
@@ -242,20 +246,22 @@ export const IMAGE_META = {
 };
 
 /**
- * Resolves optimized WebP attributes for any known asset path.
+ * Resolves optimized WebP + AVIF attributes for any known asset path.
  * @param {string} rawSrc
  * @param {boolean} [preferHi=false]
- * @returns {{ src: string; srcset: string; width?: number; height?: number }}
+ * @returns {{ src: string; srcset: string; avifSrc: string; avifSrcset: string; width?: number; height?: number }}
  */
 export function resolveOptimizedImage(rawSrc, preferHi = false) {
   const key = (rawSrc || '').trim();
   const entry = IMAGE_META[key];
   if (!entry) {
-    return { src: key, srcset: '' };
+    return { src: key, srcset: '', avifSrc: '', avifSrcset: '' };
   }
   return {
     src: preferHi ? entry.srcHi : entry.src,
     srcset: entry.srcset,
+    avifSrc: (preferHi ? entry.avifSrcHi : entry.avifSrc) || '',
+    avifSrcset: entry.avifSrcset || '',
     width: preferHi ? entry.w : entry.w960,
     height: preferHi ? entry.h : entry.h960,
   };

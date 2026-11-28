@@ -1,6 +1,13 @@
 // @ts-check
-import { WORKS, VIDEO_WORKS, PHOTO_SERIES, PHOTO_FRAMES, getProjectGallery, getAllPhotos } from './data/works.js';
+import { WORKS, VIDEO_WORKS, PHOTO_SERIES, PHOTO_FRAMES, getSelectedWorks, getProjectGallery, getAllPhotos } from './data/works.js';
 import { resolveOptimizedImage } from './data/image-meta.js';
+import {
+  escapeHtml,
+  renderMediaBlockHtml,
+  renderMetaLineHtml,
+  renderSelectedWorkHtml,
+  initSharedNav,
+} from './components/ui.js';
 import {
   initMotionSystem,
   scrollToTarget,
@@ -9,7 +16,7 @@ import {
   bindDynamicMosaicCards,
   refreshScrollTriggers,
 } from './motion.js';
-import { initBladeRunnerTheme } from './theme.js';
+import { initThemeToggle } from './theme.js';
 
 /**
  * @typedef {import('./data/videos.js').WorkItem} WorkItem
@@ -67,38 +74,112 @@ function resolveVideoSource(rawInput) {
 function formatWorkTypeLabel(type) {
   if (type === 'PHOTO') return 'Fotografía';
   if (type === 'CAMPAIGN') return 'Campaña';
-  return 'Video';
+  return 'Audiovisual';
 }
 
-/** @param {number} indexZeroBased */
-function formatContactSheetFrameCode(indexZeroBased) {
-  return `FRAME ${String(indexZeroBased + 1).padStart(2, '0')}A`;
-}
-
-/**
- * @param {WorkItem} work
- * @param {string} filter
- */
-function matchesVideoFilter(work, filter) {
+/** @param {WorkItem} work @param {string} filter */
+function matchesWorkFilter(work, filter) {
   if (!filter || filter === 'TODO') return true;
   if (work.platform === filter) return true;
   return Array.isArray(work.tags) && work.tags.includes(filter);
 }
 
-/** @param {string} text */
-function escapeHtml(text) {
-  return String(text || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
+/** @type {IntersectionObserver[]} */
+let activeObservers = [];
+/** @type {IntersectionObserver | null} */
+let sharedMosaicImageObserver = null;
+
+/** @param {IntersectionObserver} observer */
+function registerObserver(observer) {
+  activeObservers.push(observer);
+  return observer;
 }
 
-/**
- * Hero ambient 720p silent WebM/MP4 video with WebP poster fallback
- * and IntersectionObserver pause when Hero leaves the viewport.
- */
+export function disconnectAllObservers() {
+  activeObservers.forEach((obs) => {
+    try {
+      obs.disconnect();
+    } catch {}
+  });
+  activeObservers = [];
+  sharedMosaicImageObserver = null;
+}
+
+/** @param {HTMLImageElement} img */
+function loadDeferredMosaicImage(img) {
+  const dataSrc = img.getAttribute('data-src');
+  if (!dataSrc) return;
+  const dataSrcset = img.getAttribute('data-srcset');
+
+  const markLoaded = () => {
+    img.classList.add('is-loaded');
+  };
+
+  img.addEventListener('load', markLoaded, { once: true });
+  img.addEventListener('error', markLoaded, { once: true });
+  img.loading = 'eager';
+
+  const picture = img.closest('picture');
+  if (picture) {
+    picture.querySelectorAll('source[data-srcset]').forEach((source) => {
+      const ds = source.getAttribute('data-srcset');
+      if (ds) {
+        source.setAttribute('srcset', ds);
+        source.removeAttribute('data-srcset');
+      }
+    });
+  }
+
+  if (dataSrcset) {
+    img.srcset = dataSrcset;
+    img.removeAttribute('data-srcset');
+  }
+  img.src = dataSrc;
+  img.removeAttribute('data-src');
+
+  if (typeof img.decode === 'function') {
+    img.decode().catch(() => {});
+  }
+  if (img.complete) markLoaded();
+}
+
+/** @param {ParentNode} root */
+function observeMosaicImages(root = document) {
+  const images = /** @type {HTMLImageElement[]} */ (
+    Array.from(root.querySelectorAll('img[data-src]'))
+  );
+  if (!images.length) return;
+
+  if (typeof IntersectionObserver !== 'function') {
+    images.forEach(loadDeferredMosaicImage);
+    return;
+  }
+
+  if (!sharedMosaicImageObserver) {
+    sharedMosaicImageObserver = new IntersectionObserver(
+      (entries, observer) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const img = /** @type {HTMLImageElement} */ (entry.target);
+          loadDeferredMosaicImage(img);
+          observer.unobserve(img);
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px 320px 0px' }
+    );
+    registerObserver(sharedMosaicImageObserver);
+  }
+
+  images.forEach((img) => {
+    const rect = img.getBoundingClientRect();
+    if (rect.top <= window.innerHeight + 360) {
+      loadDeferredMosaicImage(img);
+    } else {
+      sharedMosaicImageObserver?.observe(img);
+    }
+  });
+}
+
 function initHeroAmbientReelVideo() {
   const videoEl = /** @type {HTMLVideoElement | null} */ (document.getElementById('hero-ambient-video'));
   const heroSection = document.querySelector('.hero-section');
@@ -112,9 +193,7 @@ function initHeroAmbientReelVideo() {
     return;
   }
 
-  let canRender = false;
   const showFallback = () => {
-    canRender = false;
     videoEl.pause();
     videoEl.classList.add('hidden');
   };
@@ -129,215 +208,38 @@ function initHeroAmbientReelVideo() {
   videoEl.addEventListener(
     'canplay',
     () => {
-      canRender = true;
       videoEl.classList.remove('hidden');
       videoEl.play().catch(showFallback);
     },
     { once: true }
   );
 
-  // Trigger decode after binding listeners cleanly
-  if (videoEl.readyState >= 3) {
-    canRender = true;
-    videoEl.classList.remove('hidden');
-    videoEl.play().catch(showFallback);
-  } else {
-    videoEl.load();
-  }
-
-  let isLoaded = false;
-  if (heroSection && typeof IntersectionObserver === 'function') {
-    const heroVideoObserver = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting && !document.hidden) {
-            if (!isLoaded) {
-              isLoaded = true;
-              videoEl.load();
+  // Defer video decode briefly so Hero poster LCP completes uncontested
+  window.setTimeout(() => {
+    if (heroSection && typeof IntersectionObserver === 'function') {
+      let loaded = false;
+      const obs = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting && !document.hidden) {
+              if (!loaded) {
+                loaded = true;
+                videoEl.load();
+              }
+              videoEl.play().catch(() => {});
+            } else {
+              videoEl.pause();
             }
-            videoEl.play().catch(() => {});
-          } else {
-            videoEl.pause();
-          }
-        });
-      },
-      IO_CONFIG.video
-    );
-    registerObserver(heroVideoObserver);
-    heroVideoObserver.observe(heroSection);
-  } else {
-    videoEl.load();
-  }
-}
-
-/**
- * Live local time in Santiago de Chile (America/Santiago).
- */
-function initSantiagoLiveClock() {
-  const clockEl = document.getElementById('santiago-live-clock');
-  if (!clockEl) return;
-
-  const formatter = new Intl.DateTimeFormat('es-CL', {
-    timeZone: 'America/Santiago',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  });
-
-  const renderTime = () => {
-    clockEl.textContent = `${formatter.format(new Date())} CLT`;
-  };
-
-  renderTime();
-  window.setInterval(renderTime, 1000);
-}
-
-function initMobileMenu() {
-  const toggleBtn = document.getElementById('mobile-menu-toggle');
-  const panel = document.getElementById('mobile-menu-panel');
-  const iconOpen = document.getElementById('menu-icon-open');
-  const iconClose = document.getElementById('menu-icon-close');
-  const accordionBtn = document.getElementById('mobile-gallery-accordion-btn');
-  const accordionPanel = document.getElementById('mobile-gallery-accordion-panel');
-  const accordionIcon = document.getElementById('mobile-accordion-icon');
-
-  if (!toggleBtn || !panel || !iconOpen || !iconClose) return;
-
-  const setOpen = (/** @type {boolean} */ open) => {
-    toggleBtn.setAttribute('aria-expanded', String(open));
-    toggleBtn.setAttribute('aria-label', open ? 'Cerrar menú de navegación' : 'Abrir menú de navegación');
-
-    if (open) {
-      panel.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        panel.classList.remove('is-closed');
-        panel.classList.add('is-open');
-      });
+          });
+        },
+        { threshold: 0.1 }
+      );
+      registerObserver(obs);
+      obs.observe(heroSection);
     } else {
-      panel.classList.remove('is-open');
-      panel.classList.add('is-closed');
-      window.setTimeout(() => {
-        if (toggleBtn.getAttribute('aria-expanded') === 'false') {
-          panel.classList.add('hidden');
-        }
-      }, 200);
+      videoEl.load();
     }
-
-    iconOpen.classList.toggle('hidden', open);
-    iconClose.classList.toggle('hidden', !open);
-  };
-
-  toggleBtn.addEventListener('click', () => {
-    const expanded = toggleBtn.getAttribute('aria-expanded') === 'true';
-    setOpen(!expanded);
-  });
-
-  if (accordionBtn && accordionPanel) {
-    accordionBtn.addEventListener('click', () => {
-      const isExpanded = accordionBtn.getAttribute('aria-expanded') === 'true';
-      accordionBtn.setAttribute('aria-expanded', String(!isExpanded));
-      accordionPanel.classList.toggle('hidden', isExpanded);
-      accordionPanel.classList.toggle('flex', !isExpanded);
-      if (accordionIcon) {
-        accordionIcon.style.transform = isExpanded ? '' : 'rotate(180deg)';
-      }
-    });
-  }
-
-  panel.querySelectorAll('.mobile-nav-link').forEach((link) => {
-    link.addEventListener('click', () => setOpen(false));
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && toggleBtn.getAttribute('aria-expanded') === 'true') {
-      setOpen(false);
-      toggleBtn.focus();
-    }
-  });
-}
-
-function initNavbarGalleryDropdown() {
-  const container = document.getElementById('gallery-dropdown-container');
-  const btn = document.getElementById('gallery-dropdown-btn');
-  const menu = document.getElementById('gallery-dropdown-menu');
-  const chevron = document.getElementById('gallery-dropdown-chevron');
-
-  if (!container || !btn || !menu) return;
-
-  let isOpen = false;
-
-  const setDropdownOpen = (/** @type {boolean} */ open) => {
-    isOpen = open;
-    btn.setAttribute('aria-expanded', String(open));
-    if (chevron) {
-      chevron.style.transform = open ? 'rotate(180deg)' : '';
-      chevron.style.color = open ? 'var(--accent-orange)' : '';
-    }
-
-    if (open) {
-      menu.classList.remove('hidden');
-      requestAnimationFrame(() => {
-        menu.classList.remove('is-closed');
-        menu.classList.add('is-open');
-      });
-    } else {
-      menu.classList.remove('is-open');
-      menu.classList.add('is-closed');
-      window.setTimeout(() => {
-        if (!isOpen) {
-          menu.classList.add('hidden');
-        }
-      }, 180);
-    }
-  };
-
-  btn.addEventListener('click', (event) => {
-    event.stopPropagation();
-    setDropdownOpen(!isOpen);
-  });
-
-  document.addEventListener('click', (event) => {
-    if (isOpen && !container.contains(/** @type {Node} */ (event.target))) {
-      setDropdownOpen(false);
-    }
-  });
-
-  document.addEventListener('keydown', (event) => {
-    if (!isOpen) return;
-    if (event.key === 'Escape') {
-      setDropdownOpen(false);
-      btn.focus();
-    } else if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      const firstItem = /** @type {HTMLElement | null} */ (menu.querySelector('[role="menuitem"]'));
-      firstItem?.focus();
-    }
-  });
-
-  const menuItems = Array.from(menu.querySelectorAll('[role="menuitem"]'));
-  menuItems.forEach((item, idx) => {
-    item.addEventListener('keydown', (event) => {
-      const e = /** @type {KeyboardEvent} */ (event);
-      if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        const next = menuItems[(idx + 1) % menuItems.length];
-        /** @type {HTMLElement} */ (next).focus();
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        const prev = menuItems[(idx - 1 + menuItems.length) % menuItems.length];
-        /** @type {HTMLElement} */ (prev).focus();
-      } else if (e.key === 'Escape') {
-        e.preventDefault();
-        setDropdownOpen(false);
-        btn.focus();
-      }
-    });
-
-    item.addEventListener('click', () => {
-      setDropdownOpen(false);
-    });
-  });
+  }, 180);
 }
 
 function initCrossPageAnchorSmoothScroll() {
@@ -365,119 +267,11 @@ function initCrossPageAnchorSmoothScroll() {
   });
 }
 
-/**
- * @typedef {Object} ObserverConfig
- * @property {number} threshold
- * @property {string} rootMargin
- */
-
-/** @type {Record<string, ObserverConfig>} */
-const IO_CONFIG = {
-  video: { threshold: 0.1, rootMargin: '0px 0px 0px 0px' },
-  image: { threshold: 0.1, rootMargin: '0px 0px 300px 0px' },
-};
-
-/** @type {IntersectionObserver[]} */
-let activeObservers = [];
-
-/** @param {IntersectionObserver} observer */
-function registerObserver(observer) {
-  activeObservers.push(observer);
-  return observer;
-}
-
-export function disconnectAllObservers() {
-  activeObservers.forEach((obs) => {
-    try {
-      obs.disconnect();
-    } catch {}
-  });
-  activeObservers = [];
-  sharedMosaicImageObserver = null;
-}
-
-/** @type {IntersectionObserver | null} */
-let sharedMosaicImageObserver = null;
-
-/**
- * Eagerly assigns src & srcset from data-src / data-srcset and marks the mosaic image loaded.
- * @param {HTMLImageElement} img
- */
-function loadDeferredMosaicImage(img) {
-  const dataSrc = img.getAttribute('data-src');
-  if (!dataSrc) return;
-  const dataSrcset = img.getAttribute('data-srcset');
-
-  const markLoaded = () => {
-    img.classList.add('is-loaded');
-  };
-
-  img.addEventListener('load', markLoaded, { once: true });
-  img.addEventListener('error', markLoaded, { once: true });
-  img.loading = 'eager';
-  if (dataSrcset) {
-    img.srcset = dataSrcset;
-    img.removeAttribute('data-srcset');
-  }
-  img.src = dataSrc;
-  img.removeAttribute('data-src');
-
-  if (typeof img.decode === 'function') {
-    img.decode().catch(() => {});
-  }
-
-  if (img.complete) {
-    markLoaded();
-  }
-}
-
-/**
- * Aggressive IntersectionObserver for the photography archive mosaic:
- * starts loading images just before/as they enter the bottom viewport (threshold: 0.1).
- * @param {ParentNode} [root=document]
- */
-function observeMosaicImages(root = document) {
-  const images = /** @type {HTMLImageElement[]} */ (
-    Array.from(root.querySelectorAll('.photo-mosaic-grid img[data-src], img[data-src]'))
-  );
-  if (!images.length) return;
-
-  if (typeof IntersectionObserver !== 'function') {
-    images.forEach(loadDeferredMosaicImage);
-    return;
-  }
-
-  if (!sharedMosaicImageObserver) {
-    sharedMosaicImageObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          const img = /** @type {HTMLImageElement} */ (entry.target);
-          loadDeferredMosaicImage(img);
-          observer.unobserve(img);
-        });
-      },
-      IO_CONFIG.image
-    );
-    registerObserver(sharedMosaicImageObserver);
-  }
-
-  images.forEach((img) => {
-    const rect = img.getBoundingClientRect();
-    if (rect.top <= window.innerHeight + 400) {
-      loadDeferredMosaicImage(img);
-    } else {
-      sharedMosaicImageObserver?.observe(img);
-    }
-  });
-}
-
 function initPortfolioApp() {
+  const selectedWorksEl = document.getElementById('selected-works-list');
   const indexEl = document.getElementById('works-index');
   const counterEl = document.getElementById('works-counter');
-  const videoFilterButtons = document.querySelectorAll('.work-filter-btn');
-
-  // Photo Mosaic elements
+  const filterButtons = document.querySelectorAll('.work-filter-btn');
   const photoGridEl = document.getElementById('photo-gallery-grid');
   const photoCounterEl = document.getElementById('photo-counter');
 
@@ -501,7 +295,7 @@ function initPortfolioApp() {
   const modalExecutionEl = document.getElementById('modal-execution');
   const modalOpenGalleryBtn = document.getElementById('modal-open-gallery-btn');
 
-  // Independent Project Gallery Modal elements
+  // Project Gallery Modal elements
   const galleryModal = /** @type {HTMLDialogElement | null} */ (document.getElementById('project-gallery-modal'));
   const galleryModalCloseBtn = document.getElementById('gallery-modal-close-btn');
   const galleryModalPrevBtn = document.getElementById('gallery-modal-prev-btn');
@@ -534,31 +328,29 @@ function initPortfolioApp() {
   const lightboxCaptionEl = document.getElementById('lightbox-caption');
   const lightboxMetaEl = document.getElementById('lightbox-meta');
 
-  // State
-  let activeVideoFilter = 'TODO';
+  let activeFilter = 'TODO';
   /** @type {WorkItem[]} */
-  let filteredVideoWorks = VIDEO_WORKS;
+  let filteredWorks = VIDEO_WORKS;
   let currentModalIndex = 0;
   /** @type {WorkItem[]} */
   let galleryModalScope = WORKS;
   let currentGalleryModalIndex = 0;
-
   /** @type {PhotoFrame[]} */
   let activeLightboxFrames = [...PHOTO_FRAMES];
   let currentLightboxIndex = 0;
   let isZoomed = false;
 
   // =========================================================================
-  // 1. Director Modal (VIDEO & CAMPAIGN)
+  // 1. Director Modal
   // =========================================================================
   const clearDirectorPlayer = () => {
     if (modalPlayerShell) modalPlayerShell.innerHTML = '';
   };
 
   const renderDirectorModalAt = (/** @type {number} */ index) => {
-    if (!directorModal || !modalPlayerShell || !filteredVideoWorks.length) return;
-    currentModalIndex = (index + filteredVideoWorks.length) % filteredVideoWorks.length;
-    const work = filteredVideoWorks[currentModalIndex];
+    if (!directorModal || !modalPlayerShell || !filteredWorks.length) return;
+    currentModalIndex = (index + filteredWorks.length) % filteredWorks.length;
+    const work = filteredWorks[currentModalIndex];
     const resolved = resolveVideoSource(work.videoUrl);
     const isVertical = work.orientation === '9:16';
     const optPoster = resolveOptimizedImage(work.cover, true);
@@ -568,21 +360,21 @@ function initPortfolioApp() {
       modalCategoryLabelEl.textContent = `${formatWorkTypeLabel(work.type)} · ${work.orientation}`;
     }
     if (modalPlatformBadgeEl) modalPlatformBadgeEl.textContent = resolved.platform;
-    if (modalTitleEl) modalTitleEl.textContent = work.title;
+    if (modalTitleEl) modalTitleEl.textContent = work.displayTitle || work.title;
     if (modalHookEl) modalHookEl.textContent = work.hook;
     if (modalClientEl) modalClientEl.textContent = work.client;
     if (modalRoleEl) modalRoleEl.textContent = work.role;
-    if (modalYearEl) modalYearEl.textContent = work.year;
+    if (modalYearEl) modalYearEl.textContent = work.dateLabel || work.year;
     if (modalFormatEl) modalFormatEl.textContent = work.format;
     if (modalBriefEl) modalBriefEl.textContent = work.brief;
     if (modalExecutionEl) modalExecutionEl.textContent = work.execution;
     if (modalPosCounterEl) {
-      modalPosCounterEl.textContent = `${String(currentModalIndex + 1).padStart(2, '0')} / ${String(filteredVideoWorks.length).padStart(2, '0')}`;
+      modalPosCounterEl.textContent = `${String(currentModalIndex + 1).padStart(2, '0')} / ${String(filteredWorks.length).padStart(2, '0')}`;
     }
 
     modalPlayerShell.className = isVertical
-      ? 'relative aspect-[9/16] max-h-[60svh] w-auto max-w-[340px] mx-auto border border-white/[0.08] bg-[#080808] overflow-hidden rounded-[2px]'
-      : 'relative aspect-video w-full border border-white/[0.08] bg-[#080808] overflow-hidden rounded-[2px]';
+      ? 'relative aspect-[9/16] max-h-[60svh] w-auto max-w-[340px] mx-auto border border-[var(--line-hairline)] bg-[#0B0B0A] overflow-hidden rounded-[2px]'
+      : 'relative aspect-video w-full border border-[var(--line-hairline)] bg-[#0B0B0A] overflow-hidden rounded-[2px]';
 
     if (resolved.isDirectVideo) {
       modalPlayerShell.innerHTML = `
@@ -592,14 +384,14 @@ function initPortfolioApp() {
           controls
           playsinline
           preload="metadata"
-          class="w-full h-full object-contain bg-[#080808]"
+          class="w-full h-full object-contain bg-[#0B0B0A]"
         ></video>
       `;
     } else {
       modalPlayerShell.innerHTML = `
         <iframe
           src="${escapeHtml(resolved.embedUrl)}"
-          title="${escapeHtml(work.title)}"
+          title="${escapeHtml(work.displayTitle || work.title)}"
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
           allowfullscreen
           referrerpolicy="strict-origin-when-cross-origin"
@@ -613,27 +405,24 @@ function initPortfolioApp() {
     if (!directorModal) return;
     triggerFloatingPreview('hide');
 
-    const list = filteredVideoWorks.some((item) => item.id === work.id) ? filteredVideoWorks : VIDEO_WORKS;
-    filteredVideoWorks = list;
-    const foundIdx = filteredVideoWorks.findIndex((item) => item.id === work.id);
+    if (!work.videoUrl || !work.videoUrl.trim()) {
+      openProjectGalleryModal(work, WORKS);
+      return;
+    }
+
+    const list = filteredWorks.some((item) => item.id === work.id) ? filteredWorks : VIDEO_WORKS;
+    filteredWorks = list;
+    const foundIdx = filteredWorks.findIndex((item) => item.id === work.id);
     renderDirectorModalAt(foundIdx >= 0 ? foundIdx : 0);
 
     if (!directorModal.open) {
-      if (typeof directorModal.showModal === 'function') {
-        directorModal.showModal();
-      } else {
-        directorModal.setAttribute('open', '');
-      }
+      directorModal.showModal?.() ?? directorModal.setAttribute('open', '');
     }
   };
 
   const closeDirectorModal = () => {
     if (!directorModal) return;
-    if (typeof directorModal.close === 'function') {
-      directorModal.close();
-    } else {
-      directorModal.removeAttribute('open');
-    }
+    directorModal.close?.() ?? directorModal.removeAttribute('open');
     clearDirectorPlayer();
   };
 
@@ -641,7 +430,7 @@ function initPortfolioApp() {
   modalPrevBtn?.addEventListener('click', () => renderDirectorModalAt(currentModalIndex - 1));
   modalNextBtn?.addEventListener('click', () => renderDirectorModalAt(currentModalIndex + 1));
   modalOpenGalleryBtn?.addEventListener('click', () => {
-    const activeWork = filteredVideoWorks[currentModalIndex];
+    const activeWork = filteredWorks[currentModalIndex];
     if (!activeWork) return;
     closeDirectorModal();
     openProjectGalleryModal(activeWork, WORKS);
@@ -655,23 +444,16 @@ function initPortfolioApp() {
   }
 
   // =========================================================================
-  // 2. Independent Project Gallery Modal (<dialog id="project-gallery-modal">)
+  // 2. Project Gallery Modal
   // =========================================================================
   const mapOrientationAspectClass = (/** @type {string} */ orientation) => {
     switch (orientation) {
-      case '16:9':
-        return 'aspect-video';
-      case '4:3':
-        return 'aspect-[4/3]';
-      case '3:4':
-        return 'aspect-[3/4]';
-      case '1:1':
-        return 'aspect-square';
-      case '9:16':
-        return 'aspect-[9/16]';
-      case '4:5':
-      default:
-        return 'aspect-[4/5]';
+      case '16:9': return 'aspect-video';
+      case '4:3': return 'aspect-[4/3]';
+      case '3:4': return 'aspect-[3/4]';
+      case '1:1': return 'aspect-square';
+      case '9:16': return 'aspect-[9/16]';
+      default: return 'aspect-[4/5]';
     }
   };
 
@@ -683,7 +465,7 @@ function initPortfolioApp() {
     }
     if (total === 2) return idx === 0 ? 'md:col-span-7' : 'md:col-span-5';
     if (total === 3) return idx === 0 ? 'md:col-span-12' : 'md:col-span-6';
-    const pattern = ['md:col-span-7', 'md:col-span-5', 'md:col-span-6', 'md:col-span-6', 'md:col-span-4', 'md:col-span-8'];
+    const pattern = ['md:col-span-7', 'md:col-span-5', 'md:col-span-6', 'md:col-span-6'];
     return pattern[idx % pattern.length];
   };
 
@@ -703,9 +485,9 @@ function initPortfolioApp() {
 
     if (galleryModalCodeEl) galleryModalCodeEl.textContent = work.id;
     if (galleryModalClientEl) galleryModalClientEl.textContent = work.client;
-    if (galleryModalYearEl) galleryModalYearEl.textContent = work.year;
+    if (galleryModalYearEl) galleryModalYearEl.textContent = work.dateLabel || work.year;
     if (galleryModalRoleEl) galleryModalRoleEl.textContent = work.role;
-    if (galleryModalTitleEl) galleryModalTitleEl.textContent = work.title;
+    if (galleryModalTitleEl) galleryModalTitleEl.textContent = work.displayTitle || work.title;
     if (galleryModalHookEl) galleryModalHookEl.textContent = work.hook;
     if (galleryModalBriefEl) galleryModalBriefEl.textContent = work.brief;
     if (galleryModalExecutionEl) galleryModalExecutionEl.textContent = work.execution;
@@ -723,37 +505,22 @@ function initPortfolioApp() {
       videoWrapper.className = 'md:col-span-12';
 
       const shellClass = isVertical
-        ? 'relative aspect-[9/16] max-h-[58svh] w-auto max-w-[340px] mx-auto border border-white/[0.08] bg-[#080808] overflow-hidden rounded-md'
-        : 'relative aspect-video w-full border border-white/[0.08] bg-[#080808] overflow-hidden rounded-md';
+        ? 'relative aspect-[9/16] max-h-[58svh] w-auto max-w-[340px] mx-auto border border-[var(--line-hairline)] bg-[#0B0B0A] overflow-hidden rounded-[2px]'
+        : 'relative aspect-video w-full border border-[var(--line-hairline)] bg-[#0B0B0A] overflow-hidden rounded-[2px]';
 
       if (resolved.isDirectVideo) {
         videoWrapper.innerHTML = `
           <div class="${shellClass}">
-            <video
-              src="${escapeHtml(resolved.embedUrl)}"
-              poster="${escapeHtml(optPoster.src)}"
-              controls
-              playsinline
-              preload="metadata"
-              class="w-full h-full object-contain bg-[#080808]"
-            ></video>
+            <video src="${escapeHtml(resolved.embedUrl)}" poster="${escapeHtml(optPoster.src)}" controls playsinline preload="metadata" class="w-full h-full object-contain bg-[#0B0B0A]"></video>
           </div>
         `;
       } else {
         videoWrapper.innerHTML = `
           <div class="${shellClass}">
-            <iframe
-              src="${escapeHtml(resolved.embedUrl)}"
-              title="${escapeHtml(work.title)}"
-              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-              allowfullscreen
-              referrerpolicy="strict-origin-when-cross-origin"
-              class="w-full h-full max-w-full"
-            ></iframe>
+            <iframe src="${escapeHtml(resolved.embedUrl)}" title="${escapeHtml(work.displayTitle || work.title)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" class="w-full h-full max-w-full"></iframe>
           </div>
         `;
       }
-
       galleryModalGridEl.appendChild(videoWrapper);
     }
 
@@ -766,13 +533,13 @@ function initPortfolioApp() {
       id: `${work.id}-${String(idx + 1).padStart(2, '0')}`,
       seriesCode: work.id,
       projectId: work.projectId || work.id,
-      project: work.title,
+      project: work.displayTitle || work.title,
       theme: work.platform || formatWorkTypeLabel(work.type),
       date: work.date || work.year,
       dateLabel: work.dateLabel || work.year,
       year: work.year,
       client: work.client,
-      location: matchingSeries ? matchingSeries.location : 'Santiago / Litoral Central',
+      location: work.location || (matchingSeries ? matchingSeries.location : 'Santiago / Litoral Central'),
       role: work.role,
       camera: work.format,
       src: item.src,
@@ -788,38 +555,26 @@ function initPortfolioApp() {
     galleryItems.forEach((item, idx) => {
       const spanClass = getGalleryGridColClass(idx, galleryItems.length, item.orientation);
       const aspectClass = mapOrientationAspectClass(item.orientation);
-      const frameCode = formatContactSheetFrameCode(idx);
+      const frameNum = String(idx + 1).padStart(2, '0');
       const isTarget = Boolean(targetSrc && item.src === targetSrc);
-      const opt = resolveOptimizedImage(item.src, false);
-      const dims = opt.width && opt.height ? `width="${opt.width}" height="${opt.height}"` : '';
-      const srcsetAttr = opt.srcset ? `srcset="${escapeHtml(opt.srcset)}" sizes="(max-width: 767px) 95vw, 50vw"` : '';
 
       const card = document.createElement('button');
       card.type = 'button';
       card.dataset.gallerySrc = item.src;
-      card.className = `photo-archive-card group text-left overflow-hidden flex flex-col cursor-pointer focus-visible:outline-none ${spanClass} ${
-        isTarget ? 'border-[#FF6A1A]' : ''
-      }`;
-      card.setAttribute('aria-label', `Ampliar ${frameCode} de ${work.title}`);
+      card.className = `work-interactive group text-left flex flex-col cursor-pointer focus-visible:outline-none ${spanClass}`;
+      card.setAttribute('aria-label', `Ampliar lámina ${frameNum} de ${work.displayTitle || work.title}`);
 
       card.innerHTML = `
-        <div class="relative ${aspectClass} w-full overflow-hidden bg-[#080808]">
-          <img
-            src="${escapeHtml(opt.src)}"
-            ${srcsetAttr}
-            ${dims}
-            alt="${escapeHtml(item.alt)}"
-            loading="lazy"
-            decoding="async"
-            class="photo-archive-img"
-          />
-          <div class="warm-media-overlay" aria-hidden="true"></div>
-        </div>
-        <div class="px-4 py-3 border-t border-white/[0.08] flex items-center justify-between gap-3">
-          <span class="font-sans text-xs text-[#F4F4F0]/90 truncate">${escapeHtml(item.caption)}</span>
-          <span class="font-mono text-[10px] uppercase tracking-[0.15em] text-[#FF6A1A] tabular-nums shrink-0">
-            ${frameCode} ↗
-          </span>
+        ${renderMediaBlockHtml({
+          rawSrc: item.src,
+          alt: item.alt,
+          sizes: '(max-width: 767px) 94vw, 48vw',
+          frameClass: `media-frame ${aspectClass} w-full ${isTarget ? 'border-[var(--accent-primary)]' : ''}`,
+          fallbackLabel: item.caption,
+        })}
+        <div class="pt-3 flex items-baseline justify-between gap-3 text-xs">
+          <span class="text-[var(--ink-primary)] truncate">${escapeHtml(item.caption)}</span>
+          <span class="font-mono text-[11px] text-[var(--ink-muted)] tabular-nums shrink-0">${frameNum} ↗</span>
         </div>
       `;
 
@@ -842,11 +597,7 @@ function initPortfolioApp() {
     }
   };
 
-  /**
-   * @param {WorkItem} work
-   * @param {WorkItem[]} [scope]
-   * @param {string} [targetSrc]
-   */
+  /** @param {WorkItem} work @param {WorkItem[]} [scope] @param {string} [targetSrc] */
   const openProjectGalleryModal = (work, scope = WORKS, targetSrc = '') => {
     if (!galleryModal) return;
     triggerFloatingPreview('hide');
@@ -861,21 +612,13 @@ function initPortfolioApp() {
     renderProjectGalleryAt(foundIdx >= 0 ? foundIdx : 0, targetSrc);
 
     if (!galleryModal.open) {
-      if (typeof galleryModal.showModal === 'function') {
-        galleryModal.showModal();
-      } else {
-        galleryModal.setAttribute('open', '');
-      }
+      galleryModal.showModal?.() ?? galleryModal.setAttribute('open', '');
     }
   };
 
   const closeProjectGalleryModal = () => {
     if (!galleryModal) return;
-    if (typeof galleryModal.close === 'function') {
-      galleryModal.close();
-    } else {
-      galleryModal.removeAttribute('open');
-    }
+    galleryModal.close?.() ?? galleryModal.removeAttribute('open');
     clearProjectGalleryMedia();
   };
 
@@ -891,7 +634,7 @@ function initPortfolioApp() {
   }
 
   // =========================================================================
-  // 3. Multi-Photo Dark Contact Sheet Lightbox
+  // 3. Lightbox Fotográfico
   // =========================================================================
   const setZoom = (/** @type {boolean} */ zoomed) => {
     isZoomed = zoomed;
@@ -901,7 +644,7 @@ function initPortfolioApp() {
     }
     if (lightboxZoomBtn) {
       lightboxZoomBtn.setAttribute('aria-pressed', String(zoomed));
-      lightboxZoomBtn.textContent = zoomed ? 'Ajustar −' : 'Zoom +';
+      lightboxZoomBtn.textContent = zoomed ? 'Ajustar −' : 'Ampliar +';
     }
   };
 
@@ -910,13 +653,10 @@ function initPortfolioApp() {
     setZoom(false);
     currentLightboxIndex = (index + activeLightboxFrames.length) % activeLightboxFrames.length;
     const frame = activeLightboxFrames[currentLightboxIndex];
-    const sheetCode = formatContactSheetFrameCode(currentLightboxIndex);
     const optHi = resolveOptimizedImage(frame.src, true);
 
-    if (lightboxFrameCodeEl) lightboxFrameCodeEl.textContent = `${sheetCode} · ${frame.id}`;
-    if (lightboxCategoryEl) {
-      lightboxCategoryEl.textContent = `${frame.theme} · ${frame.dateLabel}`;
-    }
+    if (lightboxFrameCodeEl) lightboxFrameCodeEl.textContent = `Lámina ${String(currentLightboxIndex + 1).padStart(2, '0')}`;
+    if (lightboxCategoryEl) lightboxCategoryEl.textContent = `${frame.theme} · ${frame.dateLabel}`;
     if (lightboxCounterEl) {
       lightboxCounterEl.textContent = `${String(currentLightboxIndex + 1).padStart(2, '0')} / ${String(activeLightboxFrames.length).padStart(2, '0')}`;
     }
@@ -934,10 +674,7 @@ function initPortfolioApp() {
     lightboxImageEl.alt = `${frame.project} — ${frame.caption}`;
   };
 
-  /**
-   * @param {PhotoFrame[]} framesScope
-   * @param {string} targetFrameId
-   */
+  /** @param {PhotoFrame[]} framesScope @param {string} targetFrameId */
   const openPhotoLightboxByFrames = (framesScope, targetFrameId) => {
     if (!lightbox || !framesScope.length) return;
     triggerFloatingPreview('hide');
@@ -945,22 +682,13 @@ function initPortfolioApp() {
     activeLightboxFrames = framesScope;
     const foundIdx = activeLightboxFrames.findIndex((f) => f.id === targetFrameId);
     renderLightboxAt(foundIdx >= 0 ? foundIdx : 0);
-
-    if (typeof lightbox.showModal === 'function') {
-      lightbox.showModal();
-    } else {
-      lightbox.setAttribute('open', '');
-    }
+    lightbox.showModal?.() ?? lightbox.setAttribute('open', '');
   };
 
   const closePhotoLightbox = () => {
     if (!lightbox) return;
     setZoom(false);
-    if (typeof lightbox.close === 'function') {
-      lightbox.close();
-    } else {
-      lightbox.removeAttribute('open');
-    }
+    lightbox.close?.() ?? lightbox.removeAttribute('open');
   };
 
   lightboxZoomBtn?.addEventListener('click', () => setZoom(!isZoomed));
@@ -1026,114 +754,101 @@ function initPortfolioApp() {
   });
 
   // =========================================================================
-  // 4. Simplified Audiovisual Works Index + quickTo Floating Preview
+  // 4. Selected Work (3 real flagship pieces)
   // =========================================================================
-  const renderVideoWorksIndex = (/** @type {boolean} */ animate) => {
+  const renderSelectedWorks = () => {
+    if (!selectedWorksEl) return;
+    const selected = getSelectedWorks();
+    selectedWorksEl.innerHTML = selected.map((work, idx) => renderSelectedWorkHtml(work, idx)).join('');
+
+    selectedWorksEl.querySelectorAll('[data-open-director]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-open-director');
+        const target = WORKS.find((w) => w.id === id);
+        if (target) openDirectorModal(target);
+      });
+    });
+
+    selectedWorksEl.querySelectorAll('[data-open-gallery]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-open-gallery');
+        const target = WORKS.find((w) => w.id === id);
+        if (target) openProjectGalleryModal(target, WORKS);
+      });
+    });
+
+    refreshScrollTriggers();
+  };
+
+  // =========================================================================
+  // 5. Archivo / Trabajo Index
+  // =========================================================================
+  const renderWorksIndex = () => {
     if (!indexEl || !counterEl) return;
 
-    filteredVideoWorks = VIDEO_WORKS.filter((work) => matchesVideoFilter(work, activeVideoFilter));
-    counterEl.textContent = `${String(filteredVideoWorks.length).padStart(2, '0')} ${filteredVideoWorks.length === 1 ? 'pieza' : 'piezas'}`;
+    const allArchiveWorks = WORKS.filter((work) => matchesWorkFilter(work, activeFilter));
+    filteredWorks = allArchiveWorks.filter((w) => Boolean(w.videoUrl));
+    counterEl.textContent = `${String(allArchiveWorks.length).padStart(2, '0')} ${allArchiveWorks.length === 1 ? 'obra' : 'obras'}`;
 
     indexEl.innerHTML = '';
-    if (animate) {
-      indexEl.classList.remove('archive-fade-in');
-      void indexEl.offsetWidth;
-      indexEl.classList.add('archive-fade-in');
-    }
 
-    if (!filteredVideoWorks.length) {
+    if (!allArchiveWorks.length) {
       indexEl.innerHTML = `
-        <div class="py-14 text-center font-mono text-xs uppercase tracking-[0.16em] text-[#8A8A85]">
-          No hay piezas audiovisuales bajo esta disciplina.
+        <div class="py-12 text-center text-sm text-[var(--local-muted)]">
+          No hay obras registradas bajo esta disciplina.
         </div>
       `;
-      bindDynamicWorkRows(indexEl);
       return;
     }
 
-    filteredVideoWorks.forEach((work) => {
-      const safeTitle = escapeHtml(work.title);
+    allArchiveWorks.forEach((work) => {
+      const displayTitle = work.displayTitle || work.title;
+      const safeTitle = escapeHtml(displayTitle);
       const safeHook = escapeHtml(work.hook);
-      const safeClient = escapeHtml(work.client);
-      const safeYear = escapeHtml(work.year);
-      const safeCategory = escapeHtml(work.platform || formatWorkTypeLabel(work.type));
+      const metaText = renderMetaLineHtml([work.client, work.platform || formatWorkTypeLabel(work.type), work.dateLabel || work.year]);
       const galleryCount = getProjectGallery(work).length;
       const optCover = resolveOptimizedImage(work.cover, false);
       const resolvedVideo = work.videoUrl ? resolveVideoSource(work.videoUrl) : null;
-      const dims = optCover.width && optCover.height ? `width="${optCover.width}" height="${optCover.height}"` : '';
-      const srcsetAttr = optCover.srcset ? `srcset="${escapeHtml(optCover.srcset)}" sizes="(max-width: 1023px) 92vw, 320px"` : '';
 
       const row = document.createElement('div');
-      row.className =
-        'work-row group w-full text-left py-9 md:py-12 px-1 md:px-4 flex flex-col gap-3.5 border-b border-white/15';
+      row.className = 'work-row group flex flex-col md:flex-row md:items-baseline justify-between gap-4';
 
       row.innerHTML = `
-        <!-- Mobile / Tablet Inline Cover -->
-        <button
-          type="button"
-          data-open-director
-          aria-label="Reproducir ficha audiovisual ${safeTitle}"
-          class="media-clip-reveal lg:hidden relative aspect-video w-full overflow-hidden rounded-md border border-white/15 bg-[#111111] cursor-pointer focus-visible:outline-none"
-        >
-          <img
-            src="${escapeHtml(optCover.src)}"
-            ${srcsetAttr}
-            ${dims}
-            alt="${safeTitle}"
-            loading="lazy"
-            decoding="async"
-            class="w-full h-full object-cover"
-          />
-        </button>
-
-        <div class="flex flex-col md:flex-row md:items-baseline justify-between gap-4">
+        <div class="min-w-0 flex-1">
           <button
             type="button"
-            data-open-director
-            aria-label="Reproducir ficha audiovisual ${safeTitle}"
-            class="flex items-baseline gap-4 md:gap-6 min-w-0 text-left cursor-pointer focus-visible:outline-none"
+            data-open-primary
+            aria-label="Abrir ${safeTitle}"
+            class="flex items-baseline gap-4 text-left cursor-pointer focus-visible:outline-none w-full"
           >
-            <span class="font-mono text-xs uppercase tracking-[0.16em] text-[#FF6A1A]/85 group-hover:text-[#FF6A1A] transition-colors tabular-nums shrink-0">
-              ${work.id} —
-            </span>
-            <span class="work-row-title inline-flex items-center gap-3 font-display font-extrabold uppercase text-[clamp(1.6rem,3.6vw,3.35rem)] leading-[0.98] tracking-[-0.02em] text-[#F4F4F0]">
-              <span>${safeTitle}</span>
-              <span class="work-row-hover-arrow font-mono text-xl md:text-2xl shrink-0" aria-hidden="true">↗</span>
-              <span class="work-row-dot shrink-0" aria-hidden="true"></span>
+            <span class="font-mono text-xs tabular-nums text-[var(--local-muted)] shrink-0">${escapeHtml(work.id)}</span>
+            <span class="font-display text-2xl md:text-3xl font-normal tracking-[-0.015em] group-hover:text-[var(--local-accent-text)] transition-colors">
+              ${safeTitle}
             </span>
           </button>
+          <p class="mt-2 md:pl-8 text-sm text-[var(--local-muted)] max-w-[54ch]">
+            ${safeHook}
+          </p>
+        </div>
 
-          <div class="flex flex-wrap items-center gap-3 md:gap-5 shrink-0">
-            <span class="font-mono text-[11px] uppercase tracking-[0.14em] text-[#8A8A85] tabular-nums">
-              ${safeCategory} · ${safeYear}
-            </span>
-            <button
-              type="button"
-              data-open-gallery
-              aria-label="Abrir galería de ${safeTitle}"
-              class="group/btn inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-white/15 bg-[#111111] hover:border-[#FF6A1A] hover:text-[#FFB347] font-mono text-[10px] uppercase tracking-[0.14em] text-[#8A8A85] transition-colors whitespace-nowrap min-h-[44px]"
-            >
-              <span>GALERÍA${galleryCount > 1 ? ` · ${galleryCount}` : ''}</span>
-              <span class="arrow-glyph" aria-hidden="true">↗</span>
-            </button>
-            <button
-              type="button"
-              data-open-director
-              class="link-arrow-hover px-3 py-2 font-mono text-[11px] uppercase tracking-[0.15em] text-[#F4F4F0] hover:text-[#FF6A1A] group-hover:text-[#FF6A1A] transition-colors whitespace-nowrap min-h-[44px]"
-            >
-              <span>VER PIEZA</span>
+        <div class="flex flex-wrap items-center justify-between md:justify-end gap-5 shrink-0 md:pl-6">
+          <div class="text-xs text-[var(--local-muted)] flex items-center flex-wrap">
+            ${metaText}
+          </div>
+          <div class="flex items-center gap-5">
+            ${
+              work.videoUrl
+                ? `<button type="button" data-open-primary class="editorial-link cursor-pointer">
+                     <span>Ver pieza</span>
+                     <span class="arrow-glyph" aria-hidden="true">↗</span>
+                   </button>`
+                : ''
+            }
+            <button type="button" data-open-gallery class="editorial-link cursor-pointer text-[var(--local-muted)]">
+              <span>Galería${galleryCount > 1 ? ` (${galleryCount})` : ''}</span>
               <span class="arrow-glyph" aria-hidden="true">↗</span>
             </button>
           </div>
-        </div>
-
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 md:pl-14">
-          <p class="font-sans font-light text-sm md:text-base leading-[1.6] text-[#8A8A85] max-w-[58ch]">
-            ${safeHook}
-          </p>
-          <span class="font-mono text-[10px] uppercase tracking-[0.15em] text-[#8A8A85]/75 tabular-nums shrink-0">
-            ${safeClient}
-          </span>
         </div>
       `;
 
@@ -1145,177 +860,117 @@ function initPortfolioApp() {
         embedUrl: resolvedVideo ? resolvedVideo.embedUrl : '',
       };
 
+      row.querySelectorAll('[data-open-primary]').forEach((btn) => {
+        btn.addEventListener('click', () => openDirectorModal(work));
+      });
+      row.querySelector('[data-open-gallery]')?.addEventListener('click', () => {
+        openProjectGalleryModal(work, WORKS);
+      });
+
       row.addEventListener('mouseenter', (event) => triggerFloatingPreview('show', event, previewPayload));
       row.addEventListener('mousemove', (event) => triggerFloatingPreview('move', event));
       row.addEventListener('mouseleave', () => triggerFloatingPreview('hide'));
-
-      row.querySelectorAll('[data-open-director]').forEach((trigger) => {
-        trigger.addEventListener('click', () => openDirectorModal(work));
-      });
-      const galleryBtn = row.querySelector('[data-open-gallery]');
-      if (galleryBtn) {
-        galleryBtn.addEventListener('click', (event) => {
-          event.stopPropagation();
-          openProjectGalleryModal(work, WORKS);
-        });
-      }
 
       indexEl.appendChild(row);
     });
 
     bindDynamicWorkRows(indexEl);
-    if (animate) refreshScrollTriggers();
   };
 
-  videoFilterButtons.forEach((btn) => {
+  filterButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
-      activeVideoFilter = btn.getAttribute('data-work-filter') || 'TODO';
-      videoFilterButtons.forEach((item) => {
-        const isActive = (item.getAttribute('data-work-filter') || '') === activeVideoFilter;
-        item.setAttribute('aria-pressed', String(isActive));
-        item.classList.toggle('bg-[#FF6A1A]', isActive);
-        item.classList.toggle('border-[#FF6A1A]', isActive);
-        item.classList.toggle('text-[#080808]', isActive);
-        item.classList.toggle('bg-[#111111]', !isActive);
-        item.classList.toggle('border-white/15', !isActive);
-        item.classList.toggle('text-[#8A8A85]', !isActive);
+      const nextFilter = btn.getAttribute('data-work-filter') || 'TODO';
+      if (nextFilter === activeFilter) return;
+      activeFilter = nextFilter;
+
+      filterButtons.forEach((item) => {
+        const isCurrent = item === btn;
+        item.setAttribute('aria-pressed', String(isCurrent));
       });
-      triggerFloatingPreview('hide');
-      renderVideoWorksIndex(true);
+
+      renderWorksIndex();
     });
   });
 
   // =========================================================================
-  // 5. Visual-First Overlaid Landing Photography Mosaic (Excludes Hero Covers)
+  // 6. Curated Photo Archive Preview (6 clean rectangular frames)
   // =========================================================================
-  const workHasDedicatedGallery = (/** @type {WorkItem | undefined} */ work) => {
-    if (!work) return false;
-    if (Array.isArray(work.gallery) && work.gallery.length > 0) return true;
-    return PHOTO_SERIES.some(
-      (series) =>
-        series.seriesCode === work.id || (work.projectId && series.projectId === work.projectId)
-    );
-  };
+  const mapCatalogPhotosToLightboxFrames = (/** @type {CatalogPhoto[]} */ catalogList) =>
+    catalogList.map((photo, idx) => {
+      const matchingWork =
+        WORKS.find((w) => w.id === photo.workId) ||
+        WORKS.find((w) => w.projectId === photo.projectId);
+      const matchingSeries = PHOTO_SERIES.find(
+        (s) => s.seriesCode === photo.workId || s.projectId === photo.projectId
+      );
 
-  /**
-   * @param {CatalogPhoto[]} photos
-   * @returns {PhotoFrame[]}
-   */
-  const mapCatalogPhotosToLightboxFrames = (photos) =>
-    photos.map((photo, idx) => ({
-      id: photo.id,
-      seriesCode: photo.workId,
-      projectId: photo.projectId,
-      project: photo.title,
-      theme: photo.theme,
-      date: photo.date,
-      dateLabel: photo.dateLabel,
-      year: photo.year,
-      client: photo.client,
-      location: 'Santiago / Litoral Central',
-      role: photo.role,
-      camera: photo.theme,
-      src: photo.src,
-      caption: photo.caption,
-      orientation: photo.orientation,
-      frameIndex: idx + 1,
-      seriesTotal: photos.length,
-    }));
-
-  const getMosaicCardLayout = (/** @type {CatalogPhoto} */ photo, /** @type {number} */ idx) => {
-    const isFifthSpecial = idx % 5 === 2;
-    const specialShape = isFifthSpecial
-      ? Math.floor(idx / 5) % 2 === 0
-        ? 'arch'
-        : 'circle'
-      : 'rect';
-
-    if (specialShape === 'circle') {
-      return { sizeClass: 'mosaic-card-square', shapeClass: 'mosaic-card-circle', shape: 'circle' };
-    }
-    if (specialShape === 'arch') {
-      const archBase = photo.orientation === '1:1' ? 'mosaic-card-square' : 'mosaic-card-tall';
-      return { sizeClass: archBase, shapeClass: 'mosaic-card-arch', shape: 'arch' };
-    }
-    if (photo.orientation === '16:9') {
       return {
-        sizeClass: idx % 4 === 0 ? 'mosaic-card-wide mosaic-card-wide-lg' : 'mosaic-card-wide',
-        shapeClass: '',
-        shape: 'rect',
+        id: photo.id,
+        seriesCode: photo.workId,
+        projectId: photo.projectId,
+        project: photo.displayTitle || photo.title,
+        theme: photo.theme,
+        date: photo.date,
+        dateLabel: photo.dateLabel,
+        year: photo.year,
+        client: photo.client,
+        location: matchingWork?.location || matchingSeries?.location || 'Santiago / Litoral Central',
+        role: photo.role,
+        camera: matchingSeries?.camera || matchingWork?.format || 'Fotografía editorial',
+        src: photo.src,
+        caption: photo.caption,
+        orientation: photo.orientation,
+        frameIndex: idx + 1,
+        seriesTotal: catalogList.length,
       };
-    }
-    if (photo.orientation === '4:3') {
-      return {
-        sizeClass: idx % 4 === 0 ? 'mosaic-card-landscape mosaic-card-wide-lg' : 'mosaic-card-landscape',
-        shapeClass: '',
-        shape: 'rect',
-      };
-    }
-    if (photo.orientation === '1:1') {
-      return { sizeClass: 'mosaic-card-square', shapeClass: '', shape: 'rect' };
-    }
-    return { sizeClass: 'mosaic-card-tall', shapeClass: '', shape: 'rect' };
-  };
+    });
 
   const renderLandingPhotoMosaic = () => {
     if (!photoGridEl) return;
 
-    const heroCoverSrcs = new Set([
-      '/src/assets/images/cover_zona_boulder_1795716797906.jpg',
-      '/src/assets/images/hero_cinema_reel_1795716796890.jpg',
-      '/src/assets/images/cover_brotherhood_fight_1795716798496.jpg',
-    ]);
-
-    const allPhotos = getAllPhotos();
-    const mosaicPhotos = allPhotos
-      .filter((photo) => !heroCoverSrcs.has(photo.src))
-      .slice(0, 8);
-
+    const mosaicPhotos = getAllPhotos().slice(0, 6);
     if (photoCounterEl) {
-      const frameWord = mosaicPhotos.length === 1 ? 'toma' : 'tomas';
-      photoCounterEl.textContent = `Adelanto curado · ${String(mosaicPhotos.length).padStart(2, '0')} ${frameWord}`;
+      photoCounterEl.textContent = `${String(mosaicPhotos.length).padStart(2, '0')} láminas seleccionadas`;
     }
 
     photoGridEl.innerHTML = '';
     if (!mosaicPhotos.length) return;
 
     const lightboxFrames = mapCatalogPhotosToLightboxFrames(mosaicPhotos);
-    photoGridEl.className = 'photo-mosaic-grid pt-10 md:pt-14';
 
     mosaicPhotos.forEach((photo, idx) => {
       const numCode = String(idx + 1).padStart(2, '0');
-      const layout = getMosaicCardLayout(photo, idx);
-      const safeTitle = escapeHtml(photo.title);
-      const safeClient = escapeHtml(photo.client);
-      const safeYear = escapeHtml(photo.year);
-      const isCircle = layout.shape === 'circle';
-      const opt = resolveOptimizedImage(photo.src, false);
-      const dims = opt.width && opt.height ? `width="${opt.width}" height="${opt.height}"` : '';
-      const srcsetAttr = opt.srcset ? `data-srcset="${escapeHtml(opt.srcset)}" sizes="(max-width: 767px) 50vw, 33vw"` : '';
+      const sizeClass =
+        photo.orientation === '16:9'
+          ? 'mosaic-card-wide'
+          : photo.orientation === '4:3'
+            ? 'mosaic-card-landscape'
+            : photo.orientation === '1:1'
+              ? 'mosaic-card-square'
+              : 'mosaic-card-tall';
 
+      const displayTitle = photo.displayTitle || photo.title;
       const card = document.createElement('button');
       card.type = 'button';
-      card.className = `mosaic-card ${layout.sizeClass} ${layout.shapeClass} group focus-visible:outline-none`;
-      card.setAttribute('aria-label', `${photo.title} — ${numCode}`);
+      card.className = `mosaic-card work-interactive ${sizeClass} group focus-visible:outline-none`;
+      card.setAttribute('aria-label', `${displayTitle} — ${numCode}`);
 
       card.innerHTML = `
-        <div class="mosaic-media-frame media-clip-reveal">
-          <img
-            data-src="${escapeHtml(opt.src)}"
-            ${srcsetAttr}
-            ${dims}
-            alt="${escapeHtml(photo.alt)}"
-            loading="lazy"
-            decoding="async"
-            class="mosaic-img"
-          />
+        <div class="w-full" data-reveal="media">
+          ${renderMediaBlockHtml({
+            rawSrc: photo.src,
+            alt: photo.alt,
+            sizes: '(max-width: 767px) 48vw, 32vw',
+            deferred: true,
+            fallbackLabel: displayTitle,
+          })}
         </div>
-        <div class="mosaic-caption ${isCircle ? 'items-center text-center' : ''}">
-          <div class="mosaic-caption-row ${isCircle ? 'justify-center' : ''}">
-            <span class="mosaic-caption-title">${numCode} — ${safeTitle}</span>
-            <span class="mosaic-caption-arrow" aria-hidden="true">↗</span>
+        <div class="pt-3 flex flex-col gap-1">
+          <div class="flex items-baseline justify-between gap-3">
+            <span class="text-sm font-medium text-[var(--local-ink)] truncate">${escapeHtml(displayTitle)}</span>
+            <span class="arrow-glyph font-mono text-xs text-[var(--local-muted)] shrink-0" aria-hidden="true">↗</span>
           </div>
-          <span class="mosaic-caption-meta">${safeClient} · ${safeYear}</span>
+          <span class="text-xs text-[var(--local-muted)] truncate">${renderMetaLineHtml([photo.client, photo.year])}</span>
         </div>
       `;
 
@@ -1323,9 +978,8 @@ function initPortfolioApp() {
         const targetWork =
           WORKS.find((w) => w.id === photo.workId) ||
           WORKS.find((w) => w.projectId === photo.projectId);
-
-        if (workHasDedicatedGallery(targetWork)) {
-          openProjectGalleryModal(/** @type {WorkItem} */ (targetWork), WORKS, photo.src);
+        if (targetWork && getProjectGallery(targetWork).length > 1) {
+          openProjectGalleryModal(targetWork, WORKS, photo.src);
         } else {
           openPhotoLightboxByFrames(lightboxFrames, photo.id);
         }
@@ -1338,25 +992,14 @@ function initPortfolioApp() {
     bindDynamicMosaicCards(photoGridEl);
   };
 
-  renderVideoWorksIndex(false);
+  renderSelectedWorks();
+  renderWorksIndex();
   renderLandingPhotoMosaic();
-}
-
-function initProfileFallback() {
-  const img = document.querySelector('img[data-fallback-target="profile-fallback"]');
-  const fallback = document.getElementById('profile-fallback');
-  if (!img || !fallback) return;
-
-  img.addEventListener('error', () => {
-    img.classList.add('hidden');
-    fallback.classList.remove('hidden');
-  });
 }
 
 function initCopyEmail() {
   const btn = document.getElementById('copy-email-btn');
   if (!btn) return;
-
   const email = 'renatofollert2@gmail.com';
 
   btn.addEventListener('click', async () => {
@@ -1375,15 +1018,10 @@ function initCopyEmail() {
       }
 
       const original = btn.textContent;
-      btn.textContent = '[ COPIADO ✓ ]';
-      btn.classList.add('bg-[#F4F4F0]', 'text-[#080808]');
-      btn.classList.remove('bg-[#080808]', 'text-[#F4F4F0]');
-
-      setTimeout(() => {
+      btn.textContent = 'Correo copiado ✓';
+      window.setTimeout(() => {
         btn.textContent = original;
-        btn.classList.remove('bg-[#F4F4F0]', 'text-[#080808]');
-        btn.classList.add('bg-[#080808]', 'text-[#F4F4F0]');
-      }, 1800);
+      }, 2000);
     } catch {
       window.location.href = `mailto:${email}`;
     }
@@ -1395,32 +1033,29 @@ function triggerExport(btn) {
   if (!btn) return;
   const originalHtml = btn.innerHTML;
   /** @type {HTMLButtonElement} */ (/** @type {unknown} */ (btn)).disabled = true;
-  btn.innerHTML = `<span class="export-spinner">↻</span> Preparando PDF...`;
+  btn.innerHTML = `<span class="export-spinner">↻</span> Preparando PDF`;
 
-  setTimeout(() => {
+  window.setTimeout(() => {
     window.print();
   }, 120);
 
-  setTimeout(() => {
+  window.setTimeout(() => {
     btn.innerHTML = originalHtml;
     /** @type {HTMLButtonElement} */ (/** @type {unknown} */ (btn)).disabled = false;
   }, 1600);
 }
 /** @type {any} */ (window).triggerExport = triggerExport;
 
-initBladeRunnerTheme();
+initThemeToggle();
 
 document.addEventListener('DOMContentLoaded', () => {
-  initBladeRunnerTheme();
+  initThemeToggle();
+  initSharedNav();
   initHeroAmbientReelVideo();
-  initSantiagoLiveClock();
   initMotionSystem();
-  initNavbarGalleryDropdown();
   initCrossPageAnchorSmoothScroll();
-  initMobileMenu();
   initPortfolioApp();
   observeMosaicImages(document);
-  initProfileFallback();
   initCopyEmail();
   refreshScrollTriggers();
 });

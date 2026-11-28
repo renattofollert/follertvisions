@@ -33,6 +33,10 @@
  * @property {string} brief
  * @property {string} execution
  * @property {string[]} tags
+ * @property {string} [location]
+ * @property {string} [displayTitle]
+ * @property {boolean} [selected]
+ * @property {[string, string, string]} [ambientPalette]
  * @property {ProjectGalleryItem[]} [gallery]
  * @property {boolean} [featured]
  * @property {number} [order]
@@ -45,18 +49,22 @@ export const VIDEO_WORKS = [
     projectId: 'casa-rengo',
     type: 'VIDEO',
     isReel: true,
+    selected: true,
     title: 'ZONA BOULDER — CASA RENGO',
+    displayTitle: 'Zona Boulder — Casa Rengo',
     hook: 'Energía de comunidad y arquitectura del muro en Ñuñoa.',
     client: 'Zona Boulder',
     platform: 'Dirección & Video',
     year: '2026',
     date: '2026-04',
     dateLabel: 'Abr 2026',
+    location: 'Ñuñoa, Santiago',
     role: 'Dirección, Cámara & Montaje',
     format: 'Pieza audiovisual · 16:9',
     orientation: '16:9',
     cover: '/src/assets/images/cover_zona_boulder_1795716797906.jpg',
     videoUrl: 'https://www.youtube.com/watch?v=ysz5S6PUM-U',
+    ambientPalette: ['#2E261F', '#8C5A3C', '#141311'],
     brief:
       'Lanzamiento de la nueva sede en Ñuñoa bajo el rebranding de la marca. El objetivo fue capturar la energía de la comunidad y la arquitectura del muro sin caer en el típico video promocional de gimnasio.',
     execution:
@@ -66,18 +74,22 @@ export const VIDEO_WORKS = [
   {
     id: '02',
     type: 'CAMPAIGN',
+    selected: true,
     title: 'ESCUDO — ¿TE LA JUGAI?',
+    displayTitle: 'Escudo — ¿Te la jugai?',
     hook: 'Remake plano a plano ejecutado bajo rigor publicitario.',
     client: 'Proyecto Publicitario (Remake)',
     platform: 'Arte & Campañas',
     year: '2026',
     date: '2026-03',
     dateLabel: 'Mar 2026',
+    location: 'Santiago, CL',
     role: 'Dirección General & Dirección de Arte',
     format: 'Campaña comercial · 16:9',
     orientation: '16:9',
     cover: '/src/assets/images/hero_cinema_reel_1795716796890.jpg',
     videoUrl: 'https://vimeo.com/76979871',
+    ambientPalette: ['#2B2014', '#7A4F21', '#12100E'],
     brief:
       'Remake plano a plano del icónico comercial chileno, ejecutado como pieza de dirección publicitaria para validar rigor técnico, narrativa y tono de marca.',
     execution:
@@ -104,18 +116,22 @@ export const VIDEO_WORKS = [
     id: '03',
     projectId: 'titanes-del-mar',
     type: 'VIDEO',
+    selected: true,
     title: 'TITANES DEL MAR — COMPETENCIA OUTDOOR',
+    displayTitle: 'Titanes del Mar',
     hook: 'Tensión competitiva y escalada en roca frente al mar.',
     client: 'Zona Boulder',
     platform: 'Dirección & Video',
     year: '2026',
     date: '2026-02',
     dateLabel: 'Feb 2026',
+    location: 'Litoral Central',
     role: 'Dirección & Realización Documental',
     format: 'Documental outdoor · 16:9',
     orientation: '16:9',
     cover: '/src/assets/images/cover_titanes_mar_1795716797957.jpg',
     videoUrl: 'https://vimeo.com/1084537',
+    ambientPalette: ['#16232B', '#4A5D68', '#D8CFC2'],
     brief:
       'Cobertura documental y pieza promocional de competencia de escalada en roca frente al mar, transmitiendo tensión competitiva y cultura del Litoral Central.',
     execution:
@@ -126,17 +142,20 @@ export const VIDEO_WORKS = [
     id: '04',
     type: 'CAMPAIGN',
     title: 'KEM (CCU) — SPOT COMERCIAL',
+    displayTitle: 'Kem (CCU) — Spot Comercial',
     hook: 'Presencia escénica y lectura rápida en set comercial.',
     client: 'CCU / Kem',
     platform: 'Arte & Campañas',
     year: '2025',
     date: '2025-11',
     dateLabel: 'Nov 2025',
+    location: 'Santiago, CL',
     role: 'Talento / Actuación & Modelaje',
     format: 'Spot comercial · 9:16',
     orientation: '9:16',
     cover: '/src/assets/images/reel_santiago_vertical_1795717212040.jpg',
     videoUrl: 'https://www.youtube.com/shorts/aqz-KE-bpKQ',
+    ambientPalette: ['#2D2318', '#A66E38', '#15120F'],
     brief:
       'Participación frente a cámara en campaña publicitaria masiva, aportando presencia escénica, naturalidad y lectura rápida de cámara en set comercial.',
     execution:
@@ -147,17 +166,20 @@ export const VIDEO_WORKS = [
     id: '05',
     type: 'VIDEO',
     title: 'BROTHERHOOD FIGHT CENTER',
+    displayTitle: 'Brotherhood Fight Center',
     hook: 'Disciplina, intensidad y carácter en Barrio Italia.',
     client: 'Brotherhood Fight Center (Barrio Italia)',
     platform: 'Dirección & Video',
     year: '2026',
     date: '2026-01',
     dateLabel: 'Ene 2026',
+    location: 'Barrio Italia, Santiago',
     role: 'Dirección & Fotografía',
     format: 'Pieza de atmósfera · 16:9',
     orientation: '16:9',
     cover: '/src/assets/images/cover_brotherhood_fight_1795716798496.jpg',
     videoUrl: 'jNQXAC9IVRw',
+    ambientPalette: ['#241B19', '#6B3B2B', '#111010'],
     brief:
       'Pieza de atmósfera y posicionamiento para centro de entrenamiento en Barrio Italia, enfocada en proyectar disciplina, intensidad y carácter de marca.',
     execution:

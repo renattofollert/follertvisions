@@ -113,32 +113,6 @@
     </script>
   </head>
   <body class="bg-[#080808] text-[#F4F4F0] selection:bg-[#FF6A1A] selection:text-[#080808]">
-    <!-- Preloader Curtain (first session visit only, refined pacing) -->
-    <div
-      id="site-preloader"
-      class="site-preloader fixed inset-0 z-[99995] bg-[#080808] text-[#F4F4F0] flex-col items-center justify-center gap-6 px-6 select-none"
-      aria-hidden="true"
-    >
-      <div id="preloader-logo-mask" class="preloader-logo-mask w-[220px] sm:w-[300px]">
-        <picture>
-          <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
-          <img
-            src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png"
-            alt="FOLLERTVISIONS®"
-            width="2032"
-            height="556"
-            fetchpriority="high"
-            decoding="sync"
-            class="w-full h-auto"
-          />
-        </picture>
-      </div>
-      <div class="font-mono text-xs uppercase tracking-[0.22em] text-[#8A8A85] tabular-nums">
-        <span id="preloader-counter">00</span>
-        <span class="text-[#FF6A1A] ml-1.5">/ 100</span>
-      </div>
-    </div>
-
     <!-- Cross-Page Transition Curtain Fallback -->
     <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
 
@@ -1063,12 +1037,18 @@
       class="m-auto w-[calc(100%-1.5rem)] max-w-4xl border border-white/[0.12] bg-[#0B0B0E] text-[#F4F4F0] p-0 shadow-2xl rounded-lg overflow-hidden"
     >
       <div class="px-5 md:px-8 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4 bg-[#111111]">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.15em] text-[#8A8A85]">
-          <span class="text-[#FF6A1A] tabular-nums">Obra <span id="modal-slate-code">01</span></span>
-          <span aria-hidden="true">·</span>
-          <span id="modal-category-label"></span>
-          <span aria-hidden="true">·</span>
-          <span id="modal-platform-badge" class="text-[#F4F4F0]"></span>
+        <div class="flex items-center gap-4">
+          <picture>
+            <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
+            <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="h-3.5 md:h-4 w-auto opacity-80" />
+          </picture>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.15em] text-[#8A8A85]">
+            <span class="text-[#FF6A1A] tabular-nums">Obra <span id="modal-slate-code">01</span></span>
+            <span aria-hidden="true">·</span>
+            <span id="modal-category-label"></span>
+            <span aria-hidden="true">·</span>
+            <span id="modal-platform-badge" class="text-[#F4F4F0]"></span>
+          </div>
         </div>
 
         <button
@@ -1159,14 +1139,20 @@
       class="m-auto w-[calc(100%-1.5rem)] max-w-5xl border border-white/[0.12] bg-[#0B0B0E] text-[#F4F4F0] p-0 shadow-2xl rounded-lg overflow-hidden"
     >
       <div class="px-5 md:px-8 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4 bg-[#111111]">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.15em] text-[#8A8A85]">
-          <span class="text-[#FF6A1A] tabular-nums">Proyecto <span id="gallery-modal-code">01</span></span>
-          <span aria-hidden="true">·</span>
-          <span id="gallery-modal-client" class="text-[#F4F4F0]"></span>
-          <span aria-hidden="true">·</span>
-          <span id="gallery-modal-year" class="tabular-nums"></span>
-          <span aria-hidden="true">·</span>
-          <span id="gallery-modal-role"></span>
+        <div class="flex items-center gap-4">
+          <picture>
+            <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
+            <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="h-3.5 md:h-4 w-auto opacity-80" />
+          </picture>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.15em] text-[#8A8A85]">
+            <span class="text-[#FF6A1A] tabular-nums">Proyecto <span id="gallery-modal-code">01</span></span>
+            <span aria-hidden="true">·</span>
+            <span id="gallery-modal-client" class="text-[#F4F4F0]"></span>
+            <span aria-hidden="true">·</span>
+            <span id="gallery-modal-year" class="tabular-nums"></span>
+            <span aria-hidden="true">·</span>
+            <span id="gallery-modal-role"></span>
+          </div>
         </div>
 
         <button
@@ -1235,12 +1221,18 @@
       class="m-auto w-[calc(100%-1.5rem)] max-w-5xl border border-white/[0.12] bg-[#080808]/95 text-[#F4F4F0] p-0 shadow-2xl rounded-lg overflow-hidden"
     >
       <div class="px-5 md:px-8 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4 bg-[#111111]">
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.15em] text-[#8A8A85]">
-          <span id="lightbox-frame-code" class="text-[#FF6A1A] tabular-nums">FRAME 01A</span>
-          <span aria-hidden="true">·</span>
-          <span id="lightbox-category"></span>
-          <span aria-hidden="true">·</span>
-          <span id="lightbox-counter" class="tabular-nums">01 / 13</span>
+        <div class="flex items-center gap-4">
+          <picture>
+            <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
+            <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="h-3.5 md:h-4 w-auto opacity-80" />
+          </picture>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.15em] text-[#8A8A85]">
+            <span id="lightbox-frame-code" class="text-[#FF6A1A] tabular-nums">FRAME 01A</span>
+            <span aria-hidden="true">·</span>
+            <span id="lightbox-category"></span>
+            <span aria-hidden="true">·</span>
+            <span id="lightbox-counter" class="tabular-nums">01 / 13</span>
+          </div>
         </div>
 
         <div class="flex items-center gap-2">

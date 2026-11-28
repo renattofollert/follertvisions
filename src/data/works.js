@@ -22,6 +22,7 @@ import { VIDEO_WORKS } from './videos.js';
  * @property {string} workId
  * @property {string} projectId
  * @property {string} title
+ * @property {string} [displayTitle]
  * @property {string} client
  * @property {string} year
  * @property {string} date
@@ -41,6 +42,15 @@ import { VIDEO_WORKS } from './videos.js';
 export const WORKS = [...VIDEO_WORKS, ...PHOTO_WORKS];
 
 /**
+ * Devuelve las 3 obras principales destacadas para Selected Work en la landing.
+ * @returns {WorkItem[]}
+ */
+export function getSelectedWorks() {
+  const explicit = WORKS.filter((work) => Boolean(work.selected));
+  return (explicit.length >= 3 ? explicit : WORKS).slice(0, 3);
+}
+
+/**
  * Devuelve la galería final de imágenes para cualquier obra:
  * 1) work.gallery explícito si existe
  * 2) PHOTO_FRAMES vinculados por projectId / seriesCode
@@ -56,7 +66,7 @@ export function getProjectGallery(work) {
       src: item.src,
       caption: item.caption || work.hook || work.title,
       orientation: item.orientation || work.orientation || '16:9',
-      alt: item.alt || `${work.title} — ${item.caption || work.hook || ''}`.trim(),
+      alt: item.alt || `${work.displayTitle || work.title} — ${item.caption || work.hook || ''}`.trim(),
       featured: Boolean(item.featured ?? work.featured),
       order: typeof item.order === 'number' ? item.order : work.order,
     }));
@@ -89,7 +99,7 @@ export function getProjectGallery(work) {
         src: work.cover,
         caption: work.hook || work.title,
         orientation: work.orientation || '16:9',
-        alt: work.title,
+        alt: work.displayTitle || work.title,
         featured: Boolean(work.featured),
         order: work.order,
       },
@@ -102,14 +112,14 @@ export function getProjectGallery(work) {
 /**
  * Recorre todos los proyectos de WORKS usando getProjectGallery(work),
  * deduplica por src y ordena: featured primero, luego order ascendente y año/fecha más reciente.
- * @returns {CatalogPhoto[]}
+ * @returns {Array<CatalogPhoto & { displayTitle: string; ambientPalette: [string, string, string] }>}
  */
 export function getAllPhotos() {
   /** @type {Set<string>} */
   const seenSrc = new Set();
   /** @type {Set<string>} */
   const seenIds = new Set();
-  /** @type {Array<{ photo: Omit<CatalogPhoto, 'order'>; explicitOrder: number | null; sortDate: string; yearNum: number }>} */
+  /** @type {Array<{ photo: Omit<CatalogPhoto, 'order'> & { displayTitle: string; ambientPalette: [string, string, string] }; explicitOrder: number | null; sortDate: string; yearNum: number }>} */
   const collected = [];
 
   WORKS.forEach((work) => {
@@ -120,6 +130,8 @@ export function getAllPhotos() {
         : (Array.isArray(work.tags) && work.tags.find((t) => t !== 'VIDEO' && t !== 'Campañas' && t !== work.platform)) ||
           work.platform ||
           'Audiovisual';
+    const displayTitle = work.displayTitle || work.title;
+    const ambientPalette = work.ambientPalette || ['#181715', '#5E5B54', '#0B0B0A'];
 
     gallery.forEach((item, idx) => {
       const normalizedSrc = (item.src || '').trim();
@@ -138,7 +150,8 @@ export function getAllPhotos() {
           id: uniqueId,
           workId: work.id,
           projectId: work.projectId || work.id,
-          title: work.title,
+          title: displayTitle,
+          displayTitle,
           client: work.client,
           year: work.year,
           date: work.date || work.year,
@@ -151,6 +164,7 @@ export function getAllPhotos() {
           caption: item.caption,
           alt: item.alt,
           featured: Boolean(item.featured),
+          ambientPalette,
         },
         explicitOrder: typeof item.order === 'number' ? item.order : null,
         sortDate,

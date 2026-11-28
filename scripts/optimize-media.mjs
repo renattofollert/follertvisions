@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Converts portfolio images into responsive WebP (-960w & -1600w), builds
- * src/data/image-meta.js with exact width/height/srcset metadata, and generates
- * compressed 720p VP9 (.webm) + H.264 (.mp4) ambient hero video + WebP poster.
+ * Converts portfolio images into responsive WebP + AVIF (-640w, -960w, -1600w),
+ * builds src/data/image-meta.js with exact dimensions/srcset metadata + optional
+ * Cloudflare Image Resizing URL resolution, and generates hero posters + reel video.
  */
 
 import { execFileSync } from 'node:child_process';
@@ -54,6 +54,12 @@ function encodeWebp(srcPath, destPath, maxWidth, quality) {
   return probeDimensions(destPath);
 }
 
+function encodeAvif(srcPath, destPath, maxWidth, quality) {
+  execFileSync('convert', [srcPath, '-resize', `${maxWidth}x>`, '-strip', '-quality', String(quality), destPath], {
+    stdio: 'ignore',
+  });
+}
+
 const sourceEntries = [];
 for (const file of fs.readdirSync(IMAGES_DIR).sort()) {
   if (!/\.(jpe?g|png)$/i.test(file)) continue;
@@ -76,24 +82,57 @@ if (fs.existsSync(portraitRaw)) {
 const metaMap = {};
 let totalOrigBytes = 0;
 let totalWebpBytes = 0;
+let totalAvifBytes = 0;
 
 for (const entry of sourceEntries) {
   totalOrigBytes += fs.statSync(entry.absPath).size;
-  const out960 = path.join(OUT_IMG_DIR, `${entry.baseName}-960w.webp`);
-  const out1600 = path.join(OUT_IMG_DIR, `${entry.baseName}-1600w.webp`);
+  const out640W = path.join(OUT_IMG_DIR, `${entry.baseName}-640w.webp`);
+  const out960W = path.join(OUT_IMG_DIR, `${entry.baseName}-960w.webp`);
+  const out1600W = path.join(OUT_IMG_DIR, `${entry.baseName}-1600w.webp`);
 
-  const dim960 = encodeWebp(entry.absPath, out960, 960, 80);
-  const dim1600 = encodeWebp(entry.absPath, out1600, 1600, 82);
+  const out640A = path.join(OUT_IMG_DIR, `${entry.baseName}-640w.avif`);
+  const out960A = path.join(OUT_IMG_DIR, `${entry.baseName}-960w.avif`);
+  const out1600A = path.join(OUT_IMG_DIR, `${entry.baseName}-1600w.avif`);
 
-  totalWebpBytes += fs.statSync(out960).size + fs.statSync(out1600).size;
+  const dim640 = encodeWebp(entry.absPath, out640W, 640, 78);
+  const dim960 = encodeWebp(entry.absPath, out960W, 960, 80);
+  const dim1600 = encodeWebp(entry.absPath, out1600W, 1600, 82);
 
-  const pub960 = `/optimized/images/${entry.baseName}-960w.webp`;
-  const pub1600 = `/optimized/images/${entry.baseName}-1600w.webp`;
+  encodeAvif(entry.absPath, out640A, 640, 50);
+  encodeAvif(entry.absPath, out960A, 960, 52);
+  encodeAvif(entry.absPath, out1600A, 1600, 54);
+
+  totalWebpBytes += fs.statSync(out640W).size + fs.statSync(out960W).size + fs.statSync(out1600W).size;
+  totalAvifBytes += fs.statSync(out640A).size + fs.statSync(out960A).size + fs.statSync(out1600A).size;
+
+  const pub640W = `/optimized/images/${entry.baseName}-640w.webp`;
+  const pub960W = `/optimized/images/${entry.baseName}-960w.webp`;
+  const pub1600W = `/optimized/images/${entry.baseName}-1600w.webp`;
+
+  const pub640A = `/optimized/images/${entry.baseName}-640w.avif`;
+  const pub960A = `/optimized/images/${entry.baseName}-960w.avif`;
+  const pub1600A = `/optimized/images/${entry.baseName}-1600w.avif`;
+
+  const webpCandidates = [
+    `${pub640W} ${dim640.w}w`,
+    dim960.w > dim640.w ? `${pub960W} ${dim960.w}w` : null,
+    dim1600.w > dim960.w ? `${pub1600W} ${dim1600.w}w` : null,
+  ].filter(Boolean);
+
+  const avifCandidates = [
+    `${pub640A} ${dim640.w}w`,
+    dim960.w > dim640.w ? `${pub960A} ${dim960.w}w` : null,
+    dim1600.w > dim960.w ? `${pub1600A} ${dim1600.w}w` : null,
+  ].filter(Boolean);
 
   metaMap[entry.publicKey] = {
-    src: pub960,
-    srcHi: pub1600,
-    srcset: `${pub960} ${dim960.w}w, ${pub1600} ${dim1600.w}w`,
+    src: pub960W,
+    srcHi: pub1600W,
+    srcSm: pub640W,
+    avifSrc: pub960A,
+    avifSrcHi: pub1600A,
+    srcset: webpCandidates.join(', '),
+    avifSrcset: avifCandidates.join(', '),
     w: dim1600.w,
     h: dim1600.h,
     w960: dim960.w,
@@ -108,7 +147,11 @@ const metaSource = `// @ts-check
  * @typedef {Object} OptimizedImageMeta
  * @property {string} src
  * @property {string} srcHi
+ * @property {string} srcSm
+ * @property {string} avifSrc
+ * @property {string} avifSrcHi
  * @property {string} srcset
+ * @property {string} avifSrcset
  * @property {number} w
  * @property {number} h
  * @property {number} w960
@@ -119,20 +162,62 @@ const metaSource = `// @ts-check
 export const IMAGE_META = ${JSON.stringify(metaMap, null, 2)};
 
 /**
- * Resolves optimized WebP attributes for any known asset path.
+ * Checks whether the current host supports Cloudflare Image Resizing (/cdn-cgi/image).
+ * @returns {boolean}
+ */
+export function isCloudflareImageHost() {
+  if (typeof window === 'undefined') return false;
+  const host = window.location.hostname || '';
+  return host === 'follertvisions.cl' || host.endsWith('.follertvisions.cl');
+}
+
+/**
+ * Builds a Cloudflare Image Resizing URL in production when supported,
+ * keeping static local paths intact in preview and development.
+ * @param {string} rawSrc
+ * @param {number} width
+ * @returns {string}
+ */
+export function resolveCloudflareImageUrl(rawSrc, width = 960) {
+  const clean = (rawSrc || '').trim();
+  if (!clean || !isCloudflareImageHost()) return clean;
+  const normalized = clean.startsWith('/') ? clean : '/' + clean;
+  return \`/cdn-cgi/image/format=auto,quality=82,width=\${width}\${normalized}\`;
+}
+
+/**
+ * Resolves optimized AVIF + WebP attributes for any known asset path.
  * @param {string} rawSrc
  * @param {boolean} [preferHi=false]
- * @returns {{ src: string; srcset: string; width?: number; height?: number }}
+ * @returns {{ src: string; srcset: string; avifSrc: string; avifSrcset: string; width?: number; height?: number }}
  */
 export function resolveOptimizedImage(rawSrc, preferHi = false) {
   const key = (rawSrc || '').trim();
   const entry = IMAGE_META[key];
   if (!entry) {
-    return { src: key, srcset: '' };
+    return { src: key, srcset: '', avifSrc: '', avifSrcset: '' };
   }
+
+  if (isCloudflareImageHost()) {
+    const cfSrcset = [640, 960, 1600]
+      .filter((w) => w <= entry.w || w === 640)
+      .map((w) => \`\${resolveCloudflareImageUrl(key, w)} \${w}w\`)
+      .join(', ');
+    return {
+      src: resolveCloudflareImageUrl(key, preferHi ? 1600 : 960),
+      srcset: cfSrcset || entry.srcset,
+      avifSrc: '',
+      avifSrcset: '',
+      width: preferHi ? entry.w : entry.w960,
+      height: preferHi ? entry.h : entry.h960,
+    };
+  }
+
   return {
     src: preferHi ? entry.srcHi : entry.src,
     srcset: entry.srcset,
+    avifSrc: preferHi ? entry.avifSrcHi : entry.avifSrc,
+    avifSrcset: entry.avifSrcset,
     width: preferHi ? entry.w : entry.w960,
     height: preferHi ? entry.h : entry.h960,
   };
@@ -141,10 +226,12 @@ export function resolveOptimizedImage(rawSrc, preferHi = false) {
 
 fs.writeFileSync(META_OUT, metaSource, 'utf8');
 console.log(
-  `Optimized ${sourceEntries.length} images: ${(totalOrigBytes / (1024 * 1024)).toFixed(2)} MB raw -> ${(totalWebpBytes / (1024 * 1024)).toFixed(2)} MB (960w + 1600w WebP)`
+  `Optimized ${sourceEntries.length} images: ${(totalOrigBytes / (1024 * 1024)).toFixed(2)} MB raw -> WebP ${(
+    totalWebpBytes /
+    (1024 * 1024)
+  ).toFixed(2)} MB | AVIF ${(totalAvifBytes / (1024 * 1024)).toFixed(2)} MB (640w + 960w + 1600w)`
 );
 
-// Generate 720p atmospheric Hero Reel video (.webm VP9 + .mp4 H.264, silent, <5MB) + WebP poster
 const reelFrames = [
   path.join(IMAGES_DIR, 'cover_zona_boulder_1795716797906.jpg'),
   path.join(IMAGES_DIR, 'hero_cinema_reel_1795716796890.jpg'),
@@ -152,8 +239,18 @@ const reelFrames = [
   path.join(IMAGES_DIR, 'cover_brotherhood_fight_1795716798496.jpg'),
 ].filter((p) => fs.existsSync(p));
 
+const posterSmPath = path.join(OUT_MEDIA_DIR, 'hero-poster-640w.webp');
 const posterPath = path.join(OUT_MEDIA_DIR, 'hero-poster.webp');
 const posterHiPath = path.join(OUT_MEDIA_DIR, 'hero-poster-1600w.webp');
+const posterSmAvifPath = path.join(OUT_MEDIA_DIR, 'hero-poster-640w.avif');
+const posterAvifPath = path.join(OUT_MEDIA_DIR, 'hero-poster.avif');
+const posterHiAvifPath = path.join(OUT_MEDIA_DIR, 'hero-poster-1600w.avif');
+
+execFileSync(
+  'ffmpeg',
+  ['-y', '-i', reelFrames[0], '-vf', 'scale=640:360:force_original_aspect_ratio=increase,crop=640:360', '-c:v', 'libwebp', '-quality', '80', posterSmPath],
+  { stdio: 'ignore' }
+);
 execFileSync(
   'ffmpeg',
   ['-y', '-i', reelFrames[0], '-vf', 'scale=1280:720:force_original_aspect_ratio=increase,crop=1280:720', '-c:v', 'libwebp', '-quality', '82', posterPath],
@@ -165,74 +262,76 @@ execFileSync(
   { stdio: 'ignore' }
 );
 
+encodeAvif(posterSmPath, posterSmAvifPath, 640, 52);
+encodeAvif(posterPath, posterAvifPath, 1280, 54);
+encodeAvif(posterHiPath, posterHiAvifPath, 1600, 55);
+
 const mp4Path = path.join(OUT_MEDIA_DIR, 'hero-reel-720p.mp4');
 const webmPath = path.join(OUT_MEDIA_DIR, 'hero-reel-720p.webm');
 
-// Build seamless 10s crossfaded 720p motion loop (24fps, silent)
-const inputs = [];
-const filterParts = [];
-reelFrames.forEach((f, idx) => {
-  inputs.push('-loop', '1', '-t', '3.0', '-i', f);
-  const zoomDir = idx % 2 === 0 ? '1+0.0008*on' : '1.055-0.0008*on';
-  filterParts.push(
-    `[${idx}:v]scale=1600:900:force_original_aspect_ratio=increase,crop=1600:900,zoompan=z='${zoomDir}':d=72:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=24,format=yuv420p[v${idx}]`
+if (!fs.existsSync(mp4Path) || !fs.existsSync(webmPath)) {
+  const inputs = [];
+  const filterParts = [];
+  reelFrames.forEach((f, idx) => {
+    inputs.push('-loop', '1', '-t', '3.0', '-i', f);
+    const zoomDir = idx % 2 === 0 ? '1+0.0008*on' : '1.055-0.0008*on';
+    filterParts.push(
+      `[${idx}:v]scale=1600:900:force_original_aspect_ratio=increase,crop=1600:900,zoompan=z='${zoomDir}':d=72:x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':s=1280x720:fps=24,format=yuv420p[v${idx}]`
+    );
+  });
+
+  const filterComplex = [
+    ...filterParts,
+    '[v0][v1]xfade=transition=fade:duration=0.5:offset=2.5[x1]',
+    '[x1][v2]xfade=transition=fade:duration=0.5:offset=5.0[x2]',
+    '[x2][v3]xfade=transition=fade:duration=0.5:offset=7.5,format=yuv420p[vout]',
+  ].join(';');
+
+  execFileSync(
+    'ffmpeg',
+    [
+      '-y',
+      ...inputs,
+      '-filter_complex',
+      filterComplex,
+      '-map',
+      '[vout]',
+      '-t',
+      '10',
+      '-an',
+      '-c:v',
+      'libx264',
+      '-preset',
+      'medium',
+      '-crf',
+      '27',
+      '-movflags',
+      '+faststart',
+      mp4Path,
+    ],
+    { stdio: 'ignore' }
   );
-});
 
-const filterComplex = [
-  ...filterParts,
-  '[v0][v1]xfade=transition=fade:duration=0.5:offset=2.5[x1]',
-  '[x1][v2]xfade=transition=fade:duration=0.5:offset=5.0[x2]',
-  '[x2][v3]xfade=transition=fade:duration=0.5:offset=7.5,format=yuv420p[vout]',
-].join(';');
-
-execFileSync(
-  'ffmpeg',
-  [
-    '-y',
-    ...inputs,
-    '-filter_complex',
-    filterComplex,
-    '-map',
-    '[vout]',
-    '-t',
-    '10',
-    '-an',
-    '-c:v',
-    'libx264',
-    '-preset',
-    'medium',
-    '-crf',
-    '27',
-    '-movflags',
-    '+faststart',
-    mp4Path,
-  ],
-  { stdio: 'ignore' }
-);
-
-execFileSync(
-  'ffmpeg',
-  [
-    '-y',
-    '-i',
-    mp4Path,
-    '-an',
-    '-c:v',
-    'libvpx-vp9',
-    '-crf',
-    '35',
-    '-b:v',
-    '0',
-    '-deadline',
-    'good',
-    '-cpu-used',
-    '2',
-    webmPath,
-  ],
-  { stdio: 'ignore' }
-);
-
-console.log(
-  `Hero video generated: MP4=${(fs.statSync(mp4Path).size / 1024).toFixed(1)} KB, WebM=${(fs.statSync(webmPath).size / 1024).toFixed(1)} KB, Poster=${(fs.statSync(posterPath).size / 1024).toFixed(1)} KB`
-);
+  execFileSync(
+    'ffmpeg',
+    [
+      '-y',
+      '-i',
+      mp4Path,
+      '-an',
+      '-c:v',
+      'libvpx-vp9',
+      '-crf',
+      '35',
+      '-b:v',
+      '0',
+      '-deadline',
+      'good',
+      '-cpu-used',
+      '2',
+      webmPath,
+    ],
+    { stdio: 'ignore' }
+  );
+}
+console.log('Hero posters (AVIF + WebP) ready.');

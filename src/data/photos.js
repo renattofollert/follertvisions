@@ -281,27 +281,40 @@ export const PHOTO_FRAMES = PHOTO_SERIES.flatMap((series) =>
   }))
 );
 
+const SERIES_PALETTES = {
+  'casa-rengo': ['#2E261F', '#8C5A3C', '#141311'],
+  'litoral-central': ['#1E282E', '#6D685E', '#C7BFB0'],
+  'la-pata-mut': ['#33281E', '#9B7A54', '#161412'],
+  'retrato-urbano': ['#222220', '#69665F', '#111110'],
+  'titanes-del-mar': ['#16232B', '#4A5D68', '#D8CFC2'],
+  'planta-mundo': ['#1F2921', '#5D6E59', '#D6D1C6'],
+};
+
 /**
  * Representación resumida por serie fotográfica para compatibilidad con WORKS
- * (por ejemplo, selección lateral del Hero Grid).
  * @type {WorkItem[]}
  */
 export const PHOTO_WORKS = PHOTO_SERIES.map((series) => ({
   id: series.seriesCode,
   projectId: series.projectId,
   type: 'PHOTO',
-  title: series.project.toUpperCase(),
+  title: series.project,
+  displayTitle: series.project,
   hook: series.summary,
   client: series.client,
   platform: series.theme,
   year: series.year,
   date: series.date,
   dateLabel: series.dateLabel,
+  location: series.location,
   role: series.role,
   format: `${series.frames.length} tomas · ${series.camera}`,
   orientation: series.frames[0]?.orientation || '4:5',
   cover: series.frames[0]?.src || '',
   videoUrl: '',
+  ambientPalette: /** @type {[string, string, string]} */ (
+    SERIES_PALETTES[/** @type {keyof typeof SERIES_PALETTES} */ (series.projectId)] || ['#1A1917', '#5E5B54', '#0B0B0A']
+  ),
   brief: series.summary,
   execution: `${series.frames.length} fotografías catalogadas en ${series.location}.`,
   tags: ['FOTOGRAFÍA', series.theme],

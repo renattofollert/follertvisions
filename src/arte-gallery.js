@@ -21,6 +21,8 @@ import {
   panelFrag,
 } from './arte-shaders.js';
 import { ARTE_PROJECT_META, resolveDetailVideo } from './data/arte-projects.js';
+import { createOceanDisplacementTexture, getOceanPerformanceProfile, getSkyPerformanceProfile } from './arte-bubble.js';
+import { createProjectGalleryComponent } from './arte-project-gallery.js';
 import {
   WebGLRenderer,
   Scene,
@@ -107,7 +109,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   const pCamera = $('#pCamera');
 
   const pVideoSlot = $('#pVideoSlot');
+  const pGallerySection = $('#pGallerySection');
   const pGallery = $('#pGallery');
+  const pGalleryCount = $('#pGalleryCount');
+  const pArchiveBrowser = $('#pArchiveBrowser');
+  const galleryGlCanvas = $('#galleryGl');
   const pChapterPrev = $('#pChapterPrev');
   const pPrevNum = $('#pPrevNum');
   const pPrevTitle = $('#pPrevTitle');
@@ -537,62 +543,15 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     pVideoSlot.appendChild(card);
   }
 
+  let projectGalleryComponent = null;
+
   function renderProjectGallery(it) {
-    if (!pGallery) return;
-    pGallery.textContent = '';
-    const layoutClass = it.galleryLayout || 'horizon';
-    pGallery.className = `project-gallery project-gallery--${layoutClass}`;
-
-    it.media.forEach((m, idx) => {
-      const fig = doc.createElement('figure');
-      fig.className = 'gallery-plate';
-
-      const frame = doc.createElement('div');
-      frame.className = 'plate-frame';
-
-      const img = doc.createElement('img');
-      img.src = m.hd || m.src;
-      img.alt = m.caption || it.title;
-      img.loading = 'lazy';
-      img.decoding = 'async';
-      img.onerror = () => {
-        img.onerror = null;
-        img.src = m.src;
-      };
-
-      const actions = doc.createElement('div');
-      actions.className = 'plate-actions';
-
-      const btn3d = doc.createElement('button');
-      btn3d.type = 'button';
-      btn3d.className = 'plate-btn';
-      btn3d.textContent = 'Llevar a escena 3D';
-      btn3d.addEventListener('click', () => {
-        selectProjectHeroMedia(idx);
-        projectSpace.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+    if (projectGalleryComponent) {
+      projectGalleryComponent.render(it, {
+        allItems: items,
+        heroIdx: currentHeroMediaIdx,
       });
-
-      const btnZoom = doc.createElement('button');
-      btnZoom.type = 'button';
-      btnZoom.className = 'plate-btn';
-      btnZoom.textContent = 'Ampliar';
-      btnZoom.addEventListener('click', () => openLoupe(idx));
-
-      actions.append(btn3d, btnZoom);
-      frame.append(img, actions);
-
-      const cap = doc.createElement('figcaption');
-      cap.className = 'plate-caption';
-      const capText = doc.createElement('span');
-      capText.textContent = m.caption || it.title;
-      const capNum = doc.createElement('span');
-      capNum.className = 'plate-num';
-      capNum.textContent = `LÁMINA ${String(idx + 1).padStart(2, '0')}`;
-      cap.append(capText, capNum);
-
-      fig.append(frame, cap);
-      pGallery.appendChild(fig);
-    });
+    }
   }
 
   function renderFrameRail(it) {
@@ -629,6 +588,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     $$('.frame-thumb', pFrameRail).forEach((btn, i) => {
       btn.classList.toggle('is-active', i === targetIdx);
     });
+    projectGalleryComponent?.setActiveHeroIndex(targetIdx);
 
     if (syncDetailStageMedia) {
       syncDetailStageMedia(currentProject, targetIdx);
@@ -700,6 +660,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
     projectSpace.hidden = false;
     projectSpace.scrollTop = 0;
+    projectGalleryComponent?.setOpen(true);
     requestAnimationFrame(() => {
       body.classList.add('in-project');
     });
@@ -721,6 +682,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     currentProject = null;
     S.detailTarget = 0;
     S.detailHover = null;
+    projectGalleryComponent?.setOpen(false);
     projectSpace.classList.remove('is-hover');
     stage.classList.remove('is-hover');
     body.classList.remove('in-project');
@@ -862,6 +824,20 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     }
   })();
 
+  projectGalleryComponent = createProjectGalleryComponent({
+    sectionEl: pGallerySection,
+    galleryEl: pGallery,
+    canvasEl: galleryGlCanvas,
+    countEl: pGalleryCount,
+    archiveBrowserEl: pArchiveBrowser,
+    scrollContainer: projectSpace,
+    isSoftwareGl,
+    reduceMotion,
+    onSelectHeroMedia: (idx) => selectProjectHeroMedia(idx),
+    onOpenLoupe: (idx) => openLoupe(idx),
+    onSelectArchiveItem: (entry) => openProjectUniverse(entry, { pushHistory: true }),
+  });
+
   let renderer = null;
   try {
     renderer = new WebGLRenderer({
@@ -938,12 +914,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   fillLight.position.set(-10, 5, 14);
   scene.add(hemiLight, keyLight, fillLight);
 
-  /* ---- 1. Sky Dome + Ray-Marched 3D Volumetric Multi-Layer Cumulus Clouds ---- */
+  /* ---- 1. Sky Dome + Layered Volumetric Multi-Layer Clouds ---- */
+  const skyProfile = getSkyPerformanceProfile(isSoftwareGl);
   const skyGeo = new SphereGeometry(180, 36, 22);
   const skyUniforms = {
     uTime: { value: 0 },
-    uSteps: { value: isSoftwareGl ? 6.0 : 14.0 },
-    uOctaves: { value: isSoftwareGl ? 3.0 : 4.0 },
+    uSteps: { value: skyProfile.steps },
+    uOctaves: { value: skyProfile.octaves },
     uSunDir: { value: sunDir },
     uSkyZenith: { value: COLORS.skyZenith },
     uSkyMid: { value: COLORS.skyMid },
@@ -964,8 +941,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   skyMesh.renderOrder = -20;
   scene.add(skyMesh);
 
-  /* ---- 2. Deep Dark Choppy Coastal Ocean (Perspective-Dense Grid) ---- */
-  const oceanSegs = isSoftwareGl ? 76 : 152;
+  /* ---- 2. Deep Dark Choppy Coastal Ocean (Perspective-Dense Grid + GPU Displacement Map) ---- */
+  const oceanProfile = getOceanPerformanceProfile(isSoftwareGl);
+  const oceanQuality = oceanProfile.quality;
+  const oceanSegs = oceanProfile.oceanSegs;
+  const oceanDispTex = createOceanDisplacementTexture({ size: oceanProfile.texSize });
   const oceanGeo = new PlaneGeometry(260, 260, oceanSegs, oceanSegs);
   oceanGeo.rotateX(-Math.PI / 2);
   const oPos = oceanGeo.attributes.position;
@@ -984,6 +964,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   oPos.needsUpdate = true;
   const oceanUniforms = {
     uTime: { value: 0 },
+    uDispMap: { value: oceanDispTex },
+    uQuality: { value: oceanQuality },
     uSunDir: { value: sunDir },
     uOceanDeep: { value: COLORS.oceanDeep },
     uOceanMid: { value: COLORS.oceanMid },
@@ -1590,9 +1572,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     perfAcc += dt;
     perfFrames++;
     if (!isSoftwareGl && perfFrames >= 90) {
-      if (perfAcc / perfFrames > 0.028 && dpr > 1) {
-        dpr = Math.max(1, dpr - 0.25);
-        applySize();
+      if (perfAcc / perfFrames > 0.028) {
+        if (oceanUniforms.uQuality.value > 0.5) {
+          oceanUniforms.uQuality.value = 0.0;
+        } else if (dpr > 1) {
+          dpr = Math.max(1, dpr - 0.25);
+          applySize();
+        }
       }
       perfAcc = 0;
       perfFrames = 0;
@@ -1857,6 +1843,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     skyMat.dispose();
     oceanGeo.dispose();
     oceanMat.dispose();
+    oceanDispTex.dispose();
     ringGeos.forEach((g) => g.dispose());
     ringMats.forEach((m) => m.dispose());
     curvedPlane.dispose();
@@ -1865,6 +1852,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     detailMeshes.forEach((m) => m.material?.dispose());
     loadedTextures.forEach((tex) => tex.dispose());
     envTex.dispose();
+    projectGalleryComponent?.dispose();
     renderer.dispose();
   }
 

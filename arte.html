@@ -447,7 +447,12 @@
     <div class="editorial-ui">
       <header class="editorial-top">
         <div class="brand-row">
-          <a class="brand-mark" href="/" aria-label="Follertvisions, ir al inicio">FOLLERTVISIONS<sup>®</sup></a>
+          <a class="brand-mark" href="/" aria-label="FOLLERTVISIONS® — inicio">
+            <picture>
+              <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
+              <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" decoding="async" />
+            </picture>
+          </a>
           <nav class="site-nav" aria-label="Navegación principal">
             <a href="/">Inicio</a>
             <a href="/archivo">Galería</a>
@@ -530,7 +535,12 @@
     <section class="project-space" id="projectSpace" hidden aria-labelledby="pTitle">
       <header class="project-topbar">
         <div class="project-topbar__left">
-          <a class="brand-mark" href="/" aria-label="Follertvisions, ir al inicio">FOLLERTVISIONS<sup>®</sup></a>
+          <a class="brand-mark" href="/" aria-label="FOLLERTVISIONS® — inicio">
+            <picture>
+              <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
+              <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" decoding="async" />
+            </picture>
+          </a>
           <button class="back-archive" id="pBackTop" type="button">
             <span aria-hidden="true">←</span>
             <span>VOLVER AL ARCHIVO</span>
@@ -629,13 +639,19 @@
 
       <!-- 11.4 Galería experimental adaptativa y experiencia audiovisual nativa -->
       <section class="project-gallery-wrap" id="pGallerySection" aria-label="Serie visual y registro del proyecto">
+        <div class="gallery-gl-sticky" aria-hidden="true">
+          <canvas class="gallery-gl" id="galleryGl"></canvas>
+        </div>
+
         <header class="section-marker">
           <span class="section-marker__num">02</span>
           <span class="section-marker__label">ARCHIVO DE LÁMINAS &amp; REGISTRO</span>
+          <span class="section-marker__count" id="pGalleryCount"></span>
         </header>
 
         <div class="project-video-slot" id="pVideoSlot" hidden></div>
         <div class="project-gallery" id="pGallery"></div>
+        <div class="archive-browser" id="pArchiveBrowser" aria-label="Explorar obras del archivo creativo"></div>
       </section>
 
       <!-- 11.6 Navegación entre capítulos de la exposición -->

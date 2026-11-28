@@ -3,23 +3,23 @@
 const THEME_STORAGE_KEY = 'fv_theme';
 
 /**
- * @typedef {'dark' | 'day'} BladeRunnerTheme
+ * @typedef {'dark' | 'day'} EditorialTheme
  */
 
 const MOON_ICON = `
-  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
     <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
   </svg>
 `;
 
 const SUN_ICON = `
-  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+  <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
     <circle cx="12" cy="12" r="4" />
     <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
   </svg>
 `;
 
-/** @returns {BladeRunnerTheme} */
+/** @returns {EditorialTheme} */
 export function getStoredTheme() {
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
@@ -32,10 +32,11 @@ export function getStoredTheme() {
 }
 
 /**
- * @param {BladeRunnerTheme} theme
+ * Applies warm dark (#0B0B0A) or warm bone (#EDEAE3) exhibition theme cleanly.
+ * @param {EditorialTheme} theme
  * @param {{ persist?: boolean }} [options]
  */
-export function applyBladeRunnerTheme(theme, options = {}) {
+export function applyEditorialTheme(theme, options = {}) {
   const { persist = true } = options;
   const resolved = theme === 'day' ? 'day' : 'dark';
   const isDay = resolved === 'day';
@@ -58,53 +59,39 @@ export function applyBladeRunnerTheme(theme, options = {}) {
     const isArtePage = document.body.classList.contains('arte-body');
     themeMeta.setAttribute(
       'content',
-      isDay ? (isArtePage ? '#F5F1E8' : '#F7F3EA') : (isArtePage ? '#191919' : '#080808')
+      isDay ? (isArtePage ? '#F5F1E8' : '#EDEAE3') : isArtePage ? '#191919' : '#0B0B0A'
     );
   }
 
   const buttons = document.querySelectorAll('[data-theme-toggle]');
   buttons.forEach((el) => {
     const btn = /** @type {HTMLButtonElement} */ (el);
-    const variant = btn.dataset.themeVariant || 'header';
+    const variant = btn.dataset.themeVariant || 'compact';
     btn.setAttribute('aria-pressed', String(isDay));
     btn.setAttribute(
       'aria-label',
-      isDay
-        ? 'Tema Blade Runner: Modo Día brillante activo. Cambiar a Modo Noche oscuro'
-        : 'Tema Blade Runner: Modo Noche oscuro activo. Cambiar a Modo Día brillante'
+      isDay ? 'Fondo hueso activo. Cambiar a fondo oscuro' : 'Fondo oscuro activo. Cambiar a fondo hueso'
     );
     btn.setAttribute(
       'title',
-      isDay
-        ? 'Blade Runner · Modo Día brillante (clic para Modo Noche)'
-        : 'Blade Runner · Modo Noche oscuro (clic para Modo Día)'
+      isDay ? 'Cambiar a fondo oscuro' : 'Cambiar a fondo hueso'
     );
 
-    const icon = isDay ? SUN_ICON : MOON_ICON;
-    const modeWord = isDay ? 'Día' : 'Noche';
+    const icon = isDay ? MOON_ICON : SUN_ICON;
+    const nextLabel = isDay ? 'Fondo oscuro' : 'Fondo hueso';
 
     if (variant === 'mobile-row') {
       btn.innerHTML = `
-        <span class="inline-flex items-center gap-2.5">
+        <span>Apariencia</span>
+        <span class="inline-flex items-center gap-2 text-xs text-[var(--ink-muted)]">
           ${icon}
-          <span>Tema Blade Runner</span>
+          <span>${nextLabel}</span>
         </span>
-        <span class="font-mono text-xs text-[var(--accent-orange)] uppercase tracking-[0.14em]">
-          ${isDay ? 'Modo Día' : 'Modo Noche'}
-        </span>
-      `;
-    } else if (variant === 'compact') {
-      btn.innerHTML = `
-        ${icon}
-        <span class="hidden sm:inline">BR · ${modeWord}</span>
-        <span class="sm:hidden">${modeWord}</span>
       `;
     } else {
       btn.innerHTML = `
         ${icon}
-        <span class="hidden xl:inline">Blade Runner · ${modeWord}</span>
-        <span class="hidden sm:inline xl:hidden">BR · ${modeWord}</span>
-        <span class="sm:hidden">${modeWord}</span>
+        <span>${nextLabel}</span>
       `;
     }
   });
@@ -116,9 +103,12 @@ export function applyBladeRunnerTheme(theme, options = {}) {
   );
 }
 
-export function initBladeRunnerTheme() {
+/** @deprecated Alias maintained for compatibility */
+export const applyBladeRunnerTheme = applyEditorialTheme;
+
+export function initThemeToggle() {
   const initial = getStoredTheme();
-  applyBladeRunnerTheme(initial, { persist: false });
+  applyEditorialTheme(initial, { persist: false });
 
   document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
     if (btn.getAttribute('data-theme-bound') === '1') return;
@@ -126,13 +116,16 @@ export function initBladeRunnerTheme() {
     btn.addEventListener('click', () => {
       const current = document.documentElement.dataset.theme === 'day' ? 'day' : 'dark';
       const next = current === 'day' ? 'dark' : 'day';
-      applyBladeRunnerTheme(next, { persist: true });
+      applyEditorialTheme(next, { persist: true });
     });
   });
 
   window.addEventListener('storage', (event) => {
     if (event.key !== THEME_STORAGE_KEY) return;
     const next = event.newValue === 'day' ? 'day' : 'dark';
-    applyBladeRunnerTheme(next, { persist: false });
+    applyEditorialTheme(next, { persist: false });
   });
 }
+
+/** @deprecated Alias maintained for compatibility */
+export const initBladeRunnerTheme = initThemeToggle;

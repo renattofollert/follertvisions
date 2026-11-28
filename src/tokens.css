@@ -1,0 +1,101 @@
+/* ============================================================================
+   FOLLERTVISIONS® — Global Editorial Design Tokens
+   Direction: "Cine editorial, materia fotográfica y movimiento lento"
+   ============================================================================ */
+
+:root {
+  color-scheme: light;
+
+  /* Core warm paper & exhibition ink */
+  --surface-canvas: #EDEAE3;
+  --surface-elevated: #E3DFD5;
+  --surface-dialog: #F2EFE9;
+  --surface-contrast: #0B0B0A;
+
+  --ink-primary: #111110;
+  --ink-secondary: #3C3A35;
+  --ink-muted: #5C5952;
+  --ink-inverse: #F2EFE9;
+
+  /* Single accent (WCAG AA on #EDEAE3 = #B0441F / #C8552D) */
+  --accent-primary: #C8552D;
+  --accent-text: #B0441F;
+  --accent-ink: #F2EFE9;
+
+  /* Hairlines & atmospheric veil */
+  --line-hairline: rgba(17, 17, 16, 0.14);
+  --line-strong: rgba(17, 17, 16, 0.28);
+  --surface-scrim: rgba(237, 234, 227, 0.92);
+  --backdrop-veil: rgba(11, 11, 10, 0.72);
+  --ambient-tint: transparent;
+  --transition-veil: #0B0B0A;
+
+  /* Alternated editorial acts */
+  --act-dark-bg: #0B0B0A;
+  --act-dark-surface: #141412;
+  --act-dark-ink: #F2EFE9;
+  --act-dark-muted: #8E8B84;
+  --act-dark-line: rgba(242, 239, 233, 0.14);
+
+  --act-light-bg: #EDEAE3;
+  --act-light-surface: #E3DFD5;
+  --act-light-ink: #111110;
+  --act-light-muted: #5C5952;
+  --act-light-line: rgba(17, 17, 16, 0.14);
+
+  /* Typography */
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Spacing & Rhythm */
+  --container-max: 1360px;
+  --gutter-x: clamp(1.25rem, 3.5vw, 3rem);
+  --act-space-y: clamp(4.5rem, 9vw, 8.5rem);
+
+  /* Logo rendering tokens */
+  --logo-height-header: clamp(1.6rem, 2.2vw, 2.1rem);
+  --logo-height-modal: 1.15rem;
+  --logo-height-footer: 1.25rem;
+  --logo-aspect: 2032 / 556;
+  --logo-filter-dark: none;
+  --logo-filter-light: brightness(0);
+
+  /* Radius & Elevation (single controlled border, zero decorative glow) */
+  --radius-frame: 2px;
+  --radius-control: 3px;
+  --radius-dialog: 4px;
+  --elevation-dialog: 0 24px 64px -20px rgba(11, 11, 10, 0.28);
+
+  /* Slow cinematic motion tokens */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-reveal: 850ms;
+  --duration-transition: 750ms;
+  --duration-hover: 180ms;
+  --duration-bg-fade: 800ms;
+}
+
+html.dark {
+  color-scheme: dark;
+
+  --surface-canvas: #0B0B0A;
+  --surface-elevated: #141412;
+  --surface-dialog: #111110;
+  --surface-contrast: #EDEAE3;
+
+  --ink-primary: #F2EFE9;
+  --ink-secondary: #C6C2B9;
+  --ink-muted: #8E8B84;
+  --ink-inverse: #111110;
+
+  /* Single accent (WCAG AA on #0B0B0A >= 5.5:1) */
+  --accent-primary: #E86A33;
+  --accent-text: #E86A33;
+  --accent-ink: #0B0B0A;
+
+  --line-hairline: rgba(242, 239, 233, 0.14);
+  --line-strong: rgba(242, 239, 233, 0.28);
+  --surface-scrim: rgba(11, 11, 10, 0.9);
+  --backdrop-veil: rgba(11, 11, 10, 0.88);
+  --elevation-dialog: 0 28px 72px -18px rgba(0, 0, 0, 0.72);
+}
