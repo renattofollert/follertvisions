@@ -12,9 +12,15 @@ export default defineConfig(() => {
         transformIndexHtml: {
           order: 'pre',
           handler(html: string, ctx: {filename: string}) {
-            if (!ctx.filename.endsWith('index.html')) return html;
-            if (html.includes('/src/arte-bubble.js')) return html;
-            return html.replace('</body>', '<script type="module" src="/src/arte-bubble.js"></script>\n  </body>');
+            let output = html;
+            if (ctx.filename.endsWith('index.html') && !output.includes('/src/arte-bubble.js')) {
+              output = output.replace('</body>', '<script type="module" src="/src/arte-bubble.js"></script>\n  </body>');
+            }
+            if (ctx.filename.endsWith('index.html') || ctx.filename.endsWith('arte.html')) {
+              output = output.replaceAll('/archivo.html', '/archivo');
+              output = output.replaceAll('/arte.html', '/arte');
+            }
+            return output;
           },
         },
       },
