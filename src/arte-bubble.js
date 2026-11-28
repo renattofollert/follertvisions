@@ -1,9 +1,9 @@
 const BUBBLE_ID = 'arte-bubble';
-const ARTE_URL = '/arte.html';
+const ARTE_URL = '/arte';
 
 function isLanding() {
   const path = window.location.pathname.toLowerCase();
-  return !path.includes('arte.html') && !path.includes('archivo.html');
+  return !path.includes('arte') && !path.includes('archivo');
 }
 
 function injectStyles() {
