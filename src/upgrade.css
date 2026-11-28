@@ -1,0 +1,55 @@
+:root {
+  --fv-canvas: #0B0B0A;
+  --fv-paper: #EDEAE3;
+  --fv-ink: #F2EFE9;
+  --fv-muted: #8E8B84;
+  --fv-accent: #FF4D1C;
+  --fv-line: rgba(242, 239, 233, 0.14);
+  --fv-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Grano cinematográfico sutil para dar materia y evitar el look plano. */
+.fv-grain {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* Transiciones más orgánicas en enlaces y botones. */
+a,
+button {
+  transition: color 220ms var(--fv-ease), background-color 220ms var(--fv-ease), border-color 220ms var(--fv-ease), opacity 220ms var(--fv-ease), transform 220ms var(--fv-ease);
+}
+
+:focus-visible {
+  outline: 2px solid var(--fv-accent);
+  outline-offset: 3px;
+}
+
+/* Utilidad de marquee editorial para ritmos visuales. */
+.fv-marquee {
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.fv-marquee__track {
+  display: inline-block;
+  animation: fv-marquee 28s linear infinite;
+}
+
+@keyframes fv-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fv-marquee__track {
+    animation: none;
+  }
+}
