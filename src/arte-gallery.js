@@ -1,266 +1,876 @@
 /* ==========================================================================
-   FOLLERT CREATIONS — Archivo abisal: esfera WebGL (Three.js)
-   - Estilo abisal: sonar, constelación y fichas de exploración (ver arte-shaders.js).
-   - Sin render targets: shaders baratos, resolución adaptativa.
-   - No dibuja con pestaña oculta, portada o expediente abierto.
-   - Sin WebGL: rejilla de tarjetas como alternativa.
+   FOLLERT CREATIONS — The Floating Archive & Immersive Project Worlds (/arte)
+   Continuous Three.js 3D museum installation:
+   - Procedural coastal sky & 3D volumetric moving cumulus clouds
+   - Deep dark animated ocean with Gerstner waves, Fresnel reflections & sun path
+   - Brushed chrome armillary orbital rings (RoomEnvironment PBR)
+   - Dense spherical sculpture of 19 primary + 16 archival fragment plates
+   - Continuous Project Detail Universe (§11):
+     * 3D Hero floating photographic plane + Z-depth floating project frames
+     * Proportion-preserving artwork planes, mouse parallax & scroll camera arc
+     * Adaptive experimental galleries, native video players, prev/next chapters
    ========================================================================== */
 
-import '@fontsource/bangers';
-import './arte-vector.css';
-import { PAL, bgVert, bgFrag, cardVert, cardFrag, emblemVert, emblemFrag, drawLogo } from './arte-shaders.js';
 import {
-  WebGLRenderer, Scene, PerspectiveCamera, Group, Mesh, PlaneGeometry, ShaderMaterial,
-  Vector2, Vector3, Vector4, Raycaster, TextureLoader, LinearSRGBColorSpace, ColorManagement, CanvasTexture
+  PALETTE,
+  skyVert,
+  skyFrag,
+  oceanVert,
+  oceanFrag,
+  panelVert,
+  panelFrag,
+} from './arte-shaders.js';
+import { ARTE_PROJECT_META, resolveDetailVideo } from './data/arte-projects.js';
+import {
+  WebGLRenderer,
+  Scene,
+  PerspectiveCamera,
+  Group,
+  Mesh,
+  PlaneGeometry,
+  SphereGeometry,
+  TorusGeometry,
+  MeshStandardMaterial,
+  ShaderMaterial,
+  DirectionalLight,
+  HemisphereLight,
+  PMREMGenerator,
+  Vector2,
+  Vector3,
+  Quaternion,
+  Euler,
+  Raycaster,
+  TextureLoader,
+  SRGBColorSpace,
+  ACESFilmicToneMapping,
+  BackSide,
+  DoubleSide,
+  MathUtils,
 } from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 (() => {
   'use strict';
 
   const doc = document;
   const body = doc.body;
-  const $ = (s, r = doc) => r.querySelector(s);
-  const $$ = (s, r = doc) => Array.from(r.querySelectorAll(s));
+  const $ = (sel, root = doc) => root.querySelector(sel);
+  const $$ = (sel, root = doc) => Array.from(root.querySelectorAll(sel));
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  const lerp = (a, b, t) => a + (b - a) * t;
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const finePointer = window.matchMedia('(pointer: fine)').matches;
 
   const stage = $('#stage');
   const canvas = $('#gl');
   const orbEls = $$('[data-orb]');
-  const cover = $('#cover');
-  const enterBtn = $('#enterBtn');
-  const dialog = $('#dossier');
-  const tip = $('#tip');
-  if (!stage || !canvas || !orbEls.length || !dialog) return;
-  body.classList.add('is-enhanced');
+  const pieceIndexEl = $('#pieceIndex');
+  const loaderLine = $('#loaderLine');
+  const loaderFill = $('#loaderFill');
 
-  /* ---------- Datos ---------- */
-  const descriptions = {
-    arte: 'Pieza de la colección Arte & diseño: dirección de arte, composición y exploración del lenguaje visual.',
-    fotografia: 'Serie de la colección Fotografía, desarrollada entre Santiago y el litoral central.',
-    audiovisual: 'Proyecto de la colección Audiovisual & campañas: realización, montaje y comunicación en movimiento.'
-  };
-  const disciplines = { arte: 'Arte & diseño', fotografia: 'Fotografía', audiovisual: 'Audiovisual & campañas' };
+  const hudNum = $('#hudNum');
+  const hudTotal = $('#hudTotal');
+  const hudTitle = $('#hudTitle');
+  const hudDiscipline = $('#hudDiscipline');
+  const hudCoords = $('#hudCoords');
+  const hudExplore = $('#hudExplore');
+  const hudBottomExplore = $('#hudBottomExplore');
+  const hudRelease = $('#hudRelease');
+  const resetViewBtn = $('#resetView');
 
-  const items = orbEls.map((el, i) => ({
-    el, i,
-    slug: el.dataset.slug,
-    title: el.dataset.title,
-    category: el.dataset.category,
-    code: el.dataset.code,
-    collection: el.dataset.collectionLabel,
-    image: el.dataset.image,
-    hd: el.dataset.imageHd || '',
-    visible: true,
-    pos: new Vector3(),
-    tgt: new Vector3(),
-    alpha: 0,
-    hv: 0,
-    z: 1,
-    front: null,
-    mesh: null
-  }));
+  /* Project Detail Space DOM */
+  const projectSpace = $('#projectSpace');
+  const pBackTop = $('#pBackTop');
+  const pBackBottom = $('#pBackBottom');
+  const pTopCount = $('#pTopCount');
+  const pStepPrev = $('#pStepPrev');
+  const pStepNext = $('#pStepNext');
+  const pCounter = $('#pCounter');
+  const pCollection = $('#pCollection');
+  const pTitle = $('#pTitle');
+  const pDiscipline = $('#pDiscipline');
+  const pWhereWhen = $('#pWhereWhen');
+  const pFallbackHero = $('#pFallbackHero');
+  const pFallbackImg = $('#pFallbackImg');
+  const pLead = $('#pLead');
+  const pFrameRail = $('#pFrameRail');
+  const pInspectHero = $('#pInspectHero');
+  const pHeroCaption = $('#pHeroCaption');
 
-  function fib(i, m) {
-    const y = 1 - ((i + 0.5) / m) * 2;
-    const r = Math.sqrt(Math.max(0, 1 - y * y));
-    const phi = i * 2.399963229728653;
-    return new Vector3(Math.cos(phi) * r, y, Math.sin(phi) * r);
-  }
-  function layout(initial) {
-    const vis = items.filter((it) => it.visible);
-    const m = Math.max(vis.length, 14);
-    vis.forEach((it, k) => {
-      it.tgt.copy(fib(Math.floor((k * m) / vis.length), m));
-      if (initial) it.pos.copy(it.tgt);
-    });
-    if (initial) items.filter((it) => !it.visible).forEach((it) => it.pos.copy(it.tgt));
-  }
-  layout(true);
+  const fProject = $('#fProject');
+  const fClient = $('#fClient');
+  const fYear = $('#fYear');
+  const fDiscipline = $('#fDiscipline');
+  const fDirection = $('#fDirection');
+  const fProduction = $('#fProduction');
+  const fLocation = $('#fLocation');
+  const pExecution = $('#pExecution');
+  const pCamera = $('#pCamera');
 
-  /* ---------- Estado ---------- */
-  const S = { rotX: -0.18, rotY: 0.6, velX: 0, velY: 0, goal: null, drag: null, moved: 0, hover: null, focus: null, entered: false, introStart: 0 };
+  const pVideoSlot = $('#pVideoSlot');
+  const pGallery = $('#pGallery');
+  const pChapterPrev = $('#pChapterPrev');
+  const pPrevNum = $('#pPrevNum');
+  const pPrevTitle = $('#pPrevTitle');
+  const pPrevImg = $('#pPrevImg');
+  const pChapterNext = $('#pChapterNext');
+  const pNextNum = $('#pNextNum');
+  const pNextTitle = $('#pNextTitle');
+  const pNextImg = $('#pNextImg');
 
-  let seenSet = new Set();
-  try {
-    const st = JSON.parse(sessionStorage.getItem('fc-seen') || '[]');
-    if (Array.isArray(st)) seenSet = new Set(st.filter((x) => typeof x === 'string'));
-  } catch (_) { seenSet = new Set(); }
-  const paintSeen = () => $$('[data-seen]').forEach((o) => { o.textContent = String(seenSet.size); });
-  paintSeen();
+  /* Full-Resolution Photo Loupe DOM */
+  const loupe = $('#loupe');
+  const loupeCounter = $('#loupeCounter');
+  const loupeClose = $('#loupeClose');
+  const loupeImg = $('#loupeImg');
+  const loupeCaption = $('#loupeCaption');
+  const loupePrev = $('#loupePrev');
+  const loupeNext = $('#loupeNext');
 
-  /* ---------- Expediente (DOM) ---------- */
-  const dImg = $('#d-image'), dTitle = $('#d-title'), dCode = $('#d-code'), dColl = $('#d-collection');
-  const dDesc = $('#d-desc'), dDisc = $('#d-discipline'), dCount = $('[data-d-counter]');
-  const dPrev = $('[data-d-prev]'), dNext = $('[data-d-next]'), dClose = $('[data-d-close]');
-  const strip = $('#filmstrip');
-  let current = null, lastFocus = null;
-  const visibleItems = () => items.filter((it) => it.visible);
-  let flyTo = () => {};
+  if (!stage || !canvas || !orbEls.length || !projectSpace) return;
 
-  function buildStrip(list) {
-    if (!strip) return;
-    strip.textContent = '';
-    list.forEach((it) => {
-      const b = doc.createElement('button');
-      b.type = 'button';
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-label', it.title);
-      b.dataset.slug = it.slug;
-      const im = doc.createElement('img');
-      im.src = it.image; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
-      b.appendChild(im);
-      b.addEventListener('click', () => render(it));
-      strip.appendChild(b);
-    });
-  }
-  function render(it) {
-    current = it;
-    const list = visibleItems();
-    const idx = Math.max(0, list.indexOf(it));
-    if (dImg) {
-      dImg.onerror = null;
-      if (it.hd) { dImg.onerror = () => { dImg.onerror = null; dImg.src = it.image; }; dImg.src = it.hd; }
-      else dImg.src = it.image;
-      dImg.alt = `Imagen de ${it.title}`;
-    }
-    if (dTitle) dTitle.textContent = it.title;
-    if (dCode) dCode.textContent = it.code;
-    if (dColl) dColl.textContent = it.collection;
-    if (dDesc) dDesc.textContent = descriptions[it.category] || 'Pieza del archivo creativo Follert Creations.';
-    if (dDisc) dDisc.textContent = disciplines[it.category] || 'Archivo creativo';
-    if (dCount) dCount.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
-    if (dPrev) dPrev.disabled = list.length < 2;
-    if (dNext) dNext.disabled = list.length < 2;
-    $$('#filmstrip button').forEach((b) => {
-      const on = b.dataset.slug === it.slug;
-      b.setAttribute('aria-selected', String(on));
-      if (on) b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: reduce ? 'auto' : 'smooth' });
-    });
-    seenSet.add(it.slug);
-    try { sessionStorage.setItem('fc-seen', JSON.stringify(Array.from(seenSet))); } catch (_) { /* opcional */ }
-    paintSeen();
-    try { history.replaceState(null, '', '#' + it.slug); } catch (_) { /* opcional */ }
-    flyTo(it);
-  }
-  function openItem(it) {
-    if (!it) return;
-    lastFocus = doc.activeElement;
-    buildStrip(visibleItems());
-    render(it);
-    if (typeof dialog.showModal === 'function') dialog.showModal();
-    else dialog.setAttribute('open', '');
-    body.classList.add('dialog-open');
-    dClose?.focus();
-  }
-  function closeDialog() {
-    if (typeof dialog.close === 'function' && dialog.open) dialog.close();
-    else dialog.removeAttribute('open');
-  }
-  function move(dir) {
-    const list = visibleItems();
-    if (list.length < 2 || !current) return;
-    render(list[(list.indexOf(current) + dir + list.length) % list.length]);
-  }
-  dClose?.addEventListener('click', closeDialog);
-  dPrev?.addEventListener('click', () => move(-1));
-  dNext?.addEventListener('click', () => move(1));
-  dialog.addEventListener('click', (e) => { if (e.target === dialog) closeDialog(); });
-  dialog.addEventListener('close', () => {
-    body.classList.remove('dialog-open');
-    try { history.replaceState(null, '', window.location.pathname + window.location.search); } catch (_) { /* opcional */ }
-    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus({ preventScroll: true });
-  });
-  dialog.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
-    else if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
-  });
-  items.forEach((it) => it.el.addEventListener('click', () => openItem(it)));
+  /* ---------- Portfolio Items (19 Real Works) ---------- */
+  const items = orbEls.map((el, i) => {
+    const aspect = clamp(parseFloat(el.dataset.aspect || '1.0') || 1.0, 0.62, 1.65);
+    const isHeroFeature = el.dataset.slug === 'litoral-pintura';
+    const height = isHeroFeature ? 1.34 : 1.08;
+    const width = height * aspect;
+    const seed = (i * 1.6180339887) % 1;
+    const seed2 = (i * 2.718281828 + 0.37) % 1;
+    const slug = el.dataset.slug || `piece-${i + 1}`;
+    const meta = ARTE_PROJECT_META[slug] || null;
+    const locParts = (el.dataset.location || 'Santiago · 2026').split('·').map((s) => s.trim());
+    const fallbackMedia = [
+      {
+        src: el.dataset.image || '',
+        hd: el.dataset.imageHd || el.dataset.image || '',
+        caption: el.dataset.desc || el.dataset.title || '',
+        aspect,
+        role: 'hero',
+      },
+    ];
 
-  /* ---------- Reloj de Santiago ---------- */
-  const clock = $('#clock');
-  if (clock) {
-    let fmt = null;
-    try { fmt = new Intl.DateTimeFormat('es-CL', { timeZone: 'America/Santiago', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }); } catch (_) { fmt = null; }
-    const tick = () => { clock.textContent = fmt ? fmt.format(new Date()) : new Date().toLocaleTimeString(); };
-    tick();
-    window.setInterval(tick, 1000);
-  }
-
-  /* ---------- Portada ---------- */
-  let startScene = () => {};
-  function enter(skipAnim) {
-    if (S.entered) return;
-    S.entered = true;
-    S.introStart = performance.now();
-    body.classList.add('is-entered');
-    try { sessionStorage.setItem('fc-entered', '1'); } catch (_) { /* opcional */ }
-    if (skipAnim || reduce) cover.hidden = true;
-    else {
-      cover.classList.add('is-leaving');
-      window.setTimeout(() => { cover.hidden = true; }, 1100);
-    }
-    startScene();
-    window.setTimeout(() => stage.focus({ preventScroll: true }), skipAnim ? 0 : 400);
-  }
-
-  if (finePointer && !reduce && cover && enterBtn) {
-    let tx = 0, ty = 0, bx = window.innerWidth / 2, by = window.innerHeight * 0.78, seen = false;
-    window.addEventListener('pointermove', (e) => {
-      tx = e.clientX; ty = e.clientY;
-      if (!seen) {
-        seen = true;
-        enterBtn.style.bottom = 'auto';
-        enterBtn.style.left = bx + 'px';
-        enterBtn.style.top = by + 'px';
-        enterBtn.style.transform = 'translate(-50%, -50%)';
-      }
-    }, { passive: true });
-    const follow = () => {
-      if (S.entered || cover.hidden) return;
-      if (seen) {
-        bx = lerp(bx, tx, 0.14); by = lerp(by, ty, 0.14);
-        enterBtn.style.left = bx.toFixed(1) + 'px';
-        enterBtn.style.top = by.toFixed(1) + 'px';
-      }
-      window.requestAnimationFrame(follow);
+    return {
+      el,
+      i,
+      isSecondary: false,
+      parentItem: null,
+      indexBtn: null,
+      slug,
+      title: el.dataset.title || `Pieza ${i + 1}`,
+      category: el.dataset.category || 'arte',
+      collection: el.dataset.collectionLabel || 'Archivo',
+      discipline: el.dataset.discipline || 'ARCHIVO / OBRA',
+      code: el.dataset.code || '',
+      location: meta?.location || locParts[0] || 'Santiago, Chile',
+      year: meta?.year || locParts[1] || '2026',
+      client: meta?.client || el.dataset.collectionLabel || 'Archivo Personal',
+      creativeDirection: meta?.creativeDirection || 'Renato Follert',
+      production: meta?.production || 'FOLLERTVISIONS®',
+      camera: meta?.camera || el.dataset.code || '',
+      galleryLayout: meta?.galleryLayout || 'horizon',
+      execution: meta?.execution || el.dataset.desc || '',
+      videoUrl: meta?.videoUrl || '',
+      media: meta?.media?.length ? meta.media : fallbackMedia,
+      coords: el.dataset.coords || '33.0472° S / 71.6127° O',
+      desc: el.dataset.desc || 'Pieza del archivo creativo Follert Creations.',
+      image: el.dataset.image || '',
+      hd: el.dataset.imageHd || '',
+      aspect,
+      width,
+      height,
+      visible: true,
+      sphereDir: new Vector3(),
+      tgtDir: new Vector3(),
+      radialOffset: isHeroFeature ? 0.24 : (seed - 0.5) * 0.52,
+      orbitSpeed: isHeroFeature ? 0.14 : 0.22 + seed2 * 0.28,
+      orbitPhase: seed * Math.PI * 2,
+      tiltZ: isHeroFeature ? 0.0 : (seed2 - 0.5) * 0.14,
+      tiltX: isHeroFeature ? 0.0 : (seed - 0.5) * 0.1,
+      subRect: [1.0, 0.0],
+      alpha: 1,
+      hover: 0,
+      focus: 0,
+      recede: 0,
+      loaded: false,
+      loadedAt: 0,
+      mesh: null,
     };
-    window.requestAnimationFrame(follow);
-  }
-  enterBtn?.addEventListener('click', () => enter(false));
-  cover?.addEventListener('click', (e) => { if (e.target === cover) enter(false); });
-
-  /* ---------- Filtros ---------- */
-  const filterBtns = $$('[data-filter]');
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const f = btn.dataset.filter || 'all';
-      filterBtns.forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle('is-active', on);
-        b.setAttribute('aria-pressed', String(on));
-      });
-      items.forEach((it) => { it.visible = f === 'all' || it.category === f; });
-      layout(false);
-      const first = items.find((it) => it.visible);
-      if (first) flyTo(first);
-    });
   });
 
-  const hashSlug = decodeURIComponent((window.location.hash || '').replace('#', ''));
-  const hashItem = items.find((it) => it.slug === hashSlug);
-  let alreadyEntered = false;
-  try { alreadyEntered = sessionStorage.getItem('fc-entered') === '1'; } catch (_) { /* opcional */ }
+  /* ---------- Additional Real Portfolio Archival Shards (Dense Sculpture) ---------- */
+  const extraArchiveSources = [
+    { image: '/optimized/images/proyecto_cocina_castano_1795716648851-960w.webp', parentIdx: 1, aspect: 1.25 },
+    { image: '/optimized/images/proyecto_libreria_alerce_1795716649890-960w.webp', parentIdx: 4, aspect: 0.85 },
+    { image: '/optimized/images/perfil_renato_follert_7611-960w.webp', parentIdx: 10, aspect: 0.78 },
+    { image: '/optimized/images/hero_minimal_aura_1795717556132-960w.webp', parentIdx: 0, aspect: 0.84 },
+    { image: '/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp', parentIdx: 2, aspect: 0.82 },
+    { image: '/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp', parentIdx: 6, aspect: 1.15 },
+    { image: '/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp', parentIdx: 7, aspect: 0.8 },
+    { image: '/optimized/images/foto_deporte_boulder_1795717214767-960w.webp', parentIdx: 8, aspect: 1.2 },
+    { image: '/optimized/images/reel_elquisco_vertical_1795717213334-960w.webp', parentIdx: 9, aspect: 0.82 },
+    { image: '/optimized/images/foto_producto_minimalista_1795717557235-960w.webp', parentIdx: 11, aspect: 0.95 },
+    { image: '/optimized/images/serie_boulder_chalk_grip_1795740797542-960w.webp', parentIdx: 12, aspect: 0.78 },
+    { image: '/optimized/images/foto_editorial_santiago_1795717213462-960w.webp', parentIdx: 13, aspect: 0.82 },
+    { image: '/optimized/images/cover_zona_boulder_1795716797906-960w.webp', parentIdx: 14, aspect: 1.32 },
+    { image: '/optimized/images/hero_cinema_reel_1795716796890-960w.webp', parentIdx: 15, aspect: 1.28 },
+    { image: '/optimized/images/cover_titanes_mar_1795716797957-960w.webp', parentIdx: 16, aspect: 1.18 },
+    { image: '/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp', parentIdx: 17, aspect: 1.24 },
+  ];
 
-  /* ======================================================================
-     WEBGL
-     ====================================================================== */
+  const shards = extraArchiveSources.map((src, idx) => {
+    const parent = items[src.parentIdx] || items[0];
+    const seed = ((idx + 19) * 1.6180339887) % 1;
+    const seed2 = ((idx + 19) * 2.718281828 + 0.21) % 1;
+    const height = 0.64 + seed * 0.22;
+    return {
+      el: null,
+      i: 19 + idx,
+      isSecondary: true,
+      parentItem: parent,
+      indexBtn: null,
+      slug: parent.slug,
+      title: parent.title,
+      category: parent.category,
+      collection: parent.collection,
+      discipline: parent.discipline,
+      code: parent.code,
+      location: parent.location,
+      coords: parent.coords,
+      desc: parent.desc,
+      image: src.image,
+      hd: '',
+      aspect: src.aspect,
+      width: height * src.aspect,
+      height,
+      visible: true,
+      sphereDir: new Vector3(),
+      tgtDir: new Vector3(),
+      radialOffset: -0.26 + (seed - 0.5) * 0.55,
+      orbitSpeed: 0.18 + seed2 * 0.28,
+      orbitPhase: seed * Math.PI * 2,
+      tiltZ: (seed2 - 0.5) * 0.28,
+      tiltX: (seed - 0.5) * 0.22,
+      subRect: [0.76, (seed - 0.5) * 0.12],
+      alpha: 1,
+      hover: 0,
+      focus: 0,
+      recede: 0,
+      loaded: false,
+      loadedAt: 0,
+      mesh: null,
+    };
+  });
+
+  const allFragments = [...items, ...shards];
+
+  function fibonacciPoint(index, total, offsetRatio = 0.5) {
+    const y = 1 - ((index + offsetRatio) / total) * 2;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    const phi = index * 2.399963229728653;
+    return { x: Math.cos(phi) * r, y: y * 0.88, z: Math.sin(phi) * r };
+  }
+
+  function layoutSphere(initial) {
+    const visibleMain = items.filter((it) => it.visible);
+    const totalMain = Math.max(visibleMain.length, 10);
+    visibleMain.forEach((it, k) => {
+      const slot = Math.floor((k * totalMain) / visibleMain.length);
+      const pt = fibonacciPoint(slot, totalMain, 0.5);
+      it.tgtDir.set(pt.x, pt.y, pt.z).normalize();
+      if (initial) it.sphereDir.copy(it.tgtDir);
+    });
+
+    const visibleShards = shards.filter((sh) => sh.visible);
+    const totalShards = Math.max(visibleShards.length, 10);
+    visibleShards.forEach((sh, k) => {
+      const slot = Math.floor((k * totalShards) / visibleShards.length);
+      const pt = fibonacciPoint(slot + 0.45, totalShards, 0.25);
+      const cosA = Math.cos(1.1);
+      const sinA = Math.sin(1.1);
+      sh.tgtDir.set(pt.x * cosA - pt.z * sinA, pt.y, pt.x * sinA + pt.z * cosA).normalize();
+      if (initial) sh.sphereDir.copy(sh.tgtDir);
+    });
+  }
+  layoutSphere(true);
+
+  /* ---------- Build Discreet Numbered Index ---------- */
+  if (pieceIndexEl) {
+    pieceIndexEl.textContent = '';
+    items.forEach((it, idx) => {
+      const btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = 'index-num';
+      btn.textContent = String(idx + 1).padStart(2, '0');
+      btn.setAttribute('aria-label', `Seleccionar pieza ${idx + 1}: ${it.title}`);
+      btn.dataset.slug = it.slug;
+      btn.addEventListener('click', () => {
+        if (!it.visible) applyFilter('all');
+        focusPiece(it, { enterOnSecondClick: true });
+      });
+      pieceIndexEl.appendChild(btn);
+      it.indexBtn = btn;
+    });
+  }
+
+  /* ---------- Editorial HUD State ---------- */
+  const defaultPreview = items.find((it) => it.slug === 'litoral-pintura') || items[0];
+  let activeDisplay = defaultPreview;
+  let focusedItem = null;
+  let activeFilter = 'all';
+  let currentProject = null;
+  let currentHeroMediaIdx = 0;
+  let loupeIdx = 0;
+  let closeTimer = 0;
+
+  const visibleItems = () => items.filter((it) => it.visible);
+
+  function setMultilineText(el, str, splitToken) {
+    if (!el) return;
+    el.textContent = '';
+    const idx = str.indexOf(splitToken);
+    if (idx === -1) {
+      el.textContent = str;
+      return;
+    }
+    const line1 = str.slice(0, idx + splitToken.length).trim();
+    const line2 = str.slice(idx + splitToken.length).trim();
+    el.appendChild(doc.createTextNode(line1));
+    if (line2) {
+      el.appendChild(doc.createElement('br'));
+      el.appendChild(doc.createTextNode(line2));
+    }
+  }
+
+  function updateHud(it) {
+    activeDisplay = it || defaultPreview;
+    const vis = visibleItems();
+    const totalCount = vis.length || items.length;
+    const displayPos = vis.includes(activeDisplay) ? vis.indexOf(activeDisplay) + 1 : activeDisplay.i + 1;
+
+    if (hudNum) hudNum.textContent = String(displayPos).padStart(2, '0');
+    if (hudTotal) hudTotal.textContent = String(totalCount).padStart(2, '0');
+
+    setMultilineText(hudTitle, activeDisplay.title, '—');
+    setMultilineText(hudDiscipline, activeDisplay.discipline, '/');
+    if (hudCoords) {
+      const parts = activeDisplay.coords.split('/').map((s) => s.trim());
+      hudCoords.textContent = '';
+      hudCoords.appendChild(doc.createTextNode(parts[0] || ''));
+      if (parts[1]) {
+        hudCoords.appendChild(doc.createElement('br'));
+        hudCoords.appendChild(doc.createTextNode(parts[1]));
+      }
+    }
+    if (hudRelease) hudRelease.hidden = !focusedItem;
+
+    items.forEach((entry) => {
+      if (!entry.indexBtn) return;
+      const isSelected = entry === activeDisplay;
+      entry.indexBtn.classList.toggle('is-active', isSelected);
+      entry.indexBtn.classList.toggle('is-dimmed', !entry.visible);
+      entry.indexBtn.setAttribute('aria-current', isSelected ? 'true' : 'false');
+    });
+  }
+  updateHud(defaultPreview);
+
+  /* ---------- Orbit, Camera & Project Detail World State ---------- */
+  function goalAnglesForItem(it) {
+    const p = it.tgtDir;
+    const horiz = Math.hypot(p.x, p.z) || 1e-6;
+    return {
+      y: -Math.atan2(p.x, p.z),
+      x: clamp(Math.atan2(p.y, horiz), -0.82, 0.72),
+    };
+  }
+
+  const heroAngles = goalAnglesForItem(defaultPreview);
+  const S = {
+    rotX: heroAngles.x,
+    rotY: heroAngles.y,
+    velX: 0,
+    velY: 0,
+    goal: null,
+    drag: null,
+    moved: 0,
+    hover: null,
+    detailHover: null,
+    detailDown: null,
+    parallaxX: 0,
+    parallaxY: 0,
+    targetParallaxX: 0,
+    targetParallaxY: 0,
+    camDist: 7.85,
+    targetCamDist: 7.85,
+    minCamDist: 5.0,
+    maxCamDist: 12.8,
+    pinchStartDist: null,
+    pinchStartCam: 7.85,
+    detailTarget: 0,
+    detailBlend: 0,
+    detailScroll: 0,
+    detailSwap: 1,
+  };
+
+  /* ---------- Loupe Lightbox (Full-Scale Photography Inspection) ---------- */
+  function renderLoupeFrame(idx) {
+    if (!currentProject || !loupe) return;
+    const media = currentProject.media;
+    loupeIdx = ((idx % media.length) + media.length) % media.length;
+    const m = media[loupeIdx];
+
+    if (loupeCounter) {
+      loupeCounter.textContent = `${String(loupeIdx + 1).padStart(2, '0')} / ${String(media.length).padStart(2, '0')}`;
+    }
+    if (loupeImg) {
+      loupeImg.onerror = () => {
+        loupeImg.onerror = null;
+        loupeImg.src = m.src;
+      };
+      loupeImg.src = m.hd || m.src;
+      loupeImg.alt = `${currentProject.title} — ${m.caption || ''}`;
+    }
+    if (loupeCaption) loupeCaption.textContent = m.caption || currentProject.title;
+    if (loupePrev) loupePrev.disabled = media.length < 2;
+    if (loupeNext) loupeNext.disabled = media.length < 2;
+  }
+
+  function openLoupe(idx = currentHeroMediaIdx) {
+    if (!loupe || !currentProject) return;
+    renderLoupeFrame(idx);
+    if (typeof loupe.showModal === 'function') loupe.showModal();
+    else loupe.setAttribute('open', '');
+    loupeClose?.focus();
+  }
+
+  function closeLoupe() {
+    if (!loupe) return;
+    if (typeof loupe.close === 'function' && loupe.open) loupe.close();
+    else loupe.removeAttribute('open');
+  }
+
+  loupeClose?.addEventListener('click', closeLoupe);
+  loupePrev?.addEventListener('click', () => renderLoupeFrame(loupeIdx - 1));
+  loupeNext?.addEventListener('click', () => renderLoupeFrame(loupeIdx + 1));
+  loupe?.addEventListener('click', (e) => {
+    if (e.target === loupe) closeLoupe();
+  });
+  loupe?.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      renderLoupeFrame(loupeIdx - 1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      renderLoupeFrame(loupeIdx + 1);
+    }
+  });
+
+  /* ---------- Project Detail Render Helpers (§11.1–11.7) ---------- */
+  let syncDetailStageMedia = null;
+
+  function renderProjectVideo(it) {
+    if (!pVideoSlot) return;
+    pVideoSlot.textContent = '';
+    const resolved = resolveDetailVideo(it.videoUrl);
+    if (!resolved) {
+      pVideoSlot.hidden = true;
+      return;
+    }
+
+    pVideoSlot.hidden = false;
+    const isVertical = it.slug === 'santiago-vertical';
+    const card = doc.createElement('div');
+    card.className = `video-cinema ${isVertical ? 'video-cinema--vertical' : ''}`;
+
+    const stageWrap = doc.createElement('div');
+    stageWrap.className = 'video-cinema__stage';
+
+    if (resolved.kind === 'video') {
+      const vid = doc.createElement('video');
+      vid.controls = true;
+      vid.playsInline = true;
+      vid.preload = 'metadata';
+      vid.poster = it.hd || it.image;
+      const srcEl = doc.createElement('source');
+      srcEl.src = resolved.src;
+      vid.appendChild(srcEl);
+      stageWrap.appendChild(vid);
+    } else {
+      const trigger = doc.createElement('button');
+      trigger.type = 'button';
+      trigger.className = 'video-poster-trigger';
+      trigger.setAttribute('aria-label', `Reproducir pieza audiovisual: ${it.title}`);
+
+      const poster = doc.createElement('img');
+      poster.src = it.hd || it.image;
+      poster.alt = it.title;
+      poster.decoding = 'async';
+
+      const badge = doc.createElement('span');
+      badge.className = 'video-play-badge';
+      badge.textContent = `▶ REPRODUCIR OBRA · ${resolved.platform}`;
+
+      trigger.append(poster, badge);
+      trigger.addEventListener('click', () => {
+        const frame = doc.createElement('iframe');
+        frame.src = `${resolved.src}${resolved.src.includes('?') ? '&' : '?'}autoplay=1`;
+        frame.title = it.title;
+        frame.allow = 'autoplay; fullscreen; picture-in-picture';
+        frame.allowFullscreen = true;
+        stageWrap.textContent = '';
+        stageWrap.appendChild(frame);
+      });
+      stageWrap.appendChild(trigger);
+    }
+
+    const bar = doc.createElement('div');
+    bar.className = 'video-cinema__bar';
+    const metaLabel = doc.createElement('span');
+    metaLabel.textContent = `${resolved.platform} · ${it.camera || 'AUDIOVISUAL'}`;
+    const extLink = doc.createElement('a');
+    extLink.href = it.videoUrl;
+    extLink.target = '_blank';
+    extLink.rel = 'noopener noreferrer';
+    extLink.textContent = 'VER FUENTE ORIGINAL ↗';
+    bar.append(metaLabel, extLink);
+
+    card.append(stageWrap, bar);
+    pVideoSlot.appendChild(card);
+  }
+
+  function renderProjectGallery(it) {
+    if (!pGallery) return;
+    pGallery.textContent = '';
+    const layoutClass = it.galleryLayout || 'horizon';
+    pGallery.className = `project-gallery project-gallery--${layoutClass}`;
+
+    it.media.forEach((m, idx) => {
+      const fig = doc.createElement('figure');
+      fig.className = 'gallery-plate';
+
+      const frame = doc.createElement('div');
+      frame.className = 'plate-frame';
+
+      const img = doc.createElement('img');
+      img.src = m.hd || m.src;
+      img.alt = m.caption || it.title;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+      img.onerror = () => {
+        img.onerror = null;
+        img.src = m.src;
+      };
+
+      const actions = doc.createElement('div');
+      actions.className = 'plate-actions';
+
+      const btn3d = doc.createElement('button');
+      btn3d.type = 'button';
+      btn3d.className = 'plate-btn';
+      btn3d.textContent = 'Llevar a escena 3D';
+      btn3d.addEventListener('click', () => {
+        selectProjectHeroMedia(idx);
+        projectSpace.scrollTo({ top: 0, behavior: reduceMotion ? 'auto' : 'smooth' });
+      });
+
+      const btnZoom = doc.createElement('button');
+      btnZoom.type = 'button';
+      btnZoom.className = 'plate-btn';
+      btnZoom.textContent = 'Ampliar';
+      btnZoom.addEventListener('click', () => openLoupe(idx));
+
+      actions.append(btn3d, btnZoom);
+      frame.append(img, actions);
+
+      const cap = doc.createElement('figcaption');
+      cap.className = 'plate-caption';
+      const capText = doc.createElement('span');
+      capText.textContent = m.caption || it.title;
+      const capNum = doc.createElement('span');
+      capNum.className = 'plate-num';
+      capNum.textContent = `LÁMINA ${String(idx + 1).padStart(2, '0')}`;
+      cap.append(capText, capNum);
+
+      fig.append(frame, cap);
+      pGallery.appendChild(fig);
+    });
+  }
+
+  function renderFrameRail(it) {
+    if (!pFrameRail) return;
+    pFrameRail.textContent = '';
+    it.media.forEach((m, idx) => {
+      const btn = doc.createElement('button');
+      btn.type = 'button';
+      btn.className = `frame-thumb ${idx === currentHeroMediaIdx ? 'is-active' : ''}`;
+      btn.setAttribute('aria-label', `Ver lámina ${idx + 1}: ${m.caption || it.title}`);
+      const im = doc.createElement('img');
+      im.src = m.src;
+      im.alt = '';
+      im.decoding = 'async';
+      btn.appendChild(im);
+      btn.addEventListener('click', () => selectProjectHeroMedia(idx));
+      pFrameRail.appendChild(btn);
+    });
+  }
+
+  function selectProjectHeroMedia(idx) {
+    if (!currentProject) return;
+    const media = currentProject.media;
+    const targetIdx = ((idx % media.length) + media.length) % media.length;
+    currentHeroMediaIdx = targetIdx;
+    const activeMedia = media[targetIdx];
+
+    if (pHeroCaption) pHeroCaption.textContent = activeMedia?.caption || currentProject.title;
+    if (pFallbackImg) {
+      pFallbackImg.src = activeMedia?.hd || activeMedia?.src || currentProject.image;
+      pFallbackImg.alt = `${currentProject.title} — ${activeMedia?.caption || ''}`;
+    }
+
+    $$('.frame-thumb', pFrameRail).forEach((btn, i) => {
+      btn.classList.toggle('is-active', i === targetIdx);
+    });
+
+    if (syncDetailStageMedia) {
+      syncDetailStageMedia(currentProject, targetIdx);
+    }
+  }
+
+  function renderProjectDetails(it) {
+    const piecePos = String(it.i + 1).padStart(2, '0');
+    const totalStr = String(items.length).padStart(2, '0');
+    const counterLabel = `PIEZA ${piecePos} / ${totalStr}`;
+
+    if (pTopCount) pTopCount.textContent = counterLabel;
+    if (pCounter) pCounter.textContent = counterLabel;
+    if (pCollection) pCollection.textContent = it.collection.toUpperCase();
+    setMultilineText(pTitle, it.title, '—');
+    if (pDiscipline) pDiscipline.textContent = it.discipline;
+    if (pWhereWhen) pWhereWhen.textContent = `${it.location.toUpperCase()} · ${it.year}`;
+    if (pLead) pLead.textContent = it.desc;
+
+    if (fProject) fProject.textContent = it.title;
+    if (fClient) fClient.textContent = it.client;
+    if (fYear) fYear.textContent = it.year;
+    if (fDiscipline) fDiscipline.textContent = it.discipline;
+    if (fDirection) fDirection.textContent = it.creativeDirection;
+    if (fProduction) fProduction.textContent = it.production;
+    if (fLocation) fLocation.textContent = it.location;
+    if (pExecution) pExecution.textContent = it.execution;
+    if (pCamera) pCamera.textContent = it.camera ? `EQUIPAMIENTO / FORMATO · ${it.camera}` : '';
+
+    const prevItem = items[(it.i - 1 + items.length) % items.length];
+    const nextItem = items[(it.i + 1) % items.length];
+    if (pPrevNum) pPrevNum.textContent = `PIEZA ${String(prevItem.i + 1).padStart(2, '0')} / ${totalStr}`;
+    if (pPrevTitle) pPrevTitle.textContent = prevItem.title;
+    if (pPrevImg) {
+      pPrevImg.src = prevItem.image;
+      pPrevImg.alt = prevItem.title;
+    }
+    if (pNextNum) pNextNum.textContent = `PIEZA ${String(nextItem.i + 1).padStart(2, '0')} / ${totalStr}`;
+    if (pNextTitle) pNextTitle.textContent = nextItem.title;
+    if (pNextImg) {
+      pNextImg.src = nextItem.image;
+      pNextImg.alt = nextItem.title;
+    }
+
+    currentHeroMediaIdx = 0;
+    renderFrameRail(it);
+    renderProjectVideo(it);
+    renderProjectGallery(it);
+    selectProjectHeroMedia(0);
+  }
+
+  function openProjectUniverse(rawIt, { pushHistory = true } = {}) {
+    const it = rawIt?.isSecondary ? rawIt.parentItem : rawIt;
+    const target = it || activeDisplay || defaultPreview;
+    if (!target) return;
+
+    window.clearTimeout(closeTimer);
+    currentProject = target;
+    focusedItem = target;
+    flyToItem(target);
+    updateHud(target);
+
+    S.detailTarget = 1;
+    S.detailScroll = 0;
+    S.detailHover = null;
+    if (pFallbackHero) pFallbackHero.hidden = !body.classList.contains('no-webgl');
+
+    renderProjectDetails(target);
+
+    projectSpace.hidden = false;
+    projectSpace.scrollTop = 0;
+    requestAnimationFrame(() => {
+      body.classList.add('in-project');
+    });
+
+    const targetUrl = `${window.location.pathname}${window.location.search}#${target.slug}`;
+    if (pushHistory && window.location.hash !== `#${target.slug}`) {
+      try {
+        history.pushState({ slug: target.slug }, '', targetUrl);
+      } catch (_) {
+        /* ignore */
+      }
+    }
+    pBackTop?.focus({ preventScroll: true });
+  }
+
+  function exitProjectUniverse({ pushHistory = true } = {}) {
+    if (!currentProject && !body.classList.contains('in-project')) return;
+    closeLoupe();
+    currentProject = null;
+    S.detailTarget = 0;
+    S.detailHover = null;
+    projectSpace.classList.remove('is-hover');
+    stage.classList.remove('is-hover');
+    body.classList.remove('in-project');
+
+    window.clearTimeout(closeTimer);
+    closeTimer = window.setTimeout(() => {
+      if (!currentProject) projectSpace.hidden = true;
+    }, reduceMotion ? 10 : 480);
+
+    if (pushHistory && window.location.hash) {
+      try {
+        history.pushState(null, '', window.location.pathname + window.location.search);
+      } catch (_) {
+        /* ignore */
+      }
+    }
+    focusedItem = null;
+    S.goal = null;
+    updateHud(activeDisplay);
+    stage.focus({ preventScroll: true });
+  }
+
+  function stepProjectChapter(dir) {
+    if (!currentProject) return;
+    const nextIdx = (currentProject.i + dir + items.length) % items.length;
+    openProjectUniverse(items[nextIdx], { pushHistory: true });
+  }
+
+  pBackTop?.addEventListener('click', () => exitProjectUniverse({ pushHistory: true }));
+  pBackBottom?.addEventListener('click', () => exitProjectUniverse({ pushHistory: true }));
+  pStepPrev?.addEventListener('click', () => stepProjectChapter(-1));
+  pStepNext?.addEventListener('click', () => stepProjectChapter(1));
+  pChapterPrev?.addEventListener('click', () => stepProjectChapter(-1));
+  pChapterNext?.addEventListener('click', () => stepProjectChapter(1));
+  pInspectHero?.addEventListener('click', () => openLoupe(currentHeroMediaIdx));
+
+  projectSpace.addEventListener(
+    'scroll',
+    () => {
+      const maxScroll = Math.max(1, projectSpace.scrollHeight - projectSpace.clientHeight);
+      S.detailScroll = clamp(projectSpace.scrollTop / maxScroll, 0, 1);
+    },
+    { passive: true }
+  );
+
+  hudExplore?.addEventListener('click', () => openProjectUniverse(focusedItem || activeDisplay));
+  hudBottomExplore?.addEventListener('click', () => openProjectUniverse(focusedItem || activeDisplay));
+  hudRelease?.addEventListener('click', () => releaseFocus());
+  items.forEach((it) => it.el.addEventListener('click', () => openProjectUniverse(it)));
+
+  function angleDiff(a, b) {
+    let d = (a - b) % (Math.PI * 2);
+    if (d > Math.PI) d -= Math.PI * 2;
+    if (d < -Math.PI) d += Math.PI * 2;
+    return d;
+  }
+
+  function flyToItem(it) {
+    S.goal = goalAnglesForItem(it);
+    S.velX = 0;
+    S.velY = 0;
+  }
+
+  function focusPiece(rawItem, { enterOnSecondClick = true } = {}) {
+    if (!rawItem) return;
+    const it = rawItem.isSecondary ? rawItem.parentItem : rawItem;
+    if (!it) return;
+    if (enterOnSecondClick && focusedItem === it) {
+      openProjectUniverse(it);
+      return;
+    }
+    focusedItem = it;
+    flyToItem(it);
+    updateHud(it);
+  }
+
+  function releaseFocus() {
+    if (!focusedItem) return;
+    focusedItem = null;
+    S.goal = null;
+    updateHud(activeDisplay);
+  }
+
+  resetViewBtn?.addEventListener('click', () => {
+    if (currentProject) exitProjectUniverse({ pushHistory: true });
+    focusedItem = null;
+    applyFilter('all');
+    S.targetCamDist = 7.85;
+    S.goal = goalAnglesForItem(defaultPreview);
+    updateHud(defaultPreview);
+  });
+
+  /* ---------- Discipline Filtering ---------- */
+  const filterBtns = $$('[data-filter]');
+  function applyFilter(filterKey) {
+    activeFilter = filterKey || 'all';
+    filterBtns.forEach((b) => {
+      const on = b.dataset.filter === activeFilter;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+
+    items.forEach((it) => {
+      it.visible = activeFilter === 'all' || it.category === activeFilter;
+    });
+    shards.forEach((sh) => {
+      sh.visible = activeFilter === 'all' || sh.parentItem.visible;
+    });
+    layoutSphere(false);
+
+    if (focusedItem && !focusedItem.visible) {
+      focusedItem = null;
+    }
+    const nextTarget =
+      (focusedItem && focusedItem.visible && focusedItem) ||
+      (activeDisplay && activeDisplay.visible && activeDisplay) ||
+      items.find((it) => it.visible) ||
+      defaultPreview;
+    updateHud(nextTarget);
+    if (nextTarget) flyToItem(nextTarget);
+  }
+
+  filterBtns.forEach((btn) => {
+    btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all'));
+  });
+
+  /* ---------- WebGL Initialization & Software-Renderer Detection ---------- */
+  const isSoftwareGl = (() => {
+    try {
+      const probe = doc.createElement('canvas').getContext('webgl2');
+      if (!probe) return true;
+      const ext = probe.getExtension('WEBGL_debug_renderer_info');
+      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : probe.RENDERER;
+      const gpu = String(probe.getParameter(param) || '');
+      probe.getExtension('WEBGL_lose_context')?.loseContext();
+      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    } catch (_) {
+      return false;
+    }
+  })();
+
   let renderer = null;
   try {
-    renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false, depth: false });
-    if (!renderer.getContext()) throw new Error('sin contexto');
+    renderer = new WebGLRenderer({
+      canvas,
+      antialias: !isSoftwareGl,
+      alpha: false,
+      powerPreference: 'high-performance',
+    });
+    if (!renderer.getContext()) throw new Error('WebGL unavailable');
   } catch (_) {
     renderer = null;
   }
@@ -269,332 +879,980 @@ import {
     body.classList.add('no-webgl');
     items.forEach((it) => {
       const im = doc.createElement('img');
-      im.src = it.image; im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+      im.src = it.image;
+      im.alt = '';
+      im.loading = 'lazy';
+      im.decoding = 'async';
       it.el.prepend(im);
     });
-    if (alreadyEntered || hashItem) enter(true);
-    if (hashItem) window.setTimeout(() => openItem(hashItem), 300);
+    const hashSlug = decodeURIComponent((window.location.hash || '').replace('#', ''));
+    const hashItem = items.find((it) => it.slug === hashSlug);
+    if (hashItem) {
+      updateHud(hashItem);
+      window.setTimeout(() => openProjectUniverse(hashItem, { pushHistory: false }), 120);
+    }
+    window.addEventListener('popstate', () => {
+      const slug = decodeURIComponent((window.location.hash || '').replace('#', ''));
+      const found = items.find((it) => it.slug === slug);
+      if (found) openProjectUniverse(found, { pushHistory: false });
+      else exitProjectUniverse({ pushHistory: false });
+    });
     return;
   }
 
-  ColorManagement.enabled = false;
-  renderer.outputColorSpace = LinearSRGBColorSpace;
-  renderer.setClearColor(PAL.abyss, 1);
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.04;
+  renderer.setClearColor(PALETTE.skyHorizon, 1);
 
-  const hex = (h) => new Vector3(((h >> 16) & 255) / 255, ((h >> 8) & 255) / 255, (h & 255) / 255);
-  const C = {};
-  Object.keys(PAL).forEach((k) => { C[k] = hex(PAL[k]); });
+  const vecColor = (hex) =>
+    new Vector3(((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255);
 
-  const camera = new PerspectiveCamera(38, 1, 0.1, 100);
-  const scene = new Scene();
-  const group = new Group();
-  scene.add(group);
-  const R = 2.0;
-  const CARD = new Vector2(1.0, 1.333);
-  const PAD = 0.4;
-  const camU = { value: 8.4 };
-  const rU = { value: R };
-
-  /* ---- Fondo abisal: sonar, constelación y líneas de horizonte ---- */
-  const bgU = {
-    uTime: { value: 0 }, uAspect: { value: 1 },
-    uAbyss: { value: C.abyss }, uDeep: { value: C.deep }, uSignal: { value: C.signal },
-    uBio: { value: C.bio }, uFoam: { value: C.foam }, uCoral: { value: C.coral }
+  const COLORS = {
+    skyZenith: vecColor(PALETTE.skyZenith),
+    skyMid: vecColor(PALETTE.skyMid),
+    skyHorizon: vecColor(PALETTE.skyHorizon),
+    sunColor: vecColor(PALETTE.sunColor),
+    cloudLit: vecColor(PALETTE.cloudLit),
+    cloudShadow: vecColor(PALETTE.cloudShadow),
+    oceanDeep: vecColor(PALETTE.oceanDeep),
+    oceanMid: vecColor(PALETTE.oceanMid),
+    oceanScatter: vecColor(PALETTE.oceanScatter),
+    foam: vecColor(PALETTE.foam),
   };
-  const bg = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
-    uniforms: bgU, depthTest: false, depthWrite: false, vertexShader: bgVert, fragmentShader: bgFrag
-  }));
-  bg.frustumCulled = false;
-  bg.renderOrder = -10;
-  scene.add(bg);
 
-  const isSmall = Math.min(window.innerWidth, window.innerHeight) < 700;
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(42, 1, 0.1, 320);
+  const sunDir = new Vector3(0.48, 0.24, -0.84).normalize();
 
-  /* ---- Texturas (carga progresiva y caché) ---- */
-  const loader = new TextureLoader();
-  const maxAniso = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  /* ---- Procedural Studio Environment Reflection (for Chrome Armillary Rings) ---- */
+  const pmremGenerator = new PMREMGenerator(renderer);
+  const envTex = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environment = envTex;
+  pmremGenerator.dispose();
+
+  const hemiLight = new HemisphereLight(0xb9d6ec, 0x0a1c2e, 1.35);
+  const keyLight = new DirectionalLight(0xfff1dc, 2.2);
+  keyLight.position.set(12, 8, -16);
+  const fillLight = new DirectionalLight(0xa3c6e2, 0.85);
+  fillLight.position.set(-10, 5, 14);
+  scene.add(hemiLight, keyLight, fillLight);
+
+  /* ---- 1. Sky Dome + Ray-Marched 3D Volumetric Cumulus Clouds ---- */
+  const skyGeo = new SphereGeometry(180, 36, 22);
+  const skyUniforms = {
+    uTime: { value: 0 },
+    uSteps: { value: isSoftwareGl ? 6.0 : 12.0 },
+    uOctaves: { value: isSoftwareGl ? 3.0 : 4.0 },
+    uSunDir: { value: sunDir },
+    uSkyZenith: { value: COLORS.skyZenith },
+    uSkyMid: { value: COLORS.skyMid },
+    uSkyHorizon: { value: COLORS.skyHorizon },
+    uCloudLit: { value: COLORS.cloudLit },
+    uCloudShadow: { value: COLORS.cloudShadow },
+    uSunColor: { value: COLORS.sunColor },
+  };
+  const skyMat = new ShaderMaterial({
+    uniforms: skyUniforms,
+    vertexShader: skyVert,
+    fragmentShader: skyFrag,
+    side: BackSide,
+    depthWrite: false,
+  });
+  const skyMesh = new Mesh(skyGeo, skyMat);
+  skyMesh.frustumCulled = false;
+  skyMesh.renderOrder = -20;
+  scene.add(skyMesh);
+
+  /* ---- 2. Deep Dark Choppy Coastal Ocean ---- */
+  const oceanSegs = isSoftwareGl ? 72 : 140;
+  const oceanGeo = new PlaneGeometry(260, 260, oceanSegs, oceanSegs);
+  oceanGeo.rotateX(-Math.PI / 2);
+  const oceanUniforms = {
+    uTime: { value: 0 },
+    uSunDir: { value: sunDir },
+    uOceanDeep: { value: COLORS.oceanDeep },
+    uOceanMid: { value: COLORS.oceanMid },
+    uOceanScatter: { value: COLORS.oceanScatter },
+    uSkyZenith: { value: COLORS.skyZenith },
+    uSkyHorizon: { value: COLORS.skyHorizon },
+    uSunColor: { value: COLORS.sunColor },
+    uFoam: { value: COLORS.foam },
+    uArchiveGlow: { value: 0.6 },
+  };
+  const oceanMat = new ShaderMaterial({
+    uniforms: oceanUniforms,
+    vertexShader: oceanVert,
+    fragmentShader: oceanFrag,
+  });
+  const oceanMesh = new Mesh(oceanGeo, oceanMat);
+  oceanMesh.position.y = -2.85;
+  oceanMesh.renderOrder = -10;
+  scene.add(oceanMesh);
+
+  /* ---- 3. Floating Spherical Archive Sculpture + Chrome Orbital Rings ---- */
+  const archiveCenterY = 0.68;
+  const sphereBaseRadius = 2.18;
+  const archiveGroup = new Group();
+  archiveGroup.position.set(0, archiveCenterY, 0);
+  scene.add(archiveGroup);
+
+  const ringGeos = [];
+  const ringMats = [];
+  function createChromeRing(radius, tubeRadius, tiltX, tiltY, tiltZ, roughness = 0.16, opacity = 1.0) {
+    const geo = new TorusGeometry(radius, tubeRadius, isSoftwareGl ? 8 : 12, isSoftwareGl ? 84 : 140);
+    const mat = new MeshStandardMaterial({
+      color: 0xd8e0e8,
+      metalness: 0.92,
+      roughness,
+      envMapIntensity: 1.35,
+      transparent: opacity < 1.0,
+      opacity,
+    });
+    const mesh = new Mesh(geo, mat);
+    mesh.rotation.set(tiltX, tiltY, tiltZ);
+    ringGeos.push(geo);
+    ringMats.push(mat);
+    return mesh;
+  }
+
+  const orbitRings = [
+    { mesh: createChromeRing(2.86, 0.014, 1.18, 0.24, -0.32, 0.14, 0.95), speed: 0.042, baseOpacity: 0.95 },
+    { mesh: createChromeRing(2.68, 0.011, 1.82, -0.35, 0.28, 0.18, 0.92), speed: -0.032, baseOpacity: 0.92 },
+    { mesh: createChromeRing(2.44, 0.0075, 0.56, 0.12, 0.52, 0.22, 0.72), speed: 0.025, baseOpacity: 0.72 },
+    { mesh: createChromeRing(2.54, 0.0065, -0.78, 0.4, -0.18, 0.24, 0.58), speed: -0.02, baseOpacity: 0.58 },
+  ];
+  orbitRings.forEach((r) => archiveGroup.add(r.mesh));
+
+  // Gently curved archival plate geometry hugging spherical curvature
+  const curvedPlane = new PlaneGeometry(1, 1, 8, 4);
+  const posAttr = curvedPlane.attributes.position;
+  for (let vi = 0; vi < posAttr.count; vi++) {
+    const vx = posAttr.getX(vi);
+    posAttr.setZ(vi, -0.055 * (vx * vx));
+  }
+  curvedPlane.computeVertexNormals();
+
+  // Subtle architectural curve for project detail floating photographs
+  const detailPlaneGeo = new PlaneGeometry(1, 1, 10, 4);
+  const dPosAttr = detailPlaneGeo.attributes.position;
+  for (let vi = 0; vi < dPosAttr.count; vi++) {
+    const vx = dPosAttr.getX(vi);
+    dPosAttr.setZ(vi, -0.024 * (vx * vx));
+  }
+  detailPlaneGeo.computeVertexNormals();
+
+  const loadedTextures = [];
+  let loadedCount = 0;
+  const panelMeshes = [];
+
+  allFragments.forEach((it) => {
+    const mat = new ShaderMaterial({
+      uniforms: {
+        uMap: { value: null },
+        uTexScale: { value: new Vector2(1, 1) },
+        uSubRect: { value: new Vector2(it.subRect[0], it.subRect[1]) },
+        uLoaded: { value: 0 },
+        uAlpha: { value: 1 },
+        uHover: { value: 0 },
+        uFocus: { value: 0 },
+        uRecede: { value: 0 },
+        uIsSecondary: { value: it.isSecondary ? 1.0 : 0.0 },
+        uSunDir: { value: sunDir },
+        uSkyHorizon: { value: COLORS.skyHorizon },
+        uOceanMid: { value: COLORS.oceanMid },
+      },
+      vertexShader: panelVert,
+      fragmentShader: panelFrag,
+      transparent: true,
+      side: DoubleSide,
+      depthWrite: true,
+    });
+    const mesh = new Mesh(curvedPlane, mat);
+    mesh.scale.set(it.width, it.height, 1);
+    mesh.userData.item = it;
+    archiveGroup.add(mesh);
+    it.mesh = mesh;
+    panelMeshes.push(mesh);
+  });
+
+  /* ---- 4. Project Detail Stage (3D Floating Hero Photo + Depth Photographs) ---- */
+  const projectStageGroup = new Group();
+  projectStageGroup.visible = false;
+  scene.add(projectStageGroup);
+
+  function createDetailSlot(slotIndex, isHero) {
+    const mat = new ShaderMaterial({
+      uniforms: {
+        uMap: { value: null },
+        uTexScale: { value: new Vector2(1, 1) },
+        uSubRect: { value: new Vector2(1, 0) },
+        uLoaded: { value: 1 },
+        uAlpha: { value: 0 },
+        uHover: { value: 0 },
+        uFocus: { value: isHero ? 0.85 : 0.15 },
+        uRecede: { value: isHero ? 0 : 0.18 },
+        uIsSecondary: { value: isHero ? 0.0 : 1.0 },
+        uSunDir: { value: sunDir },
+        uSkyHorizon: { value: COLORS.skyHorizon },
+        uOceanMid: { value: COLORS.oceanMid },
+      },
+      vertexShader: panelVert,
+      fragmentShader: panelFrag,
+      transparent: true,
+      side: DoubleSide,
+      depthWrite: true,
+    });
+    const mesh = new Mesh(detailPlaneGeo, mat);
+    mesh.userData.detailSlot = slotIndex;
+    mesh.userData.mediaIndex = slotIndex;
+    mesh.userData.aspect = 1.33;
+    mesh.userData.hover = 0;
+    mesh.userData.hasMedia = false;
+    projectStageGroup.add(mesh);
+    return mesh;
+  }
+
+  const heroDetailMesh = createDetailSlot(0, true);
+  const subDetailMeshes = [createDetailSlot(1, false), createDetailSlot(2, false), createDetailSlot(3, false)];
+  const detailMeshes = [heroDetailMesh, ...subDetailMeshes];
+
+  // Offsets placing Hero slightly right so left editorial typography breathes cleanly
+  const subDetailAnchors = [
+    { x: -1.75, y: 0.92, z: -1.55, rotY: 0.18, rotZ: 0.03, baseH: 1.48 },
+    { x: 2.38, y: -0.35, z: -2.15, rotY: -0.22, rotZ: -0.025, baseH: 1.38 },
+    { x: 1.85, y: 1.28, z: -2.85, rotY: -0.14, rotZ: 0.02, baseH: 1.25 },
+  ];
+
+  /* ---- Progressive Artwork Texture Loading ---- */
+  const texLoader = new TextureLoader();
+  const maxAniso = Math.min(isSoftwareGl ? 1 : 4, renderer.capabilities.getMaxAnisotropy());
   const texCache = new Map();
+
   function loadTexture(url) {
+    if (!url) return Promise.resolve(null);
     if (texCache.has(url)) return texCache.get(url);
     const p = new Promise((resolve) => {
-      loader.load(url, (tex) => { tex.anisotropy = maxAniso; resolve(tex); }, undefined, () => resolve(null));
+      texLoader.load(
+        url,
+        (tex) => {
+          tex.colorSpace = SRGBColorSpace;
+          tex.anisotropy = maxAniso;
+          loadedTextures.push(tex);
+          resolve(tex);
+        },
+        undefined,
+        () => resolve(null)
+      );
     });
     texCache.set(url, p);
     return p;
   }
 
-  /* ---- Piezas: fichas de exploración con marco de esquinas y pulso ---- */
-  const cardGeo = new PlaneGeometry(CARD.x + PAD * 2, CARD.y + PAD * 2);
+  let mediaSyncToken = 0;
+  syncDetailStageMedia = async (it, activeIdx) => {
+    const token = ++mediaSyncToken;
+    const media = it.media || [];
+    if (!media.length) return;
 
-  items.forEach((it) => {
-    const mat = new ShaderMaterial({
-      uniforms: {
-        uMap: { value: null }, uTexScale: { value: new Vector2(1, 1) }, uLoaded: { value: 0 }, uAlpha: { value: 0 }, uHover: { value: 0 }, uTime: { value: 0 },
-        uCard: { value: CARD }, uPlane: { value: new Vector2(CARD.x + PAD * 2, CARD.y + PAD * 2) }, uRad: { value: new Vector4(0.03, 0.03, 0.03, 0.03) },
-        uCam: camU, uR: rU,
-        uAbyss: { value: C.abyss }, uDeep: { value: C.deep }, uSignal: { value: C.signal }, uBio: { value: C.bio }, uFoam: { value: C.foam }
-      },
-      vertexShader: cardVert, fragmentShader: cardFrag, transparent: true, depthTest: false, depthWrite: false
-    });
-    const mesh = new Mesh(cardGeo, mat);
-    mesh.frustumCulled = false;
-    mesh.userData.item = it;
-    group.add(mesh);
-    it.mesh = mesh;
-  });
+    S.detailSwap = 0.25;
+    const heroM = media[activeIdx] || media[0];
+    const others = media
+      .map((m, idx) => ({ m, idx }))
+      .filter((entry) => entry.idx !== activeIdx);
 
-  function loadAll() {
-    const queue = items.slice();
-    const worker = async () => {
+    const slots = [
+      { mesh: heroDetailMesh, entry: { m: heroM, idx: activeIdx }, isHero: true },
+      ...subDetailMeshes.map((mesh, i) => ({
+        mesh,
+        entry: others[i] || null,
+        isHero: false,
+      })),
+    ];
+
+    await Promise.all(
+      slots.map(async ({ mesh, entry, isHero }) => {
+        if (!entry) {
+          mesh.userData.hasMedia = false;
+          mesh.userData.mediaIndex = -1;
+          return;
+        }
+        mesh.userData.hasMedia = true;
+        mesh.userData.mediaIndex = entry.idx;
+        const url = isHero ? entry.m.hd || entry.m.src : entry.m.src || entry.m.hd;
+        const fallbackUrl = entry.m.src || entry.m.hd;
+        let tex = await loadTexture(url);
+        if (!tex && url !== fallbackUrl) tex = await loadTexture(fallbackUrl);
+        if (token !== mediaSyncToken) return;
+        if (tex && tex.image) {
+          const naturalAspect = clamp(tex.image.width / Math.max(1, tex.image.height), 0.55, 1.9);
+          mesh.userData.aspect = naturalAspect;
+          mesh.material.uniforms.uMap.value = tex;
+          mesh.material.uniforms.uTexScale.value.set(1, 1);
+          mesh.material.uniforms.uLoaded.value = 1;
+        }
+      })
+    );
+  };
+
+  function updateLoaderProgress() {
+    loadedCount += 1;
+    const pct = Math.min(100, Math.round((loadedCount / items.length) * 100));
+    if (loaderFill) loaderFill.style.width = `${pct}%`;
+    if (loadedCount >= items.length && loaderLine) {
+      window.setTimeout(() => loaderLine.classList.remove('is-active'), 420);
+    }
+  }
+
+  function startProgressiveLoads() {
+    if (loaderLine) loaderLine.classList.add('is-active');
+    const prioritized = [
+      defaultPreview,
+      ...allFragments.filter((entry) => entry !== defaultPreview),
+    ];
+    const queue = prioritized.slice();
+    const workers = isSoftwareGl ? 2 : 4;
+    const runWorker = async () => {
       while (queue.length) {
         const it = queue.shift();
+        if (!it) break;
         const tex = await loadTexture(it.image);
-        if (!tex) continue;
+        if (!it.isSecondary) updateLoaderProgress();
+        if (!tex || !tex.image) continue;
         const u = it.mesh.material.uniforms;
-        const ia = tex.image.width / tex.image.height;
-        const ca = CARD.x / CARD.y;
-        u.uTexScale.value.set(ia > ca ? ca / ia : 1, ia > ca ? 1 : ia / ca);
+        const imgAspect = tex.image.width / Math.max(1, tex.image.height);
+        const cardAspect = it.width / it.height;
+        u.uTexScale.value.set(
+          imgAspect > cardAspect ? cardAspect / imgAspect : 1,
+          imgAspect > cardAspect ? 1 : imgAspect / cardAspect
+        );
         u.uMap.value = tex;
-        it.loadedAt = performance.now();
         it.loaded = true;
+        it.loadedAt = performance.now();
       }
     };
-    worker(); worker(); worker();
+    for (let w = 0; w < workers; w++) runWorker();
   }
+  startProgressiveLoads();
 
-  /* ---- Sello central: radar de sonar + logo ---- */
-  const emblemU = {
-    uLogo: { value: null }, uLogoOn: { value: 0 }, uAlpha: { value: 0 }, uTime: { value: 0 },
-    uAbyss: { value: C.abyss }, uDeep: { value: C.deep }, uBio: { value: C.bio }, uFoam: { value: C.foam }
-  };
-  const emblem = new Mesh(new PlaneGeometry(1.9, 1.9), new ShaderMaterial({
-    uniforms: emblemU, transparent: true, depthTest: false, depthWrite: false,
-    vertexShader: emblemVert, fragmentShader: emblemFrag
-  }));
-  emblem.frustumCulled = false;
-  scene.add(emblem);
+  /* ---------- Responsive Sizing & Adaptive DPR ---------- */
+  const isSmallScreen = Math.min(window.innerWidth, window.innerHeight) < 700;
+  let W = 1;
+  let H = 1;
+  let dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.5 : 2);
+  let initializedCam = false;
 
-  function buildLogoTexture() {
-    const tex = new CanvasTexture(drawLogo(doc));
-    tex.anisotropy = maxAniso;
-    if (emblemU.uLogo.value) emblemU.uLogo.value.dispose();
-    emblemU.uLogo.value = tex;
-    emblemU.uLogoOn.value = 1;
-  }
-  buildLogoTexture();
-  if (doc.fonts && doc.fonts.load) {
-    doc.fonts.load('200px "Bangers"').then(buildLogoTexture).catch(() => { /* usa la tipografía de respaldo */ });
-  }
-
-  /* ---------- Tamaño y resolución adaptativa ---------- */
-  let W = 1, H = 1, dpr = Math.min(window.devicePixelRatio || 1, isSmall ? 1.5 : 2);
   function applySize() {
     W = Math.max(1, stage.clientWidth);
     H = Math.max(1, stage.clientHeight);
     renderer.setPixelRatio(dpr);
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
-    const aspect = camera.aspect;
-    const half = aspect < 0.8 ? 2.5 : 2.95;
-    const dist = half / (Math.tan((camera.fov * Math.PI) / 360) * Math.min(1, aspect));
-    camera.position.set(0, 0, dist);
+
+    const portraitFactor = camera.aspect < 0.85 ? 1.24 : 1.0;
+    S.minCamDist = 5.0 * portraitFactor;
+    S.maxCamDist = 12.8 * portraitFactor;
+    if (!initializedCam) {
+      initializedCam = true;
+      S.targetCamDist = 7.85 * portraitFactor;
+      S.camDist = S.targetCamDist;
+    } else {
+      S.targetCamDist = clamp(S.targetCamDist, S.minCamDist, S.maxCamDist);
+    }
+
     camera.updateProjectionMatrix();
-    camU.value = dist;
-    const base = aspect < 0.8 ? 1.3 : 1;
-    items.forEach((it) => { it.base = base; });
-    bgU.uAspect.value = aspect;
   }
   applySize();
-  new ResizeObserver(applySize).observe(stage);
+  const resizeObserver = new ResizeObserver(applySize);
+  resizeObserver.observe(stage);
 
-  /* ---------- Interacción ---------- */
+  /* ---------- Raycasting, Drag, Scroll Zoom & Keyboard ---------- */
   const raycaster = new Raycaster();
-  const ndc = new Vector2();
-  const meshes = items.map((it) => it.mesh);
-  function pick(clientX, clientY) {
+  const pointerNdc = new Vector2();
+  let lastHoverCheck = 0;
+
+  function pickPanel(clientX, clientY) {
     const r = canvas.getBoundingClientRect();
-    ndc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
-    raycaster.setFromCamera(ndc, camera);
-    const hits = raycaster.intersectObjects(meshes, false);
-    let best = null, bestZ = -9;
+    pointerNdc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(pointerNdc, camera);
+    const hits = raycaster.intersectObjects(panelMeshes, false);
     for (const h of hits) {
       const it = h.object.userData.item;
-      if (!it.visible || it.alpha < 0.5 || it.z < -0.15) continue;
-      const u = h.uv;
-      const px = Math.abs((u.x - 0.5) * (CARD.x + PAD * 2)), py = Math.abs((u.y - 0.5) * (CARD.y + PAD * 2));
-      if (px > CARD.x / 2 || py > CARD.y / 2) continue;
-      if (it.z > bestZ) { best = it; bestZ = it.z; }
+      if (it && it.visible && it.alpha > 0.35) {
+        return it;
+      }
     }
-    return best;
+    return null;
   }
-  const setHover = (it) => {
+
+  function pickDetailPlane(clientX, clientY) {
+    if (!projectStageGroup.visible) return null;
+    const r = canvas.getBoundingClientRect();
+    pointerNdc.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
+    raycaster.setFromCamera(pointerNdc, camera);
+    const activeMeshes = detailMeshes.filter((m) => m.visible && m.userData.hasMedia);
+    const hits = raycaster.intersectObjects(activeMeshes, false);
+    return hits.length ? hits[0].object : null;
+  }
+
+  function isOpenDetailCanvasTarget(target) {
+    if (!(target instanceof Element)) return target === canvas;
+    if (target.closest('button, a, dialog, .project-topbar, .project-facts, .project-gallery-wrap, .project-chapters, .project-closing, .project-intro__controls')) {
+      return false;
+    }
+    return target === canvas || target === projectSpace || !!target.closest('.project-intro');
+  }
+
+  function setHover(it) {
+    if (S.hover === it) return;
     S.hover = it;
     stage.classList.toggle('is-hover', !!it);
-  };
+  }
 
-  stage.addEventListener('pointerdown', (e) => {
-    if (!S.entered || dialog.open) return;
+  function setDetailHover(mesh) {
+    if (S.detailHover === mesh) return;
+    S.detailHover = mesh;
+    projectSpace.classList.toggle('is-hover', !!mesh);
+  }
+
+  const activePointers = new Map();
+
+  const onPointerDown = (e) => {
+    if (loupe?.open) return;
+    if (currentProject) {
+      if (isOpenDetailCanvasTarget(e.target)) {
+        S.detailDown = { x: e.clientX, y: e.clientY };
+      } else {
+        S.detailDown = null;
+      }
+      return;
+    }
+
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      S.pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      S.pinchStartCam = S.targetCamDist;
+      S.drag = null;
+      return;
+    }
+
+    if (e.target !== canvas && e.target !== stage) return;
     S.drag = { x: e.clientX, y: e.clientY };
     S.moved = 0;
     S.goal = null;
-    S.velX = S.velY = 0;
+    S.velX = 0;
+    S.velY = 0;
     stage.classList.add('is-dragging');
-  });
-  window.addEventListener('pointermove', (e) => {
+  };
+
+  const onPointerMove = (e) => {
+    if (loupe?.open) return;
+
+    if (finePointer) {
+      const factorX = currentProject ? 0.65 : 0.55;
+      const factorY = currentProject ? 0.42 : 0.36;
+      S.targetParallaxX = (e.clientX / Math.max(1, W) - 0.5) * factorX;
+      S.targetParallaxY = (e.clientY / Math.max(1, H) - 0.5) * factorY;
+    }
+
+    if (currentProject) {
+      if (finePointer) {
+        const now = performance.now();
+        if (now - lastHoverCheck >= 32) {
+          lastHoverCheck = now;
+          const overOpenArea = isOpenDetailCanvasTarget(e.target);
+          setDetailHover(overOpenArea ? pickDetailPlane(e.clientX, e.clientY) : null);
+        }
+      }
+      return;
+    }
+
+    if (activePointers.has(e.pointerId)) {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    }
+
+    if (activePointers.size === 2 && S.pinchStartDist) {
+      const pts = Array.from(activePointers.values());
+      const d = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      const ratio = S.pinchStartDist / Math.max(20, d);
+      S.targetCamDist = clamp(S.pinchStartCam * ratio, S.minCamDist, S.maxCamDist);
+      return;
+    }
+
     if (S.drag) {
-      const dx = e.clientX - S.drag.x, dy = e.clientY - S.drag.y;
-      S.drag.x = e.clientX; S.drag.y = e.clientY;
+      const dx = e.clientX - S.drag.x;
+      const dy = e.clientY - S.drag.y;
+      S.drag.x = e.clientX;
+      S.drag.y = e.clientY;
       S.moved += Math.abs(dx) + Math.abs(dy);
-      const k = 0.0058;
-      S.rotY += dx * k;
-      S.rotX = clamp(S.rotX + dy * k, -1.15, 1.15);
-      S.velY = lerp(S.velY, dx * k, 0.5);
-      S.velX = lerp(S.velX, dy * k, 0.5);
+      const sens = 0.0052;
+      S.rotY += dx * sens;
+      S.rotX = clamp(S.rotX + dy * sens, -0.82, 0.72);
+      S.velY = dx * sens * 0.85;
+      S.velX = dy * sens * 0.85;
       if (S.moved > 6) setHover(null);
-    } else if (finePointer && S.entered && !dialog.open && e.target === canvas) {
-      setHover(pick(e.clientX, e.clientY));
-    }
-  }, { passive: true });
-  const endDrag = (e) => {
-    if (!S.drag) return;
-    const wasTap = S.moved <= 6;
-    S.drag = null;
-    stage.classList.remove('is-dragging');
-    if (wasTap && e && e.type === 'pointerup' && e.target === canvas) {
-      const it = pick(e.clientX, e.clientY);
-      if (it) openItem(it);
-    }
-  };
-  window.addEventListener('pointerup', endDrag);
-  window.addEventListener('pointercancel', endDrag);
-  stage.addEventListener('pointerleave', () => { if (!S.drag) setHover(null); });
-
-  const angleDiff = (a, b) => {
-    let d = (a - b) % (Math.PI * 2);
-    if (d > Math.PI) d -= Math.PI * 2;
-    if (d < -Math.PI) d += Math.PI * 2;
-    return d;
-  };
-  flyTo = (it) => {
-    const p = it.tgt;
-    const h = Math.hypot(p.x, p.z) || 1e-6;
-    S.goal = { y: -Math.atan2(p.x, p.z), x: clamp(Math.atan2(p.y, h), -1.1, 1.1) };
-    S.velX = S.velY = 0;
-  };
-  items.forEach((it) => {
-    it.el.addEventListener('focus', () => {
-      if (it.el.matches(':focus-visible') && !dialog.open) { S.focus = it; flyTo(it); }
-    });
-    it.el.addEventListener('blur', () => { if (S.focus === it) S.focus = null; });
-  });
-
-  /* ---------- Etiqueta ---------- */
-  const tv = new Vector3();
-  let tipItem = null;
-  function placeTip(it) {
-    if (!tip) return;
-    if (!it) { if (tipItem) { tip.hidden = true; tipItem = null; } return; }
-    if (it !== tipItem) {
-      tipItem = it;
-      tip.firstElementChild.textContent = it.title;
-      tip.lastElementChild.textContent = it.code;
-      tip.hidden = false;
-    }
-    tv.set(0, 0, 0).applyMatrix4(it.mesh.matrixWorld);
-    tv.y -= (CARD.y / 2) * it.mesh.scale.x;
-    tv.project(camera);
-    const x = clamp((tv.x * 0.5 + 0.5) * W, 110, W - 110);
-    const y = clamp((-tv.y * 0.5 + 0.5) * H + 14, 70, H - 90);
-    tip.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, 0)`;
-  }
-
-  /* ---------- Bucle ---------- */
-  const tmp = new Vector3();
-  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
-  let last = 0, perfAcc = 0, perfN = 0, running = false;
-
-  function frame(ms) {
-    if (doc.hidden || !S.entered || dialog.open) { last = 0; return; }
-    if (!last) last = ms;
-    const dt = Math.min(0.05, (ms - last) / 1000);
-    last = ms;
-    const k = dt * 60;
-
-    perfAcc += dt; perfN++;
-    if (perfN >= 90) {
-      if (perfAcc / perfN > 0.026 && dpr > 1) { dpr = Math.max(1, dpr - 0.25); applySize(); }
-      perfAcc = 0; perfN = 0;
-    }
-
-    const intro = reduce ? 1 : clamp((ms - S.introStart) / 1600, 0, 1);
-    const ie = easeOut(intro);
-
-    if (S.goal) {
-      const f = 1 - Math.pow(1 - 0.085, k);
-      S.rotY += angleDiff(S.goal.y, S.rotY) * f;
-      S.rotX += (S.goal.x - S.rotX) * f;
-      if (Math.abs(angleDiff(S.goal.y, S.rotY)) < 0.002 && Math.abs(S.goal.x - S.rotX) < 0.002) S.goal = null;
-    } else if (!S.drag) {
-      S.rotY += S.velY * k;
-      S.rotX = clamp(S.rotX + S.velX * k, -1.15, 1.15);
-      const damp = Math.pow(0.94, k);
-      S.velY *= damp; S.velX *= damp;
-      if (!reduce && Math.abs(S.velY) < 0.0008 && !S.hover && !S.focus) S.rotY += 0.0016 * k;
-    }
-    group.rotation.set(S.rotX, S.rotY, 0);
-    group.updateMatrixWorld(true);
-
-    const tsec = reduce ? 0 : ms / 1000;
-    bgU.uTime.value = tsec;
-    emblemU.uTime.value = tsec;
-
-    const hoverTarget = S.hover || S.focus;
-    const lf = 1 - Math.pow(1 - 0.08, k);
-    const hf = 1 - Math.pow(1 - 0.16, k);
-    const radius = R * (0.25 + 0.75 * ie);
-
-    for (const it of items) {
-      it.pos.lerp(it.tgt, lf);
-      it.pos.normalize();
-      const m = it.mesh;
-      m.position.copy(it.pos).multiplyScalar(radius);
-      tmp.copy(m.position).applyEuler(group.rotation);
-      it.z = tmp.z / R;
-      it.alpha = lerp(it.alpha, it.visible ? 1 : 0, lf);
-      it.hv = lerp(it.hv, hoverTarget === it ? 1 : 0, hf);
-      const u = m.material.uniforms;
-      u.uLoaded.value = it.loaded ? clamp((ms - it.loadedAt) / 600, 0, 1) : 0;
-      u.uAlpha.value = it.alpha * ie;
-      u.uHover.value = it.hv;
-      u.uTime.value = tsec;
-      m.scale.setScalar((it.base || 1) * (0.6 + 0.4 * ie) * (1 + 0.07 * it.hv) * (0.85 + 0.15 * it.alpha));
-      m.quaternion.copy(group.quaternion).invert();
-
-      const front = it.z > -0.2 && it.alpha > 0.5 && intro > 0.6;
-      if (front !== it.front) {
-        it.front = front;
-        it.el.tabIndex = front ? 0 : -1;
-        it.el.setAttribute('aria-hidden', front ? 'false' : 'true');
+    } else if (finePointer && e.target === canvas) {
+      const now = performance.now();
+      if (now - lastHoverCheck >= 32) {
+        lastHoverCheck = now;
+        setHover(pickPanel(e.clientX, e.clientY));
       }
     }
-    emblemU.uAlpha.value = ie;
-    emblem.scale.setScalar((camera.aspect < 0.8 ? 1.25 : 1) * (0.7 + 0.3 * ie));
-
-    placeTip(hoverTarget && hoverTarget.z > -0.15 ? hoverTarget : null);
-    renderer.render(scene, camera);
-  }
-
-  startScene = () => {
-    loadAll();
-    if (running) return;
-    running = true;
-    renderer.setAnimationLoop(frame);
   };
 
-  doc.addEventListener('visibilitychange', () => { last = 0; });
-  dialog.addEventListener('close', () => { last = 0; });
+  const onPointerEnd = (e) => {
+    if (currentProject) {
+      if (S.detailDown && e.type === 'pointerup' && isOpenDetailCanvasTarget(e.target)) {
+        const distMoved = Math.hypot(e.clientX - S.detailDown.x, e.clientY - S.detailDown.y);
+        if (distMoved <= 8) {
+          const pickedDetail = pickDetailPlane(e.clientX, e.clientY);
+          if (pickedDetail && pickedDetail.userData.hasMedia) {
+            if (pickedDetail === heroDetailMesh) {
+              openLoupe(currentHeroMediaIdx);
+            } else if (pickedDetail.userData.mediaIndex >= 0) {
+              selectProjectHeroMedia(pickedDetail.userData.mediaIndex);
+            }
+          }
+        }
+      }
+      S.detailDown = null;
+      return;
+    }
 
-  /* ---------- Arranque ---------- */
-  if (alreadyEntered || hashItem) enter(true);
-  if (hashItem) window.setTimeout(() => openItem(hashItem), 300);
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) S.pinchStartDist = null;
+    if (!S.drag) return;
+
+    const wasClick = S.moved <= 6;
+    S.drag = null;
+    stage.classList.remove('is-dragging');
+
+    if (wasClick && e.type === 'pointerup' && e.target === canvas) {
+      const picked = pickPanel(e.clientX, e.clientY);
+      if (picked) {
+        focusPiece(picked, { enterOnSecondClick: true });
+      } else if (focusedItem) {
+        releaseFocus();
+      }
+    }
+  };
+
+  const onWheel = (e) => {
+    if (currentProject || loupe?.open) return;
+    e.preventDefault();
+    S.targetCamDist = clamp(S.targetCamDist + e.deltaY * 0.0046, S.minCamDist, S.maxCamDist);
+  };
+
+  const onKeyDown = (e) => {
+    if (loupe?.open) return;
+    if (currentProject) {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        exitProjectUniverse({ pushHistory: true });
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        stepProjectChapter(1);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        stepProjectChapter(-1);
+      }
+      return;
+    }
+
+    if (e.key === 'Escape' && focusedItem) {
+      releaseFocus();
+    } else if (e.key === 'ArrowRight') {
+      const list = visibleItems();
+      const idx = list.indexOf(activeDisplay);
+      focusPiece(list[(idx + 1 + list.length) % list.length], { enterOnSecondClick: false });
+    } else if (e.key === 'ArrowLeft') {
+      const list = visibleItems();
+      const idx = list.indexOf(activeDisplay);
+      focusPiece(list[(idx - 1 + list.length) % list.length], { enterOnSecondClick: false });
+    }
+  };
+
+  window.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('pointerup', onPointerEnd);
+  window.addEventListener('pointercancel', onPointerEnd);
+  stage.addEventListener('pointerleave', () => {
+    if (!S.drag) setHover(null);
+  });
+  stage.addEventListener('wheel', onWheel, { passive: false });
+  window.addEventListener('keydown', onKeyDown);
+
+  items.forEach((it) => {
+    it.el?.addEventListener('focus', () => {
+      if (it.el.matches(':focus-visible') && !currentProject) {
+        focusPiece(it, { enterOnSecondClick: false });
+      }
+    });
+  });
+
+  const onContextLost = (e) => {
+    e.preventDefault();
+    running = false;
+    window.cancelAnimationFrame(rafId);
+    window.clearTimeout(afterDrawTimer);
+  };
+  const onContextRestored = () => {
+    running = true;
+    lastMs = 0;
+    scheduleNextFrame();
+  };
+  canvas.addEventListener('webglcontextlost', onContextLost);
+  canvas.addEventListener('webglcontextrestored', onContextRestored);
+
+  /* ---------- Pre-allocated Loop Math Temporaries (Zero GC in Tick) ---------- */
+  const _unitZ = new Vector3(0, 0, 1);
+  const _vOrbital = new Vector3();
+  const _vNormal = new Vector3();
+  const _vTargetPos = new Vector3();
+  const _vCamDir = new Vector3();
+  const _vLookPos = new Vector3();
+  const _vArchLook = new Vector3();
+  const _vDetailLook = new Vector3();
+  const _vArchCam = new Vector3();
+  const _vDetailCam = new Vector3();
+  const _qTangent = new Quaternion();
+  const _qTilt = new Quaternion();
+  const _qFaceCam = new Quaternion();
+  const _qInvGroup = new Quaternion();
+  const _euler = new Euler();
+
+  let lastMs = 0;
+  let perfAcc = 0;
+  let perfFrames = 0;
+  let running = true;
+  let rafId = 0;
+  let afterDrawTimer = 0;
+
+  function afterDraw(cb) {
+    const gl = renderer.getContext();
+    if (typeof gl.fenceSync === 'function') {
+      const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+      gl.flush();
+      const poll = () => {
+        if (!running) return;
+        const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+        if (state === gl.UNSIGNALED) {
+          afterDrawTimer = window.setTimeout(poll, 5);
+        } else {
+          if (sync) gl.deleteSync(sync);
+          afterDrawTimer = window.setTimeout(cb, 80);
+        }
+      };
+      afterDrawTimer = window.setTimeout(poll, 5);
+    } else {
+      afterDrawTimer = window.setTimeout(cb, 80);
+    }
+  }
+
+  function scheduleNextFrame() {
+    if (!running || doc.hidden) return;
+    if (isSoftwareGl) {
+      afterDraw(() => {
+        if (running && !doc.hidden) rafId = window.requestAnimationFrame(tick);
+      });
+    } else {
+      rafId = window.requestAnimationFrame(tick);
+    }
+  }
+
+  function tick(ms) {
+    if (!running || doc.hidden) {
+      lastMs = 0;
+      return;
+    }
+
+    if (!lastMs) lastMs = ms;
+    const rawDt = (ms - lastMs) / 1000;
+    const dt = Math.min(0.05, Math.max(0.0001, rawDt));
+    lastMs = ms;
+
+    perfAcc += dt;
+    perfFrames++;
+    if (!isSoftwareGl && perfFrames >= 90) {
+      if (perfAcc / perfFrames > 0.028 && dpr > 1) {
+        dpr = Math.max(1, dpr - 0.25);
+        applySize();
+      }
+      perfAcc = 0;
+      perfFrames = 0;
+    }
+
+    const tSec = reduceMotion ? 0 : ms * 0.001;
+
+    /* 1. Continuous Celestial Sky & Living Ocean */
+    skyUniforms.uTime.value = tSec;
+    oceanUniforms.uTime.value = tSec;
+    S.detailBlend = MathUtils.damp(S.detailBlend, S.detailTarget, 4.6, dt);
+    S.detailSwap = MathUtils.damp(S.detailSwap, 1.0, 7.2, dt);
+    const db = S.detailBlend;
+    oceanUniforms.uArchiveGlow.value = MathUtils.lerp(focusedItem ? 1.0 : 0.6, 0.28, db);
+
+    /* 2. Blended Archive Camera <-> Project Exhibition Camera */
+    S.parallaxX = MathUtils.damp(S.parallaxX, S.targetParallaxX, 4.5, dt);
+    S.parallaxY = MathUtils.damp(S.parallaxY, S.targetParallaxY, 4.5, dt);
+    S.camDist = MathUtils.damp(S.camDist, S.targetCamDist, 6.2, dt);
+
+    _vArchCam.set(
+      S.parallaxX,
+      0.38 - S.parallaxY * 0.65 + (S.camDist - 7.85) * 0.08,
+      S.camDist
+    );
+    _vArchLook.set(S.parallaxX * 0.14, 0.34 + S.parallaxY * 0.12, 0);
+
+    const scrollLift = S.detailScroll * 1.45;
+    _vDetailCam.set(
+      S.parallaxX * 0.88 - 0.28,
+      0.56 - S.parallaxY * 0.55 + scrollLift * 0.42,
+      6.15 - S.detailScroll * 0.65
+    );
+    _vDetailLook.set(
+      S.parallaxX * 0.18 + 0.18,
+      0.52 + S.parallaxY * 0.12 + scrollLift * 0.85,
+      -0.8
+    );
+
+    camera.position.copy(_vArchCam).lerp(_vDetailCam, db);
+    _vLookPos.copy(_vArchLook).lerp(_vDetailLook, db);
+    camera.lookAt(_vLookPos);
+    camera.updateMatrixWorld(true);
+
+    /* 3. Archive Sphere Levitation & Chrome Orbital Rings */
+    if (!reduceMotion) {
+      archiveGroup.position.y = archiveCenterY + Math.sin(tSec * 0.55) * 0.11;
+      for (const r of orbitRings) {
+        r.mesh.rotation.z += r.speed * dt;
+      }
+    }
+    archiveGroup.position.z = -5.6 * db;
+    const sphereScale = Math.max(0.55, 1.0 - 0.42 * db);
+    archiveGroup.scale.setScalar(sphereScale);
+    archiveGroup.visible = db < 0.96;
+
+    for (const r of orbitRings) {
+      r.mesh.material.transparent = true;
+      r.mesh.material.opacity = r.baseOpacity * (1.0 - db);
+      r.mesh.visible = db < 0.94;
+    }
+
+    if (S.goal) {
+      S.rotY += MathUtils.damp(0, angleDiff(S.goal.y, S.rotY), 5.2, dt);
+      S.rotX = MathUtils.damp(S.rotX, S.goal.x, 5.2, dt);
+      if (Math.abs(angleDiff(S.goal.y, S.rotY)) < 0.002 && Math.abs(S.goal.x - S.rotX) < 0.002) {
+        S.goal = null;
+      }
+    } else if (!S.drag) {
+      S.rotY += S.velY;
+      S.rotX = clamp(S.rotX + S.velX, -0.82, 0.72);
+      const decay = Math.exp(-3.8 * dt);
+      S.velY *= decay;
+      S.velX *= decay;
+      if (!reduceMotion && !focusedItem && Math.abs(S.velY) < 0.0005 && !S.hover && db < 0.1) {
+        S.rotY += 0.032 * dt;
+      }
+    }
+
+    archiveGroup.rotation.set(S.rotX, S.rotY, 0);
+    archiveGroup.updateMatrixWorld(true);
+    _qInvGroup.copy(archiveGroup.quaternion).invert();
+
+    _vCamDir.copy(camera.position).sub(archiveGroup.position).normalize();
+    _vCamDir.applyQuaternion(_qInvGroup);
+    _qFaceCam.copy(camera.quaternion).premultiply(_qInvGroup);
+
+    /* 4. Update Floating Archive Fragments */
+    const archiveFade = 1.0 - clamp(db * 1.25, 0, 1);
+    for (const it of allFragments) {
+      it.sphereDir.lerp(it.tgtDir, 1 - Math.exp(-5.0 * dt)).normalize();
+
+      const isFocused = focusedItem === it && db < 0.4;
+      const hasFocus = focusedItem !== null && db < 0.4;
+      const isHovered = (S.hover === it || (S.hover && S.hover.parentItem === it)) && db < 0.2;
+
+      it.alpha = MathUtils.damp(it.alpha, it.visible ? 1 : 0, 6.0, dt);
+      it.hover = MathUtils.damp(it.hover, isHovered ? 1 : 0, 10.0, dt);
+      it.focus = MathUtils.damp(it.focus, isFocused ? 1 : 0, 5.6, dt);
+      it.recede = MathUtils.damp(it.recede, hasFocus && !isFocused ? 1 : 0, 5.6, dt);
+
+      const driftAngle = tSec * it.orbitSpeed + it.orbitPhase;
+      const ox = Math.cos(driftAngle) * 0.075 * (1 - it.focus);
+      const oy = Math.sin(driftAngle * 0.85) * 0.095 * (1 - it.focus);
+      const oz = Math.sin(driftAngle) * 0.07 * (1 - it.focus);
+
+      const radius = sphereBaseRadius + it.radialOffset * (1 - it.focus) + it.recede * 0.45;
+      _vOrbital.copy(it.sphereDir).multiplyScalar(radius);
+      _vOrbital.x += ox;
+      _vOrbital.y += oy;
+      _vOrbital.z += oz;
+
+      _vTargetPos.copy(_vCamDir).multiplyScalar(sphereBaseRadius + 1.48);
+      it.mesh.position.copy(_vOrbital).lerp(_vTargetPos, it.focus);
+
+      _vNormal.copy(it.sphereDir).normalize();
+      _qTangent.setFromUnitVectors(_unitZ, _vNormal);
+      _euler.set(it.tiltX * (1 - it.focus), 0, it.tiltZ * (1 - it.focus));
+      _qTilt.setFromEuler(_euler);
+      it.mesh.quaternion.copy(_qTangent).multiply(_qTilt).slerp(_qFaceCam, 0.22 + 0.78 * it.focus);
+
+      const scaleBoost = (1 + 0.06 * it.hover + 0.34 * it.focus) * (1 - 0.16 * it.recede) * (0.65 + 0.35 * it.alpha);
+      it.mesh.scale.set(it.width * scaleBoost, it.height * scaleBoost, 1);
+      const finalAlpha = it.alpha * archiveFade;
+      it.mesh.visible = finalAlpha > 0.02;
+
+      const u = it.mesh.material.uniforms;
+      u.uLoaded.value = it.loaded ? clamp((ms - it.loadedAt) / 500, 0, 1) : 0;
+      u.uAlpha.value = finalAlpha;
+      u.uHover.value = it.hover;
+      u.uFocus.value = it.focus;
+      u.uRecede.value = it.recede;
+    }
+
+    /* 5. Update Project Detail 3D Stage (Floating Hero & Background Depth Plates) */
+    const detailActive = db > 0.015;
+    projectStageGroup.visible = detailActive;
+    if (detailActive) {
+      const heroXBase = camera.aspect < 0.85 ? 0.0 : 0.78;
+      const heroBaseH = camera.aspect < 0.85 ? 1.85 : 2.55;
+      const heroAspect = heroDetailMesh.userData.aspect || 1.33;
+      const heroScaleW = clamp(heroBaseH * heroAspect, 1.35, 3.65);
+      const heroScaleH = heroScaleW / heroAspect;
+
+      const heroHoverTarget = S.detailHover === heroDetailMesh ? 1 : 0;
+      heroDetailMesh.userData.hover = MathUtils.damp(heroDetailMesh.userData.hover, heroHoverTarget, 8.5, dt);
+
+      const floatY = reduceMotion ? 0 : Math.sin(tSec * 0.65) * 0.065;
+      const floatRotY = reduceMotion ? 0 : Math.sin(tSec * 0.42) * 0.025;
+      const enterPull = (1 - db) * 1.4;
+
+      heroDetailMesh.position.set(
+        heroXBase + S.parallaxX * 0.16,
+        0.58 + floatY - S.detailScroll * 0.45,
+        0.55 - enterPull - S.detailScroll * 0.55
+      );
+      heroDetailMesh.rotation.set(
+        S.parallaxY * 0.09,
+        -0.08 + floatRotY - S.parallaxX * 0.12,
+        0
+      );
+      const swapScale = 0.94 + 0.06 * S.detailSwap;
+      heroDetailMesh.scale.set(
+        heroScaleW * (0.85 + 0.15 * db) * swapScale * (1 + 0.03 * heroDetailMesh.userData.hover),
+        heroScaleH * (0.85 + 0.15 * db) * swapScale * (1 + 0.03 * heroDetailMesh.userData.hover),
+        1
+      );
+      const hu = heroDetailMesh.material.uniforms;
+      const heroScrollFade = 1 - clamp((S.detailScroll - 0.62) / 0.35, 0, 0.75);
+      hu.uAlpha.value = clamp(db * 1.15, 0, 1) * S.detailSwap * heroScrollFade;
+      hu.uHover.value = heroDetailMesh.userData.hover;
+      heroDetailMesh.visible = heroDetailMesh.userData.hasMedia && hu.uAlpha.value > 0.02;
+
+      subDetailMeshes.forEach((mesh, idx) => {
+        const anchor = subDetailAnchors[idx];
+        const hov = S.detailHover === mesh ? 1 : 0;
+        mesh.userData.hover = MathUtils.damp(mesh.userData.hover, hov, 9.0, dt);
+
+        const asp = mesh.userData.aspect || 1.1;
+        const sh = anchor.baseH * (0.85 + 0.15 * db) * (1 + 0.05 * mesh.userData.hover);
+        const sw = sh * asp;
+
+        const phase = idx * 2.1 + 0.7;
+        const dy = reduceMotion ? 0 : Math.sin(tSec * 0.52 + phase) * 0.085;
+        const dx = reduceMotion ? 0 : Math.cos(tSec * 0.38 + phase) * 0.045;
+        const parallaxMult = 0.25 + idx * 0.14;
+
+        mesh.position.set(
+          anchor.x + dx - S.parallaxX * parallaxMult,
+          anchor.y + dy + S.parallaxY * (parallaxMult * 0.5) - S.detailScroll * (0.65 + idx * 0.18),
+          anchor.z - (1 - db) * 1.6
+        );
+        mesh.rotation.set(
+          S.parallaxY * 0.08,
+          anchor.rotY - S.parallaxX * 0.1,
+          anchor.rotZ
+        );
+        mesh.scale.set(sw, sh, 1);
+
+        const u = mesh.material.uniforms;
+        const depthFade = 1 - clamp((S.detailScroll - 0.5) / 0.42, 0, 0.8);
+        u.uAlpha.value = clamp(db * 1.05, 0, 1) * (0.86 + 0.14 * mesh.userData.hover) * depthFade;
+        u.uHover.value = mesh.userData.hover;
+        u.uRecede.value = 0.16 * (1 - mesh.userData.hover);
+        mesh.visible = mesh.userData.hasMedia && u.uAlpha.value > 0.02;
+      });
+    }
+
+    renderer.render(scene, camera);
+    scheduleNextFrame();
+  }
+
+  /* ---------- Deep-Link Routing & Lifecycle ---------- */
+  const onPopState = () => {
+    const slug = decodeURIComponent((window.location.hash || '').replace('#', ''));
+    const found = items.find((it) => it.slug === slug);
+    if (found) {
+      openProjectUniverse(found, { pushHistory: false });
+    } else {
+      exitProjectUniverse({ pushHistory: false });
+    }
+  };
+  window.addEventListener('popstate', onPopState);
+
+  const onVisibilityChange = () => {
+    lastMs = 0;
+    if (!doc.hidden && running) {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(afterDrawTimer);
+      rafId = window.requestAnimationFrame(tick);
+    }
+  };
+  doc.addEventListener('visibilitychange', onVisibilityChange);
+
+  const initialHashSlug = decodeURIComponent((window.location.hash || '').replace('#', ''));
+  const initialHashItem = items.find((it) => it.slug === initialHashSlug);
+  if (initialHashItem) {
+    openProjectUniverse(initialHashItem, { pushHistory: false });
+  }
+
+  rafId = window.requestAnimationFrame(tick);
+
+  /* ---------- Clean GPU Resource & Listener Disposal ---------- */
+  function disposeAll() {
+    running = false;
+    window.cancelAnimationFrame(rafId);
+    window.clearTimeout(afterDrawTimer);
+    window.clearTimeout(closeTimer);
+    resizeObserver.disconnect();
+    doc.removeEventListener('visibilitychange', onVisibilityChange);
+    window.removeEventListener('popstate', onPopState);
+    window.removeEventListener('pointerdown', onPointerDown);
+    window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('pointerup', onPointerEnd);
+    window.removeEventListener('pointercancel', onPointerEnd);
+    stage.removeEventListener('wheel', onWheel);
+    window.removeEventListener('keydown', onKeyDown);
+    canvas.removeEventListener('webglcontextlost', onContextLost);
+    canvas.removeEventListener('webglcontextrestored', onContextRestored);
+
+    skyGeo.dispose();
+    skyMat.dispose();
+    oceanGeo.dispose();
+    oceanMat.dispose();
+    ringGeos.forEach((g) => g.dispose());
+    ringMats.forEach((m) => m.dispose());
+    curvedPlane.dispose();
+    detailPlaneGeo.dispose();
+    allFragments.forEach((it) => it.mesh?.material?.dispose());
+    detailMeshes.forEach((m) => m.material?.dispose());
+    loadedTextures.forEach((tex) => tex.dispose());
+    envTex.dispose();
+    renderer.dispose();
+  }
+
+  window.addEventListener('pagehide', disposeAll);
 })();

@@ -3,186 +3,695 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#001D39" />
-    <title>Follert Creations — Archivo creativo | Follertvisions®</title>
-    <meta name="description" content="Archivo creativo de Renato Follert: dirección de arte, diseño, fotografía y realización audiovisual. Explora 19 piezas girando la esfera." />
+    <meta name="theme-color" content="#48709B" />
+    <title>Follert Creations — Archivo de Obra | Follertvisions®</title>
+    <meta
+      name="description"
+      content="Archivo de obra 2020—2026 de Renato Follert: dirección de arte, fotografía y realización audiovisual suspendidos entre el cielo y el océano."
+    />
     <link rel="canonical" href="https://follertvisions.cl/arte" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Follert Creations — Archivo creativo" />
-    <meta property="og:description" content="Dirección de arte, diseño, fotografía y realización audiovisual por Renato Follert." />
+    <meta property="og:title" content="Follert Creations — Archivo de Obra | Follertvisions®" />
+    <meta
+      property="og:description"
+      content="Dirección de arte, fotografía y realización audiovisual en una instalación esférica entre cielo y océano."
+    />
     <meta property="og:url" content="https://follertvisions.cl/arte" />
-    <meta property="og:image" content="https://follertvisions.cl/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp" />
+    <meta
+      property="og:image"
+      content="https://follertvisions.cl/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp"
+    />
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/arte.css" />
-    <noscript><style>.cover { display: none !important; } .ui, .stage { visibility: visible !important; }</style></noscript>
   </head>
 
   <body class="arte-page">
-    <a class="skip-link" href="#stage">Saltar a la galería</a>
+    <a class="skip-link" href="#stage">Saltar al archivo</a>
 
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
-      <defs>
-        <pattern id="seigaiha" width="96" height="48" patternUnits="userSpaceOnUse">
-          <g stroke="#BDD8E9" stroke-width="1.4">
-            <g fill="#0A4174"><circle cx="0" cy="24" r="48"/><circle cx="96" cy="24" r="48"/></g>
-            <g fill="#0A4174"><circle cx="0" cy="24" r="38"/><circle cx="96" cy="24" r="38"/></g>
-            <g fill="#49769F"><circle cx="0" cy="24" r="28"/><circle cx="96" cy="24" r="28"/></g>
-            <g fill="#0A4174"><circle cx="0" cy="24" r="18"/><circle cx="96" cy="24" r="18"/></g>
-            <g fill="#001D39"><circle cx="0" cy="24" r="8"/><circle cx="96" cy="24" r="8"/></g>
-            <circle cx="48" cy="48" r="48" fill="#0A4174"/>
-            <circle cx="48" cy="48" r="38" fill="#0A4174"/>
-            <circle cx="48" cy="48" r="28" fill="#49769F"/>
-            <circle cx="48" cy="48" r="18" fill="#0A4174"/>
-            <circle cx="48" cy="48" r="8" fill="#001D39"/>
-          </g>
-        </pattern>
-      </defs>
-    </svg>
+    <div class="loader-line" id="loaderLine" aria-hidden="true">
+      <div class="loader-line__fill" id="loaderFill"></div>
+    </div>
 
-    <!-- ===== PORTADA ===== -->
-    <section class="cover" id="cover" aria-label="Portada">
-      <img class="cover__wave" src="/textures/ola-ukiyoe.webp" alt="" onerror="this.remove()" draggable="false" />
-      <svg class="cover__sea" aria-hidden="true" focusable="false"><rect width="100%" height="100%" fill="url(#seigaiha)"/></svg>
-      <div class="cover__caustics" aria-hidden="true"></div>
-      <div class="cover__shade" aria-hidden="true"></div>
-      <div class="cover__copy">
-        <p class="cover__eyebrow">Archivo creativo · Santiago / Litoral Central, Chile</p>
-        <h1 class="cover__title">FOLLERT<span>CREATIONS</span></h1>
-        <p class="cover__lead">Dirección de arte, diseño, fotografía y realización audiovisual. Diecinueve piezas en una esfera que se explora con la mano.</p>
-      </div>
-      <button class="pill pill--glow cover__enter" id="enterBtn" type="button"><span class="pill__dot" aria-hidden="true"></span> Entrar al archivo</button>
-      <p class="cover__sign">Renato Follert · FOLLERTVISIONS®</p>
-    </section>
-
-    <!-- ===== INTERFAZ ===== -->
-    <header class="topbar ui">
-      <a class="topbar__logo" href="/" aria-label="Follertvisions, inicio">
-        <picture>
-          <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
-          <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="Follertvisions" width="2032" height="556" />
-        </picture>
-      </a>
-      <div class="seg glass" role="group" aria-label="Filtrar por disciplina">
-        <button class="seg__btn is-active" type="button" data-filter="all" aria-pressed="true">Todo <span>19</span></button>
-        <button class="seg__btn" type="button" data-filter="arte" aria-pressed="false">Arte <span>8</span></button>
-        <button class="seg__btn" type="button" data-filter="fotografia" aria-pressed="false">Foto <span>6</span></button>
-        <button class="seg__btn" type="button" data-filter="audiovisual" aria-pressed="false">Audiovisual <span>5</span></button>
-      </div>
-      <div class="clock glass" aria-label="Hora en Santiago de Chile">
-        <span class="clock__place">33°26′S</span>
-        <time class="clock__time" id="clock" aria-hidden="true">00:00:00</time>
-      </div>
-    </header>
-
-    <!-- ===== ESCENA WEBGL (Three.js) ===== -->
-    <main class="stage" id="stage" aria-label="Galería esférica de 19 piezas">
+    <!-- ===== ESCENA WEBGL (Three.js: Cielo, Océano y Archivo Esférico) ===== -->
+    <main class="stage" id="stage" tabindex="0" aria-label="Archivo tridimensional de 19 piezas">
       <canvas class="gl" id="gl" aria-hidden="true"></canvas>
+
       <div class="orbs" id="orbs" role="group" aria-label="Piezas del archivo">
-        <button class="orb" type="button" data-orb data-slug="aura-minima" data-title="Aura mínima" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A1 · Dirección de arte" data-image="/optimized/images/hero_minimal_aura_1795717556132-960w.webp" data-image-hd="/optimized/images/hero_minimal_aura_1795717556132-1600w.webp">
-          <span class="orb__name">Aura mínima</span> <span class="orb__code">A1 · Dirección de arte</span>
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="aura-minima"
+          data-title="Aura mínima"
+          data-category="arte"
+          data-collection-label="Arte &amp; diseño"
+          data-discipline="ARTE / DIRECCIÓN VISUAL"
+          data-code="A1 · Dirección de arte"
+          data-location="Santiago · 2026"
+          data-coords="33.4489° S / 70.6693° O"
+          data-desc="Estudio de iluminación cálida, textura cinematográfica y contención formal desarrollado en estudio."
+          data-aspect="0.80"
+          data-image="/optimized/images/hero_minimal_aura_1795717556132-960w.webp"
+          data-image-hd="/optimized/images/hero_minimal_aura_1795717556132-1600w.webp"
+        >
+          <span class="orb__name">Aura mínima</span>
+          <span class="orb__code">A1 · Dirección de arte</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="taller-alerce" data-title="Taller Alerce" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A2 · Dirección de arte" data-image="/optimized/images/hero_taller_alerce_1795716647860-960w.webp" data-image-hd="/optimized/images/hero_taller_alerce_1795716647860-1600w.webp">
-          <span class="orb__name">Taller Alerce</span> <span class="orb__code">A2 · Dirección de arte</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="taller-alerce"
+          data-title="Taller Alerce"
+          data-category="arte"
+          data-collection-label="Arte &amp; diseño"
+          data-discipline="ARTE / ARQUITECTURA"
+          data-code="A2 · Dirección de arte"
+          data-location="Santiago · 2025"
+          data-coords="33.4372° S / 70.6506° O"
+          data-desc="Exploración material y compositiva sobre madera nativa, oficio arquitectónico y geometría silenciosa."
+          data-aspect="1.25"
+          data-image="/optimized/images/hero_taller_alerce_1795716647860-960w.webp"
+          data-image-hd="/optimized/images/hero_taller_alerce_1795716647860-1600w.webp"
+        >
+          <span class="orb__name">Taller Alerce</span>
+          <span class="orb__code">A2 · Dirección de arte</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="mut-gastronomia" data-title="MUT — Gastronomía" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A3 · Collage" data-image="/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp">
-          <span class="orb__name">MUT — Gastronomía</span> <span class="orb__code">A3 · Collage</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="mut-gastronomia"
+          data-title="MUT — Gastronomía"
+          data-category="arte"
+          data-collection-label="Arte &amp; diseño"
+          data-discipline="ARTE / COMPOSICIÓN"
+          data-code="A3 · Ensamblaje urbano"
+          data-location="Providencia · 2026"
+          data-coords="33.4175° S / 70.6012° O"
+          data-desc="Servicio sobre hormigón visto y acero cepillado en Mercado Urbano Tobalaba, cruzando textura culinaria y brutalismo."
+          data-aspect="0.75"
+          data-image="/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp"
+          data-image-hd="/optimized/images/serie_gastronomia_mut_1795740799151-1600w.webp"
+        >
+          <span class="orb__name">MUT — Gastronomía</span>
+          <span class="orb__code">A3 · Ensamblaje urbano</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="santiago-vertical" data-title="Santiago vertical" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A4 · Collage urbano" data-image="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp">
-          <span class="orb__name">Santiago vertical</span> <span class="orb__code">A4 · Collage urbano</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="santiago-vertical"
+          data-title="Santiago vertical"
+          data-category="arte"
+          data-collection-label="Arte &amp; diseño"
+          data-discipline="ARTE / COLLAGE URBANO"
+          data-code="A4 · Estudio vertical"
+          data-location="Santiago · 2025"
+          data-coords="33.4401° S / 70.6538° O"
+          data-desc="Lectura vertical de escala urbana, velocidad de cuadro y contraste arquitectónico en Santiago."
+          data-aspect="0.68"
+          data-image="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp"
+          data-image-hd="/optimized/images/reel_santiago_vertical_1795717212040-1600w.webp"
+        >
+          <span class="orb__name">Santiago vertical</span>
+          <span class="orb__code">A4 · Estudio vertical</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="titanes-arte" data-title="Titanes del mar" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A5 · Experimentación" data-image="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" data-image-hd="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp">
-          <span class="orb__name">Titanes del mar</span> <span class="orb__code">A5 · Experimentación</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="titanes-arte"
+          data-title="Celosía en roble"
+          data-category="arte"
+          data-collection-label="Arte &amp; diseño"
+          data-discipline="ARTE / ESTRUCTURA"
+          data-code="A5 · Diseño espacial"
+          data-location="Santiago · 2024"
+          data-coords="33.4288° S / 70.6194° O"
+          data-desc="Estudio espacial de celosía en roble donde ritmo, sombra proyectada y carpintería definen el plano visual."
+          data-aspect="1.25"
+          data-image="/optimized/images/proyecto_celosia_roble_1795716647285-960w.webp"
+          data-image-hd="/optimized/images/proyecto_celosia_roble_1795716647285-1600w.webp"
+        >
+          <span class="orb__name">Celosía en roble</span>
+          <span class="orb__code">A5 · Diseño espacial</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="lente" data-title="Lente" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A6 · Estudio óptico" data-image="/optimized/images/foto_producto_lente_1795717214582-960w.webp" data-image-hd="/optimized/images/foto_producto_lente_1795717214582-1600w.webp">
-          <span class="orb__name">Lente</span> <span class="orb__code">A6 · Estudio óptico</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="lente"
+          data-title="Lente — Estudio óptico"
+          data-category="arte"
+          data-collection-label="Arte &amp; diseño"
+          data-discipline="ARTE / ESTUDIO ÓPTICO"
+          data-code="A6 · Estudio óptico"
+          data-location="Santiago · 2025"
+          data-coords="33.4489° S / 70.6693° O"
+          data-desc="Detalle de textura orgánica y óptica de estudio limpia trabajando profundidad mínima y refracción."
+          data-aspect="1.33"
+          data-image="/optimized/images/foto_producto_lente_1795717214582-960w.webp"
+          data-image-hd="/optimized/images/foto_producto_lente_1795717214582-1600w.webp"
+        >
+          <span class="orb__name">Lente — Estudio óptico</span>
+          <span class="orb__code">A6 · Estudio óptico</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="litoral-pintura" data-title="Litoral — Rocas y mar" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A7 · Pintura" data-image="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" data-image-hd="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp">
-          <span class="orb__name">Litoral — Rocas y mar</span> <span class="orb__code">A7 · Pintura</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="litoral-pintura"
+          data-title="Litoral — Rocas y mar"
+          data-category="arte"
+          data-collection-label="Arte &amp; diseño"
+          data-discipline="FOTOGRAFÍA / ESTUDIO DE LUZ"
+          data-code="A7 · Borde costero"
+          data-location="El Quisco · 2026"
+          data-coords="33.0472° S / 71.6127° O"
+          data-desc="Cantil de granito costero frente a la rompiente fría del Pacífico con luz dura de última hora."
+          data-aspect="1.22"
+          data-image="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp"
+          data-image-hd="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp"
+        >
+          <span class="orb__name">Litoral — Rocas y mar</span>
+          <span class="orb__code">A7 · Borde costero</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="retrato-pintura" data-title="Retrato urbano" data-category="arte" data-collection-label="Arte &amp; diseño" data-code="A8 · Pintura" data-image="/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp">
-          <span class="orb__name">Retrato urbano</span> <span class="orb__code">A8 · Pintura</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="retrato-pintura"
+          data-title="Calle y hormigón"
+          data-category="arte"
+          data-collection-label="Arte &amp; diseño"
+          data-discipline="ARTE / RETRATO URBANO"
+          data-code="A8 · Brutalismo"
+          data-location="Santiago Centro · 2026"
+          data-coords="33.4426° S / 70.6531° O"
+          data-desc="Cuerpo entero frente a arquitectura brutalista de hormigón claro, tensionando escala humana y geometría."
+          data-aspect="0.75"
+          data-image="/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp"
+          data-image-hd="/optimized/images/serie_retrato_calle_santiago_1795740798081-1600w.webp"
+        >
+          <span class="orb__name">Calle y hormigón</span>
+          <span class="orb__code">A8 · Brutalismo</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="casa-rengo-foto" data-title="Casa Rengo" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 06 · Zona Boulder" data-image="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp" data-image-hd="/optimized/images/foto_deporte_boulder_1795717214767-1600w.webp">
-          <span class="orb__name">Casa Rengo</span> <span class="orb__code">Serie 06 · Zona Boulder</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="casa-rengo-foto"
+          data-title="Casa Rengo"
+          data-category="fotografia"
+          data-collection-label="Fotografía"
+          data-discipline="FOTOGRAFÍA / DOCUMENTAL"
+          data-code="Serie 06 · Leica 35mm"
+          data-location="Ñuñoa · 2026"
+          data-coords="33.4569° S / 70.5975° O"
+          data-desc="Registro documental de escalada indoor bajo luz cenital, polvo de magnesio en suspensión y geometría del muro."
+          data-aspect="1.33"
+          data-image="/optimized/images/foto_deporte_boulder_1795717214767-960w.webp"
+          data-image-hd="/optimized/images/foto_deporte_boulder_1795717214767-1600w.webp"
+        >
+          <span class="orb__name">Casa Rengo</span>
+          <span class="orb__code">Serie 06 · Leica 35mm</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="litoral-central" data-title="Litoral Central" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 07 · El Quisco" data-image="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" data-image-hd="/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp">
-          <span class="orb__name">Litoral Central</span> <span class="orb__code">Serie 07 · El Quisco</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="litoral-central"
+          data-title="El Quisco — Horizonte"
+          data-category="fotografia"
+          data-collection-label="Fotografía"
+          data-discipline="FOTOGRAFÍA / FORMATO MEDIO"
+          data-code="Serie 07 · 6x7 · 90mm"
+          data-location="Algarrobo · 2026"
+          data-coords="33.3687° S / 71.6683° O"
+          data-desc="Silueta y horizonte limpio con luz oblicua de última hora en formato medio entre El Quisco y Algarrobo."
+          data-aspect="0.80"
+          data-image="/optimized/images/reel_elquisco_vertical_1795717213334-960w.webp"
+          data-image-hd="/optimized/images/reel_elquisco_vertical_1795717213334-1600w.webp"
+        >
+          <span class="orb__name">El Quisco — Horizonte</span>
+          <span class="orb__code">Serie 07 · 6x7 · 90mm</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="retrato-urbano" data-title="Retrato urbano" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 09 · Editorial" data-image="/optimized/images/foto_retrato_estudio_1795717215359-960w.webp">
-          <span class="orb__name">Retrato urbano</span> <span class="orb__code">Serie 09 · Editorial</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="retrato-urbano"
+          data-title="Estudio de carácter"
+          data-category="fotografia"
+          data-collection-label="Fotografía"
+          data-discipline="FOTOGRAFÍA / RETRATO"
+          data-code="Serie 09 · 85mm f/2.8"
+          data-location="Santiago Centro · 2026"
+          data-coords="33.4449° S / 70.6481° O"
+          data-desc="Retrato cerrado de mirada firme con contraste lateral controlado y estética editorial contemporánea."
+          data-aspect="0.80"
+          data-image="/optimized/images/foto_retrato_estudio_1795717215359-960w.webp"
+          data-image-hd="/optimized/images/foto_retrato_estudio_1795717215359-1600w.webp"
+        >
+          <span class="orb__name">Estudio de carácter</span>
+          <span class="orb__code">Serie 09 · 85mm f/2.8</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="la-pata-mut" data-title="La Pata" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 08 · MUT" data-image="/optimized/images/foto_producto_minimalista_1795717557235-960w.webp" data-image-hd="/optimized/images/foto_producto_minimalista_1795717557235-1600w.webp">
-          <span class="orb__name">La Pata</span> <span class="orb__code">Serie 08 · MUT</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="la-pata-mut"
+          data-title="La Pata — MUT"
+          data-category="fotografia"
+          data-collection-label="Fotografía"
+          data-discipline="FOTOGRAFÍA / PRODUCTO"
+          data-code="Serie 08 · 50mm"
+          data-location="Providencia · 2026"
+          data-coords="33.4175° S / 70.6012° O"
+          data-desc="Puesta minimalista de producto con control especular en barra, destacando textura y saturación en entorno urbano."
+          data-aspect="1.00"
+          data-image="/optimized/images/foto_producto_minimalista_1795717557235-960w.webp"
+          data-image-hd="/optimized/images/foto_producto_minimalista_1795717557235-1600w.webp"
+        >
+          <span class="orb__name">La Pata — MUT</span>
+          <span class="orb__code">Serie 08 · 50mm</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="titanes-foto" data-title="Titanes del Mar" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 10 · Roca natural" data-image="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" data-image-hd="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp">
-          <span class="orb__name">Titanes del Mar</span> <span class="orb__code">Serie 10 · Roca natural</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="titanes-foto"
+          data-title="Magnesio &amp; Volumen"
+          data-category="fotografia"
+          data-collection-label="Fotografía"
+          data-discipline="FOTOGRAFÍA / DEPORTE"
+          data-code="Serie 06 · Toma 02"
+          data-location="Ñuñoa · 2026"
+          data-coords="33.4574° S / 70.5982° O"
+          data-desc="Plano detalle de agarre sobre volumen geométrico de hormigón, capturando tensión física y textura mineral."
+          data-aspect="0.75"
+          data-image="/optimized/images/serie_boulder_chalk_grip_1795740797542-960w.webp"
+          data-image-hd="/optimized/images/serie_boulder_chalk_grip_1795740797542-1600w.webp"
+        >
+          <span class="orb__name">Magnesio &amp; Volumen</span>
+          <span class="orb__code">Serie 06 · Toma 02</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="planta-mundo" data-title="Planta Mundo" data-category="fotografia" data-collection-label="Fotografía" data-code="Serie 11 · Botánica" data-image="/optimized/images/foto_editorial_santiago_1795717213462-960w.webp">
-          <span class="orb__name">Planta Mundo</span> <span class="orb__code">Serie 11 · Botánica</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="planta-mundo"
+          data-title="Planta Mundo"
+          data-category="fotografia"
+          data-collection-label="Fotografía"
+          data-discipline="FOTOGRAFÍA / BOTÁNICA"
+          data-code="Serie 11 · Macro 90mm"
+          data-location="Santiago · 2025"
+          data-coords="33.4314° S / 70.6285° O"
+          data-desc="Composición botánica en luz natural difundida sobre base mineral, equilibrando escala orgánica y silencio visual."
+          data-aspect="0.75"
+          data-image="/optimized/images/foto_editorial_santiago_1795717213462-960w.webp"
+          data-image-hd="/optimized/images/foto_editorial_santiago_1795717213462-1600w.webp"
+        >
+          <span class="orb__name">Planta Mundo</span>
+          <span class="orb__code">Serie 11 · Macro 90mm</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="zona-boulder" data-title="Zona Boulder — Casa Rengo" data-category="audiovisual" data-collection-label="Audiovisual &amp; campañas" data-code="Exp. 01 · Audiovisual" data-image="/optimized/images/cover_zona_boulder_1795716797906-960w.webp" data-image-hd="/optimized/images/cover_zona_boulder_1795716797906-1600w.webp">
-          <span class="orb__name">Zona Boulder — Casa Rengo</span> <span class="orb__code">Exp. 01 · Audiovisual</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="zona-boulder"
+          data-title="Zona Boulder — Casa Rengo"
+          data-category="audiovisual"
+          data-collection-label="Audiovisual &amp; campañas"
+          data-discipline="AUDIOVISUAL / DIRECCIÓN"
+          data-code="Exp. 01 · Realización 16:9"
+          data-location="Ñuñoa · 2026"
+          data-coords="33.4569° S / 70.5975° O"
+          data-desc="Dirección de cámara y montaje rítmico con cortes al movimiento, óptica angular y luz natural contrastada."
+          data-aspect="1.50"
+          data-image="/optimized/images/cover_zona_boulder_1795716797906-960w.webp"
+          data-image-hd="/optimized/images/cover_zona_boulder_1795716797906-1600w.webp"
+        >
+          <span class="orb__name">Zona Boulder — Casa Rengo</span>
+          <span class="orb__code">Exp. 01 · Realización 16:9</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="escudo-remake" data-title="Escudo — ¿Te la jugai?" data-category="audiovisual" data-collection-label="Audiovisual &amp; campañas" data-code="Exp. 02 · Campaña" data-image="/optimized/images/hero_cinema_reel_1795716796890-960w.webp" data-image-hd="/optimized/images/hero_cinema_reel_1795716796890-1600w.webp">
-          <span class="orb__name">Escudo — ¿Te la jugai?</span> <span class="orb__code">Exp. 02 · Campaña</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="escudo-remake"
+          data-title="Escudo — ¿Te la jugai?"
+          data-category="audiovisual"
+          data-collection-label="Audiovisual &amp; campañas"
+          data-discipline="AUDIOVISUAL / CAMPAÑA"
+          data-code="Exp. 02 · Dirección de Arte"
+          data-location="Santiago · 2026"
+          data-coords="33.4489° S / 70.6693° O"
+          data-desc="Reconstrucción exacta de encuadres, dirección de arte y continuidad lumínica bajo rigor publicitario."
+          data-aspect="1.50"
+          data-image="/optimized/images/hero_cinema_reel_1795716796890-960w.webp"
+          data-image-hd="/optimized/images/hero_cinema_reel_1795716796890-1600w.webp"
+        >
+          <span class="orb__name">Escudo — ¿Te la jugai?</span>
+          <span class="orb__code">Exp. 02 · Dirección de Arte</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="titanes-video" data-title="Titanes del Mar" data-category="audiovisual" data-collection-label="Audiovisual &amp; campañas" data-code="Exp. 03 · Documental" data-image="/optimized/images/cover_titanes_mar_1795716797957-960w.webp" data-image-hd="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp">
-          <span class="orb__name">Titanes del Mar</span> <span class="orb__code">Exp. 03 · Documental</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="titanes-video"
+          data-title="Titanes del Mar"
+          data-category="audiovisual"
+          data-collection-label="Audiovisual &amp; campañas"
+          data-discipline="AUDIOVISUAL / DOCUMENTAL"
+          data-code="Exp. 03 · Litoral Central"
+          data-location="Costa Central · 2026"
+          data-coords="33.3910° S / 71.6942° O"
+          data-desc="Pieza documental de escalada en roca frente al océano Pacífico, capturando tensión y cultura costera."
+          data-aspect="1.33"
+          data-image="/optimized/images/cover_titanes_mar_1795716797957-960w.webp"
+          data-image-hd="/optimized/images/cover_titanes_mar_1795716797957-1600w.webp"
+        >
+          <span class="orb__name">Titanes del Mar</span>
+          <span class="orb__code">Exp. 03 · Litoral Central</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="brotherhood" data-title="Brotherhood Fight Center" data-category="audiovisual" data-collection-label="Audiovisual &amp; campañas" data-code="Exp. 05 · Atmósfera" data-image="/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp" data-image-hd="/optimized/images/cover_brotherhood_fight_1795716798496-1600w.webp">
-          <span class="orb__name">Brotherhood Fight Center</span> <span class="orb__code">Exp. 05 · Atmósfera</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="brotherhood"
+          data-title="Brotherhood Fight Center"
+          data-category="audiovisual"
+          data-collection-label="Audiovisual &amp; campañas"
+          data-discipline="AUDIOVISUAL / ATMÓSFERA"
+          data-code="Exp. 05 · Barrio Italia"
+          data-location="Barrio Italia · 2026"
+          data-coords="33.4437° S / 70.6251° O"
+          data-desc="Iluminación dura direccional, planos detalle de impacto y montaje percusivo marcando el pulso del entrenamiento."
+          data-aspect="1.50"
+          data-image="/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp"
+          data-image-hd="/optimized/images/cover_brotherhood_fight_1795716798496-1600w.webp"
+        >
+          <span class="orb__name">Brotherhood Fight Center</span>
+          <span class="orb__code">Exp. 05 · Barrio Italia</span>
         </button>
-        <button class="orb" type="button" data-orb data-slug="kem-spot" data-title="KEM — Spot comercial" data-category="audiovisual" data-collection-label="Audiovisual &amp; campañas" data-code="Exp. 04 · Spot CCU" data-image="/optimized/images/reel_santiago_vertical_1795717212040-960w.webp">
-          <span class="orb__name">KEM — Spot comercial</span> <span class="orb__code">Exp. 04 · Spot CCU</span>
+
+        <button
+          class="orb"
+          type="button"
+          data-orb
+          data-slug="kem-spot"
+          data-title="Mesa en nogal — Serie taller"
+          data-category="audiovisual"
+          data-collection-label="Audiovisual &amp; campañas"
+          data-discipline="AUDIOVISUAL / ESTUDIO MATERIAL"
+          data-code="Exp. 04 · Diseño &amp; Registro"
+          data-location="Santiago · 2024"
+          data-coords="33.4372° S / 70.6506° O"
+          data-desc="Registro visual de pieza en nogal americano bajo luz natural de tarde, explorando veta, reflejo y escala."
+          data-aspect="1.25"
+          data-image="/optimized/images/proyecto_mesa_nogal_1795716649022-960w.webp"
+          data-image-hd="/optimized/images/proyecto_mesa_nogal_1795716649022-1600w.webp"
+        >
+          <span class="orb__name">Mesa en nogal — Serie taller</span>
+          <span class="orb__code">Exp. 04 · Diseño &amp; Registro</span>
         </button>
       </div>
-      <div class="tip glass" id="tip" hidden><b></b><i></i></div>
     </main>
 
-    <div class="hint hint--left ui" aria-hidden="true">Arrastra para rotar</div>
-    <div class="hint hint--right ui" aria-live="polite">Explorados <output data-seen>0</output>/19 · Clic en una pieza para abrir</div>
+    <!-- ===== INTERFAZ EDITORIAL ASIMÉTRICA ===== -->
+    <div class="editorial-ui">
+      <header class="editorial-top">
+        <div class="brand-row">
+          <a class="brand-mark" href="/" aria-label="Follertvisions, ir al inicio">FOLLERTVISIONS<sup>®</sup></a>
+          <nav class="site-nav" aria-label="Navegación principal">
+            <a href="/">Inicio</a>
+            <a href="/archivo">Galería</a>
+            <a href="/#contacto">Contacto</a>
+          </nav>
+        </div>
 
-    <nav class="tabs glass ui" aria-label="Navegación principal">
-      <a href="/">Inicio</a>
-      <a href="/archivo">Galería</a>
-      <a href="/arte" aria-current="page">Arte</a>
-      <a href="/#contacto">Contacto</a>
-    </nav>
+        <button class="sky-reticle" id="resetView" type="button" aria-label="Restablecer vista de la esfera" title="Restablecer vista">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" aria-hidden="true">
+            <path d="M12 1.5V22.5M1.5 12H22.5" stroke="currentColor" stroke-width="0.9" opacity="0.65" />
+            <path d="M12 6.5L13.35 10.65L17.5 12L13.35 13.35L12 17.5L10.65 13.35L6.5 12L10.65 10.65Z" fill="currentColor" opacity="0.88" />
+          </svg>
+        </button>
+      </header>
 
-    <!-- ===== EXPEDIENTE ===== -->
-    <dialog class="dossier" id="dossier" aria-labelledby="d-title" aria-describedby="d-desc">
-      <div class="dossier__shell">
-        <header class="dossier__top">
-          <p class="dossier__count"><span>FOLLERT CREATIONS</span> <span data-d-counter>01 / 19</span></p>
-          <button class="pill pill--soft" type="button" data-d-close>Cerrar <span aria-hidden="true">×</span></button>
-        </header>
-        <div class="dossier__body">
-          <figure class="dossier__media">
-            <img id="d-image" src="" alt="" />
-            <button class="round round--prev" type="button" data-d-prev aria-label="Pieza anterior">‹</button>
-            <button class="round round--next" type="button" data-d-next aria-label="Pieza siguiente">›</button>
+      <section class="editorial-left" aria-label="Identidad del archivo">
+        <h1 class="archive-title">
+          <span class="title-line">
+            FOLLERT
+            <svg class="title-star" viewBox="0 0 32 32" aria-hidden="true">
+              <path d="M16 1v30M1 16h30M5.4 5.4l21.2 21.2M26.6 5.4L5.4 26.6" stroke="currentColor" stroke-width="3.2" stroke-linecap="butt" />
+            </svg>
+          </span>
+          <span class="title-line">CREATIONS</span>
+        </h1>
+        <p class="archive-meta">ARCHIVO DE OBRA · 2020 — 2026</p>
+
+        <nav class="discipline-nav" aria-label="Filtrar archivo por disciplina">
+          <span class="disc-rule" aria-hidden="true"></span>
+          <button class="disc-btn" type="button" data-filter="arte" aria-pressed="false">Arte</button>
+          <button class="disc-btn" type="button" data-filter="fotografia" aria-pressed="false">Foto</button>
+          <button class="disc-btn" type="button" data-filter="audiovisual" aria-pressed="false">Audiovisual</button>
+          <button class="disc-btn is-active" type="button" data-filter="all" aria-pressed="true">Todo</button>
+          <span class="disc-rule" aria-hidden="true"></span>
+        </nav>
+      </section>
+
+      <aside class="editorial-right" aria-live="polite" aria-label="Obra seleccionada">
+        <p class="piece-counter">PIEZA <strong id="hudNum">07</strong> / <span id="hudTotal">19</span></p>
+        <div class="piece-rule" aria-hidden="true"></div>
+        <h2 class="piece-title" id="hudTitle">Litoral —<br />Rocas y mar</h2>
+        <p class="piece-discipline" id="hudDiscipline">FOTOGRAFÍA /<br />ESTUDIO DE LUZ</p>
+        <p class="piece-coords" id="hudCoords">33.0472° S<br />71.6127° O</p>
+        <div class="piece-actions">
+          <button class="piece-release" id="hudRelease" type="button" hidden>Vista esfera</button>
+          <button class="piece-cta" id="hudExplore" type="button">
+            <span>EXPLORAR PIEZA</span>
+            <span class="piece-cta__arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+      </aside>
+
+      <footer class="editorial-bottom">
+        <div class="bottom-left">
+          <button class="explore-trigger" id="hudBottomExplore" type="button">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.2" />
+              <ellipse cx="12" cy="12" rx="4.4" ry="9.5" stroke="currentColor" stroke-width="1.1" />
+              <path d="M2.5 12H21.5M12 2.5V21.5" stroke="currentColor" stroke-width="1.1" />
+            </svg>
+            <span>EXPLORAR</span>
+          </button>
+          <p class="interaction-guide" aria-hidden="true">
+            <span>DRAG — ROTAR</span>
+            <span>SCROLL — ACERCAR</span>
+            <span>CLICK — EXPLORAR</span>
+          </p>
+        </div>
+
+        <nav class="piece-index" id="pieceIndex" aria-label="Índice numerado de obras"></nav>
+
+        <p class="bottom-location">SANTIAGO / LITORAL CENTRAL, CHILE</p>
+      </footer>
+    </div>
+
+    <!-- ===== TEXTURA FÍLMICA SUTIL ===== -->
+    <div class="film-grain" aria-hidden="true"></div>
+
+    <!-- ===== EXPERIENCIA INMERSIVA DE PROYECTO (CONTINUACIÓN EN EL UNIVERSO 3D) ===== -->
+    <section class="project-space" id="projectSpace" hidden aria-labelledby="pTitle">
+      <header class="project-topbar">
+        <div class="project-topbar__left">
+          <a class="brand-mark" href="/" aria-label="Follertvisions, ir al inicio">FOLLERTVISIONS<sup>®</sup></a>
+          <button class="back-archive" id="pBackTop" type="button">
+            <span aria-hidden="true">←</span>
+            <span>VOLVER AL ARCHIVO</span>
+          </button>
+        </div>
+
+        <div class="project-topbar__right">
+          <p class="project-topbar__count" id="pTopCount">PIEZA 07 / 19</p>
+          <div class="project-topbar__step" role="group" aria-label="Cambiar de obra">
+            <button class="step-arrow" id="pStepPrev" type="button" aria-label="Proyecto anterior">‹</button>
+            <button class="step-arrow" id="pStepNext" type="button" aria-label="Siguiente proyecto">›</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- 11.1 Intro + 11.2 Zona abierta para el plano fotográfico 3D flotante -->
+      <div class="project-intro" id="pIntro">
+        <div class="project-intro__col">
+          <p class="project-eyebrow">
+            <span id="pCounter">PIEZA 07 / 19</span>
+            <span class="eyebrow-dot" aria-hidden="true">·</span>
+            <span id="pCollection">ARTE &amp; DISEÑO</span>
+          </p>
+          <h1 class="project-title" id="pTitle">Litoral —<br />Rocas y mar</h1>
+          <p class="project-subtitle">
+            <span id="pDiscipline">FOTOGRAFÍA / ESTUDIO DE LUZ</span>
+            <span id="pWhereWhen">EL QUISCO — ALGARROBO, CHILE · 2026</span>
+          </p>
+
+          <!-- Marco fotográfico fallback (solo visible en no-webgl) -->
+          <figure class="project-fallback-hero" id="pFallbackHero" hidden>
+            <img id="pFallbackImg" src="" alt="" />
           </figure>
-          <div class="dossier__info">
-            <p class="dossier__eyebrow" id="d-collection">Colección</p>
-            <h2 class="dossier__title" id="d-title">Proyecto</h2>
-            <p class="dossier__desc" id="d-desc"></p>
-            <dl class="dossier__meta">
-              <div><dt>Código</dt><dd id="d-code">—</dd></div>
-              <div><dt>Disciplina</dt><dd id="d-discipline">—</dd></div>
-              <div><dt>Archivo</dt><dd>Follert Creations</dd></div>
-              <div><dt>Autor</dt><dd>Renato Follert</dd></div>
-            </dl>
-            <div class="dossier__actions">
-              <a class="pill pill--primary" href="/#contacto">Consultar por esta pieza</a>
-              <a class="pill pill--soft" href="/archivo">Ver galería completa</a>
+
+          <p class="project-lead" id="pLead"></p>
+
+          <div class="project-intro__controls">
+            <div class="frame-rail" id="pFrameRail" role="group" aria-label="Láminas en escena 3D"></div>
+            <div class="intro-buttons">
+              <button class="intro-btn" id="pInspectHero" type="button">Ampliar lámina</button>
+              <a class="intro-btn intro-btn--ghost" href="#pFacts">
+                <span>Descubrir obra</span>
+                <span aria-hidden="true">↓</span>
+              </a>
             </div>
           </div>
         </div>
-        <div class="filmstrip" id="filmstrip" role="tablist" aria-label="Piezas visibles"></div>
+
+        <div class="project-stage-cue" aria-hidden="true">
+          <p class="stage-cue__caption" id="pHeroCaption"></p>
+          <p class="stage-cue__hint">CLICK EN LÁMINAS 3D PARA ALTERNAR · SCROLL PARA RECORRER</p>
+        </div>
+      </div>
+
+      <!-- 11.3 Sistema de información editorial -->
+      <section class="project-facts" id="pFacts" aria-label="Ficha técnica y dirección de obra">
+        <div class="project-facts__inner">
+          <dl class="facts-grid">
+            <div class="fact-item">
+              <dt>PROYECTO</dt>
+              <dd id="fProject">—</dd>
+            </div>
+            <div class="fact-item">
+              <dt>CLIENTE</dt>
+              <dd id="fClient">—</dd>
+            </div>
+            <div class="fact-item">
+              <dt>AÑO</dt>
+              <dd id="fYear">—</dd>
+            </div>
+            <div class="fact-item">
+              <dt>DISCIPLINA</dt>
+              <dd id="fDiscipline">—</dd>
+            </div>
+            <div class="fact-item">
+              <dt>DIRECCIÓN CREATIVA</dt>
+              <dd id="fDirection">—</dd>
+            </div>
+            <div class="fact-item">
+              <dt>PRODUCCIÓN</dt>
+              <dd id="fProduction">—</dd>
+            </div>
+            <div class="fact-item">
+              <dt>UBICACIÓN</dt>
+              <dd id="fLocation">—</dd>
+            </div>
+          </dl>
+
+          <div class="facts-editorial">
+            <p class="facts-editorial__label">MEMORIA DE OBRA</p>
+            <p class="facts-editorial__text" id="pExecution"></p>
+            <p class="facts-editorial__meta" id="pCamera"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11.4 Galería experimental adaptativa y experiencia audiovisual nativa -->
+      <section class="project-gallery-wrap" id="pGallerySection" aria-label="Serie visual y registro del proyecto">
+        <header class="section-marker">
+          <span class="section-marker__num">02</span>
+          <span class="section-marker__label">ARCHIVO DE LÁMINAS &amp; REGISTRO</span>
+        </header>
+
+        <div class="project-video-slot" id="pVideoSlot" hidden></div>
+        <div class="project-gallery" id="pGallery"></div>
+      </section>
+
+      <!-- 11.6 Navegación entre capítulos de la exposición -->
+      <nav class="project-chapters" aria-label="Navegación entre proyectos">
+        <button class="chapter-card chapter-card--prev" id="pChapterPrev" type="button">
+          <div class="chapter-card__meta">
+            <span class="chapter-card__label">← PROYECTO ANTERIOR</span>
+            <span class="chapter-card__num" id="pPrevNum">PIEZA 06 / 19</span>
+            <strong class="chapter-card__title" id="pPrevTitle">—</strong>
+          </div>
+          <div class="chapter-card__thumb">
+            <img id="pPrevImg" src="" alt="" loading="lazy" decoding="async" />
+          </div>
+        </button>
+
+        <button class="chapter-card chapter-card--next" id="pChapterNext" type="button">
+          <div class="chapter-card__meta">
+            <span class="chapter-card__label">SIGUIENTE PROYECTO →</span>
+            <span class="chapter-card__num" id="pNextNum">PIEZA 08 / 19</span>
+            <strong class="chapter-card__title" id="pNextTitle">—</strong>
+          </div>
+          <div class="chapter-card__thumb">
+            <img id="pNextImg" src="" alt="" loading="lazy" decoding="async" />
+          </div>
+        </button>
+      </nav>
+
+      <!-- 11.7 Cierre poético y transición hacia la esfera flotante -->
+      <footer class="project-closing">
+        <p class="closing-kicker">EL CIELO Y EL OCÉANO PERMANECEN</p>
+        <button class="closing-return" id="pBackBottom" type="button">
+          <span aria-hidden="true">←</span>
+          <span>VOLVER AL ARCHIVO</span>
+        </button>
+        <div class="closing-links">
+          <a href="/#contacto">Consultar por esta obra</a>
+          <a href="/archivo">Índice completo</a>
+        </div>
+      </footer>
+    </section>
+
+    <!-- ===== LUPA FOTOGRÁFICA DE ALTA RESOLUCIÓN ===== -->
+    <dialog class="loupe" id="loupe" aria-labelledby="loupeCaption">
+      <div class="loupe__shell">
+        <header class="loupe__bar">
+          <span class="loupe__counter" id="loupeCounter">01 / 03</span>
+          <button class="loupe__close" id="loupeClose" type="button">CERRAR ×</button>
+        </header>
+        <figure class="loupe__figure">
+          <img id="loupeImg" src="" alt="" />
+          <figcaption class="loupe__caption" id="loupeCaption"></figcaption>
+        </figure>
+        <div class="loupe__nav">
+          <button class="loupe__btn" id="loupePrev" type="button" aria-label="Lámina anterior">‹</button>
+          <button class="loupe__btn" id="loupeNext" type="button" aria-label="Siguiente lámina">›</button>
+        </div>
       </div>
     </dialog>
 

@@ -1127,8 +1127,7 @@ export function initPageTransitions() {
     if (event.persisted) resetCurtain();
   });
 
-  const supportsCrossDocVT = 'onpagereveal' in window;
-  if (prefersReducedMotion || supportsCrossDocVT || !curtain) return;
+  if (prefersReducedMotion || !curtain) return;
 
   document.addEventListener('click', (event) => {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {

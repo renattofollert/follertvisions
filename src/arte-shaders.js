@@ -1,181 +1,422 @@
 /* ==========================================================================
-   FOLLERT CREATIONS — ARCHIVO ABISAL · Shaders y logo
-   Sonar + constelación + fichas de exploración. Todo en formas y líneas.
+   FOLLERT CREATIONS — The Floating Archive
+   Custom GLSL shaders calibrated for natural coastal daylight cinema look:
+   1. Sky Dome: cerulean-slate zenith, pale coastal horizon & ray-marched 3D
+      sunlit cumulus clouds with multi-scattering & warm-silver undersides
+   2. Living Ocean: dark slate-navy choppy Gerstner waves, Fresnel sky
+      reflections, intense golden-silver solar glitter path & crisp foam crests
+   3. Archival Fragments: curved physical photographic plates with directional
+      sunlight, subtle archival edge catchlight & focus depth
    ========================================================================== */
 
-export const PAL = { abyss: 0x04121f, deep: 0x072135, signal: 0x1e6fb8, bio: 0x7ff3e3, foam: 0xeaf6f6, coral: 0xff7a59 };
+export const PALETTE = {
+  skyZenith: 0x48709b,
+  skyMid: 0x7aa0c4,
+  skyHorizon: 0xd1dadf,
+  sunColor: 0xfff3dc,
+  cloudLit: 0xf7f5ef,
+  cloudShadow: 0x8fa1b4,
+  oceanDeep: 0x05101b,
+  oceanMid: 0x0c2135,
+  oceanScatter: 0x16354d,
+  foam: 0xe6edf2,
+  accent: 0xd9381e,
+};
 
-export const bgVert = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
-
-export const bgFrag = `
-  uniform float uTime; uniform float uAspect;
-  uniform vec3 uAbyss, uDeep, uSignal, uBio, uFoam, uCoral;
-  varying vec2 vUv;
-  float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float ln(float d, float w){
-    float aa = max(fwidth(d), 0.0004);
-    return 1.0 - smoothstep(w - aa, w + aa, abs(d));
+export const skyVert = /* glsl */ `
+  varying vec3 vWorldPos;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    gl_Position = projectionMatrix * viewMatrix * wp;
   }
-  void main(){
-    vec2 p = vec2((vUv.x - 0.5) * uAspect, vUv.y - 0.5);
-    float t = uTime;
-    vec3 col = mix(uDeep, uAbyss, smoothstep(0.05, 0.95, vUv.y));
-    col += uSignal * 0.16 * exp(-pow(vUv.y * 2.6, 2.0));
+`;
 
-    vec2 c = vec2(0.0, -0.08);
-    float r = length(p - c);
-    float ang = atan(p.y - c.y, p.x - c.x);
-    float fade = smoothstep(1.3, 0.1, r);
-    col += uBio * smoothstep(0.992, 1.0, cos(r * 52.36)) * 0.10 * fade;
-    col += uBio * smoothstep(0.9985, 1.0, cos(ang * 12.0)) * 0.08 * fade;
-    for (int i = 0; i < 3; i++) {
-      float fi = float(i);
-      float rr = fract(t * 0.045 + fi * 0.3334) * 1.5;
-      col += uBio * ln(r - rr, 0.0016) * (1.0 - rr / 1.5) * 0.45;
-    }
+export const skyFrag = /* glsl */ `
+  uniform float uTime;
+  uniform float uSteps;
+  uniform float uOctaves;
+  uniform vec3 uSunDir;
+  uniform vec3 uSkyZenith;
+  uniform vec3 uSkyMid;
+  uniform vec3 uSkyHorizon;
+  uniform vec3 uCloudLit;
+  uniform vec3 uCloudShadow;
+  uniform vec3 uSunColor;
+  varying vec3 vWorldPos;
 
-    vec2 gp = vec2(vUv.x * uAspect, vUv.y) * 34.0;
-    vec2 id = floor(gp);
-    vec2 f = fract(gp) - 0.5;
-    float h = hash(id);
-    vec2 off = (vec2(hash(id + 3.1), hash(id + 7.7)) - 0.5) * 0.6;
-    float sd = length(f - off);
-    float tw = 0.55 + 0.45 * sin(t * (0.5 + h * 1.8) + h * 40.0);
-    float star = step(0.94, h) * smoothstep(0.09, 0.0, sd) * tw;
-    vec3 sc = h > 0.995 ? uCoral : uFoam;
-    col += sc * star * 0.9 * smoothstep(0.3, 0.85, vUv.y);
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
 
+  float hash13(vec3 p3) {
+    p3 = fract(p3 * 0.1031);
+    p3 += dot(p3, p3.zyx + 31.32);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  float noise3(vec3 p) {
+    vec3 i = floor(p);
+    vec3 f = fract(p);
+    vec3 u = f * f * (3.0 - 2.0 * f);
+
+    float n000 = hash13(i + vec3(0.0, 0.0, 0.0));
+    float n100 = hash13(i + vec3(1.0, 0.0, 0.0));
+    float n010 = hash13(i + vec3(0.0, 1.0, 0.0));
+    float n110 = hash13(i + vec3(1.0, 1.0, 0.0));
+    float n001 = hash13(i + vec3(0.0, 0.0, 1.0));
+    float n101 = hash13(i + vec3(1.0, 0.0, 1.0));
+    float n011 = hash13(i + vec3(0.0, 1.0, 1.0));
+    float n111 = hash13(i + vec3(1.0, 1.0, 1.0));
+
+    float nx00 = mix(n000, n100, u.x);
+    float nx10 = mix(n010, n110, u.x);
+    float nx01 = mix(n001, n101, u.x);
+    float nx11 = mix(n011, n111, u.x);
+
+    return mix(mix(nx00, nx10, u.y), mix(nx01, nx11, u.y), u.z);
+  }
+
+  float fbm3(vec3 p) {
+    float sum = 0.0;
+    float amp = 0.52;
     for (int i = 0; i < 4; i++) {
-      float fi = float(i);
-      float y = 0.20 - fi * 0.045 + 0.012 * sin(p.x * (6.0 + fi * 2.0) + t * (0.3 + 0.1 * fi) + fi * 1.7);
-      col = mix(col, uBio, ln(vUv.y - y, 0.0012) * (0.40 - 0.07 * fi));
+      if (float(i) >= uOctaves) break;
+      sum += amp * noise3(p);
+      p = p * 2.04 + vec3(17.1, 9.7, 13.3);
+      amp *= 0.5;
+    }
+    return sum;
+  }
+
+  float sampleCloud(vec3 p, float heightFrac) {
+    vec3 wind = vec3(uTime * 11.0 + 180.0, uTime * 0.25, uTime * 4.0 - 95.0);
+    vec3 q = (p + wind) * vec3(0.00185, 0.0038, 0.00185);
+
+    float n = fbm3(q);
+    // Asymmetric sculpted coastal cumulus banks with clear blue sky windows
+    float shape = smoothstep(0.44, 0.68, n);
+    float verticalMask = smoothstep(0.0, 0.16, heightFrac) * smoothstep(1.0, 0.36, heightFrac);
+    float density = shape * verticalMask;
+
+    if (density > 0.02) {
+      float detail = fbm3(q * 3.15 + vec3(uTime * 0.015, 0.0, -uTime * 0.01));
+      float erode = smoothstep(0.30, 0.74, detail);
+      density = max(0.0, density - erode * 0.27 * (1.0 - heightFrac * 0.32));
+    }
+    return density;
+  }
+
+  void main() {
+    vec3 ro = cameraPosition;
+    vec3 rd = normalize(vWorldPos - ro);
+    vec3 sunDir = normalize(uSunDir);
+
+    // Coastal sky gradient from warm-pale horizon mist up to deep cerulean zenith
+    float h = clamp(rd.y, 0.0, 1.0);
+    vec3 sky = mix(uSkyHorizon, uSkyMid, smoothstep(0.0, 0.24, h));
+    sky = mix(sky, uSkyZenith, smoothstep(0.18, 0.78, h));
+
+    // Low-angle warm sunlight bloom & solar scatter on the right horizon
+    float sunDot = max(dot(rd, sunDir), 0.0);
+    float mieHalo = pow(sunDot, 5.5) * 0.22 + pow(sunDot, 36.0) * 0.34 + pow(sunDot, 280.0) * 0.65;
+    sky += uSunColor * mieHalo;
+
+    // Ray-marched volumetric cumulus layer (altitude 95..365)
+    if (rd.y > 0.006) {
+      float cloudBase = 95.0;
+      float cloudTop = 365.0;
+      float tStart = max(0.0, (cloudBase - ro.y) / rd.y);
+      float tEnd = min(2100.0, (cloudTop - ro.y) / rd.y);
+
+      if (tEnd > tStart) {
+        float marchSpan = tEnd - tStart;
+        float stepCount = max(5.0, uSteps);
+        float dt = marchSpan / stepCount;
+
+        float dither = hash12(gl_FragCoord.xy);
+        float t = tStart + dt * dither;
+
+        float transmittance = 1.0;
+        vec3 cloudAccum = vec3(0.0);
+        float forwardScatter = pow(sunDot, 4.5) * 0.52;
+
+        for (int i = 0; i < 14; i++) {
+          if (float(i) >= stepCount || transmittance < 0.025) break;
+
+          vec3 p = ro + rd * t;
+          float hFrac = clamp((p.y - cloudBase) / (cloudTop - cloudBase), 0.0, 1.0);
+          float dens = sampleCloud(p, hFrac);
+
+          if (dens > 0.005) {
+            vec3 sunSamplePos = p + sunDir * 48.0;
+            float sunH = clamp((sunSamplePos.y - cloudBase) / (cloudTop - cloudBase), 0.0, 1.0);
+            float sunDens = sampleCloud(sunSamplePos, sunH);
+            float lightTrans = exp(-sunDens * 2.35);
+
+            vec3 amb = mix(uCloudShadow, uSkyMid * 1.08, 0.22 + 0.64 * hFrac);
+            vec3 lit = mix(uCloudLit, uSunColor, 0.22) * (0.68 + 0.68 * lightTrans + forwardScatter * lightTrans);
+            vec3 stepCol = mix(amb, lit, clamp(lightTrans * 0.80 + hFrac * 0.28, 0.0, 1.0));
+
+            float alpha = 1.0 - exp(-dens * dt * 0.0092);
+            cloudAccum += transmittance * stepCol * alpha;
+            transmittance *= (1.0 - alpha);
+          }
+
+          t += dt;
+        }
+
+        float horizonFade = exp(-tStart * 0.00044) * smoothstep(0.006, 0.095, rd.y);
+        vec3 cloudFinal = cloudAccum + sky * transmittance;
+        sky = mix(sky, cloudFinal, clamp(horizonFade, 0.0, 1.0));
+      }
     }
 
-    float v = smoothstep(0.5, 1.15, length((vUv - 0.5) * vec2(1.0, 0.9)));
-    col = mix(col, uAbyss, v * 0.5);
+    // Warm coastal mist band sitting right along the ocean horizon
+    float horizonBand = exp(-abs(rd.y) * 18.0);
+    vec3 horizonGlow = mix(uSkyHorizon, uSunColor * 0.96, pow(sunDot, 4.0) * 0.35);
+    sky = mix(sky, horizonGlow, horizonBand * 0.56);
+
+    gl_FragColor = vec4(sky, 1.0);
+  }
+`;
+
+export const oceanVert = /* glsl */ `
+  uniform float uTime;
+  varying vec3 vWorldPos;
+  varying vec3 vNormalW;
+  varying float vCrest;
+
+  vec3 gerstnerWave(
+    vec2 pos,
+    vec2 dir,
+    float steepness,
+    float wavelength,
+    float speedScale,
+    inout vec3 tangent,
+    inout vec3 binormal
+  ) {
+    float k = 6.2831853 / wavelength;
+    float c = sqrt(9.8 / k) * speedScale;
+    vec2 d = normalize(dir);
+    float f = k * (dot(d, pos) - c * uTime);
+    float a = steepness / k;
+
+    tangent += vec3(
+      -d.x * d.x * (steepness * sin(f)),
+      d.x * (steepness * cos(f)),
+      -d.x * d.y * (steepness * sin(f))
+    );
+    binormal += vec3(
+      -d.x * d.y * (steepness * sin(f)),
+      d.y * (steepness * cos(f)),
+      -d.y * d.y * (steepness * sin(f))
+    );
+
+    return vec3(
+      d.x * (a * cos(f)),
+      a * sin(f),
+      d.y * (a * cos(f))
+    );
+  }
+
+  void main() {
+    vec4 baseWorld = modelMatrix * vec4(position, 1.0);
+    vec2 xz = baseWorld.xz;
+
+    float dist = length(xz);
+    float damp = 1.0 - smoothstep(26.0, 118.0, dist);
+
+    vec3 tangent = vec3(1.0, 0.0, 0.0);
+    vec3 binormal = vec3(0.0, 0.0, 1.0);
+    vec3 offset = vec3(0.0);
+
+    // Rich foreground chop + broad oceanic swells matching dark coastal sea
+    offset += gerstnerWave(xz, vec2(0.84, 0.54), 0.22 * damp, 16.5, 0.52, tangent, binormal);
+    offset += gerstnerWave(xz, vec2(-0.52, 0.85), 0.17 * damp, 10.8, 0.58, tangent, binormal);
+    offset += gerstnerWave(xz, vec2(0.28, -0.96), 0.12 * damp, 6.4, 0.66, tangent, binormal);
+    offset += gerstnerWave(xz, vec2(-0.91, -0.41), 0.08 * damp, 3.8, 0.74, tangent, binormal);
+
+    vec3 displaced = baseWorld.xyz + offset;
+    vWorldPos = displaced;
+    vNormalW = normalize(cross(binormal, tangent));
+    vCrest = clamp(offset.y * 1.85 + 0.15, 0.0, 1.0);
+
+    gl_Position = projectionMatrix * viewMatrix * vec4(displaced, 1.0);
+  }
+`;
+
+export const oceanFrag = /* glsl */ `
+  uniform float uTime;
+  uniform vec3 uSunDir;
+  uniform vec3 uOceanDeep;
+  uniform vec3 uOceanMid;
+  uniform vec3 uOceanScatter;
+  uniform vec3 uSkyZenith;
+  uniform vec3 uSkyHorizon;
+  uniform vec3 uSunColor;
+  uniform vec3 uFoam;
+  uniform float uArchiveGlow;
+  varying vec3 vWorldPos;
+  varying vec3 vNormalW;
+  varying float vCrest;
+
+  float hash(vec2 p) {
+    p = fract(p * vec2(127.1, 311.7));
+    p += dot(p, p + 34.12);
+    return fract(p.x * p.y);
+  }
+
+  float noise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    vec2 u = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+      mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
+      u.y
+    );
+  }
+
+  void main() {
+    vec3 V = normalize(cameraPosition - vWorldPos);
+    vec3 L = normalize(uSunDir);
+
+    float dist = length(vWorldPos.xz - cameraPosition.xz);
+    float microFade = 1.0 - smoothstep(12.0, 78.0, dist);
+
+    // Sharp capillary facet ripples for luminous silver-gold ocean glints
+    vec2 ruv1 = vWorldPos.xz * 0.56 + vec2(uTime * 0.12, -uTime * 0.08);
+    vec2 ruv2 = vWorldPos.xz * 1.28 + vec2(-uTime * 0.16, uTime * 0.11);
+    float n1 = noise(ruv1) - 0.5;
+    float n2 = noise(ruv2) - 0.5;
+    vec3 N = normalize(vNormalW + vec3(n1 * 0.24 + n2 * 0.14, 0.0, n2 * 0.24 - n1 * 0.14) * microFade);
+
+    float NdotV = max(dot(N, V), 0.001);
+    float fresnel = 0.02 + 0.98 * pow(1.0 - NdotV, 4.2);
+
+    vec3 R = reflect(-V, N);
+    float reflElev = clamp(R.y, 0.0, 1.0);
+    vec3 skyRefl = mix(uSkyHorizon, uSkyZenith, smoothstep(0.0, 0.62, reflElev));
+    float reflCloud = smoothstep(0.45, 0.78, noise(R.xz / (reflElev + 0.25) * 1.4 + uTime * 0.02));
+    skyRefl = mix(skyRefl, uFoam, reflCloud * 0.24 * (1.0 - reflElev));
+
+    // Deep slate-navy troughs with cool coastal translucency on steep crests
+    vec3 waterBody = mix(uOceanDeep, uOceanMid, 0.35 + 0.65 * vCrest);
+    float scatter = pow(max(dot(V, -L + N * 0.42), 0.0), 3.2) * (0.20 + 0.80 * vCrest);
+    waterBody += uOceanScatter * scatter * 0.55;
+
+    // Subtle ambient occlusion pool directly under the floating sphere
+    float underShadow = exp(-dot(vWorldPos.xz, vWorldPos.xz) * 0.042) * (0.42 + 0.12 * uArchiveGlow);
+    waterBody *= 1.0 - underShadow * 0.48;
+
+    vec3 col = mix(waterBody, skyRefl, clamp(fresnel * 0.64, 0.0, 0.80));
+
+    // Crisp sun-glitter path reflecting off choppy wave facets on the right side
+    vec3 H = normalize(L + V);
+    float specGlint = pow(max(dot(N, H), 0.0), 260.0) * 2.15;
+    float specSheen = pow(max(dot(N, H), 0.0), 34.0) * 0.28;
+    float specWide = pow(max(dot(N, H), 0.0), 10.0) * 0.075;
+    col += uSunColor * (specGlint + specSheen + specWide) * (1.0 - underShadow * 0.35);
+
+    // Subtle breaking-ridge whitecap lace
+    float foamNoise = noise(vWorldPos.xz * 0.92 + vec2(uTime * 0.09, uTime * 0.05));
+    float foamLace = noise(vWorldPos.xz * 2.45 - vec2(uTime * 0.14, 0.0));
+    float crestMask = smoothstep(0.56, 0.92, vCrest + (foamNoise - 0.5) * 0.40);
+    float foam = crestMask * smoothstep(0.36, 0.78, foamLace) * microFade * 0.42;
+    col = mix(col, uFoam, foam);
+
+    // Seamless infinite horizon mist matching coastal horizon haze
+    float fogFactor = 1.0 - exp(-pow(dist * 0.0112, 1.65));
+    fogFactor = max(fogFactor, smoothstep(82.0, 122.0, dist));
+    vec3 horizonMist = mix(uSkyHorizon, uSunColor * 0.96, pow(max(dot(normalize(vWorldPos - cameraPosition), L), 0.0), 5.0) * 0.32);
+    col = mix(col, horizonMist, clamp(fogFactor, 0.0, 1.0));
+
     gl_FragColor = vec4(col, 1.0);
-  }`;
-
-export const cardVert = `
-  uniform float uCam; uniform float uR; varying vec2 vUv; varying float vFront;
-  void main(){
-    vUv = uv;
-    vec4 c = modelViewMatrix * vec4(0.0, 0.0, 0.0, 1.0);
-    vFront = 1.0 - smoothstep(uCam - uR, uCam + uR, -c.z);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-  }`;
-
-export const cardFrag = `
-  uniform sampler2D uMap; uniform vec2 uTexScale; uniform float uLoaded, uAlpha, uHover, uTime;
-  uniform vec2 uCard, uPlane; uniform vec4 uRad;
-  uniform vec3 uAbyss, uDeep, uSignal, uBio, uFoam;
-  varying vec2 vUv; varying float vFront;
-  float sdRound(vec2 p, vec2 b, vec4 r){
-    r.xy = (p.x > 0.0) ? r.xy : r.zw;
-    r.x = (p.y > 0.0) ? r.x : r.y;
-    vec2 q = abs(p) - b + r.x;
-    return min(max(q.x, q.y), 0.0) + length(max(q, 0.0)) - r.x;
   }
-  vec3 duo(float l){
-    l = clamp(l, 0.0, 1.0);
-    vec3 c = mix(uAbyss, uDeep, smoothstep(0.0, 0.25, l));
-    c = mix(c, uSignal, smoothstep(0.25, 0.6, l));
-    c = mix(c, uBio, smoothstep(0.6, 0.85, l));
-    c = mix(c, uFoam, smoothstep(0.85, 1.0, l));
-    return c;
-  }
-  void main(){
-    vec2 p = (vUv - 0.5) * uPlane;
-    float d = sdRound(p, uCard * 0.5, uRad);
-    float aa = max(fwidth(d), 0.0005);
-    float shape = 1.0 - smoothstep(-aa, aa, d);
-    vec2 cuv = p / uCard + 0.5;
-    vec2 tuv = (cuv - 0.5) * uTexScale + 0.5;
-    vec3 img = texture2D(uMap, tuv).rgb;
-    float lum = dot(img, vec3(0.299, 0.587, 0.114));
-    vec3 ph = duo(0.10 + 0.3 * cuv.y);
-    vec3 styled = mix(ph, duo(lum * 0.95), uLoaded);
-    styled *= 0.9 + 0.1 * step(0.5, fract(p.y * 70.0));
-    vec3 natural = mix(ph, img, uLoaded);
-    vec3 col = mix(styled, natural, uHover);
-    col = mix(col, uAbyss, smoothstep(0.5, 0.0, cuv.y) * 0.6);
-    col = mix(col, uAbyss, (1.0 - vFront) * 0.5);
-    float edge = smoothstep(-0.008 - aa, -0.008 + aa, d);
-    col = mix(col, uBio, edge * (0.55 + 0.45 * uHover));
+`;
 
-    vec2 q = abs(p) - (uCard * 0.5 + 0.04);
-    float bx = (1.0 - smoothstep(0.0015, 0.0045, abs(q.x))) * step(q.y, 0.0) * step(-0.13, q.y);
-    float by = (1.0 - smoothstep(0.0015, 0.0045, abs(q.y))) * step(q.x, 0.0) * step(-0.13, q.x);
-    float br = max(bx, by) * (0.45 + 0.55 * uHover);
-
-    float pulse = fract(uTime * 0.35);
-    float ringD = d - pulse * 0.16;
-    float ring = (1.0 - smoothstep(0.002, 0.006, abs(ringD))) * (1.0 - pulse) * 0.35 * uHover * (1.0 - shape);
-    float glow = exp(-max(d, 0.0) * 16.0) * uHover * 0.5 * (1.0 - shape);
-
-    vec3 outc = mix(uBio, col, shape);
-    float a = clamp(shape + max(max(br, ring), glow), 0.0, 1.0);
-    gl_FragColor = vec4(outc, a * uAlpha * (0.25 + 0.75 * vFront));
-  }`;
-
-export const emblemVert = `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-
-export const emblemFrag = `
-  uniform sampler2D uLogo; uniform float uLogoOn, uAlpha, uTime;
-  uniform vec3 uAbyss, uDeep, uBio, uFoam;
+export const panelVert = /* glsl */ `
   varying vec2 vUv;
-  float ln(float d, float w){
-    float aa = max(fwidth(d), 0.002);
-    return 1.0 - smoothstep(w - aa, w + aa, abs(d));
-  }
-  void main(){
-    vec2 p = vUv - 0.5;
-    float r = length(p) * 2.0;
-    float aa = max(fwidth(r), 0.002);
-    float ang = atan(p.y, p.x);
-    float disc = 1.0 - smoothstep(0.92 - aa, 0.92 + aa, r);
-    float s = fract(uTime * 0.12 - ang / 6.28318);
-    float wedge = exp(-s * 7.0) * disc;
-    float rings = max(max(ln(r - 0.92, 0.006), ln(r - 0.78, 0.003) * 0.5), ln(r - 0.62, 0.003) * 0.3);
-    float tk = smoothstep(0.93, 1.0, cos(ang * 36.0)) * step(0.94, r) * step(r, 0.99);
-    vec3 col = mix(uDeep, uBio, wedge * 0.4);
-    col = mix(col, uBio, rings);
-    col = mix(col, uFoam, tk * 0.85);
-    vec2 lp = vec2(p.x / 0.82 + 0.5, p.y / 0.41 + 0.5);
-    float inLogo = step(0.0, lp.x) * step(lp.x, 1.0) * step(0.0, lp.y) * step(lp.y, 1.0);
-    vec4 lg = texture2D(uLogo, lp) * inLogo * uLogoOn;
-    col = mix(col, lg.rgb, lg.a);
-    float a = max(max(disc * 0.7, rings), max(tk * 0.85, lg.a));
-    gl_FragColor = vec4(col, a * uAlpha);
-  }`;
+  varying vec3 vNormalW;
+  varying vec3 vWorldPos;
 
-export function drawLogo(doc) {
-  const w = 1024, h = 512;
-  const cv = doc.createElement('canvas');
-  cv.width = w; cv.height = h;
-  const g = cv.getContext('2d');
-  g.translate(w / 2, h / 2 + 6);
-  g.rotate(-0.04);
-  g.lineJoin = 'round';
-  g.lineCap = 'round';
-  g.textAlign = 'center';
-  g.textBaseline = 'middle';
-  const family = '"Bangers", Impact, "Arial Black", sans-serif';
-  const lines = [
-    { text: 'FOLLERT', y: -96, size: 230, maxW: 880, top: '#EAF6F6', bottom: '#BFEFF0' },
-    { text: 'CREATIONS', y: 92, size: 170, maxW: 800, top: '#7FF3E3', bottom: '#3FB8C4' }
-  ];
-  lines.forEach((ln) => {
-    let size = ln.size;
-    if ('letterSpacing' in g) g.letterSpacing = '6px';
-    g.font = `${size}px ${family}`;
-    const mw = g.measureText(ln.text).width;
-    if (mw > ln.maxW) { size = Math.floor(size * (ln.maxW / mw)); g.font = `${size}px ${family}`; }
-    const grad = g.createLinearGradient(0, ln.y - size / 2, 0, ln.y + size / 2);
-    grad.addColorStop(0, ln.top);
-    grad.addColorStop(1, ln.bottom);
-    g.lineWidth = size * 0.16; g.strokeStyle = '#04121F'; g.strokeText(ln.text, 0, ln.y);
-    g.fillStyle = grad; g.fillText(ln.text, 0, ln.y);
-  });
-  return cv;
-}
+  void main() {
+    vUv = uv;
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vWorldPos = wp.xyz;
+    vNormalW = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`;
+
+export const panelFrag = /* glsl */ `
+  uniform sampler2D uMap;
+  uniform vec2 uTexScale;
+  uniform vec2 uSubRect;
+  uniform float uLoaded;
+  uniform float uAlpha;
+  uniform float uHover;
+  uniform float uFocus;
+  uniform float uRecede;
+  uniform float uIsSecondary;
+  uniform vec3 uSunDir;
+  uniform vec3 uSkyHorizon;
+  uniform vec3 uOceanMid;
+  varying vec2 vUv;
+  varying vec3 vNormalW;
+  varying vec3 vWorldPos;
+
+  void main() {
+    // Support cover-fit crop & optional subtle detail window for secondary orbital shards
+    vec2 subUv = (vUv - 0.5) * uSubRect.x + 0.5 + vec2(uSubRect.y, -uSubRect.y * 0.5);
+    vec2 cuv = clamp((subUv - 0.5) * uTexScale + 0.5, 0.002, 0.998);
+    vec3 img = texture2D(uMap, cuv).rgb;
+
+    float grain = fract(sin(dot(vUv * 40.0, vec2(12.9898, 78.233))) * 43758.5453);
+    vec3 placeholder = mix(vec3(0.08, 0.13, 0.19), vec3(0.16, 0.23, 0.31), vUv.y) + grain * 0.025;
+    vec3 art = mix(placeholder, img, uLoaded);
+
+    // Realistic directional sunlight & deep rear-hemisphere sculptural depth
+    vec3 N = normalize(vNormalW);
+    vec3 V = normalize(cameraPosition - vWorldPos);
+    if (dot(N, V) < 0.0) N = -N;
+    float sunLight = max(dot(N, normalize(uSunDir)), 0.0);
+    float facingCam = clamp(dot(N, V), 0.0, 1.0);
+    float skyFill = clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
+
+    vec3 lighting = mix(
+      vec3(0.66, 0.73, 0.81),
+      vec3(1.06, 1.04, 0.99),
+      skyFill * 0.42 + sunLight * 0.38 + facingCam * 0.25
+    );
+    lighting = mix(lighting, vec3(1.02), clamp(uHover * 0.65 + uFocus * 0.88, 0.0, 1.0));
+    vec3 col = art * lighting;
+
+    // Gentle aerial depth across back-of-sphere plates for volumetric separation
+    float dist = length(cameraPosition - vWorldPos);
+    float backDepth = smoothstep(8.2, 13.8, dist) * (1.0 - uFocus);
+    col = mix(col, mix(uOceanMid, uSkyHorizon, 0.38), backDepth * (0.28 + 0.18 * uIsSecondary));
+
+    // Recede non-selected fragments smoothly when a piece comes forward
+    float luma = dot(col, vec3(0.299, 0.587, 0.114));
+    col = mix(col, vec3(luma) * 0.80 + uSkyHorizon * 0.12, uRecede * 0.46);
+
+    // Crisp hairline metallic-paper bevel edge
+    vec2 edgeDist = min(vUv, 1.0 - vUv);
+    float minEdge = min(edgeDist.x, edgeDist.y);
+    float border = 1.0 - smoothstep(0.004, 0.012, minEdge);
+    vec3 borderCol = mix(
+      vec3(0.93, 0.94, 0.95),
+      vec3(0.85, 0.22, 0.12),
+      clamp(uHover * 0.62 + uFocus * 0.52, 0.0, 1.0)
+    );
+    col = mix(col, borderCol, border * (0.48 + 0.38 * max(uHover, uFocus)));
+
+    float finalAlpha = uAlpha * mix(1.0, 0.38, uRecede);
+    if (finalAlpha < 0.01) discard;
+    gl_FragColor = vec4(col, finalAlpha);
+  }
+`;
