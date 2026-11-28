@@ -17,8 +17,6 @@ export default defineConfig(() => {
               output = output.replace('</body>', '<script type="module" src="/src/arte-bubble.js"></script>\n  </body>');
             }
             if (ctx.filename.endsWith('index.html') || ctx.filename.endsWith('arte.html') || ctx.filename.endsWith('archivo.html')) {
-              output = output.replaceAll('/archivo.html', '/archivo');
-              output = output.replaceAll('/arte.html', '/arte');
               if (!output.includes('/src/perf.js')) {
                 output = output.replace('</body>', '<script type="module" src="/src/perf.js"></script>\n  </body>');
               }
