@@ -16,9 +16,12 @@ export default defineConfig(() => {
             if (ctx.filename.endsWith('index.html') && !output.includes('/src/arte-bubble.js')) {
               output = output.replace('</body>', '<script type="module" src="/src/arte-bubble.js"></script>\n  </body>');
             }
-            if (ctx.filename.endsWith('index.html') || ctx.filename.endsWith('arte.html')) {
+            if (ctx.filename.endsWith('index.html') || ctx.filename.endsWith('arte.html') || ctx.filename.endsWith('archivo.html')) {
               output = output.replaceAll('/archivo.html', '/archivo');
               output = output.replaceAll('/arte.html', '/arte');
+              if (!output.includes('/src/perf.js')) {
+                output = output.replace('</body>', '<script type="module" src="/src/perf.js"></script>\n  </body>');
+              }
             }
             return output;
           },
