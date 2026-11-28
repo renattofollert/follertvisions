@@ -1,4 +1,5 @@
 // Asegura lazy loading y decoding async en imágenes sin atributos explícitos.
+import './display.css';
 
 const optimizeImages = () => {
   document.querySelectorAll('img').forEach((img) => {
