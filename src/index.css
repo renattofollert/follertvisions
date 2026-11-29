@@ -366,10 +366,9 @@ html.theme-day .brand-logo-footer {
 
 .hero-section {
   position: relative;
-  min-height: 600px;
+  min-height: 100svh;
   height: 100svh;
-  max-height: 940px;
-  background-color: #0B0B0A;
+  background-color: #080808;
   color: #F2EFE9;
   overflow: hidden;
 }
@@ -626,9 +625,15 @@ html.js-motion [data-reveal-lines].is-revealed .reveal-line-inner {
    ============================================================================ */
 
 .work-row {
-  padding-block: 1.75rem;
+  padding-block: 0.7rem;
   border-bottom: 1px solid var(--local-line, var(--line-hairline));
   transition: border-color var(--duration-hover) var(--ease-editorial);
+}
+
+@media (min-width: 768px) {
+  .work-row {
+    padding-block: 0.9rem;
+  }
 }
 
 .work-row:hover {

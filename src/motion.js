@@ -68,8 +68,6 @@ const layoutCache = {
   maxScroll: 1,
   /** @type {Map<HTMLElement, number>} */
   flowTopMap: new Map(),
-  /** @type {Map<HTMLElement, string>} */
-  stickyTopStrMap: new Map(),
   /** @type {CachedSpan[]} */
   sheets: [],
   /** @type {CachedSpan[]} */
@@ -269,16 +267,15 @@ function createCachedSpan(el, flowTop, height, stickyTop, stickyTopStr, isSticky
 }
 
 /**
- * Measure all sticky curtains, themed header sections, and nav-spy targets in a single
- * batched read phase, then apply `--sticky-top` only where changed (zero layout thrashing).
- * @returns {boolean} True when cached heights, viewport size, or sticky offsets changed.
+ * Measure all sticky curtains (`position: sticky; top: 0`), themed header sections,
+ * and nav-spy targets in a single batched read phase (zero negative sticky offsets).
+ * @returns {boolean} True when cached heights or viewport dimensions changed.
  */
 export function syncStickyCurtainOffsets() {
   const winW = window.innerWidth || document.documentElement.clientWidth || 1280;
   const winH = window.innerHeight || document.documentElement.clientHeight || 800;
   const docHeight = Math.max(winH, document.documentElement.scrollHeight);
   const maxScroll = Math.max(1, docHeight - winH);
-  const isDesktop = winW >= 768;
   const currentScrollY = scrollLockDepth > 0 ? savedScrollY : window.scrollY || 0;
 
   const mainEl = /** @type {HTMLElement | null} */ (document.querySelector('main'));
@@ -332,14 +329,12 @@ export function syncStickyCurtainOffsets() {
   /** @type {Map<HTMLElement, CachedSpan>} */
   const sheetByEl = new Map();
 
-  // Read pass 1: measure all sticky sheets without writing styles
+  // Read pass 1: measure all sticky sheets (always pinned at top: 0, zero negative offsets)
   for (let i = 0; i < sheetEls.length; i += 1) {
     const el = sheetEls[i];
     const h = el.offsetHeight;
     const isHero = el.classList.contains('hero-section');
-    const isSticky = isDesktop || isHero;
-    const stickyTop = isDesktop ? (h > winH ? Math.round(winH - h) : 0) : 0;
-    const stickyTopStr = isDesktop ? `${stickyTop}px` : '';
+    const stickyTop = 0;
     const { flowTop, containerBottom } = resolveFlowAndBounds(el);
 
     const prev = layoutCache.sheets[i];
@@ -347,9 +342,7 @@ export function syncStickyCurtainOffsets() {
       !prev ||
       prev.el !== el ||
       Math.abs(prev.height - h) >= 2 ||
-      Math.abs(prev.flowTop - flowTop) >= 2 ||
-      prev.stickyTopStr !== stickyTopStr ||
-      prev.isSticky !== isSticky
+      Math.abs(prev.flowTop - flowTop) >= 2
     ) {
       changed = true;
     }
@@ -360,11 +353,11 @@ export function syncStickyCurtainOffsets() {
       flowTop,
       h,
       stickyTop,
-      stickyTopStr,
-      isSticky,
+      '',
+      true,
       containerBottom,
       isHero,
-      el.id || ''
+      el.getAttribute('data-spy-id') || el.id || ''
     );
     nextSheets.push(entry);
     sheetByEl.set(el, entry);
@@ -378,43 +371,51 @@ export function syncStickyCurtainOffsets() {
     const h = el.offsetHeight;
     const isHero = el.classList.contains('hero-section');
     const isSheet = el.classList.contains('fv-curtain-sheet');
-    const isSticky = isSheet && (isDesktop || isHero);
-    const stickyTop = isSheet && isDesktop ? (h > winH ? Math.round(winH - h) : 0) : 0;
     const { flowTop, containerBottom } = resolveFlowAndBounds(el);
     return createCachedSpan(
       el,
       flowTop,
       h,
-      stickyTop,
-      isSheet && isDesktop ? `${stickyTop}px` : '',
-      isSticky,
+      0,
+      '',
+      isSheet,
       containerBottom,
       isHero,
-      el.id || ''
+      el.getAttribute('data-spy-id') || el.id || ''
     );
   });
 
-  // Read pass 3: measure all nav-spy sections
+  // Read pass 3: measure all nav-spy sections (including split sheets via data-spy-id)
   /** @type {CachedSpan[]} */
   const nextSpy = [];
+  /** @type {Set<HTMLElement>} */
+  const seenSpyEls = new Set();
+
+  for (let i = 0; i < nextSheets.length; i += 1) {
+    const span = nextSheets[i];
+    if (span.id && spyIds.includes(span.id)) {
+      nextSpy.push(span);
+      seenSpyEls.add(span.el);
+    }
+  }
   for (let i = 0; i < spyIds.length; i += 1) {
     const id = spyIds[i];
     const el = document.getElementById(id);
-    if (!el) continue;
+    if (!el || seenSpyEls.has(el)) continue;
     const existing = sheetByEl.get(el);
     if (existing) {
       nextSpy.push(existing);
+      seenSpyEls.add(el);
       continue;
     }
     const h = el.offsetHeight;
     const isHero = el.classList.contains('hero-section');
     const isSheet = el.classList.contains('fv-curtain-sheet');
-    const isSticky = isSheet && (isDesktop || isHero);
-    const stickyTop = isSheet && isDesktop ? (h > winH ? Math.round(winH - h) : 0) : 0;
     const { flowTop, containerBottom } = resolveFlowAndBounds(el);
     nextSpy.push(
-      createCachedSpan(el, flowTop, h, stickyTop, '', isSticky, containerBottom, isHero, id)
+      createCachedSpan(el, flowTop, h, 0, '', isSheet, containerBottom, isHero, id)
     );
+    seenSpyEls.add(el);
   }
 
   // Commit cache
@@ -427,20 +428,6 @@ export function syncStickyCurtainOffsets() {
   layoutCache.sheets = nextSheets;
   layoutCache.themed = nextThemed;
   layoutCache.spySections = nextSpy;
-
-  // Write pass: update `--sticky-top` only on elements whose computed value changed
-  for (let i = 0; i < nextSheets.length; i += 1) {
-    const item = nextSheets[i];
-    const prevStr = layoutCache.stickyTopStrMap.get(item.el) ?? '';
-    if (item.stickyTopStr !== prevStr) {
-      if (item.stickyTopStr) {
-        item.el.style.setProperty('--sticky-top', item.stickyTopStr);
-      } else {
-        item.el.style.removeProperty('--sticky-top');
-      }
-      layoutCache.stickyTopStrMap.set(item.el, item.stickyTopStr);
-    }
-  }
 
   if (changed) {
     cacheUpdatedListener?.();
@@ -859,7 +846,7 @@ function initHeaderAndSectionTransitions() {
   const detectActiveSpyTarget = (scrollY) => {
     const probeMid = (layoutCache.winH || 800) * 0.42;
     const spySections = layoutCache.spySections;
-    for (let i = 0; i < spySections.length; i += 1) {
+    for (let i = spySections.length - 1; i >= 0; i -= 1) {
       const span = spySections[i];
       const { top, bottom } = getCachedVerticalSpan(span, scrollY);
       if (top <= probeMid && bottom > probeMid) {
@@ -913,7 +900,8 @@ function initHeaderAndSectionTransitions() {
       }
     }
 
-    if (isMenuOpen || scrollY <= 90) {
+    // Over sticky curtains, keep fixed header consistently present above sheets (z-[100])
+    if (layoutCache.sheets.length > 0 || isMenuOpen || scrollY <= 90) {
       if (isHidden) {
         header.classList.remove('nav-hidden');
         isHidden = false;

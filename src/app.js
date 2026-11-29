@@ -132,7 +132,7 @@ function updateFilterButtonStyles() {
     btn.setAttribute('aria-pressed', String(isActive));
     btn.className = `work-filter-btn fv-filter-pill ${
       isActive ? 'is-active' : ''
-    } px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]`;
+    } px-4 py-2 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[40px]`;
   });
 }
 
@@ -151,38 +151,38 @@ function renderWorksIndex() {
       const mediaHtml = renderMediaBlockHtml({
         rawSrc: work.cover,
         alt: `${title} — ${work.hook}`,
-        sizes: '(max-width: 767px) 42vw, 180px',
+        sizes: '(max-width: 767px) 24vw, 128px',
         preferHi: false,
-        frameClass: 'media-frame aspect-video w-28 sm:w-36 shrink-0',
+        frameClass: 'media-frame aspect-video w-16 sm:w-28 shrink-0',
         imgClass: 'media-img media-zoom-target',
         fallbackLabel: title,
       });
 
       return `
         <article
-          class="work-row work-interactive group py-6 md:py-8 flex flex-col md:flex-row md:items-center justify-between gap-5 cursor-pointer"
+          class="work-row work-interactive group py-2.5 md:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-5 cursor-pointer"
           data-work-id="${escapeHtml(work.id)}"
           data-cursor="Explorar"
         >
           <button
             type="button"
             data-open-director="${escapeHtml(work.id)}"
-            class="flex items-center gap-4 sm:gap-6 min-w-0 text-left flex-1 focus-visible:outline-none cursor-pointer"
+            class="flex items-center gap-3 sm:gap-5 min-w-0 text-left flex-1 focus-visible:outline-none cursor-pointer"
             aria-label="Abrir ficha audiovisual de ${escapeHtml(title)}"
           >
             <span class="font-mono text-xs uppercase tracking-[0.16em] fv-accent-text tabular-nums shrink-0">${num}</span>
             ${mediaHtml}
             <div class="min-w-0">
-              <h3 class="font-display font-extrabold uppercase text-lg sm:text-2xl md:text-[1.75rem] leading-[1.06] tracking-[-0.02em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors truncate">
+              <h3 class="font-display font-extrabold uppercase text-base sm:text-xl md:text-2xl leading-[1.06] tracking-[-0.02em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors truncate">
                 ${escapeHtml(title)}
               </h3>
-              <p class="mt-1.5 font-sans font-light text-xs sm:text-sm fv-muted-text line-clamp-2 max-w-[54ch]">
+              <p class="mt-1 font-sans font-light text-xs sm:text-sm fv-muted-text line-clamp-1 max-w-[54ch]">
                 ${escapeHtml(work.hook)}
               </p>
             </div>
           </button>
 
-          <div class="flex items-center justify-between md:justify-end gap-6 pl-8 md:pl-0 shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] fv-muted-text">
+          <div class="flex items-center justify-between sm:justify-end gap-5 pl-7 sm:pl-0 shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] fv-muted-text">
             <span class="truncate">${escapeHtml(work.client)} · ${escapeHtml(work.year)}</span>
             <button
               type="button"
@@ -253,6 +253,7 @@ renderWorksIndex();
    ============================================================================ */
 const allCatalogPhotos = getAllPhotos();
 const photoGridEl = byId('photo-gallery-grid');
+const photoGridEl2 = byId('photo-gallery-grid-2');
 const photoCounterEl = byId('photo-counter');
 
 /** @param {string} orientation */
@@ -261,6 +262,63 @@ function resolveMosaicCardClass(orientation) {
   if (orientation === '4:3') return 'mosaic-card-landscape';
   if (orientation === '1:1') return 'mosaic-card-square';
   return 'mosaic-card-tall';
+}
+
+/**
+ * @param {any} photo
+ * @param {number} idx
+ * @param {boolean} [isCurtainTrio]
+ */
+function renderMosaicCardHtml(photo, idx, isCurtainTrio = false) {
+  const globalIdx = allCatalogPhotos.findIndex((item) => item.id === photo.id);
+  const cardClass = isCurtainTrio ? 'mosaic-card-tall' : resolveMosaicCardClass(photo.orientation);
+  const num = String(idx + 1).padStart(2, '0');
+  const mediaHtml = renderMediaBlockHtml({
+    rawSrc: photo.src,
+    alt: photo.alt || photo.title,
+    sizes: '(max-width: 767px) 50vw, 33vw',
+    preferHi: false,
+    frameClass: 'mosaic-media-frame media-frame media-clip-reveal',
+    imgClass: 'mosaic-img media-img media-zoom-target',
+    fallbackLabel: photo.title,
+  });
+
+  return `
+    <button
+      type="button"
+      data-lightbox-index="${globalIdx >= 0 ? globalIdx : idx}"
+      data-cursor="Ampliar"
+      class="mosaic-card ${cardClass} group focus-visible:outline-none"
+      aria-label="${escapeHtml(photo.title)} — ${num}"
+    >
+      ${mediaHtml}
+      <div class="mosaic-caption">
+        <div class="mosaic-caption-row">
+          <span class="mosaic-caption-title">${num} — ${escapeHtml(photo.title)}</span>
+          <span class="mosaic-caption-arrow arrow-glyph" aria-hidden="true">↗</span>
+        </div>
+        <span class="mosaic-caption-meta">${escapeHtml(photo.client)} · ${escapeHtml(photo.year)}</span>
+      </div>
+    </button>
+  `;
+}
+
+/**
+ * @param {HTMLElement | null} container
+ * @param {any[]} items
+ * @param {number} startIndex
+ * @param {boolean} isCurtainTrio
+ */
+function mountPhotoGrid(container, items, startIndex, isCurtainTrio) {
+  if (!container) return;
+  container.innerHTML = items.map((photo, i) => renderMosaicCardHtml(photo, startIndex + i, isCurtainTrio)).join('');
+  bindDynamicMosaicCards(container);
+  container.querySelectorAll('[data-lightbox-index]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const idx = Number(btn.getAttribute('data-lightbox-index') || 0);
+      openPhotoLightbox(idx);
+    });
+  });
 }
 
 function renderPhotoMosaic() {
@@ -273,50 +331,12 @@ function renderPhotoMosaic() {
     photoCounterEl.textContent = `Adelanto curado · ${String(curated.length).padStart(2, '0')} de ${String(allCatalogPhotos.length).padStart(2, '0')}`;
   }
 
-  photoGridEl.innerHTML = curated
-    .map((photo, idx) => {
-      const globalIdx = allCatalogPhotos.findIndex((item) => item.id === photo.id);
-      const cardClass = resolveMosaicCardClass(photo.orientation);
-      const num = String(idx + 1).padStart(2, '0');
-      const mediaHtml = renderMediaBlockHtml({
-        rawSrc: photo.src,
-        alt: photo.alt || photo.title,
-        sizes: '(max-width: 767px) 50vw, 33vw',
-        preferHi: false,
-        frameClass: 'mosaic-media-frame media-frame media-clip-reveal',
-        imgClass: 'mosaic-img media-img media-zoom-target',
-        fallbackLabel: photo.title,
-      });
-
-      return `
-        <button
-          type="button"
-          data-lightbox-index="${globalIdx >= 0 ? globalIdx : idx}"
-          data-cursor="Ampliar"
-          class="mosaic-card ${cardClass} group focus-visible:outline-none"
-          aria-label="${escapeHtml(photo.title)} — ${num}"
-        >
-          ${mediaHtml}
-          <div class="mosaic-caption">
-            <div class="mosaic-caption-row">
-              <span class="mosaic-caption-title">${num} — ${escapeHtml(photo.title)}</span>
-              <span class="mosaic-caption-arrow arrow-glyph" aria-hidden="true">↗</span>
-            </div>
-            <span class="mosaic-caption-meta">${escapeHtml(photo.client)} · ${escapeHtml(photo.year)}</span>
-          </div>
-        </button>
-      `;
-    })
-    .join('');
-
-  bindDynamicMosaicCards(photoGridEl);
-
-  photoGridEl.querySelectorAll('[data-lightbox-index]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.getAttribute('data-lightbox-index') || 0);
-      openPhotoLightbox(idx);
-    });
-  });
+  if (photoGridEl2) {
+    mountPhotoGrid(photoGridEl, curated.slice(0, 3), 0, true);
+    mountPhotoGrid(photoGridEl2, curated.slice(3, 6), 3, true);
+  } else {
+    mountPhotoGrid(photoGridEl, curated, 0, false);
+  }
 }
 
 renderPhotoMosaic();

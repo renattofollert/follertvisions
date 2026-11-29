@@ -380,7 +380,7 @@ html.fv-theme-switching .fv-filter-pill {
    STICKY CURTAIN STACKING (CLEAN STUDIO SHEETS, STRAIGHT CUTS)
    ============================================================================ */
 
-/* Night Mode (default): Hero (#080808) -> Statement (#F2F2EE) -> Trabajo (#080808) -> Marquee (#080808) -> Fotografia (#F2F2EE) -> Perfil (#080808) -> Contacto (#F2F2EE) -> Footer (#080808) */
+/* Night Mode (default): alternating solid #080808 / #F2F2EE / #EAE8E2 sheets */
 #statement {
   background-color: #F2F2EE;
   color: #080808;
@@ -399,8 +399,20 @@ html.fv-theme-switching .fv-filter-pill {
   border-top: 1px solid rgba(8, 8, 8, 0.15);
 }
 
+#fotografia-catalogo {
+  background-color: #EAE8E2;
+  color: #080808;
+  border-top: 1px solid rgba(8, 8, 8, 0.15);
+}
+
 #perfil {
   background-color: #080808;
+  color: #F2F2EE;
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+#perfil-disciplinas {
+  background-color: #0D0D0D;
   color: #F2F2EE;
   border-top: 1px solid rgba(255, 255, 255, 0.15);
 }
@@ -411,7 +423,7 @@ html.fv-theme-switching .fv-filter-pill {
   border-top: 1px solid rgba(8, 8, 8, 0.15);
 }
 
-/* Day Mode polarity coherence without decorative blobs */
+/* Day Mode polarity coherence — solid opaque surfaces on every sheet */
 html.theme-day #statement {
   background-color: #F2F2EE;
   color: #080808;
@@ -430,8 +442,20 @@ html.theme-day #fotografia {
   border-top: 1px solid rgba(8, 8, 8, 0.15);
 }
 
+html.theme-day #fotografia-catalogo {
+  background-color: #EAE8E2;
+  color: #080808;
+  border-top: 1px solid rgba(8, 8, 8, 0.15);
+}
+
 html.theme-day #perfil {
   background-color: #EAE8E2;
+  color: #080808;
+  border-top: 1px solid rgba(8, 8, 8, 0.15);
+}
+
+html.theme-day #perfil-disciplinas {
+  background-color: #F2F2EE;
   color: #080808;
   border-top: 1px solid rgba(8, 8, 8, 0.15);
 }
@@ -442,20 +466,41 @@ html.theme-day #contacto {
   border-top: 1px solid rgba(8, 8, 8, 0.15);
 }
 
-/* Sticky sheet geometry: keeps tall sheets scrollable while letting each incoming curtain overlap the previous one */
-@media (max-width: 767px) {
-  .hero-section.fv-curtain-sheet {
-    position: sticky;
-    top: 0;
+/* Full-viewport continuous Sticky Curtain Stacking (no negative offsets, no gaps) */
+.fv-curtain-sheet {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+  margin: 0 !important;
+  margin-block: 0 !important;
+  overflow-x: clip;
+  box-sizing: border-box;
+  background-color: var(--fv-page-bg);
+}
+
+@media (max-height: 620px) {
+  .fv-curtain-sheet:not(.hero-section) {
+    height: 100svh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 
-@media (min-width: 768px) {
-  .fv-curtain-sheet {
-    position: sticky;
-    top: var(--sticky-top, 0px);
-    will-change: transform;
+.fv-curtain-sheet .photo-mosaic-grid .mosaic-media-frame {
+  aspect-ratio: 4 / 3;
+  max-height: 38svh;
+}
+
+@media (max-width: 767px) {
+  .fv-curtain-sheet .photo-mosaic-grid .mosaic-media-frame {
+    aspect-ratio: 4 / 3;
+    max-height: 24svh;
   }
+}
+
+/* Keep floating Arte link above sticky curtain sheets and below fixed header */
+.arte-bubble {
+  z-index: 90 !important;
 }
 
 /* ============================================================================
@@ -479,11 +524,11 @@ html.theme-day #contacto {
   color: #D94E14;
 }
 
-/* Outline Marquee Strip */
+/* Outline Marquee Strip (docked inside sheet, never a gap-creating strip) */
 .outline-marquee-section {
   position: relative;
   overflow: hidden;
-  padding-block: clamp(1.1rem, 2.4vw, 1.85rem);
+  padding-block: clamp(0.85rem, 1.8vw, 1.25rem);
   background-color: var(--fv-page-stone);
   color: var(--fv-ink);
   border-top: 1px solid var(--fv-border);
