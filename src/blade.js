@@ -24,7 +24,6 @@ if (perfil && audiovisual && !document.querySelector('[data-marquee]')) {
   track.className = 'fv-marquee-track';
 
   const phrase = 'Dirección audiovisual · Archivo fotográfico · Santiago / Litoral Central · ';
-  // Dos copias para loop continuo (la segunda con aria-hidden para lectores)
   for (let i = 0; i < 2; i++) {
     const span = document.createElement('span');
     span.textContent = phrase.repeat(3);
@@ -36,14 +35,36 @@ if (perfil && audiovisual && !document.querySelector('[data-marquee]')) {
   perfil.insertAdjacentElement('afterend', marquee);
 }
 
+/* ---------- 0a2. CONECTAR BOTÓN "EXPORTAR PORTAFOLIO" POR TEXTO ----------- */
+// Busca por texto visible (más robusto que depender de un selector específico).
+const exportCandidates = [...document.querySelectorAll('button, a')].filter((el) =>
+  /exportar portafolio/i.test(el.textContent || '')
+);
+
+exportCandidates.forEach((el) => {
+  if (el.tagName === 'A') {
+    el.setAttribute('href', '/portafolio');
+    el.setAttribute('target', '_blank');
+    el.setAttribute('rel', 'noopener');
+  } else {
+    // Convertir button en link (envolver o reemplazar)
+    const link = document.createElement('a');
+    link.href = '/portafolio';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.className = el.className;
+    link.innerHTML = el.innerHTML;
+    link.setAttribute('aria-label', el.getAttribute('aria-label') || 'Exportar portafolio');
+    el.replaceWith(link);
+  }
+});
+
 /* ---------- 0b. ASIGNAR EFECTOS A SECCIONES -------------------------------- */
-// Kinetic: solo el título visible del hero (no toca el logo ni su tipografía).
 const heroTitle = document.querySelector('.hero-section h1');
 if (heroTitle && !heroTitle.classList.contains('sr-only') && !heroTitle.querySelector('img')) {
   heroTitle.setAttribute('data-kinetic', '');
 }
 
-// Reveals: bloques directos de #perfil y #contacto (excluye puentes decorativos).
 ['#perfil', '#contacto'].forEach((id) => {
   const section = document.querySelector(id);
   if (!section) return;
