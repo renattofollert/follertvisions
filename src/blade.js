@@ -1,5 +1,6 @@
 // Capa "Blade Runner": luz del hero + puentes de color + hero cinematográfico
-// + optimización de video para mobile. Inyección progresiva, sin librerías.
+// + optimización de video + crossfade de atmósfera por obra.
+// Inyección progresiva, sin librerías. Respeta prefers-reduced-motion.
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const isMobile = matchMedia('(max-width: 767px)').matches;
@@ -42,11 +43,9 @@ if (heroVideo) {
   const shouldDefer = isMobile || saveData || reduced;
 
   if (shouldDefer) {
-    // No reproducir: el poster WebP queda como fondo estático (mejor LCP)
     heroVideo.pause?.();
     heroVideo.removeAttribute('autoplay');
   } else if (!reduced) {
-    // Desktop: reproducir solo cuando el hero esté visible
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
@@ -60,7 +59,39 @@ if (heroVideo) {
   }
 }
 
-/* ---------- 3. Luz cálida que sigue al cursor en el hero ------------------ */
+/* ---------- 3. CROSSFADE DE ATMÓSFERA POR OBRA (Selected Work) ------------ */
+// Paletas por obra (2-3 tonos reales), según el plan estratégico.
+const AMBIENT_PALETTES = [
+  ['#2E261F', '#8C5A3C', '#141311'], // Zona Boulder — Casa Rengo
+  ['#2B2014', '#7A4F21', '#12100E'], // Escudo — ¿Te la jugai?
+  ['#16232B', '#4A5D68', '#D8CFC2'], // Titanes del Mar
+];
+
+const workSection = document.getElementById('audiovisual');
+const workRows = workSection?.querySelectorAll('.work-row');
+
+if (workSection && workRows && workRows.length > 0 && !reduced) {
+  const applyAmbient = (palette) => {
+    if (!palette) {
+      workSection.style.setProperty('--ambient-tint', 'transparent');
+      return;
+    }
+    // Mezcla sutil: 60% tono medio, 40% sombra, al 12% de opacidad
+    const [mid, shadow] = palette;
+    workSection.style.setProperty('--ambient-tint', `linear-gradient(135deg, ${mid} 0%, ${shadow} 100%)`);
+  };
+
+  workRows.forEach((row, idx) => {
+    const palette = AMBIENT_PALETTES[idx % AMBIENT_PALETTES.length];
+
+    row.addEventListener('mouseenter', () => applyAmbient(palette));
+    row.addEventListener('focusin', () => applyAmbient(palette));
+    row.addEventListener('mouseleave', () => applyAmbient(null));
+    row.addEventListener('focusout', () => applyAmbient(null));
+  });
+}
+
+/* ---------- 4. Luz cálida que sigue al cursor en el hero ------------------ */
 const heroMedia = hero?.querySelector('.absolute.inset-0.z-0');
 const canHover = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
@@ -90,7 +121,7 @@ if (hero && heroMedia && !document.querySelector('.fv-hero-light')) {
   }
 }
 
-/* ---------- 4. Puentes de color entre secciones --------------------------- */
+/* ---------- 5. Puentes de color entre secciones --------------------------- */
 const ensureBridge = (sectionSelector, bridgeClass) => {
   const section = document.querySelector(sectionSelector);
   if (!section || section.querySelector(`.${bridgeClass}`)) return;
