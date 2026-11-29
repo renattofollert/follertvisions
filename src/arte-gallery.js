@@ -289,7 +289,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
       galleryLayout: meta?.galleryLayout || 'horizon',
       execution: meta?.execution || el.dataset.desc || '',
       videoUrl: meta?.videoUrl || '',
-      media: meta?.media?.length ? meta.media : fallbackMedia,
+      media: fallbackMedia,
       coords: el.dataset.coords || '33.0472° S / 71.6127° O',
       desc: el.dataset.desc || 'Pieza del archivo creativo Follert Creations.',
       image: el.dataset.image || '',
