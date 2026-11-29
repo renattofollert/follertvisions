@@ -1,0 +1,17 @@
+@import url("https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap");
+
+:root {
+  --font-display: "Switzer", "Inter", system-ui, sans-serif;
+}
+
+.arte-loader__title {
+  font: 500 clamp(2.6rem, 6.5vw, 5.6rem) / 1.02 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.archive-title {
+  font: 500 clamp(2.2rem, 4.2vw, 4.1rem) / 1.02 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
