@@ -126,16 +126,16 @@ export const VIDEO_WORKS = [
     date: '2026-02',
     dateLabel: 'Feb 2026',
     location: 'Litoral Central',
-    role: 'Dirección & Realización Documental',
+    role: 'Self made',
     format: 'Documental outdoor · 16:9',
     orientation: '16:9',
     cover: '/src/assets/images/cover_titanes_mar_1795716797957.jpg',
-    videoUrl: 'https://vimeo.com/1084537',
+    videoUrl: 'https://vimeo.com/share/70a710d6-7895-48bf-92b7-e738880cbf1d?share=copy&fl=tl&fe=ec',
     ambientPalette: ['#16232B', '#4A5D68', '#D8CFC2'],
     brief:
-      'Cobertura documental y pieza promocional de competencia de escalada en roca frente al mar, transmitiendo tensión competitiva y cultura del Litoral Central.',
+      'Un vistazo de lo que fue Titanes del Mar 2026.',
     execution:
-      'Cámara en mano en terreno, teleobjetivo para capturar expresiones de esfuerzo en el bloque y edición dinámica optimizada para retención en redes y difusión de marca.',
+      'Producción y edición self made con Canon T8i y Premiere Pro. Montaje orientado a transmitir la energía, la competencia y la atmósfera de Titanes del Mar 2026.',
     tags: ['VIDEO', 'Dirección & Video', 'Deporte'],
   },
   {
