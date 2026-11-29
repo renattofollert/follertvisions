@@ -1,5 +1,5 @@
 // @ts-check
-import { getAllPhotos } from './data/works.js';
+import { getAllPhotos, VIDEO_WORKS } from './data/works.js';
 import { resolveOptimizedImage } from './data/image-meta.js';
 import { initMotionSystem, lockPageScroll, unlockPageScroll, refreshScrollTriggers } from './motion.js';
 import { initEditorialTransitions } from './transitions.js';
@@ -31,15 +31,47 @@ const esc = (s) => {
   return String(s ?? '').replace(/[&<>"']/g, (c) => map[c] || c);
 };
 
+/** @type {import('./data/works.js').CatalogPhoto[]} */
+const videoCovers = VIDEO_WORKS.filter((work) => work.type === 'VIDEO' && Boolean(work.cover)).map((work, index) => ({
+  id: `${work.id}-COVER`,
+  workId: work.id,
+  projectId: work.projectId || work.id,
+  title: work.displayTitle || work.title,
+  displayTitle: work.displayTitle || work.title,
+  client: work.client,
+  year: work.year,
+  date: work.date || work.year,
+  dateLabel: work.dateLabel || work.year,
+  role: work.role,
+  theme:
+    (Array.isArray(work.tags) && work.tags.find((tag) => tag !== 'VIDEO' && tag !== 'Campañas' && tag !== work.platform)) ||
+    work.platform ||
+    'Audiovisual',
+  type: /** @type {import('./data/works.js').CatalogPhoto['type']} */ ('VIDEO'),
+  orientation: work.orientation || '16:9',
+  src: /** @type {string} */ (work.cover),
+  caption: work.hook || work.title,
+  alt: work.displayTitle || work.title,
+  featured: Boolean(work.featured),
+  order: typeof work.order === 'number' ? work.order : index + 1,
+})).sort((a, b) => {
+  const yearDiff = Number.parseInt(b.year || '0', 10) - Number.parseInt(a.year || '0', 10);
+  if (yearDiff !== 0) return yearDiff;
+  return String(b.date || '').localeCompare(String(a.date || ''));
+});
+
 /** @param {import('./data/works.js').CatalogPhoto} p */
 const matchTipo = (p) =>
   state.tipo === 'todos' ||
   (state.tipo === 'foto' && p.type === 'PHOTO') ||
-  (state.tipo === 'video' && p.type === 'VIDEO') ||
   (state.tipo === 'arte' && /** @type {string} */ (p.type) === 'ART');
 
-const filtered = () =>
-  all.filter((p) => matchTipo(p) && (state.proyecto === 'todos' || p.projectId === state.proyecto));
+const filtered = () => {
+  if (state.tipo === 'video') {
+    return videoCovers.filter((p) => state.proyecto === 'todos' || p.projectId === state.proyecto);
+  }
+  return all.filter((p) => matchTipo(p) && (state.proyecto === 'todos' || p.projectId === state.proyecto));
+};
 
 const projects = [...new Map(all.map((p) => [p.projectId, p.title])).entries()];
 const tipos = [['todos', 'Todo'], ['foto', 'Fotografía'], ['video', 'Audiovisual'], ['arte', 'Artes']];
