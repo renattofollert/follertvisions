@@ -9,7 +9,7 @@ export const SOCIAL_CONFIG = {
   instagram: 'https://instagram.com/follertvisions',
   instagramHandle: '@follertvisions',
   /** Pega aquí tu perfil real de LinkedIn. */
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/in/renato-follert-393b74266',
   siteUrl: 'https://follertvisions.cl',
 };
 
