@@ -1,0 +1,95 @@
+/* ============================================================================
+   FOLLERTVISIONS® — Capa "Blade Runner": luz cálida, puentes de color
+   Se carga DESPUÉS de display.css (ver perf.js). Solo CSS puro, sin librerías.
+   No toca: logo, arte.html, shaders 3D.
+   ============================================================================ */
+
+:root {
+  --fv-ember: #FF6A1A;
+  --fv-ink: #080808;
+  --fv-bone: #F4F4F0;
+  --fv-teal: 14, 42, 46;      /* sombra fría (rgb) */
+  --fv-plum: 120, 40, 110;    /* morado apagado (rgb), solo apoyo */
+  --fv-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --fv-bridge-h: clamp(64px, 8vw, 128px); /* menor que el padding de cada sección */
+}
+
+/* ---------- 1. HERO: luz cálida que sigue al cursor -------------------------
+   Va dentro del contenedor z-0 del hero, sobre el video y bajo el texto. */
+.fv-hero-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(520px circle at var(--fv-mx, 72%) var(--fv-my, 38%),
+      rgba(255, 106, 26, 0.22), rgba(255, 106, 26, 0) 62%),
+    radial-gradient(900px circle at 0% 105%,
+      rgba(var(--fv-teal), 0.50), rgba(var(--fv-teal), 0) 65%),
+    radial-gradient(700px circle at 100% 0%,
+      rgba(var(--fv-plum), 0.10), rgba(var(--fv-plum), 0) 60%);
+  mix-blend-mode: screen;
+  opacity: 0.9;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fv-hero-light { animation: fv-ember-breathe 9s ease-in-out infinite; }
+}
+
+@keyframes fv-ember-breathe {
+  0%, 100% { opacity: 0.75; }
+  50%      { opacity: 1; }
+}
+
+/* ---------- 2. PUENTES DE COLOR ENTRE SECCIONES ----------------------------
+   Cada puente es un <div class="fv-bridge ..."> dentro de la sección de abajo
+   (o arriba). Van sobre el fondo y bajo el contenido (que ya usa z-10). */
+.fv-bridge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--fv-bridge-h);
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Negro → hueso (arriba de una sección clara) */
+.fv-bridge--dark-top {
+  top: 0;
+  background: linear-gradient(180deg,
+    #080808 0%, rgba(8, 8, 8, 0.72) 32%, rgba(8, 8, 8, 0.28) 68%, rgba(8, 8, 8, 0) 100%);
+}
+
+/* Hueso → negro (abajo de una sección clara) */
+.fv-bridge--dark-bottom {
+  bottom: 0;
+  background: linear-gradient(0deg,
+    #080808 0%, rgba(8, 8, 8, 0.72) 32%, rgba(8, 8, 8, 0.28) 68%, rgba(8, 8, 8, 0) 100%);
+}
+
+/* Negro → naranja brasa (arriba de Contacto): pasa por un rojo-marrón quemado */
+.fv-bridge--ember-top {
+  top: 0;
+  background: linear-gradient(180deg,
+    #080808 0%,
+    rgba(8, 8, 8, 0.88) 18%,
+    rgba(58, 20, 8, 0.62) 46%,
+    rgba(130, 42, 10, 0.26) 74%,
+    rgba(255, 106, 26, 0) 100%);
+}
+
+/* Neblina cálida + morado muy sutil en el borde superior de Perfil */
+.fv-bridge--haze-top {
+  top: 0;
+  height: calc(var(--fv-bridge-h) * 2.2);
+  background:
+    radial-gradient(60% 100% at 18% 0%, rgba(var(--fv-plum), 0.12), transparent 72%),
+    radial-gradient(45% 100% at 86% 0%, rgba(255, 106, 26, 0.10), transparent 72%);
+}
+
+/* ---------- 3. SEAM FIX ------------------------------------------------------
+   #statement ya termina en negro (display.css). Trabajo debe empezar en negro
+   liso; antes empezaba en hueso y creaba un corte duro. Ver display.css. */
+
+@media (prefers-reduced-motion: reduce) {
+  .fv-hero-light { animation: none !important; }
+}
