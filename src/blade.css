@@ -8,8 +8,8 @@
   --fv-ember: #FF6A1A;
   --fv-ink: #080808;
   --fv-bone: #F4F4F0;
-  --fv-teal: 14, 42, 46;      /* sombra fría (rgb) */
-  --fv-plum: 120, 40, 110;    /* morado apagado (rgb), solo apoyo */
+  --fv-teal: 14, 42, 46;
+  --fv-plum: 120, 40, 110;
   --fv-ease: cubic-bezier(0.16, 1, 0.3, 1);
   --fv-bridge-h: clamp(64px, 8vw, 128px);
 }
@@ -79,9 +79,49 @@
     radial-gradient(45% 100% at 86% 0%, rgba(255, 106, 26, 0.10), transparent 72%);
 }
 
-/* ---------- 3. MICRODETALLES EDITORIALES (etapa 5) ------------------------- */
+/* ---------- 3. LIMPIEZA: quitar ruido decorativo (etapa 7) ----------------- */
 
-/* Anclas con offset para el header fijo */
+/* Palabras fantasma gigantes en contorno (DIRECCIÓN, ARCHIVO, VISIÓN) */
+.section-outline-bg {
+  display: none !important;
+}
+
+/* Marquee reactivo entre secciones */
+.outline-marquee-section {
+  display: none !important;
+}
+
+/* Preloader inicial: cero bloqueo, LCP inmediato */
+html.js-preloader body {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+#page-transition-curtain {
+  display: none !important;
+}
+
+/* Filtros: de píldora a tab editorial con radio suave */
+.work-filter-btn {
+  border-radius: 3px !important;
+}
+
+/* Botones CTA: radio suave, sin píldora */
+.header-cta-pill,
+#copy-email-btn,
+#modal-open-gallery-btn,
+#modal-prev-btn,
+#modal-next-btn,
+#gallery-modal-prev-btn,
+#gallery-modal-next-btn,
+#lightbox-prev-btn,
+#lightbox-next-btn,
+#lightbox-zoom-btn {
+  border-radius: 3px !important;
+}
+
+/* ---------- 4. MICRODETALLES EDITORIALES (etapa 5) ------------------------- */
+
 #statement,
 #audiovisual,
 #perfil,
@@ -89,7 +129,6 @@
   scroll-margin-top: 88px;
 }
 
-/* Subrayado animado en navegación desktop */
 @media (hover: hover) and (pointer: fine) {
   #site-header nav a {
     position: relative;
@@ -114,7 +153,6 @@
   }
 }
 
-/* Flechas que responden al hover en tarjetas y links */
 .arrow-glyph,
 .hero-nav-card .arrow-glyph {
   transition: transform 220ms var(--fv-ease);
@@ -124,7 +162,6 @@
   transform: translate3d(3px, -3px, 0);
 }
 
-/* Enlaces editoriales: subrayado que crece desde la izquierda */
 .link-arrow-hover {
   position: relative;
 }
