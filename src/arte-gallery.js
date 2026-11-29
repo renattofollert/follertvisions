@@ -4,7 +4,7 @@
    - Procedural coastal sky & 3D volumetric moving cumulus clouds
    - Deep dark animated ocean with Gerstner waves, Fresnel reflections & sun path
    - Brushed chrome armillary orbital rings (RoomEnvironment PBR)
-   - Dense spherical sculpture of 19 primary + 16 archival fragment plates
+   - Dense spherical sculpture of 25 primary plates
    - Continuous Project Detail Universe (§11):
      * 3D Hero floating photographic plane + Z-depth floating project frames
      * Proportion-preserving artwork planes, mouse parallax & scroll camera arc
@@ -247,10 +247,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     window.requestAnimationFrame(stepLoader);
   }
 
-  /* ---------- Portfolio Items (19 Real Works) ---------- */
+  /* ---------- Portfolio Items (25 Real Works) ---------- */
   const items = orbEls.map((el, i) => {
     const aspect = clamp(parseFloat(el.dataset.aspect || '1.0') || 1.0, 0.62, 1.65);
-    const isHeroFeature = el.dataset.slug === 'litoral-pintura';
+    const isHeroFeature = el.dataset.slug === 'arte-grafica';
     const height = isHeroFeature ? 1.34 : 1.08;
     const width = height * aspect;
     const seed = (i * 1.6180339887) % 1;
@@ -317,24 +317,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   });
 
   /* ---------- Additional Real Portfolio Archival Shards (Dense Sculpture) ---------- */
-  const extraArchiveSources = [
-    { image: '/optimized/images/proyecto_cocina_castano_1795716648851-960w.webp', parentIdx: 1, aspect: 1.25 },
-    { image: '/optimized/images/proyecto_libreria_alerce_1795716649890-960w.webp', parentIdx: 4, aspect: 0.85 },
-    { image: '/optimized/images/perfil_renato_follert_7611-960w.webp', parentIdx: 10, aspect: 0.78 },
-    { image: '/optimized/images/hero_minimal_aura_1795717556132-960w.webp', parentIdx: 0, aspect: 0.84 },
-    { image: '/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp', parentIdx: 2, aspect: 0.82 },
-    { image: '/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp', parentIdx: 6, aspect: 1.15 },
-    { image: '/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp', parentIdx: 7, aspect: 0.8 },
-    { image: '/optimized/images/foto_deporte_boulder_1795717214767-960w.webp', parentIdx: 8, aspect: 1.2 },
-    { image: '/optimized/images/reel_elquisco_vertical_1795717213334-960w.webp', parentIdx: 9, aspect: 0.82 },
-    { image: '/optimized/images/foto_producto_minimalista_1795717557235-960w.webp', parentIdx: 11, aspect: 0.95 },
-    { image: '/optimized/images/serie_boulder_chalk_grip_1795740797542-960w.webp', parentIdx: 12, aspect: 0.78 },
-    { image: '/optimized/images/foto_editorial_santiago_1795717213462-960w.webp', parentIdx: 13, aspect: 0.82 },
-    { image: '/optimized/images/cover_zona_boulder_1795716797906-960w.webp', parentIdx: 14, aspect: 1.32 },
-    { image: '/optimized/images/hero_cinema_reel_1795716796890-960w.webp', parentIdx: 15, aspect: 1.28 },
-    { image: '/optimized/images/cover_titanes_mar_1795716797957-960w.webp', parentIdx: 16, aspect: 1.18 },
-    { image: '/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp', parentIdx: 17, aspect: 1.24 },
-  ];
+  const extraArchiveSources = [];
 
   const shards = extraArchiveSources.map((src, idx) => {
     const parent = items[src.parentIdx] || items[0];
@@ -432,7 +415,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   }
 
   /* ---------- Editorial HUD State ---------- */
-  const defaultPreview = items.find((it) => it.slug === 'litoral-pintura') || items[0];
+  const defaultPreview = items.find((it) => it.slug === 'arte-grafica') || items[0];
   let activeDisplay = defaultPreview;
   let focusedItem = null;
   let activeFilter = 'all';
