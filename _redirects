@@ -1,0 +1,3 @@
+# Rutas limpias para Cloudflare Pages (rewrites 200, sin redirect loop)
+/archivo /archivo.html 200
+/arte /arte.html 200
