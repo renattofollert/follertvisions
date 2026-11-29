@@ -215,7 +215,7 @@ export const VIDEO_WORKS = [
     role: 'Self made',
     format: 'Pieza audiovisual · 16:9',
     orientation: '16:9',
-    cover: 'https://vumbnail.com/1251090940.jpg',
+    cover: 'https://drive.google.com/thumbnail?id=1ENYbTePkMdtzL8FLpDD77NSpWnISxjxa&sz=w2000',
     videoUrl: 'https://vimeo.com/1251090940',
     ambientPalette: ['#1B1B1B', '#4E4A44', '#0A0A0A'],
     brief:
@@ -223,5 +223,57 @@ export const VIDEO_WORKS = [
     execution:
       'Dirección de interpretación, construcción de escena y desarrollo de prompts avanzados para generar una pieza audiovisual experimental.',
     tags: ['VIDEO', 'IA & Video', 'Experimental'],
+    gallery: [
+      {
+        src: 'https://drive.google.com/thumbnail?id=1ENYbTePkMdtzL8FLpDD77NSpWnISxjxa&sz=w2000',
+        caption: 'Birthday Timetravel — imagen 01',
+        orientation: '16:9',
+        alt: 'Birthday Timetravel — imagen 01',
+        featured: true,
+        order: 1,
+      },
+      {
+        src: 'https://drive.google.com/thumbnail?id=1zL4llTDqbU_FXqwbC_bIS7C4dDVGbeX7&sz=w2000',
+        caption: 'Birthday Timetravel — imagen 02',
+        orientation: '16:9',
+        alt: 'Birthday Timetravel — imagen 02',
+        order: 2,
+      },
+      {
+        src: 'https://drive.google.com/thumbnail?id=1oGlmeuIDMGUiJFdZfE6p5b1EWrxfk11K&sz=w2000',
+        caption: 'Birthday Timetravel — imagen 03',
+        orientation: '16:9',
+        alt: 'Birthday Timetravel — imagen 03',
+        order: 3,
+      },
+      {
+        src: 'https://drive.google.com/thumbnail?id=1rRkLZaWoR0IBonW_4xMWQrlntYhC4TZ0&sz=w2000',
+        caption: 'Birthday Timetravel — imagen 04',
+        orientation: '16:9',
+        alt: 'Birthday Timetravel — imagen 04',
+        order: 4,
+      },
+      {
+        src: 'https://drive.google.com/thumbnail?id=1dGJnmgAZKGEXFNq08NAdlgMQillJglR7&sz=w2000',
+        caption: 'Birthday Timetravel — imagen 05',
+        orientation: '16:9',
+        alt: 'Birthday Timetravel — imagen 05',
+        order: 5,
+      },
+      {
+        src: 'https://drive.google.com/thumbnail?id=1rGxp315kDcuswMljejtXKiuyWj_7J3XA&sz=w2000',
+        caption: 'Birthday Timetravel — imagen 06',
+        orientation: '16:9',
+        alt: 'Birthday Timetravel — imagen 06',
+        order: 6,
+      },
+      {
+        src: 'https://drive.google.com/thumbnail?id=14ltAUWO1ls4hJr1EiFdj_rwONAmI9bW2&sz=w2000',
+        caption: 'Birthday Timetravel — imagen 07',
+        orientation: '16:9',
+        alt: 'Birthday Timetravel — imagen 07',
+        order: 7,
+      },
+    ],
   },
 ];
