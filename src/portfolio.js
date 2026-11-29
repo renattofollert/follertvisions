@@ -1,6 +1,7 @@
 // @ts-check
 import { getSelectedWorks, getAllPhotos } from './data/works.js';
 import { resolveOptimizedImage } from './data/image-meta.js';
+import { initMotionSystem, refreshScrollTriggers } from './motion.js';
 import { bindFooterSocial } from './config/social.js';
 import { initCustomCursor } from './cursor.js';
 import { initEditorialTransitions } from './transitions.js';
@@ -34,12 +35,12 @@ if (worksHost) {
 
       return `
         <article class="pf-work">
-          <div class="pf-work-media">
+          <div class="pf-work-media media-clip-reveal">
             <img src="${esc(opt.src)}" ${srcset} ${dims} alt="${esc(title)}" loading="lazy" decoding="async" />
           </div>
           <div class="pf-work-meta">
-            <p class="pf-work-meta__num">${String(index + 1).padStart(2, '0')} · ${esc(work.platform)}</p>
-            <h3>${esc(title)}</h3>
+            <p class="pf-work-meta__num">[ ${String(index + 1).padStart(2, '0')} ] · ${esc(work.platform)}</p>
+            <h3 data-split-lines>${esc(title)}</h3>
             <p>${esc(desc)}</p>
             <small>${esc(meta)}</small>
           </div>
@@ -58,10 +59,10 @@ if (mosaicHost) {
       const srcset = opt.srcset ? `srcset="${esc(opt.srcset)}" sizes="(max-width: 767px) 46vw, 340px"` : '';
       return `
         <figure class="pf-mosaic-item">
-          <div class="pf-mosaic-frame">
+          <div class="pf-mosaic-frame media-clip-reveal">
             <img src="${esc(opt.src)}" ${srcset} ${dims} alt="${esc(p.alt || p.title)}" loading="lazy" decoding="async" />
           </div>
-          <figcaption>${String(index + 1).padStart(2, '0')} · ${esc(p.title)}</figcaption>
+          <figcaption>[ ${String(index + 1).padStart(2, '0')} ] · ${esc(p.title)}</figcaption>
         </figure>
       `;
     })
@@ -78,4 +79,7 @@ if (params.get('print') === '1') {
   window.addEventListener('load', () => {
     window.setTimeout(() => window.print(), 420);
   });
+} else {
+  initMotionSystem();
+  refreshScrollTriggers();
 }

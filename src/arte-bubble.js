@@ -688,19 +688,19 @@ function injectStyles() {
       position: fixed;
       top: 0;
       left: 0;
-      z-index: 45;
+      z-index: 38;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       max-width: min(20rem, calc(100vw - 3rem));
-      padding: 0.82rem 1.25rem;
-      color: #f4f4f0;
-      background: rgba(17, 17, 17, 0.78);
-      border: 1px solid rgba(244, 244, 240, 0.24);
-      border-radius: 999px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+      padding: 0.72rem 1.1rem;
+      color: #F2F2EE;
+      background: rgba(8, 8, 8, 0.88);
+      border: 1px solid rgba(242, 242, 238, 0.28);
+      border-radius: 0;
+      box-shadow: none;
       font-family: 'Syne', 'Inter', sans-serif;
-      font-size: clamp(0.82rem, 2.4vw, 1rem);
+      font-size: clamp(0.78rem, 2.2vw, 0.94rem);
       font-weight: 800;
       line-height: 1.15;
       text-align: center;
@@ -708,7 +708,7 @@ function injectStyles() {
       text-transform: uppercase;
       letter-spacing: 0.04em;
       will-change: transform;
-      transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+      transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
     }
 
     .arte-bubble:hover,
@@ -716,7 +716,7 @@ function injectStyles() {
       color: #080808;
       background: #ff6a1a;
       border-color: #ff6a1a;
-      box-shadow: 0 18px 44px rgba(255, 106, 26, 0.28);
+      box-shadow: none;
     }
 
     .arte-bubble:focus-visible {
@@ -726,8 +726,8 @@ function injectStyles() {
 
     @media (max-width: 640px) {
       .arte-bubble {
-        padding: 0.68rem 1rem;
-        font-size: 0.78rem;
+        padding: 0.62rem 0.95rem;
+        font-size: 0.75rem;
       }
     }
   `;
@@ -822,7 +822,7 @@ function addMobileLink() {
   const link = document.createElement('a');
   link.href = ARTE_URL;
   link.dataset.arteMobileLink = 'true';
-  link.className = 'mobile-nav-link min-h-[46px] flex items-center justify-between text-[#F4F4F0] hover:text-[#FF6A1A]';
+  link.className = 'mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[#FF6A1A]';
   const label = document.createElement('span');
   label.textContent = 'Arte';
   const num = document.createElement('span');

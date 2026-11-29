@@ -96,29 +96,56 @@
         } catch (e) {}
 
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (reduced) return;
         var r = document.documentElement;
+        if (reduced) {
+          r.classList.add('fv-loader-skip');
+          return;
+        }
         r.classList.add('js-motion');
         try {
-          if (!sessionStorage.getItem('fv_preloaded')) {
-            r.classList.add('js-preloader');
+          if (sessionStorage.getItem('fv_loader_home') === '1') {
+            r.classList.add('fv-loader-skip');
           }
         } catch (e) {}
         setTimeout(function () {
           if (!window.__fvMotionReady) {
-            r.classList.remove('js-motion', 'js-preloader');
+            r.classList.remove('js-motion');
+            r.classList.add('fv-loader-skip');
           }
         }, 2800);
       })();
     </script>
   </head>
   <body class="fv-body selection:bg-[#FF6A1A] selection:text-[#080808]">
+    <!-- Editorial Curtain Loader -->
+    <div id="fv-home-loader" class="fv-home-loader" aria-hidden="true">
+      <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-[#F2F2EE]/75">
+        <span>[ FOLLERTVISIONS® ]</span>
+        <span>[ SANTIAGO / ALGARROBO ]</span>
+      </div>
+      <div class="my-auto flex flex-col gap-6">
+        <div class="flex items-baseline justify-between gap-4">
+          <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E8E88]">[ REEL 2026 ]</span>
+          <span class="font-display font-extrabold text-[clamp(3.25rem,11vw,8.5rem)] leading-[0.88] tracking-[-0.04em] tabular-nums text-[#F2F2EE]">
+            <span id="fv-home-loader-pct">00</span>
+          </span>
+        </div>
+        <div class="fv-home-loader-bar-track">
+          <div id="fv-home-loader-bar" class="fv-home-loader-bar-fill"></div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E8E88]">
+        <span>[ DIRECCIÓN AUDIOVISUAL ]</span>
+        <span>[ ARCHIVO &amp; PRODUCCIÓN ]</span>
+      </div>
+    </div>
+
     <!-- Cross-Page Transition Curtain Fallback -->
     <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
 
     <a
       href="#contenido"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#FF6A1A] focus:text-[#080808] focus:px-4 focus:py-2 focus:rounded-full focus:font-mono focus:text-xs focus:uppercase"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#FF6A1A] focus:text-[#080808] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase"
     >
       Saltar al contenido
     </a>
@@ -178,12 +205,12 @@
               id="gallery-dropdown-menu"
               role="menu"
               aria-label="Submenú de Galería"
-              class="gallery-dropdown-menu fv-dropdown hidden absolute left-0 top-full mt-2 w-56 rounded-md border p-1.5 shadow-2xl z-50 backdrop-blur-md is-closed"
+              class="gallery-dropdown-menu fv-dropdown hidden absolute left-0 top-full mt-2 w-56 border p-1.5 z-50 is-closed"
             >
               <a
                 href="/archivo"
                 role="menuitem"
-                class="dropdown-menu-item fv-dropdown-item flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-sans transition-colors"
+                class="dropdown-menu-item fv-dropdown-item flex items-center justify-between px-3.5 py-2.5 text-xs font-sans transition-colors"
               >
                 <span>Todos los proyectos</span>
                 <span class="font-mono text-[10px] fv-accent-text">ALL</span>
@@ -191,7 +218,7 @@
               <a
                 href="/archivo?tipo=foto"
                 role="menuitem"
-                class="dropdown-menu-item fv-dropdown-item flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-sans transition-colors"
+                class="dropdown-menu-item fv-dropdown-item flex items-center justify-between px-3.5 py-2.5 text-xs font-sans transition-colors"
               >
                 <span>Fotografía</span>
                 <span class="font-mono text-[10px] fv-accent-text">01</span>
@@ -199,7 +226,7 @@
               <a
                 href="/archivo?tipo=video"
                 role="menuitem"
-                class="dropdown-menu-item fv-dropdown-item flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-sans transition-colors"
+                class="dropdown-menu-item fv-dropdown-item flex items-center justify-between px-3.5 py-2.5 text-xs font-sans transition-colors"
               >
                 <span>Audiovisual</span>
                 <span class="font-mono text-[10px] fv-accent-text">02</span>
@@ -207,7 +234,7 @@
               <a
                 href="/archivo?tipo=arte"
                 role="menuitem"
-                class="dropdown-menu-item fv-dropdown-item flex items-center justify-between px-3.5 py-2.5 rounded text-xs font-sans transition-colors"
+                class="dropdown-menu-item fv-dropdown-item flex items-center justify-between px-3.5 py-2.5 text-xs font-sans transition-colors"
               >
                 <span>Artes</span>
                 <span class="font-mono text-[10px] fv-accent-text">03</span>
@@ -231,7 +258,7 @@
           </a>
         </nav>
 
-        <!-- Zone 3: Day/Night Theme Toggle + Primary Contrast Pill CTA + Mobile Menu -->
+        <!-- Zone 3: Day/Night Theme Toggle + Primary Contrast CTA + Mobile Menu -->
         <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
           <button
             type="button"
@@ -250,7 +277,7 @@
 
           <a
             href="/#contacto"
-            class="header-cta-pill inline-flex items-center justify-center px-6 py-2.5 border font-mono text-[11px] font-medium uppercase tracking-[0.14em] rounded-full transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+            class="header-cta-pill inline-flex items-center justify-center px-6 py-2.5 border font-mono text-[11px] font-medium uppercase tracking-[0.08em] transition-all duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
           >
             Hablemos
           </a>
@@ -261,7 +288,7 @@
             aria-expanded="false"
             aria-controls="mobile-menu-panel"
             aria-label="Abrir menú de navegación"
-            class="fv-mobile-trigger md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border transition-colors duration-200 shrink-0"
+            class="fv-mobile-trigger md:hidden inline-flex items-center justify-center w-11 h-11 border transition-colors duration-200 shrink-0"
           >
             <svg id="menu-icon-open" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h16M4 16h16" />
@@ -280,7 +307,7 @@
       <nav
         id="mobile-menu-panel"
         aria-label="Navegación móvil"
-        class="hidden md:hidden mobile-menu-panel fv-drawer fv-border-line is-closed border-t px-5 py-4 shadow-2xl"
+        class="hidden md:hidden mobile-menu-panel fv-drawer fv-border-line is-closed border-t px-5 py-4"
       >
         <div class="flex flex-col divide-y fv-divide-line font-sans text-sm">
           <a href="/#audiovisual" class="mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[#FF6A1A]">
@@ -355,7 +382,7 @@
 
     <main id="contenido">
       <!-- HERO: Fullscreen Monochrome-to-Color Reel, Difference Logo & Navigation Cards -->
-      <section data-header-theme="dark" class="hero-section dark-film-grain relative flex flex-col justify-between overflow-hidden bg-[#080808]">
+      <section data-header-theme="dark" class="hero-section fv-curtain-sheet z-[10] relative flex flex-col justify-between overflow-hidden bg-[#080808]">
         <!-- Fullscreen Reel Video + High-Priority WebP Poster -->
         <div class="absolute inset-0 z-0 overflow-hidden bg-[#080808]" aria-hidden="true">
           <img
@@ -387,20 +414,17 @@
         </div>
 
         <!-- Top-Right Live Location & Santiago Time -->
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pt-24 md:pt-28 flex justify-end">
-          <div class="hero-meta-reveal text-right font-mono text-[10px] md:text-[11px] uppercase tracking-[0.14em] text-[#F4F4F0]/80 tabular-nums">
-            <span>Santiago / Litoral Central, CL</span>
+        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pt-24 md:pt-28 flex items-center justify-between gap-4">
+          <span class="hero-meta-reveal fv-meta-tag text-[#F2F2EE]/75">[ FOLLERTVISIONS® ]</span>
+          <div class="hero-meta-reveal text-right fv-meta-tag text-[#F2F2EE]/80 tabular-nums">
+            <span>[ SANTIAGO / ALGARROBO ]</span>
             <span aria-hidden="true" class="text-[#FF6A1A] mx-1.5">·</span>
             <time id="santiago-live-clock" aria-label="Hora local en Santiago">--:-- CL</time>
           </div>
         </div>
 
-        <!-- Centerpiece: Giant Outline Word + Difference Brand Logo + Subtitle -->
+        <!-- Centerpiece: Difference Brand Logo + Subtitle -->
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto">
-          <div class="hero-outline-wrap hidden md:block" aria-hidden="true">
-            <span id="hero-outline-word" class="hero-outline-word">AUDIOVISUAL</span>
-          </div>
-
           <h1 class="sr-only">FOLLERTVISIONS®</h1>
 
           <div class="relative z-10 flex flex-col items-start">
@@ -419,7 +443,7 @@
               </picture>
             </div>
 
-            <p class="hero-caption-reveal mt-4 md:mt-5 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8A8A85]">
+            <p class="hero-caption-reveal mt-4 md:mt-5 fv-meta-tag text-[#8E8E88]">
               Renato Follert Pérez — Dirección audiovisual &amp; archivo fotográfico
             </p>
           </div>
@@ -429,10 +453,10 @@
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pb-6 md:pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-8">
           <a
             href="/#audiovisual"
-            class="hero-counter-reveal group inline-flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] text-[#F4F4F0]/80 hover:text-[#FF6A1A] transition-colors self-start"
+            class="hero-counter-reveal group inline-flex items-center gap-3 fv-meta-tag text-[#F2F2EE]/80 hover:text-[#FF6A1A] transition-colors self-start"
             aria-label="Desplazar hacia la sección Trabajo"
           >
-            <span class="tabular-nums"><span class="text-[#FF6A1A]">01</span> / 04</span>
+            <span class="tabular-nums">[ <span class="text-[#FF6A1A]">01</span> / 04 ] · [ REEL 2026 ]</span>
             <span class="inline-block transition-transform duration-300 group-hover:translate-y-1" aria-hidden="true">↓</span>
           </a>
 
@@ -440,7 +464,7 @@
             <!-- Card 1: Trabajo -->
             <a
               href="/#audiovisual"
-              class="hero-nav-card group relative w-[46%] flex-1 md:flex-none md:w-[240px] h-[112px] md:h-[140px] rounded-[6px] border border-white/20 hover:border-[#FF6A1A] bg-[#080808] overflow-hidden transition-colors duration-200 focus-visible:outline-none"
+              class="hero-nav-card group relative w-[46%] flex-1 md:flex-none md:w-[240px] h-[112px] md:h-[140px] border border-white/20 hover:border-[#FF6A1A] bg-[#080808] overflow-hidden transition-colors duration-200 focus-visible:outline-none"
               aria-label="Ir a Trabajo audiovisual"
             >
               <img
@@ -455,8 +479,8 @@
                 class="hero-nav-card-media w-full h-full object-cover opacity-80"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-[#080808]/90 via-[#080808]/25 to-transparent pointer-events-none"></div>
-              <span class="absolute top-3 right-3 font-mono text-xs text-[#F4F4F0]/80 group-hover:text-[#FF6A1A] arrow-glyph pointer-events-none" aria-hidden="true">↗</span>
-              <span class="absolute bottom-3 left-3 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.14em] text-[#F4F4F0] pointer-events-none">
+              <span class="absolute top-3 right-3 font-mono text-xs text-[#F2F2EE]/80 group-hover:text-[#FF6A1A] arrow-glyph pointer-events-none" aria-hidden="true">↗</span>
+              <span class="absolute bottom-3 left-3 fv-meta-tag text-[#F2F2EE] pointer-events-none">
                 Trabajo
               </span>
             </a>
@@ -464,7 +488,7 @@
             <!-- Card 2: Archivo foto -->
             <a
               href="/archivo"
-              class="hero-nav-card group relative w-[46%] flex-1 md:flex-none md:w-[240px] h-[112px] md:h-[140px] rounded-[6px] border border-white/20 hover:border-[#FF6A1A] bg-[#080808] overflow-hidden transition-colors duration-200 focus-visible:outline-none"
+              class="hero-nav-card group relative w-[46%] flex-1 md:flex-none md:w-[240px] h-[112px] md:h-[140px] border border-white/20 hover:border-[#FF6A1A] bg-[#080808] overflow-hidden transition-colors duration-200 focus-visible:outline-none"
               aria-label="Ir a Archivo fotográfico"
             >
               <img
@@ -479,8 +503,8 @@
                 class="hero-nav-card-media w-full h-full object-cover opacity-80"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-[#080808]/90 via-[#080808]/25 to-transparent pointer-events-none"></div>
-              <span class="absolute top-3 right-3 font-mono text-xs text-[#F4F4F0]/80 group-hover:text-[#FF6A1A] arrow-glyph pointer-events-none" aria-hidden="true">↗</span>
-              <span class="absolute bottom-3 left-3 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.14em] text-[#F4F4F0] pointer-events-none">
+              <span class="absolute top-3 right-3 font-mono text-xs text-[#F2F2EE]/80 group-hover:text-[#FF6A1A] arrow-glyph pointer-events-none" aria-hidden="true">↗</span>
+              <span class="absolute bottom-3 left-3 fv-meta-tag text-[#F2F2EE] pointer-events-none">
                 Archivo foto
               </span>
             </a>
@@ -488,61 +512,57 @@
         </div>
       </section>
 
-      <!-- 02. STATEMENT (#F4F4F0 bg, #080808 text) -->
+      <!-- 02. STATEMENT (#F2F2EE bg, #080808 ink) -->
       <section
         id="statement"
         data-header-theme="light"
         style="--sweep-color: rgba(8, 8, 8, 0.2);"
-        class="section-border-sweep light-voronoi-texture relative overflow-hidden py-24 md:py-36 bg-[#F4F4F0] text-[#080808]"
+        class="section-border-sweep fv-curtain-sheet z-[20] relative overflow-hidden py-24 md:py-36 bg-[#F2F2EE] text-[#080808]"
       >
         <div class="relative z-10 max-w-[1400px] mx-auto px-5 md:px-10">
-          <p class="reveal-item font-mono text-[11px] uppercase tracking-[0.16em] text-[#080808]/60 mb-8 md:mb-12">
-            <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#FF6A1A] mr-2 align-middle" aria-hidden="true"></span>
-            Manifiesto · Dirección &amp; Estrategia
-          </p>
+          <div class="reveal-item flex flex-wrap items-center justify-between gap-4 fv-meta-tag text-[#080808]/65 mb-8 md:mb-12">
+            <span>[ FOLLERTVISIONS® ] — Manifiesto · Dirección &amp; Estrategia</span>
+            <span>[ 00 ]</span>
+          </div>
 
           <h2
             data-split-lines
             data-statement-scrub
-            class="heading-balance font-display font-extrabold uppercase text-[clamp(1.45rem,5.9vw,6.5rem)] leading-[0.98] tracking-[-0.02em] text-[#080808]"
+            class="heading-balance fv-display-giant text-[#080808]"
           >
-            Piezas <span class="statement-outline">audiovisuales</span> y campañas construidas desde la <span class="statement-outline">estrategia</span> publicitaria<span class="text-[#FF6A1A]">.</span>
+            Piezas <span class="statement-outline">audiovisuales</span> y campañas construidas desde la <span class="statement-outline">estrategia</span> publicitaria<span class="text-[#D94E14]">.</span>
           </h2>
 
-          <div class="reveal-item mt-10 md:mt-14 pt-6 border-t border-[#080808]/15 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#080808]/65">
+          <div class="reveal-item mt-10 md:mt-14 pt-6 border-t border-[#080808]/15 flex flex-wrap items-center justify-between gap-4 fv-meta-tag text-[#080808]/65">
             <span>Dirección · Campañas · Archivo</span>
-            <span>Santiago / Litoral Central, CL</span>
+            <span>[ SANTIAGO / ALGARROBO ]</span>
           </div>
         </div>
       </section>
 
       <!-- 03. TRABAJO AUDIOVISUAL -->
-      <section id="audiovisual" data-header-theme="dark" class="section-border-sweep fv-surface-primary relative overflow-hidden py-24 md:py-36">
-        <div class="section-outline-bg hidden md:block" aria-hidden="true">
-          <span class="outline-parallax-word" data-outline-parallax="0.12">DIRECCIÓN</span>
-        </div>
-
+      <section id="audiovisual" data-header-theme="dark" class="section-border-sweep fv-curtain-sheet z-[30] fv-surface-primary relative overflow-hidden py-24 md:py-36">
         <div class="relative z-10 max-w-[1400px] mx-auto px-5 md:px-10">
           <div class="reveal-item flex flex-col lg:flex-row lg:items-end justify-between gap-6 pb-8 border-b fv-border-line">
             <div>
-              <p class="font-mono text-[11px] uppercase tracking-[0.16em] fv-muted-text tabular-nums">
-                <span class="fv-accent-text">01</span> · Trabajo
+              <p class="fv-meta-tag fv-muted-text tabular-nums">
+                <span class="fv-accent-text">[ 01 ]</span> · Trabajo · [ REEL 2026 ]
               </p>
               <h2
                 data-split-lines
-                class="heading-balance mt-3 font-display font-extrabold uppercase text-[clamp(1.9rem,5vw,3.8rem)] leading-[1.02] tracking-[-0.02em] fv-ink-text"
+                class="heading-balance mt-4 fv-display-giant fv-ink-text"
               >
-                Dirección, campañas<br />y reels
+                Dirección,<br />campañas y reels
               </h2>
             </div>
 
             <div class="flex items-center gap-4 shrink-0">
-              <span id="works-counter" class="font-mono text-xs uppercase tracking-[0.15em] fv-muted-text tabular-nums" aria-live="polite">
+              <span id="works-counter" class="fv-meta-tag fv-muted-text tabular-nums" aria-live="polite">
                 05 piezas
               </span>
               <a
                 href="/archivo?tipo=video"
-                class="link-arrow-hover font-mono text-xs uppercase tracking-[0.14em] fv-accent-text hover:opacity-80 transition-opacity py-1"
+                class="link-arrow-hover fv-meta-tag fv-accent-text hover:opacity-80 transition-opacity py-1"
               >
                 <span>Ver todo</span>
                 <span class="arrow-glyph" aria-hidden="true">↗</span>
@@ -550,7 +570,7 @@
             </div>
           </div>
 
-          <!-- Clean Discipline Pill Filter Tabs -->
+          <!-- Straight-cut Discipline Filter Tabs -->
           <div
             role="group"
             aria-label="Filtrar obras audiovisuales"
@@ -560,7 +580,7 @@
               type="button"
               data-work-filter="TODO"
               aria-pressed="true"
-              class="work-filter-btn fv-filter-pill is-active px-5 py-2.5 rounded-full font-sans text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+              class="work-filter-btn fv-filter-pill is-active px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
             >
               Todo
             </button>
@@ -568,7 +588,7 @@
               type="button"
               data-work-filter="Dirección & Video"
               aria-pressed="false"
-              class="work-filter-btn fv-filter-pill px-5 py-2.5 rounded-full font-sans text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+              class="work-filter-btn fv-filter-pill px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
             >
               Dirección &amp; Video
             </button>
@@ -576,7 +596,7 @@
               type="button"
               data-work-filter="Arte & Campañas"
               aria-pressed="false"
-              class="work-filter-btn fv-filter-pill px-5 py-2.5 rounded-full font-sans text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+              class="work-filter-btn fv-filter-pill px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
             >
               Arte &amp; Campañas
             </button>
@@ -584,7 +604,7 @@
               type="button"
               data-work-filter="Deporte"
               aria-pressed="false"
-              class="work-filter-btn fv-filter-pill px-5 py-2.5 rounded-full font-sans text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
+              class="work-filter-btn fv-filter-pill px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]"
             >
               Deporte
             </button>
@@ -597,7 +617,7 @@
             <div
               id="floating-work-preview"
               aria-hidden="true"
-              class="floating-work-preview fv-floating-preview hidden lg:block pointer-events-none fixed left-0 top-0 z-30 w-[320px] rounded-md overflow-hidden opacity-0"
+              class="floating-work-preview fv-floating-preview hidden lg:block pointer-events-none fixed left-0 top-0 z-30 w-[320px] overflow-hidden opacity-0"
             >
               <div id="floating-preview-frame" class="relative aspect-video w-full overflow-hidden bg-[#080808]">
                 <img
@@ -618,7 +638,7 @@
                 ></video>
                 <div class="warm-media-overlay" aria-hidden="true"></div>
               </div>
-              <div class="px-3.5 py-2.5 border-t fv-border-line fv-dialog-head flex items-center justify-between gap-3 font-mono text-[10px] uppercase tracking-[0.14em]">
+              <div class="px-3.5 py-2.5 border-t fv-border-line fv-dialog-head flex items-center justify-between gap-3 fv-meta-tag">
                 <span id="floating-preview-meta" class="truncate fv-ink-text"></span>
                 <span id="floating-preview-type" class="shrink-0 fv-accent-text"></span>
               </div>
@@ -627,10 +647,10 @@
         </div>
       </section>
 
-      <!-- SLOW OUTLINE MARQUEE BETWEEN SECTIONS (REACTS TO SCROLL SPEED) -->
+      <!-- SLOW OUTLINE MARQUEE BETWEEN SECTIONS -->
       <section
         data-header-theme="dark"
-        class="outline-marquee-section dark-film-grain select-none"
+        class="outline-marquee-section fv-curtain-sheet z-[35] select-none"
         aria-label="Dirección Audiovisual y Archivo Fotográfico"
       >
         <div class="marquee-track flex items-center" style="--marquee-duration: 56s;">
@@ -657,34 +677,29 @@
         </div>
       </section>
 
-      <!-- 04. ARCHIVO FOTO (#F4F4F0 bg, #080808 text) -->
+      <!-- 04. ARCHIVO FOTO (#F2F2EE bg, #080808 ink) -->
       <section
         id="fotografia"
         data-header-theme="light"
         style="--sweep-color: rgba(8, 8, 8, 0.2);"
-        class="section-border-sweep light-voronoi-texture relative overflow-hidden py-24 md:py-36 bg-[#F4F4F0] text-[#080808]"
+        class="section-border-sweep fv-curtain-sheet z-[40] relative overflow-hidden py-24 md:py-36 bg-[#F2F2EE] text-[#080808]"
       >
-        <div class="section-outline-bg hidden md:block" aria-hidden="true">
-          <span class="outline-parallax-word outline-parallax-word-dark" data-outline-parallax="-0.10">ARCHIVO</span>
-        </div>
-
         <div class="relative z-10 max-w-[1400px] mx-auto px-5 md:px-10">
           <!-- Section Heading -->
           <div class="reveal-item flex flex-col sm:flex-row sm:items-end justify-between gap-6 pb-8 border-b border-[#080808]/15">
             <div>
-              <p class="font-mono text-[11px] uppercase tracking-[0.16em] text-[#080808]/65 tabular-nums">
-                <span class="inline-block w-1.5 h-1.5 rounded-full bg-[#FF6A1A] mr-2 align-middle" aria-hidden="true"></span>
-                <span class="text-[#080808] font-medium">02</span> · Archivo foto
+              <p class="fv-meta-tag text-[#080808]/65 tabular-nums">
+                <span class="text-[#D94E14] font-medium">[ 02 ]</span> · Archivo foto
               </p>
               <h2
                 data-split-lines
-                class="heading-balance mt-3 font-display font-extrabold uppercase text-[clamp(1.9rem,5vw,3.8rem)] leading-[1.02] tracking-[-0.02em] text-[#080808]"
+                class="heading-balance mt-4 fv-display-giant text-[#080808]"
               >
-                Series y catálogo<br />visual
+                Series y<br />catálogo visual
               </h2>
             </div>
 
-            <span id="photo-counter" class="font-mono text-xs uppercase tracking-[0.15em] text-[#080808]/65 tabular-nums shrink-0" aria-live="polite">
+            <span id="photo-counter" class="fv-meta-tag text-[#080808]/65 tabular-nums shrink-0" aria-live="polite">
               Adelanto curado
             </span>
           </div>
@@ -775,11 +790,11 @@
             </button>
           </div>
 
-          <!-- Full Gallery CTA Pill -->
+          <!-- Full Gallery Straight CTA -->
           <div class="mt-12 md:mt-16 flex justify-center md:justify-start">
             <a
               href="/archivo"
-              class="group inline-flex items-center justify-center gap-3 px-7 py-3.5 fv-btn-contrast font-mono text-[11px] font-medium uppercase tracking-[0.15em] rounded-full transition-colors duration-200 whitespace-nowrap min-h-[46px]"
+              class="group inline-flex items-center justify-center gap-3 px-7 py-3.5 fv-btn-contrast fv-meta-tag font-medium transition-colors duration-200 whitespace-nowrap min-h-[46px]"
             >
               <span>Ver galería completa</span>
               <span class="arrow-glyph" aria-hidden="true">↗</span>
@@ -789,15 +804,11 @@
       </section>
 
       <!-- 05. PERFIL -->
-      <section id="perfil" data-header-theme="dark" class="section-border-sweep fv-surface-primary relative overflow-hidden py-24 md:py-36">
-        <div class="section-outline-bg hidden md:block" aria-hidden="true">
-          <span class="outline-parallax-word" data-outline-parallax="0.14">VISIÓN</span>
-        </div>
-
+      <section id="perfil" data-header-theme="dark" class="section-border-sweep fv-curtain-sheet z-[50] fv-surface-primary relative overflow-hidden py-24 md:py-36">
         <div class="perfil-stagger-group relative z-10 max-w-[1400px] mx-auto px-5 md:px-10">
-          <div class="perfil-stagger-item mb-12 pb-6 border-b fv-border-line flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.16em] fv-muted-text">
-            <p><span class="fv-accent-text">03</span> · Perfil</p>
-            <p>Santiago / Litoral Central — CL</p>
+          <div class="perfil-stagger-item mb-12 pb-6 border-b fv-border-line flex flex-wrap items-center justify-between gap-4 fv-meta-tag fv-muted-text">
+            <p><span class="fv-accent-text">[ 03 ]</span> · Perfil</p>
+            <p>[ SANTIAGO / ALGARROBO ]</p>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
@@ -806,7 +817,7 @@
               <div class="perfil-stagger-item">
                 <h2
                   data-split-lines
-                  class="heading-balance font-display font-extrabold uppercase text-[clamp(1.9rem,4.5vw,3.85rem)] leading-[1.02] tracking-[-0.02em] fv-ink-text"
+                  class="heading-balance font-display font-extrabold uppercase text-[clamp(2.25rem,5.2vw,5.4rem)] leading-[0.92] tracking-[-0.04em] fv-ink-text"
                 >
                   No grabo por grabar.<br />Dirijo para que se note.
                 </h2>
@@ -818,7 +829,7 @@
 
               <div class="perfil-stagger-item max-w-[360px]">
                 <figure class="fv-card-frame hover:border-[#FF6A1A]/55 p-3.5 profile-arch-frame transition-colors duration-300">
-                  <div class="media-clip-reveal relative aspect-[3/4] overflow-hidden bg-[#080808] rounded-t-[999px] rounded-b-[2px]">
+                  <div class="media-clip-reveal relative aspect-[3/4] overflow-hidden bg-[#080808]">
                     <img
                       src="/optimized/images/IMG_7611_e96eb861-960w.webp"
                       srcset="/optimized/images/IMG_7611_e96eb861-960w.webp 960w, /optimized/images/IMG_7611_e96eb861-1600w.webp 1302w"
@@ -836,10 +847,10 @@
                       class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center fv-surface-primary fv-muted-text"
                     >
                       <span class="font-display font-bold text-xl fv-ink-text">Renato Follert</span>
-                      <span class="font-mono text-xs uppercase tracking-[0.16em] mt-1 fv-accent-text">FOLLERTVISIONS®</span>
+                      <span class="fv-meta-tag mt-1 fv-accent-text">FOLLERTVISIONS®</span>
                     </div>
                   </div>
-                  <figcaption class="pt-3.5 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] fv-muted-text">
+                  <figcaption class="pt-3.5 flex items-center justify-between fv-meta-tag fv-muted-text">
                     <span class="fv-ink-text">Renato Follert Pérez</span>
                     <span class="fv-accent-text">Director &amp; Publicista</span>
                   </figcaption>
@@ -849,16 +860,16 @@
 
             <!-- Right: Numbered Service List 01–04 -->
             <div class="lg:col-span-6 flex flex-col justify-between pt-1">
-              <div class="perfil-stagger-item mb-4 font-mono text-[11px] uppercase tracking-[0.16em] fv-muted-text" style="--stagger-delay: 180ms;">
-                Disciplinas &amp; Servicios
+              <div class="perfil-stagger-item mb-4 fv-meta-tag fv-muted-text" style="--stagger-delay: 140ms;">
+                [ Disciplinas &amp; Servicios ]
               </div>
 
               <ol class="border-y fv-border-line divide-y fv-divide-line">
-                <li class="perfil-stagger-item py-7 md:py-8 flex items-start justify-between gap-6 group" style="--stagger-delay: 240ms;">
+                <li class="perfil-stagger-item py-7 md:py-8 flex items-start justify-between gap-6 group" style="--stagger-delay: 180ms;">
                   <div class="flex items-baseline gap-4 md:gap-6 min-w-0">
-                    <span class="font-mono text-xs uppercase tracking-[0.16em] fv-accent-text tabular-nums shrink-0">01</span>
+                    <span class="fv-meta-tag fv-accent-text tabular-nums shrink-0">[ 01 ]</span>
                     <div>
-                      <h3 class="font-display font-extrabold uppercase text-xl md:text-2xl tracking-[-0.015em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors">
+                      <h3 class="font-display font-extrabold uppercase text-xl md:text-2xl tracking-[-0.02em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors">
                         Dirección audiovisual
                       </h3>
                       <p class="mt-2 font-sans font-light text-sm leading-[1.65] fv-muted-text max-w-[46ch]">
@@ -869,11 +880,11 @@
                   <span class="arrow-glyph font-mono text-xs fv-muted-text group-hover:text-[#FF6A1A] transition-colors shrink-0" aria-hidden="true">↗</span>
                 </li>
 
-                <li class="perfil-stagger-item py-7 md:py-8 flex items-start justify-between gap-6 group" style="--stagger-delay: 310ms;">
+                <li class="perfil-stagger-item py-7 md:py-8 flex items-start justify-between gap-6 group" style="--stagger-delay: 230ms;">
                   <div class="flex items-baseline gap-4 md:gap-6 min-w-0">
-                    <span class="font-mono text-xs uppercase tracking-[0.16em] fv-accent-text tabular-nums shrink-0">02</span>
+                    <span class="fv-meta-tag fv-accent-text tabular-nums shrink-0">[ 02 ]</span>
                     <div>
-                      <h3 class="font-display font-extrabold uppercase text-xl md:text-2xl tracking-[-0.015em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors">
+                      <h3 class="font-display font-extrabold uppercase text-xl md:text-2xl tracking-[-0.02em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors">
                         Concepto publicitario
                       </h3>
                       <p class="mt-2 font-sans font-light text-sm leading-[1.65] fv-muted-text max-w-[46ch]">
@@ -884,11 +895,11 @@
                   <span class="arrow-glyph font-mono text-xs fv-muted-text group-hover:text-[#FF6A1A] transition-colors shrink-0" aria-hidden="true">↗</span>
                 </li>
 
-                <li class="perfil-stagger-item py-7 md:py-8 flex items-start justify-between gap-6 group" style="--stagger-delay: 380ms;">
+                <li class="perfil-stagger-item py-7 md:py-8 flex items-start justify-between gap-6 group" style="--stagger-delay: 280ms;">
                   <div class="flex items-baseline gap-4 md:gap-6 min-w-0">
-                    <span class="font-mono text-xs uppercase tracking-[0.16em] fv-accent-text tabular-nums shrink-0">03</span>
+                    <span class="fv-meta-tag fv-accent-text tabular-nums shrink-0">[ 03 ]</span>
                     <div>
-                      <h3 class="font-display font-extrabold uppercase text-xl md:text-2xl tracking-[-0.015em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors">
+                      <h3 class="font-display font-extrabold uppercase text-xl md:text-2xl tracking-[-0.02em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors">
                         Dirección de arte
                       </h3>
                       <p class="mt-2 font-sans font-light text-sm leading-[1.65] fv-muted-text max-w-[46ch]">
@@ -899,11 +910,11 @@
                   <span class="arrow-glyph font-mono text-xs fv-muted-text group-hover:text-[#FF6A1A] transition-colors shrink-0" aria-hidden="true">↗</span>
                 </li>
 
-                <li class="perfil-stagger-item py-7 md:py-8 flex items-start justify-between gap-6 group" style="--stagger-delay: 450ms;">
+                <li class="perfil-stagger-item py-7 md:py-8 flex items-start justify-between gap-6 group" style="--stagger-delay: 330ms;">
                   <div class="flex items-baseline gap-4 md:gap-6 min-w-0">
-                    <span class="font-mono text-xs uppercase tracking-[0.16em] fv-accent-text tabular-nums shrink-0">04</span>
+                    <span class="fv-meta-tag fv-accent-text tabular-nums shrink-0">[ 04 ]</span>
                     <div>
-                      <h3 class="font-display font-extrabold uppercase text-xl md:text-2xl tracking-[-0.015em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors">
+                      <h3 class="font-display font-extrabold uppercase text-xl md:text-2xl tracking-[-0.02em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors">
                         Fotografía editorial
                       </h3>
                       <p class="mt-2 font-sans font-light text-sm leading-[1.65] fv-muted-text max-w-[46ch]">
@@ -915,8 +926,8 @@
                 </li>
               </ol>
 
-              <div class="perfil-stagger-item mt-8 flex flex-wrap items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.15em] fv-muted-text" style="--stagger-delay: 520ms;">
-                <span>FOLLERTVISIONS®</span>
+              <div class="perfil-stagger-item mt-8 flex flex-wrap items-center justify-between gap-4 fv-meta-tag fv-muted-text" style="--stagger-delay: 380ms;">
+                <span>[ FOLLERTVISIONS® ]</span>
                 <span>Publicidad — Universidad Finis Terrae</span>
               </div>
             </div>
@@ -924,23 +935,23 @@
         </div>
       </section>
 
-      <!-- 06. CONTACTO (#FF6A1A + Morado radial glow bg, #080808 text) -->
+      <!-- 06. CONTACTO (#F2F2EE bg, #080808 ink) -->
       <section
         id="contacto"
-        data-header-theme="orange"
-        style="--sweep-color: rgba(8, 8, 8, 0.28);"
-        class="section-border-sweep orange-purple-gradient footer-reveal relative bg-[#FF6A1A] text-[#080808] overflow-hidden py-24 md:py-36"
+        data-header-theme="light"
+        style="--sweep-color: rgba(8, 8, 8, 0.25);"
+        class="section-border-sweep fv-curtain-sheet z-[60] footer-reveal relative bg-[#F2F2EE] text-[#080808] overflow-hidden py-24 md:py-36"
       >
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 flex flex-col justify-between gap-16 md:gap-20">
-          <div class="flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[#080808]/80">
-            <span>04 · Contacto</span>
-            <span>Santiago / Litoral Central, CL</span>
+          <div class="flex items-center justify-between gap-4 fv-meta-tag text-[#080808]/75">
+            <span><span class="text-[#D94E14]">[ 04 ]</span> · Contacto</span>
+            <span>[ SANTIAGO / ALGARROBO ]</span>
           </div>
 
           <div>
             <h2
               data-split-lines
-              class="font-display font-extrabold uppercase text-[clamp(2.4rem,8.5vw,8.5rem)] leading-[1.0] tracking-[-0.02em] text-[#080808]"
+              class="fv-display-giant text-[#080808]"
             >
               Hagamos<br />que pase.
             </h2>
@@ -948,21 +959,21 @@
             <div class="footer-actions mt-10 md:mt-14 flex flex-col gap-8">
               <a
                 href="mailto:renatofollert2@gmail.com"
-                class="contact-email-link group gap-2 sm:gap-4 font-display font-extrabold text-[clamp(1.1rem,4.1vw,4.2rem)] leading-[1.06] tracking-[-0.02em]"
+                class="contact-email-link group gap-2 sm:gap-4 font-display font-extrabold text-[clamp(1.1rem,4.1vw,4.2rem)] leading-[0.98] tracking-[-0.04em]"
               >
                 <span class="contact-email-stack">
                   <span class="contact-email-base break-all sm:break-normal">renatofollert2@gmail.com</span>
                   <span class="contact-email-fill break-all sm:break-normal" aria-hidden="true">renatofollert2@gmail.com</span>
                 </span>
-                <span class="arrow-glyph inline-block shrink-0 text-[#080808]" aria-hidden="true">↗</span>
+                <span class="arrow-glyph inline-block shrink-0 text-[#080808] group-hover:text-[#D94E14] transition-colors" aria-hidden="true">↗</span>
               </a>
 
-              <div class="flex flex-wrap items-center justify-between gap-6 pt-8 border-t border-[#080808]/20">
+              <div class="flex flex-wrap items-center justify-between gap-6 pt-8 border-t border-[#080808]/15">
                 <div class="flex flex-wrap items-center gap-4">
                   <button
                     type="button"
                     id="copy-email-btn"
-                    class="inline-flex items-center justify-center px-6 py-3 bg-[#080808] hover:bg-[#F4F4F0] text-[#F4F4F0] hover:text-[#080808] font-mono text-[11px] font-medium uppercase tracking-[0.15em] rounded-full transition-colors duration-200 min-h-[44px]"
+                    class="inline-flex items-center justify-center px-6 py-3 bg-[#080808] hover:bg-[#D94E14] text-[#F2F2EE] font-mono text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-200 min-h-[44px]"
                   >
                     Copiar correo
                   </button>
@@ -970,7 +981,7 @@
                   <button
                     type="button"
                     onclick="triggerExport(this)"
-                    class="inline-flex items-center justify-center px-6 py-3 bg-transparent hover:bg-[#080808] text-[#080808] hover:text-[#F4F4F0] border border-[#080808]/30 hover:border-[#080808] font-mono text-[11px] font-medium uppercase tracking-[0.15em] rounded-full transition-colors duration-200 min-h-[44px]"
+                    class="inline-flex items-center justify-center px-6 py-3 bg-transparent hover:bg-[#080808] text-[#080808] hover:text-[#F2F2EE] border border-[#080808]/25 hover:border-[#080808] font-mono text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-200 min-h-[44px]"
                   >
                     Exportar Portafolio
                   </button>
@@ -979,15 +990,15 @@
                     href="https://instagram.com/follertvisions"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="link-arrow-hover social-link-underline inline-flex items-center justify-center gap-2 px-2 py-3 font-mono text-[11px] font-medium uppercase tracking-[0.15em] text-[#080808] min-h-[44px]"
+                    class="link-arrow-hover social-link-underline inline-flex items-center justify-center gap-2 px-2 py-3 fv-meta-tag font-medium text-[#080808] hover:text-[#D94E14] min-h-[44px]"
                   >
                     <span>Instagram · @follertvisions</span>
                     <span class="arrow-glyph" aria-hidden="true">↗</span>
                   </a>
                 </div>
 
-                <span class="font-mono text-[11px] uppercase tracking-[0.15em] text-[#080808]/80">
-                  Disponible para proyectos · Chile
+                <span class="fv-meta-tag text-[#080808]/70">
+                  [ DISPONIBLE PARA PROYECTOS · CL ]
                 </span>
               </div>
             </div>
@@ -997,8 +1008,8 @@
     </main>
 
     <!-- FOOTER -->
-    <footer data-header-theme="dark" class="section-border-sweep fv-footer relative overflow-hidden py-8 md:py-10">
-      <div class="relative z-10 max-w-[1400px] mx-auto px-5 md:px-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.15em] fv-muted-text">
+    <footer data-header-theme="dark" class="section-border-sweep fv-curtain-sheet z-[70] fv-footer relative overflow-hidden py-8 md:py-10">
+      <div class="relative z-10 max-w-[1400px] mx-auto px-5 md:px-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 fv-meta-tag fv-muted-text">
         <div class="flex items-center gap-3">
           <picture>
             <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
@@ -1006,7 +1017,7 @@
           </picture>
           <span>© 2026</span>
         </div>
-        <span>Santiago / Litoral Central, Chile</span>
+        <span>[ SANTIAGO / ALGARROBO ]</span>
         <div class="flex flex-wrap items-center gap-4">
           <a
             data-social="linkedin"
@@ -1040,7 +1051,7 @@
     <dialog
       id="director-modal"
       aria-labelledby="modal-project-title"
-      class="fv-dialog m-auto w-[calc(100%-1.5rem)] max-w-4xl p-0 shadow-none rounded-sm overflow-hidden"
+      class="fv-dialog m-auto w-[calc(100%-1.5rem)] max-w-4xl p-0 overflow-hidden"
     >
       <div class="fv-dialog-head px-5 md:px-8 py-3.5 border-b flex items-center justify-between gap-4">
         <div class="flex items-center gap-4">
@@ -1048,8 +1059,8 @@
             <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
             <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="fv-logo-adapt h-3.5 md:h-4 w-auto opacity-80" />
           </picture>
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.15em] fv-muted-text">
-            <span class="fv-accent-text tabular-nums">Obra <span id="modal-slate-code">01</span></span>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 fv-meta-tag fv-muted-text">
+            <span class="fv-accent-text tabular-nums">[ OBRA <span id="modal-slate-code">01</span> ]</span>
             <span aria-hidden="true">·</span>
             <span id="modal-category-label"></span>
             <span aria-hidden="true">·</span>
@@ -1061,20 +1072,20 @@
           type="button"
           id="modal-close-btn"
           aria-label="Cerrar ficha de proyecto"
-          class="fv-btn-outline inline-flex items-center justify-center w-11 h-11 rounded-full font-mono text-sm transition-colors duration-150 shrink-0"
+          class="fv-btn-outline inline-flex items-center justify-center w-11 h-11 font-mono text-sm transition-colors duration-150 shrink-0"
         >
           ✕
         </button>
       </div>
 
-      <div class="p-5 md:p-8 max-h-[82svh] overflow-y-auto">
-        <div id="modal-player-shell" class="fv-dialog-stage relative w-full border overflow-hidden rounded-md"></div>
+      <div id="director-modal-scroll-body" data-lenis-prevent class="p-5 md:p-8 max-h-[82svh] overflow-y-auto overscroll-contain">
+        <div id="modal-player-shell" class="fv-dialog-stage relative w-full border overflow-hidden"></div>
 
         <div class="mt-7 pb-6 border-b fv-border-line">
-          <h3 id="modal-project-title" class="font-display font-extrabold uppercase text-2xl sm:text-3xl md:text-4xl tracking-[-0.025em] leading-[1.02] fv-ink-text"></h3>
+          <h3 id="modal-project-title" class="font-display font-extrabold uppercase text-2xl sm:text-3xl md:text-4xl tracking-[-0.04em] leading-[0.94] fv-ink-text"></h3>
           <p id="modal-project-hook" class="mt-3 font-sans font-light text-sm md:text-base leading-[1.65] fv-muted-text"></p>
 
-          <dl class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-5 pt-5 border-t fv-border-line font-mono text-[11px] uppercase tracking-[0.14em]">
+          <dl class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-5 pt-5 border-t fv-border-line fv-meta-tag">
             <div>
               <dt class="fv-muted-text text-[10px]">Cliente</dt>
               <dd id="modal-client" class="mt-1.5 fv-ink-text"></dd>
@@ -1096,24 +1107,24 @@
 
         <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-8">
           <div>
-            <h4 class="font-mono text-[10px] uppercase tracking-[0.16em] fv-accent-text mb-2.5">Concepto / Brief</h4>
+            <h4 class="font-mono text-[10px] uppercase tracking-[0.08em] fv-accent-text mb-2.5">[ Concepto / Brief ]</h4>
             <p id="modal-brief" class="font-sans font-light text-sm md:text-[15px] leading-[1.7] fv-ink-text opacity-85"></p>
           </div>
           <div>
-            <h4 class="font-mono text-[10px] uppercase tracking-[0.16em] fv-accent-text mb-2.5">Dirección &amp; Ejecución</h4>
+            <h4 class="font-mono text-[10px] uppercase tracking-[0.08em] fv-accent-text mb-2.5">[ Dirección &amp; Ejecución ]</h4>
             <p id="modal-execution" class="font-sans font-light text-sm md:text-[15px] leading-[1.7] fv-ink-text opacity-85"></p>
           </div>
         </div>
 
         <div class="mt-8 pt-5 border-t fv-border-line flex flex-wrap items-center justify-between gap-4">
           <div class="flex flex-wrap items-center gap-4">
-            <span id="modal-position-counter" class="font-mono text-[11px] uppercase tracking-[0.15em] fv-muted-text tabular-nums">
+            <span id="modal-position-counter" class="fv-meta-tag fv-muted-text tabular-nums">
               01 / 05
             </span>
             <button
               type="button"
               id="modal-open-gallery-btn"
-              class="fv-btn-outline px-4 py-2 rounded-full font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-150 min-h-[44px]"
+              class="fv-btn-outline px-4 py-2 fv-meta-tag transition-colors duration-150 min-h-[44px]"
             >
               Ver galería completa ↗
             </button>
@@ -1122,14 +1133,14 @@
             <button
               type="button"
               id="modal-prev-btn"
-              class="fv-btn-outline px-5 py-2.5 rounded-full font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-150 min-h-[44px]"
+              class="fv-btn-outline px-5 py-2.5 fv-meta-tag transition-colors duration-150 min-h-[44px]"
             >
               ← Anterior
             </button>
             <button
               type="button"
               id="modal-next-btn"
-              class="fv-btn-accent px-5 py-2.5 rounded-full font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors duration-150 min-h-[44px]"
+              class="fv-btn-accent px-5 py-2.5 fv-meta-tag font-medium transition-colors duration-150 min-h-[44px]"
             >
               Siguiente →
             </button>
@@ -1142,7 +1153,7 @@
     <dialog
       id="project-gallery-modal"
       aria-labelledby="gallery-modal-title"
-      class="fv-dialog m-auto w-[calc(100%-1.5rem)] max-w-5xl p-0 shadow-none rounded-sm overflow-hidden"
+      class="fv-dialog m-auto w-[calc(100%-1.5rem)] max-w-5xl p-0 overflow-hidden"
     >
       <div class="fv-dialog-head px-5 md:px-8 py-3.5 border-b flex items-center justify-between gap-4">
         <div class="flex items-center gap-4">
@@ -1150,8 +1161,8 @@
             <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
             <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="fv-logo-adapt h-3.5 md:h-4 w-auto opacity-80" />
           </picture>
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.15em] fv-muted-text">
-            <span class="fv-accent-text tabular-nums">Proyecto <span id="gallery-modal-code">01</span></span>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 fv-meta-tag fv-muted-text">
+            <span class="fv-accent-text tabular-nums">[ PROYECTO <span id="gallery-modal-code">01</span> ]</span>
             <span aria-hidden="true">·</span>
             <span id="gallery-modal-client" class="fv-ink-text"></span>
             <span aria-hidden="true">·</span>
@@ -1165,17 +1176,17 @@
           type="button"
           id="gallery-modal-close-btn"
           aria-label="Cerrar galería del proyecto"
-          class="fv-btn-outline inline-flex items-center justify-center w-11 h-11 rounded-full font-mono text-sm transition-colors duration-150 shrink-0"
+          class="fv-btn-outline inline-flex items-center justify-center w-11 h-11 font-mono text-sm transition-colors duration-150 shrink-0"
         >
           ✕
         </button>
       </div>
 
-      <div id="gallery-modal-scroll-body" class="p-5 md:p-8 max-h-[82svh] overflow-y-auto overflow-x-hidden">
+      <div id="gallery-modal-scroll-body" data-lenis-prevent class="p-5 md:p-8 max-h-[82svh] overflow-y-auto overflow-x-hidden overscroll-contain">
         <div class="pb-6 border-b fv-border-line">
           <h3
             id="gallery-modal-title"
-            class="font-display font-extrabold uppercase text-2xl sm:text-3xl md:text-4xl tracking-[-0.025em] leading-[1.02] fv-ink-text"
+            class="font-display font-extrabold uppercase text-2xl sm:text-3xl md:text-4xl tracking-[-0.04em] leading-[0.94] fv-ink-text"
           ></h3>
           <p id="gallery-modal-hook" class="mt-3 font-sans font-light text-sm md:text-base leading-[1.65] fv-muted-text"></p>
         </div>
@@ -1186,32 +1197,32 @@
         <!-- Brief & Execution Sections -->
         <div class="mt-8 pt-6 border-t fv-border-line grid grid-cols-1 md:grid-cols-2 gap-8">
           <div>
-            <h4 class="font-mono text-[10px] uppercase tracking-[0.16em] fv-accent-text mb-2.5">Concepto / Brief</h4>
+            <h4 class="font-mono text-[10px] uppercase tracking-[0.08em] fv-accent-text mb-2.5">[ Concepto / Brief ]</h4>
             <p id="gallery-modal-brief" class="font-sans font-light text-sm md:text-[15px] leading-[1.7] fv-ink-text opacity-85"></p>
           </div>
           <div>
-            <h4 class="font-mono text-[10px] uppercase tracking-[0.16em] fv-accent-text mb-2.5">Dirección &amp; Ejecución</h4>
+            <h4 class="font-mono text-[10px] uppercase tracking-[0.08em] fv-accent-text mb-2.5">[ Dirección &amp; Ejecución ]</h4>
             <p id="gallery-modal-execution" class="font-sans font-light text-sm md:text-[15px] leading-[1.7] fv-ink-text opacity-85"></p>
           </div>
         </div>
 
         <!-- Previous / Next Project Navigation -->
         <div class="mt-8 pt-5 border-t fv-border-line flex flex-wrap items-center justify-between gap-4">
-          <span id="gallery-modal-counter" class="font-mono text-[11px] uppercase tracking-[0.15em] fv-muted-text tabular-nums">
+          <span id="gallery-modal-counter" class="fv-meta-tag fv-muted-text tabular-nums">
             01 / 11
           </span>
           <div class="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
               id="gallery-modal-prev-btn"
-              class="fv-btn-outline px-5 py-2.5 rounded-full font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-150 min-h-[44px]"
+              class="fv-btn-outline px-5 py-2.5 fv-meta-tag transition-colors duration-150 min-h-[44px]"
             >
               ← Proyecto anterior
             </button>
             <button
               type="button"
               id="gallery-modal-next-btn"
-              class="fv-btn-accent px-5 py-2.5 rounded-full font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors duration-150 min-h-[44px]"
+              class="fv-btn-accent px-5 py-2.5 fv-meta-tag font-medium transition-colors duration-150 min-h-[44px]"
             >
               Proyecto siguiente →
             </button>
@@ -1224,7 +1235,7 @@
     <dialog
       id="photo-lightbox"
       aria-labelledby="lightbox-title"
-      class="fv-dialog m-auto w-[calc(100%-1.5rem)] max-w-5xl p-0 shadow-none rounded-sm overflow-hidden"
+      class="fv-dialog m-auto w-[calc(100%-1.5rem)] max-w-5xl p-0 overflow-hidden"
     >
       <div class="fv-dialog-head px-5 md:px-8 py-3.5 border-b flex items-center justify-between gap-4">
         <div class="flex items-center gap-4">
@@ -1232,8 +1243,8 @@
             <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
             <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="fv-logo-adapt h-3.5 md:h-4 w-auto opacity-80" />
           </picture>
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] uppercase tracking-[0.15em] fv-muted-text">
-            <span id="lightbox-frame-code" class="fv-accent-text tabular-nums">FRAME 01A</span>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 fv-meta-tag fv-muted-text">
+            <span id="lightbox-frame-code" class="fv-accent-text tabular-nums">[ FRAME 01 ]</span>
             <span aria-hidden="true">·</span>
             <span id="lightbox-category"></span>
             <span aria-hidden="true">·</span>
@@ -1246,7 +1257,7 @@
             type="button"
             id="lightbox-zoom-btn"
             aria-pressed="false"
-            class="fv-btn-outline px-4 py-2.5 rounded-full font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-150 min-h-[44px]"
+            class="fv-btn-outline px-4 py-2.5 fv-meta-tag transition-colors duration-150 min-h-[44px]"
           >
             Zoom +
           </button>
@@ -1254,15 +1265,15 @@
             type="button"
             id="lightbox-close-btn"
             aria-label="Cerrar visor de fotografía"
-            class="fv-btn-outline inline-flex items-center justify-center w-11 h-11 rounded-full font-mono text-sm transition-colors duration-150 shrink-0"
+            class="fv-btn-outline inline-flex items-center justify-center w-11 h-11 font-mono text-sm transition-colors duration-150 shrink-0"
           >
             ✕
           </button>
         </div>
       </div>
 
-      <div id="lightbox-backdrop-zone" class="p-4 md:p-7 flex flex-col gap-5 max-h-[84svh] overflow-y-auto">
-        <div id="lightbox-stage" class="fv-dialog-stage relative border flex items-center justify-center overflow-hidden max-h-[60svh] rounded-md">
+      <div id="lightbox-backdrop-zone" data-lenis-prevent class="p-4 md:p-7 flex flex-col gap-5 max-h-[84svh] overflow-y-auto overscroll-contain">
+        <div id="lightbox-stage" class="fv-dialog-stage relative border flex items-center justify-center overflow-hidden max-h-[60svh]">
           <img
             id="lightbox-image"
             src=""
@@ -1275,23 +1286,23 @@
 
         <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-1">
           <div>
-            <h3 id="lightbox-title" class="font-display font-bold uppercase text-xl md:text-2xl tracking-[-0.02em] fv-ink-text"></h3>
+            <h3 id="lightbox-title" class="font-display font-bold uppercase text-xl md:text-2xl tracking-[-0.03em] fv-ink-text"></h3>
             <p id="lightbox-caption" class="mt-1.5 font-sans font-light text-sm fv-ink-text opacity-80"></p>
-            <p id="lightbox-meta" class="mt-2 font-mono text-[11px] uppercase tracking-[0.14em] fv-muted-text tabular-nums"></p>
+            <p id="lightbox-meta" class="mt-2 fv-meta-tag fv-muted-text tabular-nums"></p>
           </div>
 
           <div class="flex items-center gap-2.5 shrink-0">
             <button
               type="button"
               id="lightbox-prev-btn"
-              class="fv-btn-outline px-5 py-2.5 rounded-full font-mono text-[11px] uppercase tracking-[0.14em] transition-colors duration-150 min-h-[44px]"
+              class="fv-btn-outline px-5 py-2.5 fv-meta-tag transition-colors duration-150 min-h-[44px]"
             >
               ← Anterior
             </button>
             <button
               type="button"
               id="lightbox-next-btn"
-              class="fv-btn-accent px-5 py-2.5 rounded-full font-mono text-[11px] font-medium uppercase tracking-[0.14em] transition-colors duration-150 min-h-[44px]"
+              class="fv-btn-accent px-5 py-2.5 fv-meta-tag font-medium transition-colors duration-150 min-h-[44px]"
             >
               Siguiente →
             </button>
@@ -1300,7 +1311,6 @@
       </div>
     </dialog>
 
-    <div id="custom-cursor" class="custom-cursor" aria-hidden="true"></div>
     <script type="module" src="/src/app.js"></script>
   </body>
 </html>

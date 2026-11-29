@@ -7,6 +7,10 @@ import {
   bindDynamicWorkRows,
   bindDynamicMosaicCards,
   scrollToTarget,
+  lockPageScroll,
+  unlockPageScroll,
+  refreshScrollTriggers,
+  prepareDynamicSplitLines,
 } from './motion.js';
 import { initCustomCursor } from './cursor.js';
 import { initEditorialTransitions } from './transitions.js';
@@ -128,7 +132,7 @@ function updateFilterButtonStyles() {
     btn.setAttribute('aria-pressed', String(isActive));
     btn.className = `work-filter-btn fv-filter-pill ${
       isActive ? 'is-active' : ''
-    } px-5 py-2.5 rounded-full font-sans text-xs font-medium transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]`;
+    } px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[44px]`;
   });
 }
 
@@ -196,6 +200,7 @@ function renderWorksIndex() {
     .join('');
 
   bindDynamicWorkRows(worksIndexEl);
+  refreshScrollTriggers();
 
   worksIndexEl.querySelectorAll('.work-row').forEach((row) => {
     const workId = row.getAttribute('data-work-id');
@@ -332,8 +337,11 @@ function openDirectorModal(workId) {
   if (!directorModal || !VIDEO_WORKS.length) return;
   const idx = VIDEO_WORKS.findIndex((w) => w.id === workId);
   activeDirectorIdx = idx >= 0 ? idx : 0;
+  if (!directorModal.open) {
+    lockPageScroll();
+    directorModal.showModal();
+  }
   renderDirectorModal();
-  if (!directorModal.open) directorModal.showModal();
 }
 
 function renderDirectorModal() {
@@ -354,11 +362,17 @@ function renderDirectorModal() {
   const execEl = byId('modal-execution');
   const counterEl = byId('modal-position-counter');
   const playerShell = byId('modal-player-shell');
+  const scrollBody = byId('director-modal-scroll-body');
 
   if (slateEl) slateEl.textContent = String(activeDirectorIdx + 1).padStart(2, '0');
   if (catEl) catEl.textContent = work.type === 'CAMPAIGN' ? 'Campaña' : 'Dirección audiovisual';
   if (badgeEl) badgeEl.textContent = work.platform;
-  if (titleEl) titleEl.textContent = title;
+  if (titleEl) {
+    titleEl.textContent = title;
+    titleEl.setAttribute('data-split-lines', '');
+    prepareDynamicSplitLines(titleEl, true);
+    requestAnimationFrame(() => titleEl.classList.add('is-revealed'));
+  }
   if (hookEl) hookEl.textContent = work.hook;
   if (clientEl) clientEl.textContent = work.client;
   if (roleEl) roleEl.textContent = work.role;
@@ -375,7 +389,7 @@ function renderDirectorModal() {
     const resolved = resolveDetailVideo(work.videoUrl);
     const ratioClass = work.orientation === '9:16' ? 'aspect-[9/16] max-h-[58svh] mx-auto w-auto' : 'aspect-video w-full';
 
-    playerShell.className = `fv-dialog-stage fv-border-line relative ${ratioClass} border overflow-hidden rounded-sm`;
+    playerShell.className = `fv-dialog-stage fv-border-line relative ${ratioClass} border overflow-hidden`;
     playerShell.innerHTML = `
       <button
         type="button"
@@ -391,7 +405,7 @@ function renderDirectorModal() {
           class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-500"
         />
         <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/70 via-transparent to-transparent pointer-events-none"></span>
-        <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-2.5 px-5 py-3 rounded-full border border-white/50 bg-[#080808]/80 group-hover:bg-[#FF6A1A] group-hover:border-[#FF6A1A] group-hover:text-[#080808] font-mono text-[11px] uppercase tracking-[0.16em] text-[#F4F4F0] transition-colors">
+        <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-2.5 px-5 py-3 border border-white/50 bg-[#080808]/88 group-hover:bg-[#FF6A1A] group-hover:border-[#FF6A1A] group-hover:text-[#080808] font-mono text-[11px] uppercase tracking-[0.08em] text-[#F2F2EE] transition-colors">
           <span>▶ Reproducir${resolved ? ` · ${escapeHtml(resolved.platform)}` : ''}</span>
         </span>
       </button>
@@ -420,6 +434,8 @@ function renderDirectorModal() {
       }
     });
   }
+
+  if (scrollBody) scrollBody.scrollTop = 0;
 }
 
 byId('modal-close-btn')?.addEventListener('click', () => directorModal?.close());
@@ -433,10 +449,13 @@ byId('modal-next-btn')?.addEventListener('click', () => {
 });
 byId('modal-open-gallery-btn')?.addEventListener('click', () => {
   const work = VIDEO_WORKS[activeDirectorIdx];
-  directorModal?.close();
   if (work) openProjectGalleryModal(work.id);
+  directorModal?.close();
 });
-directorModal?.addEventListener('close', clearDirectorPlayer);
+directorModal?.addEventListener('close', () => {
+  clearDirectorPlayer();
+  unlockPageScroll();
+});
 directorModal?.addEventListener('click', (e) => {
   if (e.target === directorModal) directorModal.close();
 });
@@ -452,8 +471,11 @@ function openProjectGalleryModal(workId) {
   if (!projectGalleryModal || !WORKS.length) return;
   const idx = WORKS.findIndex((w) => w.id === workId || w.projectId === workId);
   activeGalleryWorkIdx = idx >= 0 ? idx : 0;
+  if (!projectGalleryModal.open) {
+    lockPageScroll();
+    projectGalleryModal.showModal();
+  }
   renderProjectGalleryModal();
-  if (!projectGalleryModal.open) projectGalleryModal.showModal();
 }
 
 function renderProjectGalleryModal() {
@@ -478,7 +500,12 @@ function renderProjectGalleryModal() {
   if (clientEl) clientEl.textContent = work.client;
   if (yearEl) yearEl.textContent = work.year;
   if (roleEl) roleEl.textContent = work.role;
-  if (titleEl) titleEl.textContent = title;
+  if (titleEl) {
+    titleEl.textContent = title;
+    titleEl.setAttribute('data-split-lines', '');
+    prepareDynamicSplitLines(titleEl, true);
+    requestAnimationFrame(() => titleEl.classList.add('is-revealed'));
+  }
   if (hookEl) hookEl.textContent = work.hook;
   if (briefEl) briefEl.textContent = work.brief;
   if (execEl) execEl.textContent = work.execution;
@@ -519,8 +546,8 @@ function renderProjectGalleryModal() {
             >
               ${mediaHtml}
             </button>
-            <figcaption class="font-mono text-[10px] uppercase tracking-[0.12em] fv-muted-text">
-              ${String(idx + 1).padStart(2, '0')} · ${escapeHtml(item.caption)}
+            <figcaption class="font-mono text-[10px] uppercase tracking-[0.08em] fv-muted-text">
+              [ ${String(idx + 1).padStart(2, '0')} ] · ${escapeHtml(item.caption)}
             </figcaption>
           </figure>
         `;
@@ -531,10 +558,10 @@ function renderProjectGalleryModal() {
       btn.addEventListener('click', () => {
         const src = btn.getAttribute('data-gallery-photo-src') || '';
         const matchIdx = allCatalogPhotos.findIndex((p) => p.src === src);
-        projectGalleryModal?.close();
         if (matchIdx >= 0) {
           openPhotoLightbox(matchIdx);
         }
+        projectGalleryModal?.close();
       });
     });
   }
@@ -551,6 +578,7 @@ byId('gallery-modal-next-btn')?.addEventListener('click', () => {
   activeGalleryWorkIdx = (activeGalleryWorkIdx + 1) % WORKS.length;
   renderProjectGalleryModal();
 });
+projectGalleryModal?.addEventListener('close', unlockPageScroll);
 projectGalleryModal?.addEventListener('click', (e) => {
   if (e.target === projectGalleryModal) projectGalleryModal.close();
 });
@@ -582,8 +610,11 @@ function openPhotoLightbox(idx) {
   if (!photoLightbox || !allCatalogPhotos.length) return;
   activeLightboxIdx = ((idx % allCatalogPhotos.length) + allCatalogPhotos.length) % allCatalogPhotos.length;
   setLightboxZoom(false);
+  if (!photoLightbox.open) {
+    lockPageScroll();
+    photoLightbox.showModal();
+  }
   renderPhotoLightbox();
-  if (!photoLightbox.open) photoLightbox.showModal();
 }
 
 function renderPhotoLightbox() {
@@ -597,8 +628,9 @@ function renderPhotoLightbox() {
   const titleEl = byId('lightbox-title');
   const captionEl = byId('lightbox-caption');
   const metaEl = byId('lightbox-meta');
+  const scrollZone = byId('lightbox-backdrop-zone');
 
-  if (frameEl) frameEl.textContent = `FRAME ${String(activeLightboxIdx + 1).padStart(2, '0')}`;
+  if (frameEl) frameEl.textContent = `[ FRAME ${String(activeLightboxIdx + 1).padStart(2, '0')} ]`;
   if (catEl) catEl.textContent = photo.theme;
   if (counterEl) {
     counterEl.textContent = `${String(activeLightboxIdx + 1).padStart(2, '0')} / ${String(allCatalogPhotos.length).padStart(2, '0')}`;
@@ -614,6 +646,7 @@ function renderPhotoLightbox() {
   if (titleEl) titleEl.textContent = photo.title;
   if (captionEl) captionEl.textContent = photo.caption;
   if (metaEl) metaEl.textContent = `${photo.client} · ${photo.role} · ${photo.year}`;
+  if (scrollZone) scrollZone.scrollTop = 0;
 }
 
 lightboxZoomBtn?.addEventListener('click', () => setLightboxZoom(!isLightboxZoomed));
@@ -627,6 +660,7 @@ byId('lightbox-next-btn')?.addEventListener('click', () => {
   setLightboxZoom(false);
   openPhotoLightbox(activeLightboxIdx + 1);
 });
+photoLightbox?.addEventListener('close', unlockPageScroll);
 photoLightbox?.addEventListener('click', (e) => {
   if (e.target === photoLightbox) photoLightbox.close();
 });
@@ -691,7 +725,7 @@ function triggerExport(btn) {
 
   if (curtain && !reduced) {
     const isDay = document.documentElement.classList.contains('theme-day');
-    curtain.style.setProperty('--transition-veil', isDay ? '#F4F4F0' : '#080808');
+    curtain.style.setProperty('--transition-veil', isDay ? '#F2F2EE' : '#080808');
     curtain.classList.remove('is-entering', 'is-revealed');
     curtain.classList.add('is-active');
     window.setTimeout(() => {

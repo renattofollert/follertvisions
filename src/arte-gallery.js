@@ -136,12 +136,116 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   const loupePrev = $('#loupePrev');
   const loupeNext = $('#loupeNext');
 
+  const arteLoader = $('#arteLoader');
+  const arteLoaderBar = $('#arteLoaderBar');
+  const arteLoaderCount = $('#arteLoaderCount');
+  const arteLoaderStatus = $('#arteLoaderStatus');
+
   if (!stage || !canvas || !orbEls.length || !projectSpace) return;
 
   initThemeToggle();
   initCustomCursor();
   initEditorialTransitions();
   bindFooterSocial();
+
+  /* ---------- Editorial Session Loader (/arte) ---------- */
+  const ARTE_LOADER_KEY = 'fv_loader_arte';
+  let loaderSkip = reduceMotion || doc.documentElement.classList.contains('arte-loader-skip');
+  try {
+    if (!loaderSkip && sessionStorage.getItem(ARTE_LOADER_KEY) === '1') {
+      loaderSkip = true;
+    }
+  } catch (_) {
+    /* ignore */
+  }
+
+  let loaderFinished = false;
+  let resolveHeroTexReady = () => {};
+  let resolveFirstFrameReady = () => {};
+  const heroTexReadyPromise = new Promise((r) => {
+    resolveHeroTexReady = r;
+  });
+  const firstFrameReadyPromise = new Promise((r) => {
+    resolveFirstFrameReady = r;
+  });
+
+  function finishArteLoaderImmediate() {
+    loaderFinished = true;
+    if (arteLoader) {
+      arteLoader.classList.add('is-done');
+      arteLoader.hidden = true;
+    }
+    body.classList.add('arte-ready');
+    try {
+      sessionStorage.setItem(ARTE_LOADER_KEY, '1');
+    } catch (_) {
+      /* ignore */
+    }
+  }
+
+  if (loaderSkip || !arteLoader) {
+    finishArteLoaderImmediate();
+  } else {
+    const startTs = performance.now();
+    const MIN_DURATION = 1150;
+    let progressVal = 0;
+    let assetsReady = false;
+
+    const setLoaderProgress = (pct, statusText) => {
+      const clamped = clamp(Math.round(pct), 0, 100);
+      progressVal = clamped;
+      if (arteLoaderBar) {
+        arteLoaderBar.style.transform = `scaleX(${(clamped / 100).toFixed(3)})`;
+      }
+      if (arteLoaderCount) {
+        arteLoaderCount.textContent = `[ ${String(clamped).padStart(2, '0')} — 100 ]`;
+      }
+      if (statusText && arteLoaderStatus) {
+        arteLoaderStatus.textContent = statusText;
+      }
+    };
+
+    const fontsReady = doc.fonts?.ready ? doc.fonts.ready.catch(() => {}) : Promise.resolve();
+    const safetyTimeout = new Promise((r) => window.setTimeout(r, 1850));
+
+    Promise.race([
+      Promise.all([firstFrameReadyPromise, heroTexReadyPromise, fontsReady]),
+      safetyTimeout,
+    ]).then(() => {
+      assetsReady = true;
+    });
+
+    const stepLoader = (now) => {
+      if (loaderFinished) return;
+      const elapsed = now - startTs;
+      const timeRatio = clamp(elapsed / MIN_DURATION, 0, 1);
+      const targetPct = assetsReady ? 100 : Math.min(88, Math.round(timeRatio * 88));
+      const nextPct = progressVal + (targetPct - progressVal) * 0.18;
+      setLoaderProgress(
+        assetsReady && timeRatio >= 1 ? 100 : nextPct,
+        assetsReady ? '[ ESCENA OCEÁNICA LISTA ]' : '[ COMPILANDO ESCENA 3D ]'
+      );
+
+      if (assetsReady && elapsed >= MIN_DURATION && progressVal >= 98) {
+        setLoaderProgress(100, '[ ESCENA OCEÁNICA LISTA ]');
+        loaderFinished = true;
+        try {
+          sessionStorage.setItem(ARTE_LOADER_KEY, '1');
+        } catch (_) {
+          /* ignore */
+        }
+        arteLoader.classList.add('is-leaving');
+        body.classList.add('arte-ready');
+        window.setTimeout(() => {
+          arteLoader.classList.add('is-done');
+          arteLoader.hidden = true;
+        }, 840);
+        return;
+      }
+      window.requestAnimationFrame(stepLoader);
+    };
+    window.requestAnimationFrame(stepLoader);
+  }
 
   /* ---------- Portfolio Items (19 Real Works) ---------- */
   const items = orbEls.map((el, i) => {
@@ -356,6 +460,24 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     }
   }
 
+  function setMaskedTitleLines(el, str, splitToken) {
+    if (!el) return;
+    el.textContent = '';
+    const idx = str.indexOf(splitToken);
+    const lines =
+      idx === -1
+        ? [str]
+        : [str.slice(0, idx + splitToken.length).trim(), str.slice(idx + splitToken.length).trim()].filter(Boolean);
+    lines.forEach((lineText) => {
+      const outer = doc.createElement('span');
+      outer.className = 'p-title-line';
+      const inner = doc.createElement('span');
+      inner.textContent = lineText;
+      outer.appendChild(inner);
+      el.appendChild(outer);
+    });
+  }
+
   function updateHud(it) {
     activeDisplay = it || defaultPreview;
     const vis = visibleItems();
@@ -452,6 +574,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   function openLoupe(idx = currentHeroMediaIdx) {
     if (!loupe || !currentProject) return;
     renderLoupeFrame(idx);
+    projectSpace.style.overflowY = 'hidden';
+    body.classList.add('dialog-open');
     if (typeof loupe.showModal === 'function') loupe.showModal();
     else loupe.setAttribute('open', '');
     loupeClose?.focus();
@@ -461,6 +585,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     if (!loupe) return;
     if (typeof loupe.close === 'function' && loupe.open) loupe.close();
     else loupe.removeAttribute('open');
+    projectSpace.style.overflowY = '';
+    body.classList.remove('dialog-open');
   }
 
   loupeClose?.addEventListener('click', closeLoupe);
@@ -468,6 +594,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   loupeNext?.addEventListener('click', () => renderLoupeFrame(loupeIdx + 1));
   loupe?.addEventListener('click', (e) => {
     if (e.target === loupe) closeLoupe();
+  });
+  loupe?.addEventListener('close', () => {
+    projectSpace.style.overflowY = '';
+    body.classList.remove('dialog-open');
   });
   loupe?.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowLeft') {
@@ -626,7 +756,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     if (pTopCount) pTopCount.textContent = counterLabel;
     if (pCounter) pCounter.textContent = counterLabel;
     if (pCollection) pCollection.textContent = it.collection.toUpperCase();
-    setMultilineText(pTitle, it.title, '—');
+    setMaskedTitleLines(pTitle, it.title, '—');
     if (pDiscipline) pDiscipline.textContent = it.discipline;
     if (pWhereWhen) pWhereWhen.textContent = `${it.location.toUpperCase()} · ${it.year}`;
     if (pLead) pLead.textContent = it.desc;
@@ -682,7 +812,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     renderProjectDetails(target);
 
     projectSpace.hidden = false;
-    projectSpace.scrollTop = 0;
+    projectSpace.scrollTo({ top: 0, behavior: 'auto' });
     projectGalleryComponent?.setOpen(true);
     requestAnimationFrame(() => {
       body.classList.add('in-project');
@@ -880,6 +1010,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   }
 
   if (!renderer) {
+    resolveFirstFrameReady();
+    resolveHeroTexReady();
     body.classList.add('no-webgl');
     items.forEach((it) => {
       const im = doc.createElement('img');
@@ -1242,7 +1374,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         if (!it) break;
         const tex = await loadTexture(it.image);
         if (!it.isSecondary) updateLoaderProgress();
-        if (!tex || !tex.image) continue;
+        if (!tex || !tex.image) {
+          if (it === defaultPreview) resolveHeroTexReady();
+          continue;
+        }
         const u = it.mesh.material.uniforms;
         const imgAspect = tex.image.width / Math.max(1, tex.image.height);
         const cardAspect = it.width / it.height;
@@ -1253,6 +1388,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         u.uMap.value = tex;
         it.loaded = true;
         it.loadedAt = performance.now();
+        if (it === defaultPreview) resolveHeroTexReady();
       }
     };
     for (let w = 0; w < workers; w++) runWorker();
@@ -1465,6 +1601,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
   const onWheel = (e) => {
     if (currentProject || loupe?.open) return;
+    if (e.target instanceof Element && e.target.closest('.project-space, dialog, .editorial-ui a, .editorial-ui button')) {
+      return;
+    }
     e.preventDefault();
     S.targetCamDist = clamp(S.targetCamDist + e.deltaY * 0.0046, S.minCamDist, S.maxCamDist);
   };
@@ -1816,6 +1955,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     }
 
     renderer.render(scene, camera);
+    resolveFirstFrameReady();
     scheduleNextFrame();
   }
 

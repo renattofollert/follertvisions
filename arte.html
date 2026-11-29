@@ -44,6 +44,16 @@
             root.classList.remove('theme-day');
             root.dataset.theme = 'dark';
           }
+          var skipArteLoader = false;
+          try {
+            skipArteLoader = sessionStorage.getItem('fv_loader_arte') === '1';
+          } catch (e) {}
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            skipArteLoader = true;
+          }
+          if (skipArteLoader) {
+            root.classList.add('arte-loader-skip');
+          }
         } catch (e) {}
       })();
     </script>
@@ -51,6 +61,30 @@
 
   <body class="arte-page">
     <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
+    <div id="arteLoader" class="arte-loader" role="presentation" aria-hidden="true">
+      <div class="arte-loader__inner">
+        <div class="arte-loader__top">
+          <span class="arte-loader__tag">[ FOLLERT CREATIONS ]</span>
+          <span class="arte-loader__tag">[ ARCHIVO ESFÉRICO 3D ]</span>
+        </div>
+        <div class="arte-loader__center">
+          <p class="arte-loader__eyebrow">[ SANTIAGO / LITORAL CENTRAL · 2020 — 2026 ]</p>
+          <p class="arte-loader__title">
+            <span class="arte-loader__line"><span>FOLLERT</span></span>
+            <span class="arte-loader__line"><span>CREATIONS</span></span>
+          </p>
+        </div>
+        <div class="arte-loader__bottom">
+          <div class="arte-loader__track">
+            <div class="arte-loader__bar" id="arteLoaderBar"></div>
+          </div>
+          <div class="arte-loader__meta">
+            <span id="arteLoaderStatus">[ INICIALIZANDO ESCENA OCEÁNICA ]</span>
+            <span id="arteLoaderCount" class="tabular-nums">[ 00 — 100 ]</span>
+          </div>
+        </div>
+      </div>
+    </div>
     <a class="skip-link" href="#stage">Saltar al archivo</a>
 
     <div class="loader-line" id="loaderLine" aria-hidden="true">
@@ -498,10 +532,10 @@
 
       <section class="editorial-left" aria-label="Identidad del archivo">
         <h1 class="archive-title">
-          <span class="title-line">FOLLERT</span>
-          <span class="title-line">CREATIONS</span>
+          <span class="title-line"><span>FOLLERT</span></span>
+          <span class="title-line"><span>CREATIONS</span></span>
         </h1>
-        <p class="archive-meta">ARCHIVO DE OBRA · 2020 — 2026</p>
+        <p class="archive-meta">[ ARCHIVO DE OBRA · 2020 — 2026 ]</p>
 
         <nav class="discipline-nav" aria-label="Filtrar archivo por disciplina">
           <span class="disc-rule" aria-hidden="true"></span>
@@ -514,7 +548,7 @@
       </section>
 
       <aside class="editorial-right" aria-live="polite" aria-label="Obra seleccionada">
-        <p class="piece-counter">PIEZA <strong id="hudNum">07</strong> / <span id="hudTotal">19</span></p>
+        <p class="piece-counter">[ PIEZA <strong id="hudNum">07</strong> / <span id="hudTotal">19</span> ]</p>
         <div class="piece-rule" aria-hidden="true"></div>
         <h2 class="piece-title" id="hudTitle">Litoral —<br />Rocas y mar</h2>
         <p class="piece-discipline" id="hudDiscipline">FOTOGRAFÍA /<br />ESTUDIO DE LUZ</p>
@@ -539,15 +573,15 @@
             <span>EXPLORAR</span>
           </button>
           <p class="interaction-guide" aria-hidden="true">
-            <span>DRAG — ROTAR</span>
-            <span>SCROLL — ACERCAR</span>
-            <span>CLICK — EXPLORAR</span>
+            <span>[ DRAG — ROTAR ]</span>
+            <span>[ SCROLL — ACERCAR ]</span>
+            <span>[ CLICK — EXPLORAR ]</span>
           </p>
         </div>
 
         <nav class="piece-index" id="pieceIndex" aria-label="Índice numerado de obras"></nav>
 
-        <p class="bottom-location">SANTIAGO / LITORAL CENTRAL, CHILE</p>
+        <p class="bottom-location">[ SANTIAGO / LITORAL CENTRAL, CHILE ]</p>
       </footer>
     </div>
 
@@ -555,7 +589,7 @@
     <div class="film-grain" aria-hidden="true"></div>
 
     <!-- ===== EXPERIENCIA INMERSIVA DE PROYECTO (CONTINUACIÓN EN EL UNIVERSO 3D) ===== -->
-    <section class="project-space" id="projectSpace" hidden aria-labelledby="pTitle">
+    <section class="project-space" id="projectSpace" hidden data-lenis-prevent aria-labelledby="pTitle">
       <header class="project-topbar">
         <div class="project-topbar__left">
           <a class="brand-mark" href="/" aria-label="FOLLERTVISIONS® — inicio">
@@ -719,7 +753,7 @@
     </section>
 
     <!-- ===== LUPA FOTOGRÁFICA DE ALTA RESOLUCIÓN ===== -->
-    <dialog class="loupe" id="loupe" aria-labelledby="loupeCaption">
+    <dialog class="loupe" id="loupe" data-lenis-prevent aria-labelledby="loupeCaption">
       <div class="loupe__shell">
         <header class="loupe__bar">
           <span class="loupe__counter" id="loupeCounter">01 / 03</span>

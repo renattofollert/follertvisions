@@ -227,6 +227,117 @@ img {
   transition: width 260ms var(--ease);
 }
 
+/* ---------- EDITORIAL CURTAIN LOADER (/arte) ---------- */
+.arte-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: #080808;
+  color: #f2f2ee;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: clamp(20px, 3vw, 44px) var(--gutter);
+  transform: translate3d(0, 0, 0);
+  transition: transform 820ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.arte-loader.is-leaving {
+  transform: translate3d(0, -100%, 0);
+  pointer-events: none;
+}
+
+.arte-loader.is-done,
+html.arte-loader-skip .arte-loader {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+.arte-loader__inner {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100%;
+  width: 100%;
+}
+
+.arte-loader__top,
+.arte-loader__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  font: 400 11px/1 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(242, 242, 238, 0.72);
+}
+
+.arte-loader__center {
+  margin: auto 0;
+}
+
+.arte-loader__eyebrow {
+  margin: 0 0 14px;
+  font: 400 11px/1.2 var(--font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ff6a1a;
+}
+
+.arte-loader__title {
+  margin: 0;
+  font: 400 clamp(3rem, 8vw, 7.5rem) / 0.92 var(--font-display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #f2f2ee;
+}
+
+.arte-loader__line {
+  display: block;
+  overflow: hidden;
+}
+
+.arte-loader__line > span {
+  display: block;
+  animation: fvArteMaskEnter 760ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+.arte-loader__line:nth-child(2) > span {
+  animation-delay: 90ms;
+}
+
+.arte-loader__bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.arte-loader__track {
+  width: 100%;
+  height: 1px;
+  background: rgba(242, 242, 238, 0.16);
+  overflow: hidden;
+}
+
+.arte-loader__bar {
+  width: 100%;
+  height: 100%;
+  background: #ff6a1a;
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes fvArteMaskEnter {
+  from {
+    transform: translate3d(0, 110%, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 /* ==========================================================================
    EDITORIAL OVERLAY — ASYMMETRIC MUSEUM LAYOUT
    ========================================================================== */
@@ -289,7 +400,7 @@ img {
   aspect-ratio: 2032 / 556;
   object-fit: contain;
   display: block;
-  filter: drop-shadow(0 1px 12px rgba(8, 22, 38, 0.45));
+  filter: none;
 }
 
 .brand-mark sup {
@@ -360,6 +471,22 @@ img {
 
 .title-line {
   display: block;
+  overflow: hidden;
+}
+
+.title-line > span {
+  display: block;
+  transform: translate3d(0, 110%, 0);
+  transition: transform 820ms cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+.title-line:nth-child(2) > span {
+  transition-delay: 90ms;
+}
+
+body.arte-ready .title-line > span,
+html.arte-loader-skip .title-line > span {
+  transform: translate3d(0, 0, 0);
 }
 
 .archive-meta {
@@ -694,7 +821,7 @@ body.in-project .stage.is-hover,
   transform: translateY(14px);
   transition: opacity 460ms var(--ease), transform 520ms var(--ease);
   color: var(--ink);
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
 }
 
 .project-space:not([hidden]) {
@@ -830,6 +957,20 @@ body.in-project .project-space:not([hidden]) {
   font-style: italic;
   letter-spacing: -0.024em;
   color: #faf8f2;
+}
+
+.p-title-line {
+  display: block;
+  overflow: hidden;
+}
+
+.p-title-line > span {
+  display: block;
+  animation: fvArteMaskEnter 760ms cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+
+.p-title-line:nth-child(2) > span {
+  animation-delay: 80ms;
 }
 
 .project-subtitle {
@@ -1334,7 +1475,18 @@ body.in-project .project-space:not([hidden]) {
   background: rgba(5, 16, 27, 0.46);
   overflow: hidden;
   box-shadow: none;
+  clip-path: inset(0% 0% 0% 0%);
+  animation: fvArtePlateClip 780ms cubic-bezier(0.76, 0, 0.24, 1) both;
   transition: border-color 240ms ease;
+}
+
+@keyframes fvArtePlateClip {
+  from {
+    clip-path: inset(15% 0% 15% 0%);
+  }
+  to {
+    clip-path: inset(0% 0% 0% 0%);
+  }
 }
 
 .plate-frame:hover,
@@ -2052,8 +2204,23 @@ body.arte-page.no-webgl {
   .closing-return,
   .loader-line,
   .loader-line__fill,
+  .arte-loader,
+  .title-line > span,
   .gl {
     transition-duration: 0.01ms !important;
+  }
+  .arte-loader {
+    display: none !important;
+  }
+  .title-line > span,
+  .p-title-line > span,
+  .arte-loader__line > span {
+    transform: none !important;
+    animation: none !important;
+  }
+  .plate-frame {
+    clip-path: none !important;
+    animation: none !important;
   }
   .project-space {
     scroll-behavior: auto;
@@ -2075,7 +2242,7 @@ body.arte-page.no-webgl {
   color: rgba(243, 241, 234, 0.84);
   padding: 5px 10px;
   border: 1px solid rgba(243, 241, 234, 0.3);
-  border-radius: 999px;
+  border-radius: 0;
   white-space: nowrap;
   transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
 }

@@ -10,11 +10,10 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
+    scroll-behavior: auto;
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
     font-family: var(--font-sans);
-    overflow-x: hidden;
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -28,8 +27,7 @@
   body {
     background-color: var(--surface-canvas);
     color: var(--ink-primary);
-    transition: background-color var(--duration-bg-fade) var(--ease-editorial), color 420ms ease;
-    overflow-x: hidden;
+    transition: background-color var(--duration-bg-fade) var(--ease-settle), color 320ms ease;
     overflow-x: clip;
   }
 
@@ -177,22 +175,20 @@ html.theme-day .act-light {
 }
 
 .nav-header.is-scrolled {
-  background-color: rgba(8, 8, 8, 0.9);
-  border-bottom-color: rgba(244, 244, 240, 0.12);
-  color: #F4F4F0;
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
+  background-color: rgba(8, 8, 8, 0.94);
+  border-bottom-color: rgba(255, 255, 255, 0.15);
+  color: #F2F2EE;
 }
 
 .nav-header.is-scrolled.header-theme-light,
-html.theme-day .nav-header.is-scrolled {
-  background-color: rgba(244, 244, 240, 0.92);
-  border-bottom-color: rgba(17, 17, 16, 0.12);
-  color: #111110;
+html.theme-day .nav-header.is-scrolled:not(.header-theme-dark) {
+  background-color: rgba(242, 242, 238, 0.96);
+  border-bottom-color: rgba(8, 8, 8, 0.15);
+  color: #080808;
 }
 
 .nav-header.header-theme-light .header-logo-img,
-html.theme-day .nav-header.is-scrolled .header-logo-img,
+html.theme-day .nav-header.is-scrolled:not(.header-theme-dark) .header-logo-img,
 html.theme-day .footer-logo-img,
 html.theme-day .fv-logo-adapt {
   filter: brightness(0);
@@ -293,16 +289,16 @@ html.theme-day .brand-logo-footer {
   justify-content: center;
   min-height: 40px;
   padding: 0.5rem 1.15rem;
-  border-radius: var(--radius-control);
+  border-radius: 0;
   border: 1px solid currentColor;
   font-size: 0.8125rem;
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
   transition:
-    background-color var(--duration-hover) var(--ease-editorial),
-    border-color var(--duration-hover) var(--ease-editorial),
-    color var(--duration-hover) var(--ease-editorial);
+    background-color var(--duration-hover) var(--ease-settle),
+    border-color var(--duration-hover) var(--ease-settle),
+    color var(--duration-hover) var(--ease-settle);
 }
 
 .nav-cta-link:hover,
@@ -459,7 +455,7 @@ html.js-motion [data-reveal-lines].is-revealed .reveal-line-inner {
 .media-frame {
   position: relative;
   overflow: hidden;
-  border-radius: var(--radius-frame);
+  border-radius: 0;
   background-color: var(--local-surface, var(--surface-elevated));
   border: 1px solid var(--local-line, var(--line-hairline));
 }
@@ -469,17 +465,7 @@ html.js-motion [data-reveal-lines].is-revealed .reveal-line-inner {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition:
-    transform 780ms var(--ease-editorial),
-    opacity 320ms ease;
-}
-
-.media-img[data-src] {
-  opacity: 0;
-}
-
-.media-img.is-loaded {
-  opacity: 1;
+  transition: transform 780ms var(--ease-settle);
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -651,12 +637,12 @@ html.js-motion [data-reveal-lines].is-revealed .reveal-line-inner {
 
 .floating-work-preview {
   transform: scale(0.97);
-  transition: opacity 220ms var(--ease-editorial), transform 260ms var(--ease-editorial);
-  border-radius: var(--radius-frame);
+  transition: opacity 220ms var(--ease-settle), transform 260ms var(--ease-settle);
+  border-radius: 0;
   border: 1px solid var(--line-strong);
   background-color: var(--surface-dialog);
   color: var(--ink-primary);
-  box-shadow: var(--elevation-dialog);
+  box-shadow: none;
 }
 
 .floating-work-preview.is-active {
@@ -722,8 +708,8 @@ html.js-motion [data-reveal-lines].is-revealed .reveal-line-inner {
   background-color: var(--surface-dialog);
   color: var(--ink-primary);
   border: 1px solid var(--line-hairline);
-  border-radius: var(--radius-dialog);
-  box-shadow: var(--elevation-dialog);
+  border-radius: 0;
+  box-shadow: none;
   padding: 0;
   overflow: hidden;
   overscroll-behavior: contain;
@@ -731,21 +717,17 @@ html.js-motion [data-reveal-lines].is-revealed .reveal-line-inner {
 
 .editorial-dialog::backdrop {
   background-color: var(--backdrop-veil);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
 }
 
 .editorial-dialog[open] {
-  animation: modal-settle 320ms var(--ease-editorial);
+  animation: modal-settle 280ms var(--ease-settle);
 }
 
 @keyframes modal-settle {
   from {
-    opacity: 0;
-    transform: translate3d(0, 8px, 0);
+    transform: translate3d(0, 12px, 0);
   }
   to {
-    opacity: 1;
     transform: translate3d(0, 0, 0);
   }
 }
@@ -756,7 +738,7 @@ html.js-motion [data-reveal-lines].is-revealed .reveal-line-inner {
   gap: 0.45rem;
   min-height: 40px;
   padding: 0.35rem 0.75rem;
-  border-radius: var(--radius-control);
+  border-radius: 0;
   border: 1px solid currentColor;
   border-color: var(--line-hairline);
   font-size: 0.8125rem;

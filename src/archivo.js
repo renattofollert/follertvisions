@@ -1,12 +1,14 @@
 // @ts-check
 import { getAllPhotos } from './data/works.js';
 import { resolveOptimizedImage } from './data/image-meta.js';
+import { initMotionSystem, lockPageScroll, unlockPageScroll, refreshScrollTriggers } from './motion.js';
 import { initEditorialTransitions } from './transitions.js';
 import { initCustomCursor } from './cursor.js';
 import { bindFooterSocial } from './config/social.js';
 import { initThemeToggle } from './theme.js';
 
 initThemeToggle();
+initMotionSystem();
 initCustomCursor();
 initEditorialTransitions();
 bindFooterSocial();
@@ -55,10 +57,10 @@ function renderFilters() {
   if (!filtersEl) return;
   /** @param {boolean} active */
   const pill = (active) =>
-    `shrink-0 fv-filter-pill ${active ? 'is-active' : ''} px-5 py-2.5 rounded-full text-xs font-medium min-h-[44px] transition-colors`;
+    `shrink-0 fv-filter-pill ${active ? 'is-active' : ''} px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] min-h-[44px] transition-colors`;
   filtersEl.innerHTML =
     tipos.map(([k, l]) => `<button data-tipo="${k}" class="${pill(state.tipo === k)}" aria-pressed="${state.tipo === k}">${l}</button>`).join('') +
-    `<select id="proj" class="shrink-0 fv-filter-pill px-4 min-h-[44px] rounded-full text-xs" aria-label="Filtrar por proyecto">
+    `<select id="proj" class="shrink-0 fv-filter-pill px-4 min-h-[44px] font-mono text-[11px] uppercase tracking-[0.08em]" aria-label="Filtrar por proyecto">
       <option value="todos">Todos los proyectos</option>
       ${projects.map(([id, t]) => `<option value="${esc(id)}" ${state.proyecto === id ? 'selected' : ''}>${esc(t)}</option>`).join('')}
     </select>`;
@@ -85,12 +87,6 @@ function loadArchiveImage(img) {
   const src = img.getAttribute('data-src');
   if (!src) return;
   const srcset = img.getAttribute('data-srcset');
-  const reveal = () => {
-    img.classList.remove('opacity-0');
-    img.classList.add('opacity-100');
-  };
-  img.addEventListener('load', reveal, { once: true });
-  img.addEventListener('error', reveal, { once: true });
   img.loading = 'eager';
   if (srcset) {
     img.srcset = srcset;
@@ -98,7 +94,6 @@ function loadArchiveImage(img) {
   }
   img.src = src;
   img.removeAttribute('data-src');
-  if (img.complete) reveal();
 }
 
 /** @param {ParentNode} container */
@@ -139,7 +134,7 @@ function renderGrid() {
   const moreBtn = $('more');
   if (!gridEl) return;
 
-  if (countEl) countEl.textContent = `Mostrando ${visible.length} de ${list.length}`;
+  if (countEl) countEl.textContent = `[ ${String(visible.length).padStart(2, '0')} / ${String(list.length).padStart(2, '0')} ]`;
   gridEl.innerHTML = list.length
     ? visible
         .map((p, i) => {
@@ -149,17 +144,17 @@ function renderGrid() {
           const dims = opt.width && opt.height ? `width="${opt.width}" height="${opt.height}"` : '';
           const srcsetAttr = opt.srcset ? `data-srcset="${esc(opt.srcset)}" sizes="(max-width: 767px) 50vw, 25vw"` : '';
           return `
-        <button data-i="${i}" data-work-id="${esc(p.workId)}" data-cursor="Ampliar" class="group relative block ${span} ${ratio} overflow-hidden fv-card-frame rounded-sm text-left focus-visible:outline-2 focus-visible:outline-[#FF6A1A] transition-transform duration-300 hover:-translate-y-0.5" aria-label="Abrir ${esc(p.title)}">
-          <img data-src="${esc(opt.src)}" ${srcsetAttr} ${dims} alt="${esc(p.alt)}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover opacity-0 transition-[transform,opacity] duration-500 group-hover:scale-[1.035]" />
-          <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/85 via-[#080808]/10 to-transparent pointer-events-none"></span>
+        <button data-i="${i}" data-work-id="${esc(p.workId)}" data-cursor="Ampliar" class="media-clip-reveal group relative block ${span} ${ratio} overflow-hidden fv-card-frame text-left focus-visible:outline-2 focus-visible:outline-[#FF6A1A]" aria-label="Abrir ${esc(p.title)}">
+          <img data-src="${esc(opt.src)}" ${srcsetAttr} ${dims} alt="${esc(p.alt)}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
+          <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/88 via-[#080808]/12 to-transparent pointer-events-none"></span>
           <span class="absolute inset-x-0 bottom-0 p-3 md:p-4">
-            <span class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[#FF6A1A]">
-              <span class="tabular-nums">${String(i + 1).padStart(2, '0')}</span>
-              <span class="w-6 h-px bg-[#FF6A1A]/50" aria-hidden="true"></span>
+            <span class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#FF6A1A]">
+              <span class="tabular-nums">[ ${String(i + 1).padStart(2, '0')} ]</span>
+              <span class="w-5 h-px bg-[#FF6A1A]/50" aria-hidden="true"></span>
               <span class="truncate">${esc(p.client)}</span>
             </span>
-            <span class="mt-1.5 block font-display font-bold uppercase text-xs md:text-sm leading-tight text-[#F4F4F0] truncate">${esc(p.title)}</span>
-            <span class="mt-1 block font-mono text-[10px] uppercase tracking-[0.12em] text-[#F4F4F0]/70 truncate">${esc(p.year)} · ${esc(p.theme)}</span>
+            <span class="mt-1.5 block font-display font-bold uppercase text-xs md:text-sm leading-tight text-[#F2F2EE] truncate">${esc(p.title)}</span>
+            <span class="mt-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#F2F2EE]/70 truncate">${esc(p.year)} · ${esc(p.theme)}</span>
           </span>
         </button>`;
         })
@@ -167,6 +162,7 @@ function renderGrid() {
     : `<p class="col-span-full py-16 text-center font-sans fv-muted-text">No hay piezas con este filtro todavía.</p>`;
   moreBtn?.classList.toggle('hidden', state.shown >= list.length);
   observeArchiveImages(gridEl);
+  refreshScrollTriggers();
   gridEl.querySelectorAll('[data-i]').forEach((b) =>
     b.addEventListener('click', () => openViewer(Number(/** @type {HTMLElement} */ (b).dataset.i || 0)))
   );
@@ -199,12 +195,16 @@ function openViewer(i) {
     imgEl.alt = p.alt;
   }
   if (metaEl) metaEl.textContent = p.caption;
-  if (!viewer.open) viewer.showModal();
+  if (!viewer.open) {
+    lockPageScroll();
+    viewer.showModal();
+  }
 }
 
 $('viewer-close')?.addEventListener('click', () => viewer?.close());
 $('viewer-prev')?.addEventListener('click', () => openViewer(current - 1));
 $('viewer-next')?.addEventListener('click', () => openViewer(current + 1));
+viewer?.addEventListener('close', unlockPageScroll);
 viewer?.addEventListener('click', (e) => {
   if (e.target === viewer) viewer.close();
 });
@@ -240,7 +240,7 @@ function triggerExport(btn) {
 
   if (curtain && !reduced) {
     const isDay = document.documentElement.classList.contains('theme-day');
-    curtain.style.setProperty('--transition-veil', isDay ? '#F4F4F0' : '#080808');
+    curtain.style.setProperty('--transition-veil', isDay ? '#F2F2EE' : '#080808');
     curtain.classList.remove('is-entering', 'is-revealed');
     curtain.classList.add('is-active');
     window.setTimeout(() => {

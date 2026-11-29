@@ -4,8 +4,10 @@ import './cursor.css';
 let initialized = false;
 
 /**
- * Minimal dot + trailing ring custom cursor with contextual micro-labels.
- * Active exclusively on fine-pointer hover devices without prefers-reduced-motion.
+ * Global custom studio cursor: minimal square dot + lagging hairline frame + bracketed micro-labels.
+ * - Works consistently across /, /archivo, /arte, /portafolio, and inside native <dialog> top-layers.
+ * - Automatically adapts polarity over #080808 dark and #F2F2EE light surfaces.
+ * - Strictly disabled on touch/coarse pointers and prefers-reduced-motion.
  */
 export function initCustomCursor() {
   if (initialized || typeof window === 'undefined') return;
@@ -37,6 +39,31 @@ export function initCustomCursor() {
   const labelEl = /** @type {HTMLElement | null} */ (container.querySelector('.fv-cursor__label'));
   if (!ring || !dot || !labelEl) return;
 
+  /**
+   * Re-parent cursor inside the topmost open <dialog> so it renders inside the browser's Top Layer,
+   * and restore to document.body once all modals close.
+   */
+  const syncTopLayerHost = () => {
+    if (!container) return;
+    const openDialogs = Array.from(document.querySelectorAll('dialog[open]'));
+    const topDialog = openDialogs[openDialogs.length - 1];
+    const targetHost = topDialog instanceof HTMLElement ? topDialog : document.body;
+    if (targetHost && container.parentElement !== targetHost) {
+      targetHost.appendChild(container);
+    }
+  };
+
+  if (typeof MutationObserver === 'function') {
+    const dialogObserver = new MutationObserver(() => syncTopLayerHost());
+    dialogObserver.observe(document.body, {
+      attributes: true,
+      attributeFilter: ['open'],
+      subtree: true,
+      childList: true,
+    });
+  }
+  syncTopLayerHost();
+
   let mouseX = -100;
   let mouseY = -100;
   let ringX = -100;
@@ -47,44 +74,84 @@ export function initCustomCursor() {
   let rafId = 0;
 
   /** @param {Element | null} target */
+  const detectLightSurface = (target) => {
+    if (!target) return false;
+    if (document.body.classList.contains('arte-page')) {
+      return root.classList.contains('theme-day') && Boolean(target.closest('.project-space, .loupe'));
+    }
+    if (document.body.classList.contains('pf-body')) {
+      return !root.classList.contains('dark');
+    }
+    const explicitDark = target.closest('.hero-section, #audiovisual, .outline-marquee-section, #perfil, .fv-footer');
+    const explicitLight = target.closest('#statement, #fotografia, #contacto, .fv-surface-paper, .header-theme-light');
+    if (explicitLight) {
+      return !root.classList.contains('theme-day') ? true : false;
+    }
+    if (explicitDark) {
+      return root.classList.contains('theme-day');
+    }
+    if (target.closest('dialog')) {
+      return root.classList.contains('theme-day');
+    }
+    return root.classList.contains('theme-day');
+  };
+
+  /** @param {Element | null} target */
   const resolveContext = (target) => {
     if (!target) {
-      return { interactive: false, media: false, textInput: false, label: '', scale: 1 };
+      return { interactive: false, media: false, textInput: false, overFrame: false, label: '', scale: 1 };
+    }
+
+    if (target.closest('iframe, video[controls]')) {
+      return { interactive: false, media: false, textInput: false, overFrame: true, label: '', scale: 1 };
     }
 
     if (target.closest('input, textarea, select, [contenteditable="true"]')) {
-      return { interactive: false, media: false, textInput: true, label: '', scale: 1 };
+      return { interactive: false, media: false, textInput: true, overFrame: false, label: '', scale: 1 };
     }
 
     const customEl = target.closest('[data-cursor]');
     if (customEl) {
-      const label = customEl.getAttribute('data-cursor') || '';
-      const isMedia = Boolean(customEl.closest('.plate-frame, .mosaic-card, .media-frame, .video-poster-trigger, .work-row'));
-      return { interactive: true, media: isMedia, textInput: false, label, scale: label ? 1.55 : 1.35 };
+      const raw = (customEl.getAttribute('data-cursor') || '').trim();
+      const isMedia = Boolean(
+        customEl.closest('.plate-frame, .mosaic-card, .media-frame, .video-poster-trigger, .work-row, .pf-work')
+      );
+      return {
+        interactive: true,
+        media: isMedia,
+        textInput: false,
+        overFrame: false,
+        label: raw ? `[ ${raw} ]` : '',
+        scale: raw ? 1.55 : 1.32,
+      };
     }
 
     if (target.closest('.video-poster-trigger, [data-open-video]')) {
-      return { interactive: true, media: true, textInput: false, label: 'Ver', scale: 1.5 };
+      return { interactive: true, media: true, textInput: false, overFrame: false, label: '[ Ver ]', scale: 1.5 };
     }
 
-    if (target.closest('.plate-frame, .mosaic-card, [data-lightbox-index], #pInspectHero')) {
-      return { interactive: true, media: true, textInput: false, label: 'Ampliar', scale: 1.55 };
+    if (target.closest('.plate-frame, .mosaic-card, [data-lightbox-index], #pInspectHero, #viewer-img, #lightbox-image, #loupeImg')) {
+      return { interactive: true, media: true, textInput: false, overFrame: false, label: '[ Ampliar ]', scale: 1.55 };
     }
 
-    if (target.closest('.work-row, [data-open-director], [data-open-gallery], .archive-tile, .chapter-card, #hudExplore, #hudBottomExplore')) {
-      return { interactive: true, media: true, textInput: false, label: 'Explorar', scale: 1.55 };
+    if (
+      target.closest(
+        '.work-row, [data-open-director], [data-open-gallery], .archive-tile, .chapter-card, #hudExplore, #hudBottomExplore, .hero-nav-card, .pf-work'
+      )
+    ) {
+      return { interactive: true, media: true, textInput: false, overFrame: false, label: '[ Explorar ]', scale: 1.55 };
     }
 
     const stageEl = target.closest('#stage, .project-space');
     if (stageEl) {
       if (stageEl.classList.contains('is-dragging')) {
-        return { interactive: true, media: false, textInput: false, label: 'Arrastrar', scale: 1.3 };
+        return { interactive: true, media: false, textInput: false, overFrame: false, label: '[ Arrastrar ]', scale: 1.3 };
       }
       if (stageEl.classList.contains('is-hover')) {
-        return { interactive: true, media: true, textInput: false, label: 'Explorar', scale: 1.55 };
+        return { interactive: true, media: true, textInput: false, overFrame: false, label: '[ Explorar ]', scale: 1.55 };
       }
       if (target.closest('#stage') && !target.closest('button, a')) {
-        return { interactive: false, media: false, textInput: false, label: '', scale: 1 };
+        return { interactive: false, media: false, textInput: false, overFrame: false, label: '', scale: 1 };
       }
     }
 
@@ -96,12 +163,13 @@ export function initCustomCursor() {
         interactive: true,
         media: false,
         textInput: false,
-        label: isExternal ? 'Abrir' : '',
-        scale: isExternal ? 1.45 : 1.32,
+        overFrame: false,
+        label: isExternal ? '[ Abrir ]' : '',
+        scale: isExternal ? 1.42 : 1.3,
       };
     }
 
-    return { interactive: false, media: false, textInput: false, label: '', scale: 1 };
+    return { interactive: false, media: false, textInput: false, overFrame: false, label: '', scale: 1 };
   };
 
   /** @param {Element | null} target */
@@ -110,6 +178,8 @@ export function initCustomCursor() {
     container.classList.toggle('is-interactive', ctx.interactive);
     container.classList.toggle('is-media', ctx.media);
     container.classList.toggle('is-text-input', ctx.textInput);
+    container.classList.toggle('is-over-frame', ctx.overFrame);
+    container.classList.toggle('is-on-light', detectLightSurface(target));
 
     if (ctx.label) {
       if (labelEl.textContent !== ctx.label) labelEl.textContent = ctx.label;
@@ -134,7 +204,7 @@ export function initCustomCursor() {
 
     dot.style.transform = `translate3d(${mouseX.toFixed(1)}px, ${mouseY.toFixed(1)}px, 0)`;
     ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0) scale(${ringScale.toFixed(3)})`;
-    labelEl.style.transform = `translate3d(${(ringX + 20).toFixed(1)}px, ${(ringY + 18).toFixed(1)}px, 0)`;
+    labelEl.style.transform = `translate3d(${(ringX + 18).toFixed(1)}px, ${(ringY + 18).toFixed(1)}px, 0)`;
 
     if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25 || Math.abs(ds) > 0.005) {
       rafId = window.requestAnimationFrame(renderFrame);
@@ -161,7 +231,9 @@ export function initCustomCursor() {
         container.classList.add('is-visible');
       }
 
-      const elUnder = e.target instanceof Element ? e.target : document.elementFromPoint(mouseX, mouseY);
+      const elUnder =
+        document.elementFromPoint(mouseX, mouseY) ||
+        (e.target instanceof Element ? e.target : null);
       applyContext(elUnder);
       schedule();
     },
@@ -182,7 +254,9 @@ export function initCustomCursor() {
     'pointerup',
     (e) => {
       container.classList.remove('is-down');
-      const elUnder = e.target instanceof Element ? e.target : document.elementFromPoint(mouseX, mouseY);
+      const elUnder =
+        document.elementFromPoint(mouseX, mouseY) ||
+        (e.target instanceof Element ? e.target : null);
       applyContext(elUnder);
       schedule();
     },

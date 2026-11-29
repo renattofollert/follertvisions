@@ -10,7 +10,7 @@ const TRANSITION_KEY = 'fv_curtain_transition';
 const ROUTE_VEIL_COLORS = {
   '/arte': '#0B1D30',
   '/archivo': '#080808',
-  '/portafolio': '#F4F4F0',
+  '/portafolio': '#F2F2EE',
   '/': '#080808',
 };
 
@@ -96,11 +96,11 @@ function resolveVeilForRoute(pathname) {
   const clean = pathname.toLowerCase();
   const isDay = document.documentElement.classList.contains('theme-day');
   if (clean.includes('arte')) return isDay ? '#48709B' : ROUTE_VEIL_COLORS['/arte'];
-  if (clean.includes('archivo')) return isDay ? '#EDEAE3' : ROUTE_VEIL_COLORS['/archivo'];
+  if (clean.includes('archivo')) return isDay ? '#F2F2EE' : ROUTE_VEIL_COLORS['/archivo'];
   if (clean.includes('portafolio') || clean.includes('portfolio')) {
-    return isDay ? '#F4F4F0' : '#111110';
+    return isDay ? '#F2F2EE' : '#080808';
   }
-  return isDay ? '#F4F4F0' : ROUTE_VEIL_COLORS['/'];
+  return isDay ? '#F2F2EE' : ROUTE_VEIL_COLORS['/'];
 }
 
 /**

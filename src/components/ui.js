@@ -101,7 +101,7 @@ export function renderMetaLineHtml(items) {
 export function renderSelectedWorkHtml(work, idx) {
   const num = String(idx + 1).padStart(2, '0');
   const title = work.displayTitle || work.title;
-  const veilColor = work.ambientPalette?.[0] || '#0B0B0A';
+  const veilColor = work.ambientPalette?.[0] || '#080808';
   const metaLine = renderMetaLineHtml([work.client, work.location || work.platform, work.year]);
   const isReversed = idx === 2;
   const isFeaturedWide = idx === 0;
@@ -126,7 +126,7 @@ export function renderSelectedWorkHtml(work, idx) {
                 alt: `${title} — ${work.hook}`,
                 sizes: '(max-width: 1023px) 94vw, 62vw',
                 preferHi: true,
-                frameClass: 'media-frame aspect-video w-full',
+                frameClass: 'media-frame media-clip-reveal aspect-video w-full',
                 fallbackLabel: title,
               })}
             </button>
@@ -134,10 +134,10 @@ export function renderSelectedWorkHtml(work, idx) {
 
           <div class="lg:col-span-4 flex flex-col justify-between gap-6" data-reveal>
             <div>
-              <p class="font-mono text-xs tabular-nums text-[var(--local-muted)]">
-                ${num} <span aria-hidden="true" class="mx-1.5">/</span> 03
+              <p class="fv-meta-tag tabular-nums text-[var(--local-muted)]">
+                [ ${num} / 03 ]
               </p>
-              <h3 class="heading-balance mt-3 font-display text-3xl md:text-4xl font-normal leading-[1.12] tracking-[-0.02em]">
+              <h3 data-split-lines class="heading-balance mt-3 font-display text-3xl md:text-5xl font-extrabold uppercase leading-[0.94] tracking-[-0.03em]">
                 ${escapeHtml(title)}
               </h3>
               <p class="mt-4 text-sm md:text-[15px] leading-[1.68] text-[var(--local-muted)] max-w-[40ch]">
@@ -146,7 +146,7 @@ export function renderSelectedWorkHtml(work, idx) {
             </div>
 
             <div class="pt-5 editorial-hairline-t flex flex-col gap-4">
-              <div class="text-xs text-[var(--local-muted)] flex flex-wrap items-center">
+              <div class="fv-meta-tag text-[var(--local-muted)] flex flex-wrap items-center">
                 ${metaLine}
               </div>
               <div class="flex flex-wrap items-center gap-6">
@@ -196,23 +196,23 @@ export function renderSelectedWorkHtml(work, idx) {
               alt: `${title} — ${work.hook}`,
               sizes: '(max-width: 1023px) 94vw, 54vw',
               preferHi: true,
-              frameClass: 'media-frame aspect-[16/10] w-full',
+              frameClass: 'media-frame media-clip-reveal aspect-[16/10] w-full',
               fallbackLabel: title,
             })}
           </button>
         </div>
 
         <div class="${textCol} flex flex-col gap-5" data-reveal>
-          <p class="font-mono text-xs tabular-nums text-[var(--local-muted)]">
-            ${num} <span aria-hidden="true" class="mx-1.5">/</span> 03
+          <p class="fv-meta-tag tabular-nums text-[var(--local-muted)]">
+            [ ${num} / 03 ]
           </p>
-          <h3 class="heading-balance font-display text-3xl md:text-4xl font-normal leading-[1.12] tracking-[-0.02em]">
+          <h3 data-split-lines class="heading-balance font-display text-3xl md:text-4xl font-extrabold uppercase leading-[0.94] tracking-[-0.03em]">
             ${escapeHtml(title)}
           </h3>
           <p class="text-sm md:text-[15px] leading-[1.68] text-[var(--local-muted)] max-w-[44ch]">
             ${escapeHtml(work.brief)}
           </p>
-          <div class="text-xs text-[var(--local-muted)] flex flex-wrap items-center">
+          <div class="fv-meta-tag text-[var(--local-muted)] flex flex-wrap items-center">
             ${metaLine}
           </div>
           <div class="pt-2 flex flex-wrap items-center gap-6">

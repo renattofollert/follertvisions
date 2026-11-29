@@ -30,12 +30,22 @@
             root.dataset.theme = 'dark';
           }
         } catch (e) {}
+
+        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (reduced) return;
+        var r = document.documentElement;
+        r.classList.add('js-motion');
+        setTimeout(function () {
+          if (!window.__fvMotionReady) {
+            r.classList.remove('js-motion');
+          }
+        }, 2800);
       })();
     </script>
   </head>
   <body class="fv-body selection:bg-[#FF6A1A] selection:text-[#080808]">
     <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
-    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#FF6A1A] focus:text-[#080808] focus:px-4 focus:py-2 focus:rounded-full focus:font-mono focus:text-xs focus:uppercase">Saltar al contenido</a>
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#FF6A1A] focus:text-[#080808] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase">Saltar al contenido</a>
 
     <header class="sticky top-0 z-40 fv-header-surface border-b">
       <div class="max-w-[1400px] mx-auto px-5 md:px-10 h-[68px] flex items-center justify-between gap-6">
@@ -45,7 +55,7 @@
             <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" fetchpriority="high" decoding="async" class="header-logo-img fv-logo-adapt h-8 md:h-10 w-auto" />
           </picture>
         </a>
-        <nav aria-label="Navegación de galería" class="hidden md:flex items-center gap-6 font-sans text-sm fv-muted-text">
+        <nav aria-label="Navegación de galería" class="hidden md:flex items-center gap-6 fv-meta-tag fv-muted-text">
           <a href="/" class="hover:text-[#FF6A1A] transition-colors">Inicio</a>
           <a href="/archivo" class="fv-accent-text font-medium" aria-current="page">Galería</a>
           <a href="/#perfil" class="hover:text-[#FF6A1A] transition-colors">Perfil</a>
@@ -59,7 +69,7 @@
           >
             <!-- Injected by theme.js -->
           </button>
-          <a href="/#contacto" class="fv-btn-contrast inline-flex items-center px-5 py-2.5 rounded-full font-mono text-[11px] uppercase tracking-[0.14em] min-h-[42px] transition-colors">Hablemos</a>
+          <a href="/#contacto" class="fv-btn-contrast inline-flex items-center px-5 py-2.5 fv-meta-tag min-h-[42px] transition-colors">Hablemos</a>
         </nav>
         <div class="md:hidden flex items-center gap-3">
           <button
@@ -70,26 +80,29 @@
             aria-label="Cambiar entre Modo Día y Modo Noche"
           >
           </button>
-          <a href="/" class="text-xs fv-muted-text hover:text-[#FF6A1A] transition-colors" aria-label="Volver al inicio">← Inicio</a>
+          <a href="/" class="fv-meta-tag fv-muted-text hover:text-[#FF6A1A] transition-colors" aria-label="Volver al inicio">← Inicio</a>
         </div>
       </div>
     </header>
 
     <main id="contenido" class="max-w-[1400px] mx-auto px-5 md:px-10 pb-24">
       <section class="pt-10 md:pt-16 pb-8 md:pb-12">
-        <p class="font-mono text-[11px] uppercase tracking-[0.16em] fv-muted-text">
-          <a href="/" class="hover:text-[#FF6A1A] transition-colors">Inicio</a> <span aria-hidden="true">/</span> Galería
-        </p>
-        <div class="mt-4 flex flex-wrap items-end justify-between gap-6">
+        <div class="flex flex-wrap items-center justify-between gap-4 fv-meta-tag fv-muted-text">
+          <p>
+            <a href="/" class="hover:text-[#FF6A1A] transition-colors">Inicio</a> <span aria-hidden="true">/</span> [ Archivo Visual ]
+          </p>
+          <span>[ SANTIAGO / ALGARROBO ]</span>
+        </div>
+        <div class="mt-5 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <h1 class="font-display font-extrabold uppercase leading-[1.04] tracking-[-0.02em] text-[clamp(2.4rem,8vw,6.5rem)] fv-ink-text">
+            <h1 data-split-lines class="fv-display-giant fv-ink-text">
               Galería
             </h1>
-            <p class="mt-3 max-w-[52ch] font-sans font-light text-base md:text-lg leading-[1.6] fv-ink-text opacity-75">
+            <p class="mt-4 max-w-[52ch] font-sans font-light text-base md:text-lg leading-[1.6] fv-ink-text opacity-75">
               Archivo visual por proyectos. Explora fotografía, audiovisual y artes sin perder el hilo de cada producción.
             </p>
           </div>
-          <p id="count" class="font-mono text-[11px] uppercase tracking-[0.16em] fv-muted-text shrink-0"></p>
+          <p id="count" class="fv-meta-tag fv-muted-text shrink-0 tabular-nums"></p>
         </div>
       </section>
 
@@ -100,48 +113,48 @@
       <section class="mt-8 md:mt-12">
         <div id="grid" class="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5" aria-live="polite"></div>
         <div class="mt-12 md:mt-16 text-center">
-          <button id="more" class="hidden fv-btn-accent px-8 py-3.5 rounded-full font-mono text-[11px] font-medium uppercase tracking-[0.15em] min-h-[46px] transition-colors">Cargar más</button>
+          <button id="more" class="hidden fv-btn-accent px-8 py-3.5 fv-meta-tag font-medium min-h-[46px] transition-colors">Cargar más</button>
         </div>
       </section>
     </main>
 
-    <dialog id="viewer" class="fv-dialog m-auto w-[calc(100%-1.5rem)] max-w-5xl rounded-sm p-0 shadow-none">
+    <dialog id="viewer" data-lenis-prevent class="fv-dialog m-auto w-[calc(100%-1.5rem)] max-w-5xl p-0 overscroll-contain overflow-hidden">
       <div class="fv-dialog-head flex items-center justify-between gap-4 px-5 py-3.5 border-b">
         <div class="min-w-0">
           <p id="viewer-title" class="font-display font-bold uppercase truncate fv-ink-text"></p>
-          <p id="viewer-sub" class="font-mono text-[10px] uppercase tracking-[0.14em] fv-muted-text truncate"></p>
+          <p id="viewer-sub" class="fv-meta-tag fv-muted-text truncate"></p>
         </div>
-        <button id="viewer-close" class="fv-btn-outline w-10 h-10 shrink-0 rounded-full transition-colors" aria-label="Cerrar visor">✕</button>
+        <button id="viewer-close" class="fv-btn-outline w-10 h-10 shrink-0 transition-colors" aria-label="Cerrar visor">✕</button>
       </div>
-      <div class="fv-dialog-stage">
+      <div class="fv-dialog-stage overscroll-contain">
         <img id="viewer-img" alt="" class="w-full max-h-[72svh] object-contain" />
       </div>
       <div class="flex items-center justify-between gap-3 px-5 py-3.5 border-t fv-border-line">
         <p id="viewer-meta" class="text-sm fv-muted-text min-w-0 truncate"></p>
         <div class="flex gap-2 shrink-0">
-          <button id="viewer-prev" class="fv-btn-outline px-4 py-2 rounded-full min-h-[42px] transition-colors" aria-label="Anterior">←</button>
-          <button id="viewer-next" class="fv-btn-accent px-4 py-2 rounded-full min-h-[42px] transition-colors" aria-label="Siguiente">→</button>
+          <button id="viewer-prev" class="fv-btn-outline px-4 py-2 min-h-[42px] transition-colors" aria-label="Anterior">←</button>
+          <button id="viewer-next" class="fv-btn-accent px-4 py-2 min-h-[42px] transition-colors" aria-label="Siguiente">→</button>
         </div>
       </div>
     </dialog>
 
     <footer class="fv-footer py-10">
       <div class="max-w-[1400px] mx-auto px-5 md:px-10 flex flex-wrap items-center justify-between gap-4">
-        <div class="flex flex-wrap items-center gap-3 font-mono text-[11px] uppercase tracking-[0.14em] fv-muted-text">
+        <div class="flex flex-wrap items-center gap-3 fv-meta-tag fv-muted-text">
           <picture>
             <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
             <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="fv-logo-adapt h-5 w-auto opacity-85" />
           </picture>
-          <span>· Santiago / Litoral Central, Chile</span>
+          <span>[ SANTIAGO / ALGARROBO ]</span>
         </div>
         <div class="flex flex-wrap items-center gap-4">
           <a
             data-social="linkedin"
-            class="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] fv-muted-text hover:text-[#FF6A1A] transition-colors py-1 aria-[disabled=true]:opacity-50 aria-[disabled=true]:cursor-not-allowed"
+            class="inline-flex items-center gap-1.5 fv-meta-tag fv-muted-text hover:text-[#FF6A1A] transition-colors py-1 aria-[disabled=true]:opacity-50 aria-[disabled=true]:cursor-not-allowed"
           >
             <span>LinkedIn</span>
           </a>
-          <a href="/portafolio" class="font-mono text-[11px] uppercase tracking-[0.14em] fv-muted-text hover:text-[#FF6A1A] transition-colors">Portafolio</a>
+          <a href="/portafolio" class="fv-meta-tag fv-muted-text hover:text-[#FF6A1A] transition-colors">Portafolio</a>
           <button
             type="button"
             data-theme-toggle
@@ -153,11 +166,11 @@
           <button
             type="button"
             onclick="triggerExport(this)"
-            class="fv-btn-outline inline-flex items-center justify-center px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] rounded-full transition-colors min-h-[36px]"
+            class="fv-btn-outline inline-flex items-center justify-center px-4 py-2 fv-meta-tag transition-colors min-h-[36px]"
           >
             Exportar Portafolio
           </button>
-          <a href="/" class="font-mono text-[11px] uppercase tracking-[0.14em] fv-muted-text hover:text-[#FF6A1A] transition-colors">Volver al inicio ↑</a>
+          <a href="/" class="fv-meta-tag fv-muted-text hover:text-[#FF6A1A] transition-colors">Volver al inicio ↑</a>
         </div>
       </div>
     </footer>
