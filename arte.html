@@ -28,9 +28,29 @@
     <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/arte.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('fv_theme');
+          var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          var theme = saved === 'day' || saved === 'dark' ? saved : (prefersLight ? 'day' : 'dark');
+          var root = document.documentElement;
+          if (theme === 'day') {
+            root.classList.remove('dark');
+            root.classList.add('theme-day');
+            root.dataset.theme = 'day';
+          } else {
+            root.classList.add('dark');
+            root.classList.remove('theme-day');
+            root.dataset.theme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
   </head>
 
   <body class="arte-page">
+    <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
     <a class="skip-link" href="#stage">Saltar al archivo</a>
 
     <div class="loader-line" id="loaderLine" aria-hidden="true">
@@ -457,6 +477,14 @@
             <a href="/">Inicio</a>
             <a href="/archivo">Galería</a>
             <a href="/#contacto">Contacto</a>
+            <button
+              type="button"
+              data-theme-toggle
+              data-theme-variant="compact"
+              class="arte-theme-btn"
+              aria-label="Cambiar entre Modo Día y Modo Noche"
+            >
+            </button>
           </nav>
         </div>
 
@@ -470,12 +498,7 @@
 
       <section class="editorial-left" aria-label="Identidad del archivo">
         <h1 class="archive-title">
-          <span class="title-line">
-            FOLLERT
-            <svg class="title-star" viewBox="0 0 32 32" aria-hidden="true">
-              <path d="M16 1v30M1 16h30M5.4 5.4l21.2 21.2M26.6 5.4L5.4 26.6" stroke="currentColor" stroke-width="3.2" stroke-linecap="butt" />
-            </svg>
-          </span>
+          <span class="title-line">FOLLERT</span>
           <span class="title-line">CREATIONS</span>
         </h1>
         <p class="archive-meta">ARCHIVO DE OBRA · 2020 — 2026</p>
@@ -689,6 +712,8 @@
         <div class="closing-links">
           <a href="/#contacto">Consultar por esta obra</a>
           <a href="/archivo">Índice completo</a>
+          <a href="/portafolio">Portafolio</a>
+          <a data-social="linkedin" class="closing-social-link"><span>LinkedIn</span></a>
         </div>
       </footer>
     </section>

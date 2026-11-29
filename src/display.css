@@ -1,4 +1,4 @@
-/* Display bold: Syne 800 para titulares. El logo conserva su propia imagen/tipografia. */
+/* Display bold: Syne 800 para titulares del landing/archivo. El logo y /arte conservan su propia tipografía. */
 @font-face {
   font-family: "Syne";
   font-style: normal;
@@ -8,11 +8,11 @@
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 
-html:root {
+html:not(.arte-page) body:not(.arte-page) {
   --font-display: "Syne", "Inter", ui-sans-serif, system-ui, sans-serif;
 }
 
-.font-display {
+body:not(.arte-page) .font-display {
   font-family: var(--font-display);
   font-weight: 800;
   letter-spacing: -0.03em;
@@ -20,54 +20,865 @@ html:root {
 }
 
 /* ============================================================================
-   SECTION COLOR CROSSFADES (Hobro-style: cada seccion tiene su clima)
+   SEMANTIC DUAL-THEME PALETTE (MODO DÍA / MODO NOCHE)
    ============================================================================ */
 
-/* Hero (oscuro) -> Statement (hueso) */
+html:not(.arte-page) {
+  --fv-page-bg: #F4F4F0;
+  --fv-page-alt: #FAF9F5;
+  --fv-page-stone: #EAE6DC;
+  --fv-surface: #FFFFFF;
+  --fv-surface-subtle: #EAE6DC;
+  --fv-surface-card: #E5E1D8;
+  --fv-ink: #111110;
+  --fv-ink-muted: #5A5750;
+  --fv-border: rgba(17, 17, 16, 0.14);
+  --fv-border-strong: rgba(17, 17, 16, 0.28);
+  --fv-accent: #C85020;
+  --fv-accent-solid: #D94E14;
+  --fv-accent-hover: #B23E0E;
+  --fv-accent-ink: #FAF9F5;
+  --fv-header-bg: rgba(244, 244, 240, 0.92);
+  --fv-dialog-bg: #F4F4F0;
+  --fv-dialog-head: #EAE6DC;
+  --fv-dialog-stage: #E3DFD5;
+  --fv-backdrop: rgba(17, 17, 16, 0.72);
+}
+
+html.dark:not(.arte-page) {
+  --fv-page-bg: #080808;
+  --fv-page-alt: #F4F4F0;
+  --fv-page-stone: #080808;
+  --fv-surface: #111111;
+  --fv-surface-subtle: #0D0D10;
+  --fv-surface-card: #111111;
+  --fv-ink: #F4F4F0;
+  --fv-ink-muted: #8A8A85;
+  --fv-border: rgba(244, 244, 240, 0.14);
+  --fv-border-strong: rgba(244, 244, 240, 0.28);
+  --fv-accent: #FF6A1A;
+  --fv-accent-solid: #FF6A1A;
+  --fv-accent-hover: #FFB347;
+  --fv-accent-ink: #080808;
+  --fv-header-bg: rgba(8, 8, 8, 0.92);
+  --fv-dialog-bg: #09090B;
+  --fv-dialog-head: #0D0D10;
+  --fv-dialog-stage: #080808;
+  --fv-backdrop: rgba(0, 0, 0, 0.86);
+}
+
+html.fv-theme-switching body,
+html.fv-theme-switching section,
+html.fv-theme-switching header,
+html.fv-theme-switching footer,
+html.fv-theme-switching dialog,
+html.fv-theme-switching .fv-dropdown,
+html.fv-theme-switching .fv-drawer,
+html.fv-theme-switching .fv-filter-pill {
+  transition:
+    background-color 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    color 320ms ease,
+    border-color 320ms ease;
+}
+
+.fv-body {
+  background-color: var(--fv-page-bg);
+  color: var(--fv-ink);
+}
+
+.fv-surface-primary {
+  background-color: var(--fv-page-bg);
+  color: var(--fv-ink);
+}
+
+.fv-surface-paper {
+  background-color: var(--fv-page-alt);
+  color: #111110;
+}
+
+.fv-footer {
+  background-color: var(--fv-page-stone);
+  color: var(--fv-ink);
+  border-top: 1px solid var(--fv-border);
+}
+
+.fv-header-surface {
+  background-color: var(--fv-header-bg);
+  border-color: var(--fv-border);
+  color: var(--fv-ink);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.fv-sticky-bar {
+  background-color: var(--fv-header-bg);
+  border-color: var(--fv-border);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.fv-ink-text {
+  color: var(--fv-ink);
+}
+
+.fv-muted-text {
+  color: var(--fv-ink-muted);
+}
+
+.fv-accent-text {
+  color: var(--fv-accent);
+}
+
+.fv-border-line {
+  border-color: var(--fv-border);
+}
+
+.fv-divide-line > * {
+  border-color: var(--fv-border);
+}
+
+.fv-card-frame {
+  background-color: var(--fv-surface-card);
+  border: 1px solid var(--fv-border);
+}
+
+.fv-dropdown,
+.fv-drawer {
+  background-color: var(--fv-dialog-bg);
+  color: var(--fv-ink);
+  border-color: var(--fv-border);
+}
+
+.fv-dropdown-item {
+  color: var(--fv-ink);
+}
+
+.fv-dropdown-item:hover {
+  background-color: var(--fv-border);
+  color: var(--fv-accent);
+}
+
+.fv-dialog {
+  background-color: var(--fv-dialog-bg);
+  color: var(--fv-ink);
+  border: 1px solid var(--fv-border);
+}
+
+.fv-dialog::backdrop {
+  background-color: var(--fv-backdrop);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+.fv-dialog-head {
+  background-color: var(--fv-dialog-head);
+  border-color: var(--fv-border);
+}
+
+.fv-dialog-stage {
+  background-color: var(--fv-dialog-stage);
+  border-color: var(--fv-border);
+}
+
+.fv-floating-preview {
+  background-color: var(--fv-dialog-bg);
+  color: var(--fv-ink);
+  border: 1px solid var(--fv-border-strong);
+  box-shadow: 0 20px 54px -18px rgba(8, 8, 8, 0.35);
+}
+
+.fv-btn-contrast {
+  background-color: var(--fv-ink);
+  border: 1px solid var(--fv-ink);
+  color: var(--fv-page-bg);
+}
+
+.fv-btn-contrast:hover,
+.fv-btn-contrast:focus-visible {
+  background-color: var(--fv-accent-solid);
+  border-color: var(--fv-accent-solid);
+  color: var(--fv-accent-ink);
+}
+
+.fv-btn-outline {
+  background-color: transparent;
+  border: 1px solid var(--fv-border-strong);
+  color: var(--fv-ink);
+}
+
+.fv-btn-outline:hover,
+.fv-btn-outline:focus-visible {
+  border-color: var(--fv-accent-solid);
+  color: var(--fv-accent);
+}
+
+.fv-btn-accent {
+  background-color: var(--fv-accent-solid);
+  border: 1px solid var(--fv-accent-solid);
+  color: var(--fv-accent-ink);
+}
+
+.fv-btn-accent:hover,
+.fv-btn-accent:focus-visible {
+  background-color: var(--fv-accent-hover);
+  border-color: var(--fv-accent-hover);
+}
+
+.fv-filter-pill {
+  border: 1px solid var(--fv-border);
+  background-color: var(--fv-surface);
+  color: var(--fv-ink-muted);
+  cursor: pointer;
+}
+
+.fv-filter-pill:hover {
+  border-color: var(--fv-accent);
+  color: var(--fv-ink);
+}
+
+.fv-filter-pill.is-active {
+  background-color: var(--fv-accent-solid);
+  border-color: var(--fv-accent-solid);
+  color: var(--fv-accent-ink);
+}
+
+/* Header CTA adapts over dark Hero vs light/dark scrolled header */
+.nav-header.is-hero-over .header-cta-pill {
+  background-color: #F4F4F0;
+  border-color: #F4F4F0;
+  color: #080808;
+}
+
+.nav-header.is-hero-over .header-cta-pill:hover {
+  background-color: #FF6A1A;
+  border-color: #FF6A1A;
+  color: #080808;
+}
+
+.nav-header.is-scrolled .header-cta-pill {
+  background-color: var(--fv-ink);
+  border-color: var(--fv-ink);
+  color: var(--fv-page-bg);
+}
+
+.nav-header.is-scrolled.header-theme-light .header-cta-pill {
+  background-color: #111110;
+  border-color: #111110;
+  color: #F4F4F0;
+}
+
+.nav-header.is-scrolled .header-cta-pill:hover,
+.nav-header.is-scrolled.header-theme-light .header-cta-pill:hover {
+  background-color: var(--fv-accent-solid);
+  border-color: var(--fv-accent-solid);
+  color: var(--fv-accent-ink);
+}
+
+.nav-header.is-hero-over .theme-toggle-btn {
+  border-color: rgba(244, 244, 240, 0.34);
+  color: #F4F4F0;
+}
+
+.nav-header.is-hero-over .theme-toggle-btn:hover {
+  border-color: #FF6A1A;
+}
+
+.nav-header.is-hero-over .fv-mobile-trigger {
+  border-color: rgba(244, 244, 240, 0.24);
+  background-color: rgba(17, 17, 17, 0.8);
+  color: #F4F4F0;
+}
+
+.nav-header.is-scrolled .fv-mobile-trigger {
+  border-color: var(--fv-border-strong);
+  background-color: var(--fv-surface);
+  color: var(--fv-ink);
+}
+
+.nav-header.is-scrolled.header-theme-light .theme-toggle-btn {
+  border-color: rgba(17, 17, 16, 0.26);
+  color: #111110;
+}
+
+.nav-header.is-scrolled.header-theme-light .theme-toggle-btn:hover {
+  border-color: #C85020;
+}
+
+.nav-header.is-scrolled.header-theme-light .fv-mobile-trigger {
+  border-color: rgba(17, 17, 16, 0.24);
+  background-color: #FFFFFF;
+  color: #111110;
+}
+
+/* ============================================================================
+   SECTION COLOR CROSSFADES (DARK MODE & DAY MODE)
+   ============================================================================ */
+
+/* Night Mode (default): Hero (#080808) -> Statement (#F4F4F0) -> Trabajo (#080808) */
 #statement {
+  background-color: #F4F4F0;
   background-image: linear-gradient(
     180deg,
     #080808 0%,
-    #F4F4F0 16%,
-    #F4F4F0 84%,
+    #F4F4F0 14%,
+    #F4F4F0 86%,
     #080808 100%
   );
 }
 
-/* Statement (hueso) -> Trabajo (oscuro): #statement ya termina en negro, asi que
-   Trabajo empieza liso (antes arrancaba en hueso y generaba un corte duro). */
 #audiovisual {
+  background-color: #080808;
   background-image: none;
 }
 
+#fotografia {
+  background-color: #F4F4F0;
+  background-image: linear-gradient(
+    180deg,
+    #080808 0%,
+    #F4F4F0 13%,
+    #F4F4F0 87%,
+    #080808 100%
+  );
+}
+
+#perfil {
+  background-color: #080808;
+  background-image:
+    radial-gradient(64% 48% at 84% 88%, rgba(88, 42, 128, 0.22) 0%, transparent 72%),
+    linear-gradient(
+      180deg,
+      #080808 0%,
+      #0B0A0F 14%,
+      #0D0A14 84%,
+      #1A1024 100%
+    );
+}
+
+#contacto {
+  background-color: #FF6A1A;
+  background-image:
+    radial-gradient(70% 60% at 86% 18%, rgba(102, 42, 138, 0.26) 0%, transparent 65%),
+    linear-gradient(
+      180deg,
+      #1A1024 0%,
+      #FF6A1A 14%,
+      #FF6A1A 88%,
+      #080808 100%
+    );
+}
+
+/* Day Mode: Hero (#080808) -> Statement (#FAF9F5) -> Trabajo (#F4F4F0) -> Marquee (#EAE6DC) -> Fotografia (#FAF9F5) -> Perfil (#EAE6DC) -> Contacto (#FF6A1A) -> Footer (#EAE6DC) */
+html.theme-day #statement {
+  background-color: #FAF9F5;
+  background-image: linear-gradient(
+    180deg,
+    #080808 0%,
+    #FAF9F5 13%,
+    #FAF9F5 87%,
+    #F4F4F0 100%
+  );
+}
+
+html.theme-day #audiovisual {
+  background-color: #F4F4F0;
+  background-image: linear-gradient(
+    180deg,
+    #F4F4F0 0%,
+    #F4F4F0 88%,
+    #EAE6DC 100%
+  );
+}
+
+html.theme-day #fotografia {
+  background-color: #FAF9F5;
+  background-image: linear-gradient(
+    180deg,
+    #EAE6DC 0%,
+    #FAF9F5 13%,
+    #FAF9F5 87%,
+    #EAE6DC 100%
+  );
+}
+
+html.theme-day #perfil {
+  background-color: #EAE6DC;
+  background-image:
+    radial-gradient(64% 48% at 84% 88%, rgba(217, 78, 20, 0.08) 0%, transparent 72%),
+    linear-gradient(
+      180deg,
+      #EAE6DC 0%,
+      #EAE6DC 86%,
+      #F2D8C7 100%
+    );
+}
+
+html.theme-day #contacto {
+  background-color: #FF6A1A;
+  background-image:
+    radial-gradient(70% 60% at 86% 18%, rgba(255, 226, 204, 0.28) 0%, transparent 65%),
+    linear-gradient(
+      180deg,
+      #F2D8C7 0%,
+      #FF6A1A 14%,
+      #FF6A1A 86%,
+      #EAE6DC 100%
+    );
+}
+
 /* ============================================================================
-   SCROLL-DRIVEN GALLERY REVEAL (fotos y videos)
-   Progressive enhancement: solo en navegadores con animation-timeline: view()
+   HERO SCRIMS, MARQUEE, MOSAIC CAPTIONS & STATEMENT HIGHLIGHTS
+   ============================================================================ */
+
+.hero-gradient-left {
+  background: linear-gradient(90deg, rgba(8, 8, 8, 0.72) 0%, rgba(8, 8, 8, 0.34) 48%, rgba(8, 8, 8, 0.14) 100%);
+}
+
+.hero-gradient-bottom {
+  background: linear-gradient(180deg, rgba(8, 8, 8, 0.45) 0%, transparent 32%, rgba(8, 8, 8, 0.25) 68%, rgba(8, 8, 8, 0.9) 100%);
+}
+
+.hero-outline-wrap,
+.section-outline-bg {
+  display: none !important;
+}
+
+.statement-outline {
+  color: var(--fv-accent);
+  transition: color 360ms ease;
+}
+
+/* Outline Marquee Strip */
+.outline-marquee-section {
+  position: relative;
+  overflow: hidden;
+  padding-block: clamp(1.1rem, 2.4vw, 1.85rem);
+  background-color: var(--fv-page-stone);
+  color: var(--fv-ink);
+  border-top: 1px solid var(--fv-border);
+  border-bottom: 1px solid var(--fv-border);
+}
+
+.marquee-track {
+  width: max-content;
+  animation: fv-editorial-marquee var(--marquee-duration, 56s) linear infinite;
+  will-change: transform;
+}
+
+.outline-marquee-text {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(1.35rem, 3.2vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--fv-border-strong);
+  transition: -webkit-text-stroke-color 320ms ease;
+}
+
+.outline-marquee-section:hover .outline-marquee-text {
+  -webkit-text-stroke-color: var(--fv-accent);
+}
+
+.outline-marquee-sep {
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  color: var(--fv-accent);
+  opacity: 0.75;
+}
+
+@keyframes fv-editorial-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Mosaic Captions */
+.mosaic-media-frame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.mosaic-caption {
+  padding-top: 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.mosaic-caption-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.mosaic-caption-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 0.85rem;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: #111110;
+  transition: color 200ms ease;
+}
+
+.mosaic-card:hover .mosaic-caption-title {
+  color: #C85020;
+}
+
+.mosaic-caption-arrow {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: rgba(17, 17, 16, 0.55);
+  transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), color 200ms ease;
+}
+
+.mosaic-card:hover .mosaic-caption-arrow {
+  transform: translate3d(3px, -2px, 0);
+  color: #C85020;
+}
+
+.mosaic-caption-meta {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(17, 17, 16, 0.62);
+}
+
+/* Contact Email Slide Stack */
+.contact-email-link {
+  display: inline-flex;
+  align-items: center;
+  color: #080808;
+  text-decoration: none;
+}
+
+.contact-email-stack {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+}
+
+.contact-email-base {
+  display: block;
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease;
+}
+
+.contact-email-fill {
+  position: absolute;
+  inset: 0;
+  color: #F4F4F0;
+  transform: translate3d(0, 105%, 0);
+  transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.contact-email-link:hover .contact-email-base,
+.contact-email-link:focus-visible .contact-email-base {
+  transform: translate3d(0, -105%, 0);
+}
+
+.contact-email-link:hover .contact-email-fill,
+.contact-email-link:focus-visible .contact-email-fill {
+  transform: translate3d(0, 0, 0);
+}
+
+/* ============================================================================
+   LANDING SECTION MOTION TRANSITIONS (CHOREOGRAPHED ENTRY + HAIRLINE SWEEP)
+   ============================================================================ */
+
+.section-border-sweep {
+  position: relative;
+}
+
+.section-border-sweep::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background-color: var(--sweep-color, var(--fv-border));
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 820ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 20;
+}
+
+.section-border-sweep.is-section-entered::before {
+  transform: scaleX(1);
+}
+
+html.js-motion .reveal-item,
+html.js-motion .perfil-stagger-item {
+  opacity: 0;
+  transform: translate3d(0, 22px, 0);
+  transition:
+    opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--stagger-delay, 0ms);
+}
+
+html.js-motion .reveal-item.is-revealed,
+html.js-motion .perfil-stagger-item.is-revealed {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+html.js-motion [data-split-lines]:not(.is-revealed) .reveal-line-inner {
+  transform: translate3d(0, 105%, 0);
+  opacity: 0;
+}
+
+html.js-motion [data-split-lines].is-revealed .reveal-line-inner {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+html.js-motion .media-clip-reveal img {
+  transform: scale(1.045);
+  transition: transform 920ms cubic-bezier(0.22, 1, 0.36, 1), opacity 320ms ease;
+}
+
+html.js-motion .is-revealed .media-clip-reveal img,
+html.js-motion .mosaic-card.is-revealed .media-clip-reveal img,
+html.js-motion .perfil-stagger-item.is-revealed .media-clip-reveal img {
+  transform: scale(1);
+}
+
+/* Subtle Hero entry */
+html.js-motion .hero-section:not(.is-revealed) .hero-logo-reveal,
+html.js-motion .hero-section:not(.is-revealed) .hero-caption-reveal,
+html.js-motion .hero-section:not(.is-revealed) .hero-meta-reveal,
+html.js-motion .hero-section:not(.is-revealed) .hero-counter-reveal,
+html.js-motion .hero-section:not(.is-revealed) .hero-nav-card {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+}
+
+.hero-logo-reveal,
+.hero-caption-reveal,
+.hero-meta-reveal,
+.hero-counter-reveal,
+.hero-nav-card {
+  transition:
+    opacity 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 760ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+}
+
+.hero-caption-reveal { transition-delay: 110ms; }
+.hero-counter-reveal { transition-delay: 160ms; }
+.hero-nav-card:nth-child(1) { transition-delay: 180ms; }
+.hero-nav-card:nth-child(2) { transition-delay: 250ms; }
+
+/* ============================================================================
+   IMAGE FADE-IN WITHOUT FLICKER & ZERO WEIRD MOBILE HOVER
+   ============================================================================ */
+
+img[data-fv-fade="pending"] {
+  opacity: 0;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+img[data-fv-fade="ready"] {
+  opacity: 1;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .work-interactive:hover .media-img,
+  .mosaic-card:hover .media-img,
+  .mosaic-card:hover .mosaic-img {
+    transform: none !important;
+  }
+}
+
+/* ============================================================================
+   SCROLL-DRIVEN REVEALS & LANDING SECTION TRANSITIONS (Progressive enhancement)
    ============================================================================ */
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .media-frame,
-    .mosaic-card,
-    .reveal-item {
-      animation: fv-rise-in linear both;
+    /* Defer JS initial hide for elements driven natively on the scroll timeline */
+    html.js-motion .reveal-item,
+    html.js-motion .perfil-stagger-item {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    html.js-motion .media-clip-reveal img {
+      transform: none;
+    }
+
+    /* Named view timelines for landing sections */
+    .hero-section {
+      view-timeline-name: --fv-hero;
+      view-timeline-axis: block;
+    }
+
+    #statement,
+    #audiovisual,
+    #fotografia,
+    #perfil,
+    #contacto,
+    footer {
+      view-timeline-name: --fv-sec;
+      view-timeline-axis: block;
+    }
+
+    .outline-marquee-section {
+      view-timeline-name: --fv-marquee;
+      view-timeline-axis: block;
+    }
+
+    /* Hero -> Statement scroll-driven depth & copy exit */
+    .hero-section .hero-bg-media {
+      animation: fv-hero-media-exit linear both;
+      animation-timeline: --fv-hero;
+      animation-range: exit 0% exit 95%;
+    }
+
+    .hero-section .my-auto {
+      animation: fv-hero-copy-exit linear both;
+      animation-timeline: --fv-hero;
+      animation-range: exit 0% exit 75%;
+    }
+
+    /* Top hairline sweep synced to section viewport entry */
+    .section-border-sweep::before {
+      transition: none;
+      animation: fv-sweep-in linear both;
       animation-timeline: view();
       animation-range: entry 0% cover 22%;
     }
 
+    /* Smooth section stage rise & scale settle across landing transitions */
+    #statement > .relative,
+    #audiovisual > .relative,
+    #fotografia > .relative,
+    #perfil > .relative,
+    #contacto > .relative,
+    footer > .relative {
+      animation: fv-section-reveal linear both;
+      animation-timeline: --fv-sec;
+      animation-range: entry 0% cover 18%;
+    }
+
+    /* Statement display headline subtle scroll-driven emerge */
+    #statement [data-statement-scrub] {
+      animation: fv-statement-emerge linear both;
+      animation-timeline: view();
+      animation-range: entry 4% cover 30%;
+    }
+
+    /* Marquee horizontal scroll-linked drift composed alongside infinite loop */
+    .outline-marquee-section .marquee-track {
+      animation:
+        fv-editorial-marquee var(--marquee-duration, 56s) linear infinite,
+        fv-marquee-scroll-shift linear both;
+      animation-timeline: auto, --fv-marquee;
+      animation-range: normal, entry 0% exit 100%;
+    }
+
+    /* Soft staggered item, row & gallery reveals */
+    .reveal-item,
+    .perfil-stagger-item,
+    .work-row,
+    .mosaic-card,
+    .media-frame {
+      animation: fv-rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+    }
+
     .media-frame .media-img,
-    .mosaic-card .media-img {
+    .mosaic-card .media-img,
+    .mosaic-card .mosaic-img,
+    .media-clip-reveal img {
       animation: fv-media-zoom linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 45%;
+      animation-range: entry 0% cover 38%;
     }
+  }
+}
+
+@keyframes fv-hero-media-exit {
+  from {
+    scale: 1;
+    opacity: 0.75;
+  }
+  to {
+    scale: 1.06;
+    opacity: 0.34;
+  }
+}
+
+@keyframes fv-hero-copy-exit {
+  from {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  to {
+    transform: translate3d(0, -40px, 0);
+    opacity: 0.16;
+  }
+}
+
+@keyframes fv-sweep-in {
+  from {
+    transform: scaleX(0);
+    opacity: 0.25;
+  }
+  to {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes fv-section-reveal {
+  from {
+    opacity: 0.16;
+    transform: translate3d(0, 34px, 0) scale(0.986);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes fv-statement-emerge {
+  from {
+    opacity: 0.25;
+    transform: translate3d(0, 26px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes fv-marquee-scroll-shift {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: -4% 0;
   }
 }
 
 @keyframes fv-rise-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 28px, 0);
+    transform: translate3d(0, 22px, 0);
   }
   to {
     opacity: 1;
@@ -77,19 +888,49 @@ html:root {
 
 @keyframes fv-media-zoom {
   from {
-    transform: scale(1.08);
+    scale: 1.06;
   }
   to {
-    transform: scale(1);
+    scale: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .marquee-track,
+  .section-border-sweep::before,
+  .reveal-item,
+  .perfil-stagger-item,
+  [data-split-lines] .reveal-line-inner,
+  .media-clip-reveal img,
+  .hero-logo-reveal,
+  .hero-caption-reveal,
+  .hero-meta-reveal,
+  .hero-counter-reveal,
+  .hero-nav-card,
+  .hero-section .hero-bg-media,
+  .hero-section .my-auto,
+  #statement > .relative,
+  #audiovisual > .relative,
+  #fotografia > .relative,
+  #perfil > .relative,
+  #contacto > .relative,
+  footer > .relative,
+  #statement [data-statement-scrub],
+  .work-row,
   .media-frame,
   .mosaic-card,
-  .reveal-item,
   .media-frame .media-img,
-  .mosaic-card .media-img {
+  .mosaic-card .media-img,
+  .mosaic-card .mosaic-img {
     animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    scale: 1 !important;
+    translate: none !important;
+  }
+
+  .section-border-sweep::before {
+    transform: scaleX(1) !important;
   }
 }

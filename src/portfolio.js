@@ -1,39 +1,81 @@
-// Página print-ready del portafolio: llena obras seleccionadas y mosaico
-// desde el catálogo, y dispara window.print() al cargar.
-
+// @ts-check
 import { getSelectedWorks, getAllPhotos } from './data/works.js';
+import { resolveOptimizedImage } from './data/image-meta.js';
+import { bindFooterSocial } from './config/social.js';
+import { initCustomCursor } from './cursor.js';
+import { initEditorialTransitions } from './transitions.js';
+import { initThemeToggle } from './theme.js';
+
+initThemeToggle();
+initEditorialTransitions();
+initCustomCursor();
+bindFooterSocial();
+
+const esc = (/** @type {string | number | undefined} */ val) => {
+  /** @type {Record<string, string>} */
+  const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+  return String(val ?? '').replace(/[&<>"']/g, (c) => map[c] || c);
+};
 
 const worksHost = document.getElementById('pf-works');
 const mosaicHost = document.getElementById('pf-mosaic');
 
 if (worksHost) {
   const works = getSelectedWorks().slice(0, 5);
-  worksHost.innerHTML = works.map((work) => {
-    const img = work.cover || (work.gallery && work.gallery[0]?.src) || '';
-    const title = work.displayTitle || work.title;
-    const meta = [work.client, work.year].filter(Boolean).join(' · ');
-    const desc = work.hook || work.role || '';
-    return `
-      <article class="pf-work">
-        <img src="${img}" alt="${title}" loading="lazy" />
-        <div class="pf-work-meta">
-          <h3>${title}</h3>
-          <p>${desc}</p>
-          <small>${meta}</small>
-        </div>
-      </article>
-    `;
-  }).join('');
+  worksHost.innerHTML = works
+    .map((work, index) => {
+      const rawImg = work.cover || (work.gallery && work.gallery[0]?.src) || '';
+      const opt = resolveOptimizedImage(rawImg, false);
+      const title = work.displayTitle || work.title;
+      const meta = [work.client, work.location || work.platform, work.year].filter(Boolean).join(' · ');
+      const desc = work.hook || work.brief || '';
+      const dims = opt.width && opt.height ? `width="${opt.width}" height="${opt.height}"` : '';
+      const srcset = opt.srcset ? `srcset="${esc(opt.srcset)}" sizes="(max-width: 767px) 92vw, 520px"` : '';
+
+      return `
+        <article class="pf-work">
+          <div class="pf-work-media">
+            <img src="${esc(opt.src)}" ${srcset} ${dims} alt="${esc(title)}" loading="lazy" decoding="async" />
+          </div>
+          <div class="pf-work-meta">
+            <p class="pf-work-meta__num">${String(index + 1).padStart(2, '0')} · ${esc(work.platform)}</p>
+            <h3>${esc(title)}</h3>
+            <p>${esc(desc)}</p>
+            <small>${esc(meta)}</small>
+          </div>
+        </article>
+      `;
+    })
+    .join('');
 }
 
 if (mosaicHost) {
   const photos = getAllPhotos().filter((p) => p.featured).slice(0, 9);
-  mosaicHost.innerHTML = photos.map((p) => `
-    <img src="${p.src}" alt="${p.alt || p.title}" loading="lazy" />
-  `).join('');
+  mosaicHost.innerHTML = photos
+    .map((p, index) => {
+      const opt = resolveOptimizedImage(p.src, false);
+      const dims = opt.width && opt.height ? `width="${opt.width}" height="${opt.height}"` : '';
+      const srcset = opt.srcset ? `srcset="${esc(opt.srcset)}" sizes="(max-width: 767px) 46vw, 340px"` : '';
+      return `
+        <figure class="pf-mosaic-item">
+          <div class="pf-mosaic-frame">
+            <img src="${esc(opt.src)}" ${srcset} ${dims} alt="${esc(p.alt || p.title)}" loading="lazy" decoding="async" />
+          </div>
+          <figcaption>${String(index + 1).padStart(2, '0')} · ${esc(p.title)}</figcaption>
+        </figure>
+      `;
+    })
+    .join('');
 }
 
-// Disparar print al cargar (con pequeño delay para asegurar render)
-window.addEventListener('load', () => {
-  setTimeout(() => window.print(), 300);
+const printBtn = document.getElementById('pf-print-btn');
+printBtn?.addEventListener('click', () => {
+  window.print();
 });
+
+const params = new URLSearchParams(window.location.search);
+if (params.get('print') === '1') {
+  window.addEventListener('load', () => {
+    window.setTimeout(() => window.print(), 420);
+  });
+}

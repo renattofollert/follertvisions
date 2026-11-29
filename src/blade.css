@@ -1,167 +1,24 @@
-/* Capa "Blade Runner": estilos para el paquete completo de efectos.
-   Todo respeta prefers-reduced-motion. Sin librerías. */
+/* Capa de refinamiento: reveals sincronizados sin duplicar cursor ni marquee. */
 
-/* ---------- 0. TRANSICIÓN DE PÁGINA (View Transitions API) ---------------- */
-@supports (view-transition-name: root) {
-  .fv-view-transitions::view-transition-old(root),
-  .fv-view-transitions::view-transition-new(root) {
-    animation-duration: 400ms;
-    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  .fv-view-transitions::view-transition-old(root) {
-    animation-name: fv-fade-out;
-  }
-
-  .fv-view-transitions::view-transition-new(root) {
-    animation-name: fv-fade-in;
-  }
-}
-
-@keyframes fv-fade-out {
-  to { opacity: 0; }
-}
-
-@keyframes fv-fade-in {
-  from { opacity: 0; }
-}
-
-/* ---------- 1. TIPOGRAFÍA CINÉTICA POR LETRA ------------------------------ */
-.fv-kinetic-char {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(0.6em) rotate(4deg);
-  transition:
-    opacity 600ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-  transition-delay: var(--fv-delay, 0ms);
-}
-
-.fv-kinetic-in .fv-kinetic-char {
-  opacity: 1;
-  transform: translateY(0) rotate(0);
-}
-
-/* ---------- 2. REVEALS AL SCROLL ------------------------------------------ */
 [data-reveal] {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translate3d(0, 18px, 0);
   transition:
-    opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 680ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-[data-reveal].fv-revealed {
+[data-reveal].fv-revealed,
+[data-reveal].is-revealed {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate3d(0, 0, 0);
 }
 
-/* ---------- 3. MARQUEE SUTIL CON PAUSA ------------------------------------ */
-.fv-marquee {
-  position: relative;
-  overflow: hidden;
-  padding: 1.5rem 0;
-  border-top: 1px solid rgba(244, 244, 240, 0.1);
-  border-bottom: 1px solid rgba(244, 244, 240, 0.1);
-  background: rgba(8, 8, 8, 0.4);
-}
-
-.fv-marquee-track {
-  display: inline-flex;
-  gap: 2rem;
-  white-space: nowrap;
-  animation: fv-marquee-scroll 30s linear infinite;
-}
-
-.fv-marquee-track span {
-  font-family: var(--font-mono, monospace);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: rgba(244, 244, 240, 0.5);
-}
-
-.fv-marquee-paused .fv-marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes fv-marquee-scroll {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-
-.fv-marquee-pause {
-  position: absolute;
-  top: 50%;
-  right: 1rem;
-  transform: translateY(-50%);
-  z-index: 10;
-  padding: 0.5rem;
-  font-size: 0.75rem;
-  color: rgba(244, 244, 240, 0.6);
-  background: rgba(8, 8, 8, 0.5);
-  border: 1px solid rgba(244, 244, 240, 0.2);
-  border-radius: 9999px;
-  cursor: pointer;
-  transition: color 200ms, border-color 200ms;
-}
-
-.fv-marquee-pause:hover,
-.fv-marquee-pause:focus-visible {
-  color: #F4F4F0;
-  border-color: rgba(244, 244, 240, 0.5);
-}
-
-/* ---------- 4. HOVER REVEAL EN OBRAS -------------------------------------- */
-.fv-work-preview {
-  position: fixed;
-  z-index: 60;
-  width: 220px;
-  height: 280px;
-  pointer-events: none;
-  opacity: 0;
-  transform: scale(0.9) rotate(-2deg);
-  transition:
-    opacity 300ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
-  overflow: hidden;
-  border-radius: 4px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
-}
-
-.fv-work-preview--active {
-  opacity: 1;
-  transform: scale(1) rotate(0);
-}
-
-.fv-work-preview img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* ---------- 5. CURSOR CUSTOM REFINADO ------------------------------------- */
-#custom-cursor {
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms;
-}
-
-#custom-cursor.fv-cursor--active {
-  transform: scale(1.6);
-}
-
-/* ---------- 6. REDUCED MOTION: desactivar todo ---------------------------- */
 @media (prefers-reduced-motion: reduce) {
-  .fv-kinetic-char,
-  [data-reveal],
-  .fv-work-preview,
-  #custom-cursor {
+  [data-reveal] {
     transition: none !important;
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
-  }
-
-  .fv-marquee-track {
-    animation: none !important;
   }
 }

@@ -169,7 +169,7 @@ html.theme-day .act-light {
 }
 
 .nav-header.is-hero-over {
-  color: #F2EFE9;
+  color: #F4F4F0;
 }
 
 .nav-header.is-hero-over .nav-brand-img {
@@ -177,23 +177,29 @@ html.theme-day .act-light {
 }
 
 .nav-header.is-scrolled {
-  background-color: rgba(11, 11, 10, 0.9);
-  border-bottom-color: rgba(242, 239, 233, 0.12);
-  color: #F2EFE9;
+  background-color: rgba(8, 8, 8, 0.9);
+  border-bottom-color: rgba(244, 244, 240, 0.12);
+  color: #F4F4F0;
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
 
-.nav-header.is-scrolled.header-theme-light {
-  background-color: rgba(237, 234, 227, 0.92);
+.nav-header.is-scrolled.header-theme-light,
+html.theme-day .nav-header.is-scrolled {
+  background-color: rgba(244, 244, 240, 0.92);
   border-bottom-color: rgba(17, 17, 16, 0.12);
   color: #111110;
 }
 
-.nav-header.header-theme-light .nav-brand-img,
-html.theme-day .nav-header:not(.is-hero-over) .nav-brand-img,
-html.theme-day .footer-logo-img {
+.nav-header.header-theme-light .header-logo-img,
+html.theme-day .nav-header.is-scrolled .header-logo-img,
+html.theme-day .footer-logo-img,
+html.theme-day .fv-logo-adapt {
   filter: brightness(0);
+}
+
+.nav-header.is-hero-over .header-logo-img {
+  filter: none !important;
 }
 
 .nav-header.nav-hidden {

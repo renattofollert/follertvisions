@@ -1,2 +1,502 @@
-<!-- Movido a public/portfolio.html para que Vite lo copie a dist/ -->
-<!-- Ver public/portfolio.html -->
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Portafolio — Renato Follert | FOLLERTVISIONS®</title>
+    <meta
+      name="description"
+      content="Portafolio curado de Renato Follert Pérez (FOLLERTVISIONS®) — Dirección audiovisual, campañas y archivo fotográfico en Santiago y Litoral Central, Chile."
+    />
+    <meta name="theme-color" content="#F4F4F0" />
+    <link rel="canonical" href="https://follertvisions.cl/portafolio" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Portafolio — Renato Follert | FOLLERTVISIONS®" />
+    <meta
+      property="og:description"
+      content="Dirección audiovisual, concepto publicitario y series fotográficas por Renato Follert Pérez."
+    />
+    <meta property="og:image" content="/media/hero-poster-1600w.webp" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/typography.css" />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('fv_theme');
+          var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+          var theme = saved === 'day' || saved === 'dark' ? saved : (prefersLight ? 'day' : 'dark');
+          var root = document.documentElement;
+          if (theme === 'day') {
+            root.classList.remove('dark');
+            root.classList.add('theme-day');
+            root.dataset.theme = 'day';
+          } else {
+            root.classList.add('dark');
+            root.classList.remove('theme-day');
+            root.dataset.theme = 'dark';
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      @page {
+        size: A4;
+        margin: 18mm;
+      }
+
+      :root {
+        --pf-paper: #F4F4F0;
+        --pf-ink: #111110;
+        --pf-muted: rgba(17, 17, 16, 0.64);
+        --pf-line: rgba(17, 17, 16, 0.14);
+        --pf-frame: #E5E1D8;
+        --pf-accent: #D94E14;
+        --pf-topbar-bg: rgba(244, 244, 240, 0.94);
+      }
+
+      html.dark {
+        --pf-paper: #080808;
+        --pf-ink: #F4F4F0;
+        --pf-muted: rgba(244, 244, 240, 0.65);
+        --pf-line: rgba(244, 244, 240, 0.14);
+        --pf-frame: #141413;
+        --pf-accent: #FF6A1A;
+        --pf-topbar-bg: rgba(8, 8, 8, 0.92);
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body.pf-body {
+        margin: 0;
+        background: var(--pf-paper);
+        color: var(--pf-ink);
+        font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+        transition: background-color 420ms cubic-bezier(0.22, 1, 0.36, 1), color 320ms ease;
+      }
+
+      .pf-topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        background: var(--pf-topbar-bg);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid var(--pf-line);
+      }
+
+      .pf-topbar__inner {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 0.9rem clamp(1.25rem, 3vw, 2.5rem);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .pf-nav {
+        display: flex;
+        align-items: center;
+        gap: 1.35rem;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+      }
+
+      .pf-nav a {
+        color: var(--pf-muted);
+        text-decoration: none;
+        transition: color 180ms ease;
+      }
+
+      .pf-nav a:hover,
+      .pf-nav a[aria-current="page"] {
+        color: var(--pf-ink);
+      }
+
+      .pf-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+      }
+
+      .pf-topbar .theme-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        min-height: 40px;
+        padding: 0.4rem 0.85rem;
+        border-radius: 999px;
+        border: 1px solid var(--pf-line);
+        background: transparent;
+        color: var(--pf-ink);
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: border-color 180ms ease, color 180ms ease;
+      }
+
+      .pf-topbar .theme-toggle-btn:hover {
+        border-color: var(--pf-accent);
+        color: var(--pf-accent);
+      }
+
+      .pf-topbar .theme-toggle-btn svg {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+      }
+
+      .pf-print-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 40px;
+        padding: 0.5rem 1.15rem;
+        border: 1px solid var(--pf-ink);
+        background: var(--pf-ink);
+        color: var(--pf-paper);
+        border-radius: 999px;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+      }
+
+      .pf-print-btn:hover {
+        background: var(--pf-accent);
+        border-color: var(--pf-accent);
+        color: #fff;
+      }
+
+      .pf-page {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: clamp(2rem, 5vw, 4rem) clamp(1.25rem, 3vw, 2.5rem) 4rem;
+      }
+
+      .pf-cover {
+        padding: clamp(2rem, 6vw, 4.5rem) 0 2.75rem;
+        border-bottom: 1px solid var(--pf-line);
+        margin-bottom: 3rem;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 1.5rem 2.5rem;
+        align-items: end;
+      }
+
+      .pf-cover h1 {
+        margin: 0;
+        font-family: "Syne", "Inter", sans-serif;
+        font-weight: 800;
+        font-size: clamp(2.1rem, 5.2vw, 4rem);
+        letter-spacing: -0.03em;
+        line-height: 0.96;
+        text-transform: uppercase;
+      }
+
+      .pf-cover__sub {
+        margin: 0.85rem 0 0;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--pf-muted);
+      }
+
+      .pf-cover__meta {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--pf-muted);
+        text-align: right;
+      }
+
+      .pf-section-title {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--pf-muted);
+        margin: 3.5rem 0 1.5rem;
+        border-bottom: 1px solid var(--pf-line);
+        padding-bottom: 0.65rem;
+      }
+
+      .pf-bio {
+        font-size: clamp(1rem, 1.4vw, 1.15rem);
+        font-weight: 300;
+        line-height: 1.7;
+        max-width: 62ch;
+        margin: 0;
+      }
+
+      .pf-work {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 1.5rem 2.5rem;
+        padding-bottom: 2.25rem;
+        margin-bottom: 2.25rem;
+        border-bottom: 1px solid var(--pf-line);
+        break-inside: avoid;
+        align-items: center;
+      }
+
+      .pf-work-media {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 16 / 10;
+        background: var(--pf-frame);
+        border-radius: 2px;
+      }
+
+      .pf-work-media img,
+      .pf-mosaic-item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: opacity 320ms ease, transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .pf-work:hover .pf-work-media img {
+        transform: scale(1.024);
+      }
+
+      .pf-work-meta__num {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        color: var(--pf-accent);
+        margin: 0 0 0.5rem;
+      }
+
+      .pf-work-meta h3 {
+        font-family: "Source Serif 4", Georgia, serif;
+        font-size: clamp(1.35rem, 2.4vw, 1.85rem);
+        font-weight: 400;
+        letter-spacing: -0.02em;
+        line-height: 1.15;
+        margin: 0 0 0.65rem;
+      }
+
+      .pf-work-meta p {
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: var(--pf-muted);
+        margin: 0 0 0.85rem;
+      }
+
+      .pf-work-meta small {
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 10.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--pf-muted);
+      }
+
+      .pf-mosaic {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 1rem;
+      }
+
+      .pf-mosaic-item {
+        margin: 0;
+        break-inside: avoid;
+      }
+
+      .pf-mosaic-frame {
+        aspect-ratio: 4 / 5;
+        overflow: hidden;
+        background: var(--pf-frame);
+        border-radius: 2px;
+      }
+
+      .pf-mosaic-item figcaption {
+        margin-top: 0.45rem;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 10px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--pf-muted);
+      }
+
+      .pf-footer {
+        margin-top: 4rem;
+        padding-top: 1.75rem;
+        border-top: 1px solid var(--pf-line);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem 2rem;
+        font-family: "JetBrains Mono", ui-monospace, monospace;
+        font-size: 11px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--pf-muted);
+      }
+
+      .pf-footer__links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.25rem;
+      }
+
+      .pf-footer__links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        color: var(--pf-ink);
+        text-decoration: none;
+        transition: color 180ms ease, opacity 180ms ease;
+      }
+
+      .pf-footer__links a[aria-disabled="true"] {
+        color: var(--pf-muted);
+        opacity: 0.65;
+        cursor: not-allowed;
+      }
+
+      .pf-footer__links a:not([aria-disabled="true"]):hover {
+        color: var(--pf-accent);
+      }
+
+      @media (max-width: 767px) {
+        .pf-cover,
+        .pf-work {
+          grid-template-columns: 1fr;
+        }
+
+        .pf-cover__meta {
+          text-align: left;
+        }
+
+        .pf-mosaic {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+      }
+
+      @media print {
+        .no-print {
+          display: none !important;
+        }
+
+        html.dark,
+        body.pf-body,
+        html.dark body.pf-body {
+          --pf-paper: #ffffff;
+          --pf-ink: #111110;
+          --pf-muted: #555555;
+          --pf-line: rgba(0, 0, 0, 0.16);
+          --pf-frame: #f0eee9;
+          background: #ffffff !important;
+          color: #111110 !important;
+        }
+
+        .pf-page {
+          max-width: none;
+          padding: 0;
+        }
+
+        .pf-cover {
+          padding: 16px 0 24px;
+          margin-bottom: 24px;
+        }
+
+        .pf-work,
+        .pf-mosaic-item {
+          break-inside: avoid;
+        }
+      }
+    </style>
+  </head>
+  <body class="pf-body">
+    <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
+
+    <header class="pf-topbar no-print">
+      <div class="pf-topbar__inner">
+        <nav class="pf-nav" aria-label="Navegación de portafolio">
+          <a href="/">← Inicio</a>
+          <a href="/archivo">Galería</a>
+          <a href="/arte">Arte</a>
+          <a href="/portafolio" aria-current="page">Portafolio</a>
+        </nav>
+        <div class="pf-actions">
+          <button
+            type="button"
+            data-theme-toggle
+            data-theme-variant="compact"
+            class="theme-toggle-btn"
+            aria-label="Cambiar entre Modo Día y Modo Noche"
+          >
+          </button>
+          <button id="pf-print-btn" type="button" class="pf-print-btn">
+            <span>Imprimir / Guardar PDF</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="pf-page">
+      <header class="pf-cover">
+        <div>
+          <h1>FOLLERTVISIONS®</h1>
+          <p class="pf-cover__sub">Renato Follert Pérez — Dirección Audiovisual &amp; Archivo Fotográfico</p>
+        </div>
+        <div class="pf-cover__meta">
+          <span>Santiago / Litoral Central, CL</span><br />
+          <span>Dossier · 2026</span>
+        </div>
+      </header>
+
+      <section>
+        <h2 class="pf-section-title">Sobre</h2>
+        <p class="pf-bio">
+          Renato Follert es director audiovisual y publicista (Universidad Finis Terrae) con base entre Santiago y el
+          Litoral Central de Chile. Su práctica cruza estrategia de marca con ejecución cinematográfica y series
+          fotográficas documentales, priorizando ritmo de montaje, dirección de arte y carácter visual.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="pf-section-title">Obras seleccionadas</h2>
+        <div id="pf-works"></div>
+      </section>
+
+      <section>
+        <h2 class="pf-section-title">Mosaico fotográfico</h2>
+        <div id="pf-mosaic" class="pf-mosaic"></div>
+      </section>
+
+      <footer class="pf-footer">
+        <span>FOLLERTVISIONS® © 2026 · Santiago / Litoral Central, CL</span>
+        <div class="pf-footer__links">
+          <a href="mailto:renatofollert2@gmail.com">renatofollert2@gmail.com</a>
+          <a href="https://instagram.com/follertvisions" target="_blank" rel="noopener noreferrer">@follertvisions</a>
+          <a data-social="linkedin">
+            <span>LinkedIn</span>
+          </a>
+        </div>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/portfolio.js"></script>
+  </body>
+</html>

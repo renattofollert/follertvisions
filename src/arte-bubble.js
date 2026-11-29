@@ -676,7 +676,7 @@ export function createSkyShaderMaterial({
    ========================================================================== */
 function isLanding() {
   const path = window.location.pathname.toLowerCase();
-  return !path.includes('arte') && !path.includes('archivo');
+  return path === '/' || path === '/index.html';
 }
 
 function injectStyles() {

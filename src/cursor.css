@@ -1,0 +1,143 @@
+/* ============================================================================
+   FOLLERTVISIONS® — Custom Editorial Cursor (GPU transform & opacity only)
+   - Fine pointer only (@media (hover: hover) and (pointer: fine))
+   - Zero layout reflow: animates solely transform & opacity
+   - Automatically disabled under prefers-reduced-motion: reduce
+   ============================================================================ */
+
+.fv-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 99998;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  will-change: opacity;
+}
+
+.fv-cursor.is-visible {
+  opacity: 1;
+}
+
+.fv-cursor__dot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  margin-left: -3px;
+  margin-top: -3px;
+  border-radius: 9999px;
+  background-color: #FF6A1A;
+  pointer-events: none;
+  will-change: transform;
+  transition: width 180ms ease, height 180ms ease, opacity 180ms ease, background-color 180ms ease;
+}
+
+.fv-cursor__ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  border-radius: 9999px;
+  border: 1px solid rgba(244, 244, 240, 0.48);
+  background-color: transparent;
+  pointer-events: none;
+  will-change: transform, opacity;
+  transition:
+    border-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+}
+
+.fv-cursor__label {
+  position: fixed;
+  top: 0;
+  left: 0;
+  padding: 4px 8px;
+  border-radius: 2px;
+  background-color: rgba(11, 11, 10, 0.9);
+  border: 1px solid rgba(255, 106, 26, 0.42);
+  color: #F4F4F0;
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  transition: opacity 160ms ease;
+}
+
+/* Light theme contrast adaptation */
+html.theme-day .fv-cursor__ring {
+  border-color: rgba(17, 17, 16, 0.42);
+}
+
+.fv-cursor.is-interactive .fv-cursor__ring {
+  border-color: #FF6A1A;
+  background-color: rgba(255, 106, 26, 0.08);
+}
+
+.fv-cursor.is-media .fv-cursor__ring {
+  border-color: #F4F4F0;
+  background-color: rgba(11, 11, 10, 0.14);
+}
+
+html.theme-day .fv-cursor.is-media .fv-cursor__ring {
+  border-color: #C8552D;
+}
+
+.fv-cursor.is-text-input .fv-cursor__ring,
+.fv-cursor.is-text-input .fv-cursor__dot {
+  opacity: 0;
+}
+
+.fv-cursor.has-label .fv-cursor__label {
+  opacity: 1;
+}
+
+.fv-cursor.is-down .fv-cursor__dot {
+  opacity: 0.6;
+}
+
+/* Hide redundant legacy cursor dot if present */
+#custom-cursor {
+  display: none !important;
+}
+
+/* Strictly disable on touch/coarse devices or reduced motion */
+@media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
+  .fv-cursor {
+    display: none !important;
+  }
+}
+
+/* Suppress native cursor smoothly only when custom cursor is active on fine pointer */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.fv-cursor-active body,
+  html.fv-cursor-active a,
+  html.fv-cursor-active button,
+  html.fv-cursor-active [role="button"],
+  html.fv-cursor-active .stage,
+  html.fv-cursor-active .plate-frame,
+  html.fv-cursor-active .work-row,
+  html.fv-cursor-active .mosaic-card {
+    cursor: none !important;
+  }
+
+  html.fv-cursor-active input,
+  html.fv-cursor-active textarea,
+  html.fv-cursor-active select,
+  html.fv-cursor-active [contenteditable="true"] {
+    cursor: text !important;
+  }
+}

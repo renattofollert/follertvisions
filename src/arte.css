@@ -104,7 +104,13 @@ body.arte-page {
   margin: 0;
   min-height: 100svh;
   overflow: hidden;
-  background: linear-gradient(180deg, #48709b 0%, #8eb2d0 48%, #0c2135 76%, #05101b 100%);
+  background: linear-gradient(
+    180deg,
+    var(--arte-sky-top, #48709b) 0%,
+    var(--arte-sky-mid, #8eb2d0) 48%,
+    var(--arte-sea-mid, #0c2135) 76%,
+    var(--arte-sea-abyss, #05101b) 100%
+  );
   color: var(--ink);
   font-family: var(--font-ui);
   font-weight: 400;
@@ -230,18 +236,18 @@ img {
   z-index: 20;
   pointer-events: none;
   display: grid;
-  grid-template-columns: minmax(280px, 1fr) minmax(200px, 240px);
+  grid-template-columns: minmax(220px, 31vw) minmax(180px, 1fr) minmax(195px, 230px);
   grid-template-rows: auto 1fr auto;
   grid-template-areas:
-    "top top"
-    "left right"
-    "bottom bottom";
+    "top top top"
+    "left . right"
+    "bottom bottom bottom";
   padding: clamp(20px, 2.6vw, 34px) var(--gutter) clamp(18px, 2.2vw, 28px);
   gap: 12px 24px;
-  /* Subtle perimeter vignette preserves WCAG legibility when clouds pass behind white type */
+  /* Coastal perimeter scrim preserves contrast when bright cumulus clouds drift behind typography */
   background:
-    radial-gradient(ellipse 34% 62% at 6% 42%, rgba(16, 36, 58, 0.24) 0%, transparent 100%),
-    radial-gradient(ellipse 26% 52% at 95% 48%, rgba(16, 36, 58, 0.28) 0%, transparent 100%);
+    linear-gradient(90deg, rgba(6, 18, 32, 0.56) 0%, rgba(6, 18, 32, 0.22) 26%, transparent 46%, transparent 68%, rgba(6, 18, 32, 0.52) 100%),
+    linear-gradient(180deg, rgba(6, 18, 32, 0.42) 0%, transparent 18%, transparent 78%, rgba(5, 16, 27, 0.62) 100%);
 }
 
 .editorial-top,
@@ -338,41 +344,27 @@ img {
   grid-area: left;
   align-self: center;
   justify-self: start;
-  max-width: min(460px, 100%);
-  margin-bottom: clamp(18px, 6vh, 64px);
+  max-width: min(380px, 100%);
+  margin-bottom: clamp(18px, 5vh, 52px);
   color: var(--ink);
-  text-shadow: 0 2px 22px rgba(10, 26, 44, 0.35);
+  text-shadow: 0 2px 26px rgba(4, 14, 26, 0.62);
 }
 
 .archive-title {
   margin: 0;
-  font: 400 clamp(3.3rem, 6.9vw, 6.2rem) / 0.86 var(--font-display);
-  letter-spacing: -0.015em;
+  font: 400 clamp(2.5rem, 4.9vw, 4.85rem) / 0.9 var(--font-display);
+  letter-spacing: -0.012em;
   text-transform: uppercase;
   color: var(--ink);
-  transform: skewX(-9deg);
-  transform-origin: left bottom;
 }
 
 .title-line {
-  display: flex;
-  align-items: flex-start;
-  gap: clamp(10px, 1.4vw, 18px);
-}
-
-.title-star {
-  width: clamp(18px, 2.2vw, 28px);
-  height: clamp(18px, 2.2vw, 28px);
-  margin-top: 0.14em;
-  color: var(--accent);
-  flex: 0 0 auto;
-  transform: skewX(9deg);
-  filter: drop-shadow(0 2px 10px rgba(8, 20, 34, 0.25));
+  display: block;
 }
 
 .archive-meta {
   margin: clamp(12px, 1.8vh, 18px) 0 0;
-  font: 400 clamp(10.5px, 1vw, 12.5px) / 1.4 var(--font-ui);
+  font: 400 clamp(10.5px, 1vw, 12px) / 1.4 var(--font-ui);
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--ink-mid);
@@ -422,11 +414,11 @@ img {
   align-self: center;
   justify-self: end;
   width: 100%;
-  max-width: 210px;
+  max-width: 220px;
   margin-top: clamp(10px, 3vh, 36px);
   text-align: left;
   color: var(--ink);
-  text-shadow: 0 1px 14px rgba(10, 26, 44, 0.48);
+  text-shadow: 0 2px 18px rgba(4, 14, 26, 0.72);
 }
 
 .piece-counter {
@@ -982,15 +974,15 @@ body.in-project .project-space:not([hidden]) {
 /* ---------- 11.3 PROJECT INFORMATION SYSTEM ---------- */
 .project-facts {
   position: relative;
-  padding: clamp(56px, 9vh, 108px) var(--gutter);
+  padding: clamp(64px, 10vh, 118px) var(--gutter);
   background: linear-gradient(
     180deg,
     transparent 0%,
-    rgba(6, 17, 29, 0.74) 16%,
-    rgba(6, 17, 29, 0.82) 84%,
-    rgba(6, 17, 29, 0.68) 100%
+    rgba(6, 17, 29, 0.68) 14%,
+    rgba(6, 17, 29, 0.78) 84%,
+    rgba(6, 17, 29, 0.64) 100%
   );
-  border-top: 1px solid rgba(243, 241, 234, 0.14);
+  border-top: 1px solid rgba(243, 241, 234, 0.12);
 }
 
 .project-facts__inner {
@@ -1011,7 +1003,7 @@ body.in-project .project-space:not([hidden]) {
 
 .fact-item {
   padding-top: 12px;
-  border-top: 1px solid rgba(243, 241, 234, 0.2);
+  border-top: 1px solid rgba(243, 241, 234, 0.16);
 }
 
 .fact-item dt {
@@ -1029,7 +1021,7 @@ body.in-project .project-space:not([hidden]) {
 
 .facts-editorial {
   padding: 18px 0 0 clamp(0px, 2vw, 24px);
-  border-left: 1px solid rgba(243, 241, 234, 0.2);
+  border-left: 1px solid rgba(243, 241, 234, 0.16);
 }
 
 .facts-editorial__label {
@@ -1057,8 +1049,8 @@ body.in-project .project-space:not([hidden]) {
 /* ---------- 11.4 EXPERIMENTAL ADAPTIVE PROJECT GALLERY & NATIVE VIDEO ---------- */
 .project-gallery-wrap {
   position: relative;
-  padding: clamp(32px, 6vh, 64px) var(--gutter) clamp(52px, 8vh, 96px);
-  background: linear-gradient(180deg, rgba(6, 17, 29, 0.68) 0%, rgba(6, 17, 29, 0.42) 60%, rgba(5, 16, 27, 0.28) 100%);
+  padding: clamp(44px, 7vh, 80px) var(--gutter) clamp(64px, 9vh, 112px);
+  background: linear-gradient(180deg, rgba(6, 17, 29, 0.64) 0%, rgba(6, 17, 29, 0.36) 60%, rgba(5, 16, 27, 0.22) 100%);
 }
 
 .gallery-gl-sticky {
@@ -1127,9 +1119,9 @@ body.in-project .project-space:not([hidden]) {
 }
 
 .video-cinema {
-  border: 1px solid rgba(243, 241, 234, 0.18);
+  border: 1px solid rgba(243, 241, 234, 0.14);
   background: #040d17;
-  box-shadow: 0 28px 72px rgba(3, 10, 18, 0.58);
+  box-shadow: none;
 }
 
 .video-cinema__stage {
@@ -1338,17 +1330,17 @@ body.in-project .project-space:not([hidden]) {
 .plate-frame {
   position: relative;
   cursor: pointer;
-  border: 1px solid rgba(243, 241, 234, 0.22);
-  background: rgba(5, 16, 27, 0.72);
+  border: 1px solid rgba(243, 241, 234, 0.14);
+  background: rgba(5, 16, 27, 0.46);
   overflow: hidden;
-  box-shadow: 0 24px 64px rgba(3, 10, 18, 0.48);
-  transition: border-color 240ms ease, box-shadow 320ms var(--ease);
+  box-shadow: none;
+  transition: border-color 240ms ease;
 }
 
 .plate-frame:hover,
 .plate-frame:focus-visible {
-  border-color: rgba(243, 241, 234, 0.56);
-  box-shadow: 0 28px 72px rgba(2, 8, 16, 0.64);
+  border-color: rgba(243, 241, 234, 0.48);
+  box-shadow: none;
 }
 
 .gallery-plate.is-in-stage .plate-frame {
@@ -1547,11 +1539,11 @@ body.in-project .project-space:not([hidden]) {
 .project-chapters {
   max-width: 1240px;
   margin: 0 auto;
-  padding: clamp(28px, 5vh, 48px) var(--gutter);
+  padding: clamp(32px, 5.5vh, 56px) var(--gutter);
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
-  border-top: 1px solid rgba(243, 241, 234, 0.16);
+  border-top: 1px solid rgba(243, 241, 234, 0.14);
 }
 
 .chapter-card {
@@ -1562,8 +1554,8 @@ body.in-project .project-space:not([hidden]) {
   align-items: center;
   padding: 18px 20px;
   text-align: left;
-  border: 1px solid rgba(243, 241, 234, 0.22);
-  background: rgba(6, 18, 31, 0.68);
+  border: 1px solid rgba(243, 241, 234, 0.14);
+  background: rgba(6, 18, 31, 0.36);
   transition: border-color 220ms ease, background 220ms ease, transform 240ms var(--ease);
 }
 
@@ -1582,7 +1574,7 @@ body.in-project .project-space:not([hidden]) {
 
 .chapter-card:hover {
   border-color: var(--accent-bright);
-  background: rgba(8, 24, 42, 0.86);
+  background: rgba(8, 24, 42, 0.58);
   transform: translateY(-2px);
 }
 
@@ -1619,7 +1611,7 @@ body.in-project .project-space:not([hidden]) {
   width: 112px;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border: 1px solid rgba(243, 241, 234, 0.2);
+  border: 1px solid rgba(243, 241, 234, 0.16);
   background: #040e18;
 }
 
@@ -1650,8 +1642,8 @@ body.in-project .project-space:not([hidden]) {
   align-items: center;
   gap: 14px;
   padding: 14px 26px;
-  border: 1px solid rgba(243, 241, 234, 0.48);
-  background: rgba(6, 18, 30, 0.62);
+  border: 1px solid rgba(243, 241, 234, 0.42);
+  background: rgba(6, 18, 30, 0.42);
   font: 400 clamp(1.2rem, 2.2vw, 1.75rem) / 1.1 var(--font-serif);
   font-style: italic;
   color: var(--ink);
@@ -1669,6 +1661,7 @@ body.in-project .project-space:not([hidden]) {
   margin-top: 26px;
   display: flex;
   justify-content: center;
+  align-items: center;
   flex-wrap: wrap;
   gap: 20px;
   font: 400 10px/1 var(--font-mono);
@@ -1678,29 +1671,37 @@ body.in-project .project-space:not([hidden]) {
 }
 
 .closing-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   text-decoration: none;
-  border-bottom: 1px solid rgba(243, 241, 234, 0.26);
+  border-bottom: 1px solid rgba(243, 241, 234, 0.24);
   padding-bottom: 4px;
 }
 
-.closing-links a:hover {
+.closing-links a:hover:not([aria-disabled="true"]) {
   color: var(--ink);
   border-bottom-color: var(--accent-bright);
+}
+
+.closing-links a[aria-disabled="true"] {
+  opacity: 0.52;
+  cursor: default;
 }
 
 /* ==========================================================================
    FULL-RESOLUTION LOUPE LIGHTBOX
    ========================================================================== */
 .loupe {
-  width: min(1160px, calc(100% - 28px));
+  width: min(1240px, calc(100% - 28px));
   max-width: none;
   max-height: calc(100svh - 28px);
   margin: auto;
   padding: 0;
-  border: 1px solid rgba(243, 241, 234, 0.22);
+  border: 1px solid rgba(243, 241, 234, 0.14);
   background: #06121f;
   color: var(--ink);
-  box-shadow: 0 36px 96px rgba(2, 9, 16, 0.78);
+  box-shadow: none;
 }
 
 .loupe::backdrop {
@@ -1874,19 +1875,20 @@ body.arte-page.no-webgl {
 
 @media (max-width: 960px) {
   .editorial-ui {
-    grid-template-columns: 1fr auto;
+    grid-template-columns: minmax(190px, 1fr) minmax(80px, 0.55fr) auto;
     grid-template-areas:
-      "top top"
-      "left right"
-      "bottom bottom";
+      "top top top"
+      "left . right"
+      "bottom bottom bottom";
   }
 
   .archive-title {
-    font-size: clamp(2.6rem, 8vw, 4.2rem);
+    font-size: clamp(2.15rem, 6.4vw, 3.6rem);
   }
 
   .editorial-left {
     align-self: start;
+    max-width: min(300px, 100%);
     margin-bottom: 0;
   }
 
@@ -1946,6 +1948,8 @@ body.arte-page.no-webgl {
       "bottom";
     padding: 16px 18px 16px;
     gap: 8px;
+    background:
+      linear-gradient(180deg, rgba(6, 18, 32, 0.68) 0%, rgba(6, 18, 32, 0.34) 28%, transparent 45%, transparent 64%, rgba(5, 16, 27, 0.72) 100%);
   }
 
   .site-nav {
@@ -1954,7 +1958,7 @@ body.arte-page.no-webgl {
   }
 
   .archive-title {
-    font-size: clamp(2.25rem, 11vw, 3.1rem);
+    font-size: clamp(2.1rem, 9.8vw, 2.85rem);
   }
 
   .archive-meta {
@@ -1977,7 +1981,7 @@ body.arte-page.no-webgl {
 
   .editorial-right {
     justify-self: start;
-    max-width: 240px;
+    max-width: 250px;
   }
 
   .piece-title {
@@ -2047,10 +2051,272 @@ body.arte-page.no-webgl {
   .chapter-card,
   .closing-return,
   .loader-line,
-  .loader-line__fill {
+  .loader-line__fill,
+  .gl {
     transition-duration: 0.01ms !important;
   }
   .project-space {
     scroll-behavior: auto;
   }
 }
+
+/* ==========================================================================
+   MODO DÍA / MODO NOCHE (/arte) — PRESERVANDO SHADERS WEBGL E INTERACCIONES 3D
+   ========================================================================== */
+
+.arte-theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font: 400 10px/1 var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(243, 241, 234, 0.84);
+  padding: 5px 10px;
+  border: 1px solid rgba(243, 241, 234, 0.3);
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
+}
+
+.arte-theme-btn:hover {
+  color: #ffffff;
+  border-color: var(--accent-bright);
+}
+
+.arte-theme-btn svg {
+  width: 12px;
+  height: 12px;
+  flex-shrink: 0;
+}
+
+.gl {
+  transition: filter 480ms var(--ease);
+}
+
+/* Modo Noche: atmósfera nocturna en escena cielo/océano */
+html.dark .gl {
+  filter: brightness(0.72) contrast(1.08) saturate(0.84);
+}
+
+html.dark body.arte-page,
+html.dark body.arte-page.no-webgl {
+  background: linear-gradient(
+    180deg,
+    var(--arte-sky-top, #0b1b2e) 0%,
+    var(--arte-sky-mid, #152f4a) 42%,
+    var(--arte-sea-mid, #071422) 72%,
+    var(--arte-sea-abyss, #030a12) 100%
+  );
+}
+
+/* Modo Día: láminas y fichas de proyecto pasan a papel hueso editorial (#F4F4F0) */
+html.theme-day .gl {
+  filter: none;
+}
+
+html.theme-day .project-space {
+  --ink: #111110;
+  --ink-mid: rgba(17, 17, 16, 0.72);
+  --ink-soft: rgba(17, 17, 16, 0.56);
+  --ink-rule: rgba(17, 17, 16, 0.18);
+  --accent: #C85020;
+  --accent-bright: #D94E14;
+  color: #111110;
+}
+
+html.theme-day .project-topbar {
+  background: linear-gradient(180deg, rgba(244, 244, 240, 0.94) 0%, rgba(244, 244, 240, 0.82) 72%, rgba(244, 244, 240, 0) 100%);
+}
+
+html.theme-day .project-topbar .brand-mark img {
+  filter: brightness(0);
+}
+
+html.theme-day .back-archive {
+  border-bottom-color: rgba(17, 17, 16, 0.32);
+  text-shadow: none;
+}
+
+html.theme-day .project-topbar__count {
+  text-shadow: none;
+}
+
+html.theme-day .step-arrow {
+  border-color: rgba(17, 17, 16, 0.24);
+  background: rgba(255, 255, 255, 0.82);
+  color: #111110;
+}
+
+html.theme-day .project-intro {
+  background: linear-gradient(
+    90deg,
+    rgba(244, 244, 240, 0.94) 0%,
+    rgba(244, 244, 240, 0.84) 36%,
+    rgba(244, 244, 240, 0.22) 62%,
+    transparent 100%
+  );
+}
+
+html.theme-day .project-intro__col {
+  text-shadow: none;
+}
+
+html.theme-day .project-title {
+  color: #111110;
+}
+
+html.theme-day .project-lead {
+  color: rgba(17, 17, 16, 0.84);
+}
+
+html.theme-day .frame-thumb {
+  border-color: rgba(17, 17, 16, 0.24);
+  background: #E5E1D8;
+}
+
+html.theme-day .intro-btn {
+  border-color: rgba(17, 17, 16, 0.34);
+  background: rgba(255, 255, 255, 0.85);
+  color: #111110;
+}
+
+html.theme-day .intro-btn--ghost {
+  border-color: transparent;
+  background: transparent;
+  border-bottom: 1px solid rgba(17, 17, 16, 0.34);
+}
+
+html.theme-day .project-stage-cue {
+  text-shadow: none;
+  background: rgba(244, 244, 240, 0.84);
+  border: 1px solid rgba(17, 17, 16, 0.14);
+  padding: 10px 14px;
+}
+
+html.theme-day .stage-cue__caption {
+  color: #111110;
+}
+
+html.theme-day .stage-cue__hint {
+  color: rgba(17, 17, 16, 0.65);
+}
+
+html.theme-day .project-facts {
+  background: linear-gradient(180deg, rgba(244, 244, 240, 0.88) 0%, #F4F4F0 14%, #F4F4F0 100%);
+  border-top-color: rgba(17, 17, 16, 0.14);
+}
+
+html.theme-day .fact-item,
+html.theme-day .facts-editorial,
+html.theme-day .section-marker,
+html.theme-day .archive-browser,
+html.theme-day .project-chapters {
+  border-color: rgba(17, 17, 16, 0.14);
+}
+
+html.theme-day .fact-item dt,
+html.theme-day .facts-editorial__meta,
+html.theme-day .section-marker__count,
+html.theme-day .plate-num,
+html.theme-day .archive-browser__hint,
+html.theme-day .chapter-card__num {
+  color: rgba(17, 17, 16, 0.58);
+}
+
+html.theme-day .facts-editorial__text,
+html.theme-day .plate-caption,
+html.theme-day .archive-tile__title {
+  color: rgba(17, 17, 16, 0.9);
+}
+
+html.theme-day .project-gallery-wrap {
+  background: linear-gradient(180deg, #F4F4F0 0%, #EAE6DC 100%);
+}
+
+html.theme-day .video-cinema {
+  border-color: rgba(17, 17, 16, 0.16);
+  background: #FAF9F5;
+}
+
+html.theme-day .video-cinema__bar {
+  border-top-color: rgba(17, 17, 16, 0.12);
+  color: rgba(17, 17, 16, 0.68);
+}
+
+html.theme-day .video-cinema__bar a {
+  border-bottom-color: rgba(17, 17, 16, 0.34);
+}
+
+html.theme-day .plate-frame,
+html.theme-day .archive-tile__thumb,
+html.theme-day .chapter-card__thumb {
+  border-color: rgba(17, 17, 16, 0.16);
+  background: #E5E1D8;
+}
+
+html.theme-day .plate-btn {
+  border-color: rgba(17, 17, 16, 0.28);
+  background: rgba(244, 244, 240, 0.92);
+  color: #111110;
+}
+
+html.theme-day .chapter-card {
+  border-color: rgba(17, 17, 16, 0.16);
+  background: rgba(255, 255, 255, 0.72);
+}
+
+html.theme-day .chapter-card:hover {
+  background: #FFFFFF;
+}
+
+html.theme-day .project-closing {
+  background: linear-gradient(180deg, #EAE6DC 0%, #DFDBD0 100%);
+}
+
+html.theme-day .closing-kicker,
+html.theme-day .closing-links {
+  color: rgba(17, 17, 16, 0.66);
+}
+
+html.theme-day .closing-return {
+  border-color: rgba(17, 17, 16, 0.32);
+  background: #FAF9F5;
+  color: #111110;
+}
+
+html.theme-day .closing-links a {
+  border-bottom-color: rgba(17, 17, 16, 0.28);
+}
+
+html.theme-day .loupe {
+  border-color: rgba(17, 17, 16, 0.16);
+  background: #F4F4F0;
+  color: #111110;
+  --ink: #111110;
+  --ink-mid: rgba(17, 17, 16, 0.72);
+  --accent: #C85020;
+}
+
+html.theme-day .loupe::backdrop {
+  background: rgba(17, 17, 16, 0.72);
+}
+
+html.theme-day .loupe__close,
+html.theme-day .loupe__btn {
+  border-color: rgba(17, 17, 16, 0.26);
+  background: #FFFFFF;
+  color: #111110;
+}
+
+html.theme-day .no-webgl .project-space {
+  background: #F4F4F0;
+}
+
+@media (max-width: 680px) {
+  html.theme-day .project-intro {
+    background: linear-gradient(180deg, rgba(244, 244, 240, 0.92) 0%, rgba(244, 244, 240, 0.88) 70%, rgba(244, 244, 240, 0.95) 100%);
+  }
+}
+

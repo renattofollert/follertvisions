@@ -23,6 +23,10 @@ import {
 import { ARTE_PROJECT_META, resolveDetailVideo } from './data/arte-projects.js';
 import { createOceanDisplacementTexture, getOceanPerformanceProfile, getSkyPerformanceProfile } from './arte-bubble.js';
 import { createProjectGalleryComponent } from './arte-project-gallery.js';
+import { initCustomCursor } from './cursor.js';
+import { initEditorialTransitions } from './transitions.js';
+import { bindFooterSocial } from './config/social.js';
+import { initThemeToggle } from './theme.js';
 import {
   WebGLRenderer,
   Scene,
@@ -133,6 +137,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   const loupeNext = $('#loupeNext');
 
   if (!stage || !canvas || !orbEls.length || !projectSpace) return;
+
+  initThemeToggle();
+  initCustomCursor();
+  initEditorialTransitions();
+  bindFooterSocial();
 
   /* ---------- Portfolio Items (19 Real Works) ---------- */
   const items = orbEls.map((el, i) => {
@@ -500,6 +509,20 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
       srcEl.src = resolved.src;
       vid.appendChild(srcEl);
       stageWrap.appendChild(vid);
+
+      if ('IntersectionObserver' in window) {
+        const videoObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting && !vid.paused) {
+                vid.pause();
+              }
+            });
+          },
+          { root: projectSpace, threshold: 0.15 }
+        );
+        videoObserver.observe(vid);
+      }
     } else {
       const trigger = doc.createElement('button');
       trigger.type = 'button';
@@ -679,6 +702,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   function exitProjectUniverse({ pushHistory = true } = {}) {
     if (!currentProject && !body.classList.contains('in-project')) return;
     closeLoupe();
+    if (pVideoSlot) {
+      pVideoSlot.querySelectorAll('video').forEach((v) => v.pause());
+      pVideoSlot.textContent = '';
+      pVideoSlot.hidden = true;
+    }
     currentProject = null;
     S.detailTarget = 0;
     S.detailHover = null;

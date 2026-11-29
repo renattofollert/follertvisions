@@ -1,6 +1,10 @@
 // @ts-check
 import Lenis from 'lenis';
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { initEditorialTransitions } from './transitions.js';
+
+gsap.registerPlugin(ScrollTrigger);
 
 /** @type {Lenis | null} */
 let lenis = null;
@@ -20,6 +24,9 @@ let floatingHideHandler = null;
 /** @type {IntersectionObserver | null} */
 let revealObserver = null;
 
+/** @type {IntersectionObserver | null} */
+let sectionObserver = null;
+
 /**
  * Scroll smoothly to a target element or Y coordinate using Lenis (or native fallback).
  * @param {string | HTMLElement | number} target
@@ -34,15 +41,17 @@ export function scrollToTarget(target) {
     }
     return;
   }
-  lenis.scrollTo(target, { duration: 1.0 });
+  lenis.scrollTo(target, { duration: 1.05 });
 }
 
 export function refreshScrollTriggers() {
   observeReveals(document);
+  observeSections();
+  ScrollTrigger.refresh();
 }
 
 /* ============================================================================
-   1. REVEAL SUTIL AL ENTRAR (TEXTO POR LÍNEAS E IMÁGENES 1.03 -> 1)
+   1. LINE SPLIT & REVEAL CHOREOGRAPHY (SECTIONS, LINES, CARDS, MEDIA)
    ============================================================================ */
 
 /** @param {HTMLElement} el */
@@ -50,13 +59,9 @@ function prepareSplitLines(el) {
   if (el.dataset.linesPrepared === '1') return;
   el.dataset.linesPrepared = '1';
 
-  if (!el.dataset.rawHtml) {
-    el.dataset.rawHtml = el.innerHTML;
-  }
-
-  /** @type {{ html: string; isBreak: boolean }[]} */
+  /** @type {{ html: string; isBreak: boolean; wrapperTag?: string; wrapperClass?: string }[]} */
   const tokens = [];
-  const walk = (/** @type {Node} */ node) => {
+  const walk = (/** @type {Node} */ node, /** @type {string} */ inheritClass) => {
     if (node.nodeType === Node.TEXT_NODE) {
       const words = (node.textContent || '').split(/(\s+)/);
       words.forEach((part) => {
@@ -65,7 +70,8 @@ function prepareSplitLines(el) {
           .replace(/&/g, '&amp;')
           .replace(/</g, '&lt;')
           .replace(/>/g, '&gt;');
-        tokens.push({ html: `<span style="display:inline-block">${safe}</span>`, isBreak: false });
+        const clsAttr = inheritClass ? ` class="${inheritClass}"` : '';
+        tokens.push({ html: `<span style="display:inline-block"${clsAttr}>${safe}</span>`, isBreak: false });
       });
       return;
     }
@@ -75,11 +81,12 @@ function prepareSplitLines(el) {
         tokens.push({ html: '<br data-line-break="true">', isBreak: true });
         return;
       }
-      Array.from(elem.childNodes).forEach(walk);
+      const nextClass = [inheritClass, elem.getAttribute('class') || ''].filter(Boolean).join(' ');
+      Array.from(elem.childNodes).forEach((child) => walk(child, nextClass));
     }
   };
 
-  Array.from(el.childNodes).forEach(walk);
+  Array.from(el.childNodes).forEach((child) => walk(child, ''));
 
   el.innerHTML = tokens
     .map((t, i) => (t.isBreak ? t.html : (i > 0 && !tokens[i - 1].isBreak ? ' ' : '') + t.html))
@@ -89,7 +96,7 @@ function prepareSplitLines(el) {
   if (!wordEls.length) return;
 
   const fontSize = parseFloat(window.getComputedStyle(el).fontSize || '28');
-  const tolerance = Math.max(4, fontSize * 0.3);
+  const tolerance = Math.max(4, fontSize * 0.34);
 
   /** @type {HTMLElement[][]} */
   const lines = [];
@@ -119,7 +126,7 @@ function prepareSplitLines(el) {
 
     const inner = document.createElement('span');
     inner.className = 'reveal-line-inner';
-    inner.style.transitionDelay = `${idx * 70}ms`;
+    inner.style.transitionDelay = `${idx * 75}ms`;
 
     words.forEach((w, wIdx) => {
       if (wIdx > 0) inner.appendChild(document.createTextNode(' '));
@@ -136,11 +143,17 @@ function prepareSplitLines(el) {
 
 /** @param {ParentNode} root */
 function observeReveals(root = document) {
-  const lineTargets = /** @type {HTMLElement[]} */ (Array.from(root.querySelectorAll('[data-reveal-lines]')));
+  const lineTargets = /** @type {HTMLElement[]} */ (
+    Array.from(root.querySelectorAll('[data-reveal-lines], [data-split-lines]'))
+  );
   lineTargets.forEach((el) => prepareSplitLines(el));
 
   const targets = /** @type {HTMLElement[]} */ (
-    Array.from(root.querySelectorAll('[data-reveal], [data-reveal-lines]'))
+    Array.from(
+      root.querySelectorAll(
+        '[data-reveal], [data-reveal-lines], [data-split-lines], .reveal-item, .perfil-stagger-item, .work-row, .mosaic-card'
+      )
+    )
   );
   if (!targets.length) return;
 
@@ -158,7 +171,7 @@ function observeReveals(root = document) {
           observer.unobserve(entry.target);
         });
       },
-      { threshold: 0.1, rootMargin: '0px 0px -40px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -36px 0px' }
     );
   }
 
@@ -169,6 +182,40 @@ function observeReveals(root = document) {
       el.classList.add('is-revealed');
     } else {
       revealObserver?.observe(el);
+    }
+  });
+}
+
+function observeSections() {
+  const sections = /** @type {HTMLElement[]} */ (
+    Array.from(document.querySelectorAll('.section-border-sweep'))
+  );
+  if (!sections.length) return;
+
+  if (prefersReducedMotion || typeof IntersectionObserver !== 'function') {
+    sections.forEach((sec) => sec.classList.add('is-section-entered'));
+    return;
+  }
+
+  if (!sectionObserver) {
+    sectionObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-section-entered');
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -20px 0px' }
+    );
+  }
+
+  sections.forEach((sec) => {
+    const rect = sec.getBoundingClientRect();
+    if (rect.top <= window.innerHeight * 0.95) {
+      sec.classList.add('is-section-entered');
+    } else {
+      sectionObserver?.observe(sec);
     }
   });
 }
@@ -186,7 +233,106 @@ function initHeroReveal() {
 }
 
 /* ============================================================================
-   2. HEADER CONTRAST, SCROLL PROGRESS & AMBIENT SECTION CROSSFADE
+   2. GSAP SCROLLTRIGGER SECTION-TO-SECTION TRANSITIONS
+   ============================================================================ */
+
+function initSectionScrollChoreography() {
+  if (prefersReducedMotion) return;
+
+  const supportsScrollDriven =
+    typeof CSS !== 'undefined' &&
+    typeof CSS.supports === 'function' &&
+    CSS.supports('animation-timeline: view()');
+
+  if (supportsScrollDriven) return;
+
+  const hero = document.querySelector('.hero-section');
+  const heroMediaWrap = hero?.querySelector('.absolute.inset-0.z-0');
+  const heroCenter = hero?.querySelector('.my-auto');
+  const statement = document.getElementById('statement');
+
+  // Smooth cross-dissolve & subtle depth lift from Hero -> Statement
+  if (hero && statement && heroMediaWrap) {
+    gsap.fromTo(
+      heroMediaWrap,
+      { scale: 1, opacity: 1 },
+      {
+        scale: 1.045,
+        opacity: 0.45,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: hero,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true,
+        },
+      }
+    );
+
+    if (heroCenter) {
+      gsap.fromTo(
+        heroCenter,
+        { y: 0, opacity: 1 },
+        {
+          y: -36,
+          opacity: 0.25,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: hero,
+            start: 'top top',
+            end: 'bottom 25%',
+            scrub: true,
+          },
+        }
+      );
+    }
+  }
+
+  // Smooth entry lift on main section content wrappers across transitions
+  ['#statement', '#audiovisual', '#fotografia', '#perfil', '#contacto'].forEach((selector) => {
+    const section = document.querySelector(selector);
+    const contentWrap = section?.querySelector(':scope > div');
+    if (!section || !contentWrap) return;
+
+    gsap.fromTo(
+      contentWrap,
+      { y: 26, opacity: 0.86 },
+      {
+        y: 0,
+        opacity: 1,
+        duration: 0.78,
+        ease: 'power3.out',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 86%',
+          once: true,
+        },
+      }
+    );
+  });
+
+  // Modulate marquee drift gently while scrolling past divider
+  const marqueeTrack = document.querySelector('.outline-marquee-section .marquee-track');
+  if (marqueeTrack) {
+    gsap.fromTo(
+      marqueeTrack,
+      { xPercent: 0 },
+      {
+        xPercent: -6,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.outline-marquee-section',
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 0.6,
+        },
+      }
+    );
+  }
+}
+
+/* ============================================================================
+   3. HEADER CONTRAST, SCROLL PROGRESS & AMBIENT SECTION CROSSFADE
    ============================================================================ */
 
 function initHeaderAndSectionTransitions() {
@@ -202,6 +348,9 @@ function initHeaderAndSectionTransitions() {
   let isHidden = false;
 
   const detectThemeAtTopProbe = () => {
+    if (document.documentElement.classList.contains('theme-day')) {
+      return 'light';
+    }
     const probeY = 40;
     for (const sec of themedSections) {
       const rect = sec.getBoundingClientRect();
@@ -228,7 +377,6 @@ function initHeaderAndSectionTransitions() {
       progressBar.style.transform = `scaleX(${ratio.toFixed(4)})`;
     }
 
-    // Active section highlight
     const probeMid = window.innerHeight * 0.4;
     let activeTarget = '';
     for (const id of ['seleccion', 'audiovisual', 'perfil', 'contacto']) {
@@ -268,6 +416,9 @@ function initHeaderAndSectionTransitions() {
   window.addEventListener('scroll', () => {
     if (!lenis) updateHeaderState(window.scrollY);
   }, { passive: true });
+  window.addEventListener('fv:themechange', () => {
+    updateHeaderState(window.scrollY);
+  });
   updateHeaderState(window.scrollY);
 
   // Ambient section tint sampled from each Selected Work's palette
@@ -291,7 +442,7 @@ function initHeaderAndSectionTransitions() {
 }
 
 /* ============================================================================
-   3. FLOATING WORK PREVIEW (SUBTLE DESKTOP INDEX HOVER)
+   4. FLOATING WORK PREVIEW (SUBTLE DESKTOP INDEX HOVER)
    ============================================================================ */
 
 function initFloatingPreviewController() {
@@ -338,8 +489,8 @@ function initFloatingPreviewController() {
 
     floatingFrame.className =
       work.orientation === '9:16'
-        ? 'relative aspect-[9/14] max-h-[280px] w-full overflow-hidden bg-[#0B0B0A]'
-        : 'relative aspect-video w-full overflow-hidden bg-[#0B0B0A]';
+        ? 'relative aspect-[9/14] max-h-[280px] w-full overflow-hidden bg-[#080808]'
+        : 'relative aspect-video w-full overflow-hidden bg-[#080808]';
 
     floatingImg.src = work.optimizedCover || work.cover;
     floatingImg.alt = work.displayTitle || work.title;
@@ -413,57 +564,11 @@ export function bindDynamicMosaicCards(container) {
 }
 
 /* ============================================================================
-   4. TRANSICIÓN ENTRE PÁGINAS (VELO DE COLOR DERIVADO DE LA OBRA)
+   5. TRANSICIÓN ENTRE PÁGINAS
    ============================================================================ */
 
 export function initPageTransitions() {
-  const curtain = document.getElementById('page-transition-curtain');
-  const resetCurtain = () => {
-    if (!curtain) return;
-    curtain.classList.remove('is-active');
-  };
-
-  resetCurtain();
-  window.addEventListener('pageshow', (event) => {
-    if (event.persisted) resetCurtain();
-  });
-
-  if (prefersReducedMotion || !curtain) return;
-
-  document.addEventListener('click', (event) => {
-    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
-      return;
-    }
-
-    const link = /** @type {HTMLAnchorElement | null} */ (
-      /** @type {Element | null} */ (event.target)?.closest('a[href]')
-    );
-    if (!link) return;
-    if (link.target && link.target !== '_self') return;
-    if (link.hasAttribute('download')) return;
-
-    const href = link.getAttribute('href') || '';
-    if (!href || href.startsWith('#') || href.startsWith('mailto:') || href.startsWith('tel:')) return;
-
-    let url;
-    try {
-      url = new URL(link.href, window.location.origin);
-    } catch {
-      return;
-    }
-
-    if (url.origin !== window.location.origin) return;
-    if (url.pathname === window.location.pathname && url.hash) return;
-
-    const veilColor = link.getAttribute('data-veil-color') || '#0B0B0A';
-    curtain.style.setProperty('--transition-veil', veilColor);
-
-    event.preventDefault();
-    curtain.classList.add('is-active');
-    window.setTimeout(() => {
-      window.location.href = url.href;
-    }, 520);
-  });
+  initEditorialTransitions();
 }
 
 /* ============================================================================
@@ -490,6 +595,7 @@ export function initMotionSystem() {
     });
 
     lenis.on('scroll', (/** @type {{ scroll: number }} */ e) => {
+      ScrollTrigger.update();
       externalHeaderUpdater?.(e.scroll ?? window.scrollY);
     });
 
@@ -503,9 +609,14 @@ export function initMotionSystem() {
   initHeaderAndSectionTransitions();
   initFloatingPreviewController();
   initPageTransitions();
+  observeSections();
+  initSectionScrollChoreography();
 
   if (document.fonts && document.fonts.ready) {
-    document.fonts.ready.then(() => observeReveals(document));
+    document.fonts.ready.then(() => {
+      observeReveals(document);
+      ScrollTrigger.refresh();
+    });
   } else {
     observeReveals(document);
   }
