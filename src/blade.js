@@ -1,10 +1,4 @@
 // Capa "Blade Runner": paquete completo de efectos
-// 1. Tipografía cinética por letra (títulos clave)
-// 2. Reveals al scroll (IntersectionObserver)
-// 3. Marquee sutil con pausa (accesible)
-// 4. Hover reveal en obras (imagen flotante)
-// 5. Cursor custom refinado (escala al hover)
-// 6. Transición de página (View Transitions API + fallback)
 // Todo respeta prefers-reduced-motion. Sin librerías.
 
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -15,6 +9,28 @@ const saveData = navigator.connection && navigator.connection.saveData;
 if (!reduced && 'startViewTransition' in document) {
   document.documentElement.classList.add('fv-view-transitions');
 }
+
+/* ---------- 0b. ASIGNAR EFECTOS A SECCIONES -------------------------------- */
+// Kinetic: solo el título visible del hero (no toca el logo ni su tipografía).
+const heroTitle = document.querySelector('.hero-section h1');
+if (heroTitle && !heroTitle.classList.contains('sr-only') && !heroTitle.querySelector('img')) {
+  heroTitle.setAttribute('data-kinetic', '');
+}
+
+// Reveals: bloques directos de #perfil y #contacto (excluye puentes decorativos).
+['#perfil', '#contacto'].forEach((id) => {
+  const section = document.querySelector(id);
+  if (!section) return;
+  const inner = section.querySelector(':scope > div:not(.fv-bridge)') || section;
+  const blocks = inner === section
+    ? [...section.children].filter((c) => !c.classList.contains('fv-bridge'))
+    : [...inner.children];
+  blocks.forEach((block, i) => {
+    if (block.hasAttribute('data-reveal')) return;
+    block.setAttribute('data-reveal', '');
+    block.style.transitionDelay = `${Math.min(i, 5) * 90}ms`;
+  });
+});
 
 /* ---------- 1. TIPOGRAFÍA CINÉTICA POR LETRA ------------------------------ */
 const kineticTargets = document.querySelectorAll('[data-kinetic]');
@@ -77,14 +93,14 @@ if (marqueeHost && !marqueeHost.dataset.marqueeReady) {
     pauseBtn.className = 'fv-marquee-pause';
     pauseBtn.setAttribute('aria-label', 'Pausar marquee');
     pauseBtn.setAttribute('aria-pressed', 'false');
-    pauseBtn.textContent = '❚❚';
+    pauseBtn.textContent = '\u275a\u275a';
     marqueeHost.appendChild(pauseBtn);
 
     pauseBtn.addEventListener('click', () => {
       const paused = marqueeHost.classList.toggle('fv-marquee-paused');
       pauseBtn.setAttribute('aria-pressed', String(paused));
       pauseBtn.setAttribute('aria-label', paused ? 'Reanudar marquee' : 'Pausar marquee');
-      pauseBtn.textContent = paused ? '▶' : '❚❚';
+      pauseBtn.textContent = paused ? '\u25b6' : '\u275a\u275a';
     });
 
     if (reduced) {
@@ -149,7 +165,7 @@ if (cursor && canHover && !reduced) {
   }, { passive: true });
 }
 
-/* ---------- 6. HERO CINEMATOGRÁFICO + VIDEO + LUZ + PUENTES (previo) ----- */
+/* ---------- 6. HERO CINEMATOGRÁFICO + VIDEO + LUZ + PUENTES ---------------- */
 const hero = document.querySelector('.hero-section');
 
 if (hero && !hero.dataset.cinematicReady) {
@@ -173,7 +189,7 @@ if (hero && !hero.dataset.cinematicReady) {
     cta.setAttribute('aria-label', 'Explorar obras seleccionadas');
     cta.innerHTML = `
       <span>Explorar obras seleccionadas</span>
-      <span class="inline-block transition-transform duration-300 group-hover:translate-y-1" aria-hidden="true">↓</span>
+      <span class="inline-block transition-transform duration-300 group-hover:translate-y-1" aria-hidden="true">\u2193</span>
     `;
     caption.insertAdjacentElement('afterend', cta);
   }
