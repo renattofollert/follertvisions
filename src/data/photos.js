@@ -206,6 +206,50 @@ export const PHOTO_SERIES = [
       'Acción deportiva en roca natural frente al Pacífico. Obturación rápida para congelar el movimiento crítico en ruta.',
     frames: [
       {
+        id: 'TM-D01',
+        src: 'https://drive.google.com/thumbnail?id=1ENYbTePkMdtzL8FLpDD77NSpWnISxjxa&sz=w2000',
+        caption: 'Titanes del Mar — imagen 01',
+        orientation: '16:9',
+        featured: true,
+        order: 1,
+      },
+      {
+        id: 'TM-D02',
+        src: 'https://drive.google.com/thumbnail?id=1zL4llTDqbU_FXqwbC_bIS7C4dDVGbeX7&sz=w2000',
+        caption: 'Titanes del Mar — imagen 02',
+        orientation: '16:9',
+      },
+      {
+        id: 'TM-D03',
+        src: 'https://drive.google.com/thumbnail?id=1oGlmeuIDMGUiJFdZfE6p5b1EWrxfk11K&sz=w2000',
+        caption: 'Titanes del Mar — imagen 03',
+        orientation: '16:9',
+      },
+      {
+        id: 'TM-D04',
+        src: 'https://drive.google.com/thumbnail?id=1rRkLZaWoR0IBonW_4xMWQrlntYhC4TZ0&sz=w2000',
+        caption: 'Titanes del Mar — imagen 04',
+        orientation: '16:9',
+      },
+      {
+        id: 'TM-D05',
+        src: 'https://drive.google.com/thumbnail?id=1dGJnmgAZKGEXFNq08NAdlgMQillJglR7&sz=w2000',
+        caption: 'Titanes del Mar — imagen 05',
+        orientation: '16:9',
+      },
+      {
+        id: 'TM-D06',
+        src: 'https://drive.google.com/thumbnail?id=1rGxp315kDcuswMljejtXKiuyWj_7J3XA&sz=w2000',
+        caption: 'Titanes del Mar — imagen 06',
+        orientation: '16:9',
+      },
+      {
+        id: 'TM-D07',
+        src: 'https://drive.google.com/thumbnail?id=14ltAUWO1ls4hJr1EiFdj_rwONAmI9bW2&sz=w2000',
+        caption: 'Titanes del Mar — imagen 07',
+        orientation: '16:9',
+      },
+      {
         id: 'TM-01',
         src: '/src/assets/images/cover_titanes_mar_1795716797957.jpg',
         caption: 'Lance en bloque exterior con rompiente oceánica al fondo.',

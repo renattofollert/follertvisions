@@ -1,5 +1,5 @@
 // @ts-check
-import { getAllPhotos, VIDEO_WORKS } from './data/works.js';
+import { getAllPhotos, getProjectGallery, VIDEO_WORKS, PHOTO_WORKS } from './data/works.js';
 import { resolveOptimizedImage } from './data/image-meta.js';
 import { initMotionSystem, lockPageScroll, unlockPageScroll, refreshScrollTriggers } from './motion.js';
 import { initEditorialTransitions } from './transitions.js';
@@ -14,6 +14,7 @@ initEditorialTransitions();
 bindFooterSocial();
 
 const PAGE = 18;
+const PLACEHOLDER_VIDEO_IDS = ['jNQXAC9IVRw'];
 const all = getAllPhotos();
 const params = new URLSearchParams(location.search);
 const state = {
@@ -31,46 +32,111 @@ const esc = (s) => {
   return String(s ?? '').replace(/[&<>"']/g, (c) => map[c] || c);
 };
 
-/** @type {import('./data/works.js').CatalogPhoto[]} */
-const videoCovers = VIDEO_WORKS.filter((work) => work.type === 'VIDEO' && Boolean(work.cover)).map((work, index) => ({
-  id: `${work.id}-COVER`,
-  workId: work.id,
-  projectId: work.projectId || work.id,
-  title: work.displayTitle || work.title,
-  displayTitle: work.displayTitle || work.title,
-  client: work.client,
-  year: work.year,
-  date: work.date || work.year,
-  dateLabel: work.dateLabel || work.year,
-  role: work.role,
-  theme:
-    (Array.isArray(work.tags) && work.tags.find((tag) => tag !== 'VIDEO' && tag !== 'Campañas' && tag !== work.platform)) ||
-    work.platform ||
-    'Audiovisual',
-  type: /** @type {import('./data/works.js').CatalogPhoto['type']} */ ('VIDEO'),
-  orientation: work.orientation || '16:9',
-  src: /** @type {string} */ (work.cover),
-  caption: work.hook || work.title,
-  alt: work.displayTitle || work.title,
-  featured: Boolean(work.featured),
-  order: typeof work.order === 'number' ? work.order : index + 1,
-})).sort((a, b) => {
-  const yearDiff = Number.parseInt(b.year || '0', 10) - Number.parseInt(a.year || '0', 10);
-  if (yearDiff !== 0) return yearDiff;
-  return String(b.date || '').localeCompare(String(a.date || ''));
-});
+/** @param {string | undefined} url */
+function getEmbedUrl(url) {
+  const raw = (url || '').trim();
+  if (!raw) return '';
+  const vimeo = raw.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1&title=0&byline=0&portrait=0`;
+  /** @type {string | undefined} */
+  let yt;
+  const watch = raw.match(/[?&]v=([\w-]{11})/);
+  const short = raw.match(/youtube\.com\/shorts\/([\w-]{11})/);
+  const be = raw.match(/youtu\.be\/([\w-]{11})/);
+  const embed = raw.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/);
+  if (watch) yt = watch[1];
+  else if (short) yt = short[1];
+  else if (be) yt = be[1];
+  else if (embed) yt = embed[1];
+  else if (/^[\w-]{11}$/.test(raw)) yt = raw;
+  if (!yt || PLACEHOLDER_VIDEO_IDS.includes(yt)) return '';
+  return `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&modestbranding=1`;
+}
 
-/** @param {import('./data/works.js').CatalogPhoto} p */
-const matchTipo = (p) =>
-  state.tipo === 'todos' ||
-  (state.tipo === 'foto' && p.type === 'PHOTO') ||
-  (state.tipo === 'arte' && /** @type {string} */ (p.type) === 'ART');
+/** @type {any[]} */
+const videoCovers = VIDEO_WORKS.filter((work) => work.type === 'VIDEO' && Boolean(work.cover))
+  .map((work, index) => ({
+    id: `${work.id}-COVER`,
+    workId: work.id,
+    projectId: work.projectId || work.id,
+    title: work.displayTitle || work.title,
+    displayTitle: work.displayTitle || work.title,
+    client: work.client,
+    year: work.year,
+    date: work.date || work.year,
+    dateLabel: work.dateLabel || work.year,
+    role: work.role,
+    theme:
+      (Array.isArray(work.tags) && work.tags.find((tag) => tag !== 'VIDEO' && tag !== 'Campañas' && tag !== work.platform)) ||
+      work.platform ||
+      'Audiovisual',
+    type: 'VIDEO',
+    orientation: work.orientation || '16:9',
+    src: work.cover,
+    caption: work.hook || work.title,
+    alt: work.displayTitle || work.title,
+    featured: Boolean(work.featured),
+    order: typeof work.order === 'number' ? work.order : index + 1,
+    embedUrl: getEmbedUrl(work.videoUrl),
+    videoUrl: work.videoUrl,
+  }))
+  .sort((a, b) => {
+    const yearDiff = Number.parseInt(b.year || '0', 10) - Number.parseInt(a.year || '0', 10);
+    if (yearDiff !== 0) return yearDiff;
+    return String(b.date || '').localeCompare(String(a.date || ''));
+  });
+
+/** @type {any[]} */
+const photoItems = (() => {
+  const seen = new Set();
+  /** @type {any[]} */
+  const out = [];
+  PHOTO_WORKS.forEach((work) => {
+    const displayTitle = work.displayTitle || work.title;
+    getProjectGallery(work).forEach((item, idx) => {
+      const src = (item.src || '').trim();
+      if (!src || seen.has(src)) return;
+      seen.add(src);
+      out.push({
+        id: `${work.id}-P${String(idx + 1).padStart(2, '0')}`,
+        workId: work.id,
+        projectId: work.projectId || work.id,
+        title: displayTitle,
+        displayTitle,
+        client: work.client,
+        year: work.year,
+        date: work.date || work.year,
+        dateLabel: work.dateLabel || work.year,
+        role: work.role,
+        theme: work.platform || 'Fotografía',
+        type: 'PHOTO',
+        orientation: item.orientation || '4:5',
+        src,
+        caption: item.caption,
+        alt: item.alt,
+        featured: Boolean(item.featured),
+        order: typeof item.order === 'number' ? item.order : 999,
+        seq: out.length,
+      });
+    });
+  });
+  return out.sort((a, b) => {
+    if (a.featured !== b.featured) return a.featured ? -1 : 1;
+    if (a.featured && b.featured && a.order !== b.order) return a.order - b.order;
+    const d = String(b.date).localeCompare(String(a.date));
+    if (d !== 0) return d;
+    return a.seq - b.seq;
+  });
+})();
 
 const filtered = () => {
-  if (state.tipo === 'video') {
-    return videoCovers.filter((p) => state.proyecto === 'todos' || p.projectId === state.proyecto);
-  }
-  return all.filter((p) => matchTipo(p) && (state.proyecto === 'todos' || p.projectId === state.proyecto));
+  /** @type {any[]} */
+  let list;
+  if (state.tipo === 'video') list = videoCovers;
+  else if (state.tipo === 'foto') list = photoItems;
+  else if (state.tipo === 'arte') list = all.filter((p) => /** @type {string} */ (p.type) === 'ART');
+  else list = all;
+  return list.filter((p) => state.proyecto === 'todos' || p.projectId === state.proyecto);
 };
 
 const projects = [...new Map(all.map((p) => [p.projectId, p.title])).entries()];
@@ -175,10 +241,12 @@ function renderGrid() {
           const opt = resolveOptimizedImage(p.src, false);
           const dims = opt.width && opt.height ? `width="${opt.width}" height="${opt.height}"` : '';
           const srcsetAttr = opt.srcset ? `data-srcset="${esc(opt.srcset)}" sizes="(max-width: 767px) 50vw, 25vw"` : '';
+          const playable = Boolean(p.embedUrl);
           return `
-        <button data-i="${i}" data-work-id="${esc(p.workId)}" data-cursor="Ampliar" class="media-clip-reveal group relative block ${span} ${ratio} overflow-hidden fv-card-frame text-left focus-visible:outline-2 focus-visible:outline-[#FF6A1A]" aria-label="Abrir ${esc(p.title)}">
+        <button data-i="${i}" data-work-id="${esc(p.workId)}" data-cursor="${playable ? 'Reproducir' : 'Ampliar'}" class="media-clip-reveal group relative block ${span} ${ratio} overflow-hidden fv-card-frame text-left focus-visible:outline-2 focus-visible:outline-[#FF6A1A]" aria-label="${playable ? 'Reproducir' : 'Abrir'} ${esc(p.title)}">
           <img data-src="${esc(opt.src)}" ${srcsetAttr} ${dims} alt="${esc(p.alt)}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
           <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/88 via-[#080808]/12 to-transparent pointer-events-none"></span>
+          ${playable ? '<span class="absolute top-3 right-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[#F2F2EE] bg-[#080808]/70 px-2 py-1">[ ▶ VIDEO ]</span>' : ''}
           <span class="absolute inset-x-0 bottom-0 p-3 md:p-4">
             <span class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#FF6A1A]">
               <span class="tabular-nums">[ ${String(i + 1).padStart(2, '0')} ]</span>
@@ -203,6 +271,41 @@ function renderGrid() {
 const viewer = /** @type {HTMLDialogElement | null} */ ($('viewer'));
 let current = 0;
 
+/** @type {HTMLIFrameElement | null} */
+let videoFrame = null;
+
+/** @param {string} embedUrl @param {string} title @param {string} orientation */
+function showVideo(embedUrl, title, orientation) {
+  const imgEl = /** @type {HTMLImageElement | null} */ ($('viewer-img'));
+  const stage = imgEl?.parentElement;
+  if (!imgEl || !stage) return;
+  if (!videoFrame) {
+    videoFrame = document.createElement('iframe');
+    videoFrame.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
+    videoFrame.setAttribute('allowfullscreen', '');
+    videoFrame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    videoFrame.className = 'block mx-auto border-0 bg-[#080808]';
+    stage.appendChild(videoFrame);
+  }
+  const vertical = orientation === '9:16';
+  videoFrame.title = title;
+  videoFrame.style.width = vertical ? 'min(100%, 44svh)' : '100%';
+  videoFrame.style.aspectRatio = vertical ? '9 / 16' : '16 / 9';
+  videoFrame.style.maxHeight = '72svh';
+  videoFrame.style.display = 'block';
+  videoFrame.src = embedUrl;
+  imgEl.style.display = 'none';
+}
+
+function hideVideo() {
+  const imgEl = /** @type {HTMLImageElement | null} */ ($('viewer-img'));
+  if (videoFrame) {
+    videoFrame.src = 'about:blank';
+    videoFrame.style.display = 'none';
+  }
+  if (imgEl) imgEl.style.display = '';
+}
+
 /** @param {number} i */
 function openViewer(i) {
   const list = filtered();
@@ -218,15 +321,22 @@ function openViewer(i) {
 
   if (titleEl) titleEl.textContent = p.title;
   if (subEl) subEl.textContent = `${p.client} · ${p.year}`;
-  if (imgEl) {
-    imgEl.src = optHi.src;
-    if (optHi.width && optHi.height) {
-      imgEl.width = optHi.width;
-      imgEl.height = optHi.height;
-    }
-    imgEl.alt = p.alt;
-  }
   if (metaEl) metaEl.textContent = p.caption;
+
+  if (p.embedUrl) {
+    showVideo(p.embedUrl, p.title, p.orientation);
+  } else {
+    hideVideo();
+    if (imgEl) {
+      imgEl.src = optHi.src;
+      if (optHi.width && optHi.height) {
+        imgEl.width = optHi.width;
+        imgEl.height = optHi.height;
+      }
+      imgEl.alt = p.alt;
+    }
+  }
+
   if (!viewer.open) {
     lockPageScroll();
     viewer.showModal();
@@ -236,7 +346,10 @@ function openViewer(i) {
 $('viewer-close')?.addEventListener('click', () => viewer?.close());
 $('viewer-prev')?.addEventListener('click', () => openViewer(current - 1));
 $('viewer-next')?.addEventListener('click', () => openViewer(current + 1));
-viewer?.addEventListener('close', unlockPageScroll);
+viewer?.addEventListener('close', () => {
+  hideVideo();
+  unlockPageScroll();
+});
 viewer?.addEventListener('click', (e) => {
   if (e.target === viewer) viewer.close();
 });
