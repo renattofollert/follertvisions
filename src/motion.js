@@ -157,7 +157,12 @@ function observeReveals(root = document) {
   );
   if (!targets.length) return;
 
-  if (prefersReducedMotion || typeof IntersectionObserver !== 'function') {
+  const supportsScrollDriven =
+    typeof CSS !== 'undefined' &&
+    typeof CSS.supports === 'function' &&
+    CSS.supports('animation-timeline: view()');
+
+  if (prefersReducedMotion || supportsScrollDriven || typeof IntersectionObserver !== 'function') {
     targets.forEach((el) => el.classList.add('is-revealed'));
     return;
   }
@@ -192,7 +197,12 @@ function observeSections() {
   );
   if (!sections.length) return;
 
-  if (prefersReducedMotion || typeof IntersectionObserver !== 'function') {
+  const supportsScrollDriven =
+    typeof CSS !== 'undefined' &&
+    typeof CSS.supports === 'function' &&
+    CSS.supports('animation-timeline: view()');
+
+  if (prefersReducedMotion || supportsScrollDriven || typeof IntersectionObserver !== 'function') {
     sections.forEach((sec) => sec.classList.add('is-section-entered'));
     return;
   }

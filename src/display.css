@@ -702,14 +702,15 @@ img[data-fv-fade="ready"] {
 }
 
 /* ============================================================================
-   SCROLL-DRIVEN REVEALS & LANDING SECTION TRANSITIONS (Progressive enhancement)
+   SCROLL-DRIVEN REVEALS & LANDING SECTION TRANSITIONS (Nativo CSS view())
    ============================================================================ */
 
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    /* Defer JS initial hide for elements driven natively on the scroll timeline */
+    /* Defer JS initial hide for elements driven natively on animation-timeline: view() */
     html.js-motion .reveal-item,
-    html.js-motion .perfil-stagger-item {
+    html.js-motion .perfil-stagger-item,
+    html.js-motion [data-split-lines]:not(.is-revealed) .reveal-line-inner {
       opacity: 1;
       transform: none;
       transition: none;
@@ -758,7 +759,7 @@ img[data-fv-fade="ready"] {
       transition: none;
       animation: fv-sweep-in linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 22%;
+      animation-range: entry 0% entry 95%;
     }
 
     /* Smooth section stage rise & scale settle across landing transitions */
@@ -766,18 +767,31 @@ img[data-fv-fade="ready"] {
     #audiovisual > .relative,
     #fotografia > .relative,
     #perfil > .relative,
-    #contacto > .relative,
+    #contacto > .relative {
+      animation: fv-section-reveal linear both;
+      animation-timeline: --fv-sec;
+      animation-range: entry 0% cover 16%;
+    }
+
+    /* Footer sits at max-scroll edge: complete reveal before entry 90% */
     footer > .relative {
       animation: fv-section-reveal linear both;
       animation-timeline: --fv-sec;
-      animation-range: entry 0% cover 18%;
+      animation-range: entry 0% entry 90%;
     }
 
-    /* Statement display headline subtle scroll-driven emerge */
+    /* Masked headline lines & Statement display emerge natively on scroll */
+    [data-split-lines] .reveal-line-inner {
+      transition: none;
+      animation: fv-line-emerge linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 100%;
+    }
+
     #statement [data-statement-scrub] {
       animation: fv-statement-emerge linear both;
       animation-timeline: view();
-      animation-range: entry 4% cover 30%;
+      animation-range: entry 4% cover 26%;
     }
 
     /* Marquee horizontal scroll-linked drift composed alongside infinite loop */
@@ -789,15 +803,25 @@ img[data-fv-fade="ready"] {
       animation-range: normal, entry 0% exit 100%;
     }
 
-    /* Soft staggered item, row & gallery reveals */
+    /* Landing section blocks, filter bar, rows, disciplines & contact actions */
     .reveal-item,
     .perfil-stagger-item,
     .work-row,
-    .mosaic-card,
-    .media-frame {
+    #audiovisual [role="group"],
+    #perfil ol > li,
+    #contacto .contact-email-link,
+    #contacto .footer-actions {
       animation: fv-rise-in linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 20%;
+      animation-range: entry 0% entry 85%;
+    }
+
+    .mosaic-card,
+    .media-frame,
+    .profile-arch-frame {
+      animation: fv-rise-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 18%;
     }
 
     .media-frame .media-img,
@@ -806,7 +830,7 @@ img[data-fv-fade="ready"] {
     .media-clip-reveal img {
       animation: fv-media-zoom linear both;
       animation-timeline: view();
-      animation-range: entry 0% cover 38%;
+      animation-range: entry 0% cover 36%;
     }
   }
 }
@@ -846,8 +870,8 @@ img[data-fv-fade="ready"] {
 
 @keyframes fv-section-reveal {
   from {
-    opacity: 0.16;
-    transform: translate3d(0, 34px, 0) scale(0.986);
+    opacity: 0.18;
+    transform: translate3d(0, 32px, 0) scale(0.986);
   }
   to {
     opacity: 1;
@@ -855,10 +879,21 @@ img[data-fv-fade="ready"] {
   }
 }
 
+@keyframes fv-line-emerge {
+  from {
+    opacity: 0.08;
+    transform: translate3d(0, 102%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 @keyframes fv-statement-emerge {
   from {
     opacity: 0.25;
-    transform: translate3d(0, 26px, 0);
+    transform: translate3d(0, 24px, 0);
   }
   to {
     opacity: 1;
@@ -916,6 +951,11 @@ img[data-fv-fade="ready"] {
   #contacto > .relative,
   footer > .relative,
   #statement [data-statement-scrub],
+  #audiovisual [role="group"],
+  #perfil ol > li,
+  #contacto .contact-email-link,
+  #contacto .footer-actions,
+  .profile-arch-frame,
   .work-row,
   .media-frame,
   .mosaic-card,
