@@ -130,7 +130,7 @@ export const VIDEO_WORKS = [
     format: 'Documental outdoor · 16:9',
     orientation: '16:9',
     cover: '/src/assets/images/cover_titanes_mar_1795716797957.jpg',
-    videoUrl: 'https://vimeo.com/share/70a710d6-7895-48bf-92b7-e738880cbf1d?share=copy&fl=tl&fe=ec',
+    videoUrl: 'https://vimeo.com/1251086670',
     ambientPalette: ['#16232B', '#4A5D68', '#D8CFC2'],
     brief:
       'Un vistazo de lo que fue Titanes del Mar 2026.',
