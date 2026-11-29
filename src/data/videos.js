@@ -200,4 +200,28 @@ export const VIDEO_WORKS = [
       },
     ],
   },
+  {
+    id: '06',
+    projectId: 'birthday-timetravel',
+    type: 'VIDEO',
+    title: 'BIRTHDAY TIMETRAVEL',
+    displayTitle: 'Birthday Timetravel',
+    hook: 'Interpretación de escena y trabajo de prompt avanzado.',
+    client: 'Proyecto personal',
+    platform: 'IA & Video',
+    year: '2026',
+    date: '2026-11',
+    dateLabel: 'Nov 2026',
+    role: 'Self made',
+    format: 'Pieza audiovisual · 16:9',
+    orientation: '16:9',
+    cover: 'https://vumbnail.com/1251090940.jpg',
+    videoUrl: 'https://vimeo.com/1251090940',
+    ambientPalette: ['#1B1B1B', '#4E4A44', '#0A0A0A'],
+    brief:
+      'Interpretación de escena y trabajo de prompt avanzado.',
+    execution:
+      'Dirección de interpretación, construcción de escena y desarrollo de prompts avanzados para generar una pieza audiovisual experimental.',
+    tags: ['VIDEO', 'IA & Video', 'Experimental'],
+  },
 ];
