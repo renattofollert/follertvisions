@@ -57,16 +57,28 @@
 }
 
 /* ---------- 3. MARQUEE SUTIL CON PAUSA ------------------------------------ */
-[data-marquee] {
+.fv-marquee {
   position: relative;
   overflow: hidden;
+  padding: 1.5rem 0;
+  border-top: 1px solid rgba(244, 244, 240, 0.1);
+  border-bottom: 1px solid rgba(244, 244, 240, 0.1);
+  background: rgba(8, 8, 8, 0.4);
 }
 
 .fv-marquee-track {
   display: inline-flex;
   gap: 2rem;
   white-space: nowrap;
-  animation: fv-marquee-scroll 24s linear infinite;
+  animation: fv-marquee-scroll 30s linear infinite;
+}
+
+.fv-marquee-track span {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(244, 244, 240, 0.5);
 }
 
 .fv-marquee-paused .fv-marquee-track {

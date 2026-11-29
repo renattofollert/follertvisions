@@ -10,6 +10,32 @@ if (!reduced && 'startViewTransition' in document) {
   document.documentElement.classList.add('fv-view-transitions');
 }
 
+/* ---------- 0a. MARQUEE EN EL HOME (entre Perfil y Selected Work) ---------- */
+const perfil = document.getElementById('perfil');
+const audiovisual = document.getElementById('audiovisual');
+
+if (perfil && audiovisual && !document.querySelector('[data-marquee]')) {
+  const marquee = document.createElement('div');
+  marquee.className = 'fv-marquee';
+  marquee.setAttribute('data-marquee', '');
+  marquee.setAttribute('aria-label', 'Dirección audiovisual y archivo fotográfico');
+
+  const track = document.createElement('div');
+  track.className = 'fv-marquee-track';
+
+  const phrase = 'Dirección audiovisual · Archivo fotográfico · Santiago / Litoral Central · ';
+  // Dos copias para loop continuo (la segunda con aria-hidden para lectores)
+  for (let i = 0; i < 2; i++) {
+    const span = document.createElement('span');
+    span.textContent = phrase.repeat(3);
+    if (i === 1) span.setAttribute('aria-hidden', 'true');
+    track.appendChild(span);
+  }
+
+  marquee.appendChild(track);
+  perfil.insertAdjacentElement('afterend', marquee);
+}
+
 /* ---------- 0b. ASIGNAR EFECTOS A SECCIONES -------------------------------- */
 // Kinetic: solo el título visible del hero (no toca el logo ni su tipografía).
 const heroTitle = document.querySelector('.hero-section h1');
