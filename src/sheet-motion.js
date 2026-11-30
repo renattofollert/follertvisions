@@ -1,17 +1,7 @@
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-
-gsap.registerPlugin(ScrollTrigger);
-
 (async () => {
   const main = document.querySelector('main');
   if (!main) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  if (document.readyState !== 'complete') {
-    await new Promise((resolve) => window.addEventListener('load', resolve, { once: true }));
-  }
-  await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
   const selector = '#statement,[id*="selected"],[id*="authority"],[class*="selected-work"],[class*="authority"]';
   const found = Array.from(document.querySelectorAll(selector))
@@ -20,16 +10,12 @@ gsap.registerPlugin(ScrollTrigger);
   const sheets = Array.from(new Set(found));
   if (!sheets.length) return;
 
-  const directionClasses = ['fv-motion-left-right', 'fv-motion-right-left', 'fv-motion-up', 'fv-motion-left-right'];
-  const clipFrom = {
-    'fv-motion-up': 'inset(14% 0% 0% 0%)',
-    'fv-motion-right-left': 'inset(0% 14% 0% 0%)',
-    'fv-motion-left-right': 'inset(0% 0% 0% 18%)',
-  };
+  const directionClasses = ['fv-motion-up', 'fv-motion-right-left', 'fv-motion-left-right'];
 
   sheets.forEach((sheet, index) => {
     const direction = directionClasses[index % directionClasses.length];
     sheet.classList.add('section-border-sweep', direction);
+    sheet.style.clipPath = '';
 
     sheet.querySelectorAll('h1, h2, h3').forEach((h) => {
       if (!h.hasAttribute('data-split-lines') && !h.hasAttribute('data-reveal-lines')) {
@@ -43,37 +29,40 @@ gsap.registerPlugin(ScrollTrigger);
     });
   });
 
-  const style = document.createElement('style');
-  style.id = 'fv-sheet-motion-directions';
-  style.textContent = `
-    .fv-motion-up [data-reveal]:not(.is-revealed){transform:translate3d(0,18px,0)}
-    .fv-motion-right-left [data-reveal]:not(.is-revealed){transform:translate3d(28px,0,0)}
-    .fv-motion-left-right [data-reveal]:not(.is-revealed){transform:translate3d(-34px,0,0)}
+  if (!document.getElementById('fv-sheet-motion-directions')) {
+    const style = document.createElement('style');
+    style.id = 'fv-sheet-motion-directions';
+    style.textContent = `
+      .fv-motion-up [data-reveal]:not(.is-revealed){transform:translate3d(0,14px,0)}
+      .fv-motion-right-left [data-reveal]:not(.is-revealed){transform:translate3d(18px,0,0)}
+      .fv-motion-left-right [data-reveal]:not(.is-revealed){transform:translate3d(-18px,0,0)}
 
-    .fv-motion-up [data-reveal-lines]:not(.is-revealed) .reveal-line-inner{transform:translate3d(0,100%,0)}
-    .fv-motion-right-left [data-reveal-lines]:not(.is-revealed) .reveal-line-inner{transform:translate3d(100%,0,0)}
-    .fv-motion-left-right [data-reveal-lines]:not(.is-revealed) .reveal-line-inner{transform:translate3d(-100%,0,0)}
+      .fv-motion-up [data-reveal-lines]:not(.is-revealed) .reveal-line-inner{transform:translate3d(0,128%,0)}
+      .fv-motion-right-left [data-reveal-lines]:not(.is-revealed) .reveal-line-inner{transform:translate3d(105%,0,0)}
+      .fv-motion-left-right [data-reveal-lines]:not(.is-revealed) .reveal-line-inner{transform:translate3d(-105%,0,0)}
 
-    .fv-motion-up [data-reveal-lines].is-revealed .reveal-line-inner,
-    .fv-motion-right-left [data-reveal-lines].is-revealed .reveal-line-inner,
-    .fv-motion-left-right [data-reveal-lines].is-revealed .reveal-line-inner{transform:translate3d(0,0,0)}
+      .fv-motion-up [data-reveal-lines].is-revealed .reveal-line-inner,
+      .fv-motion-right-left [data-reveal-lines].is-revealed .reveal-line-inner,
+      .fv-motion-left-right [data-reveal-lines].is-revealed .reveal-line-inner{transform:translate3d(0,0,0)}
 
-    @media(prefers-reduced-motion:reduce){
-      .fv-motion-up [data-reveal],
-      .fv-motion-right-left [data-reveal],
-      .fv-motion-left-right [data-reveal],
-      .fv-motion-up [data-reveal-lines] .reveal-line-inner,
-      .fv-motion-right-left [data-reveal-lines] .reveal-line-inner,
-      .fv-motion-left-right [data-reveal-lines] .reveal-line-inner{opacity:1!important;transform:none!important;transition:none!important}
-    }
-  `;
-  document.head.appendChild(style);
+      @media(prefers-reduced-motion:reduce){
+        .fv-motion-up [data-reveal],
+        .fv-motion-right-left [data-reveal],
+        .fv-motion-left-right [data-reveal],
+        .fv-motion-up [data-reveal-lines] .reveal-line-inner,
+        .fv-motion-right-left [data-reveal-lines] .reveal-line-inner,
+        .fv-motion-left-right [data-reveal-lines] .reveal-line-inner{opacity:1!important;transform:none!important;transition:none!important}
+      }
+    `;
+    document.head.appendChild(style);
+  }
 
   try {
     const motion = await import('./motion.js');
     motion.refreshScrollTriggers();
   } catch {
     sheets.forEach((sheet) => {
+      sheet.classList.add('is-section-entered');
       sheet.querySelectorAll('[data-reveal], [data-split-lines]').forEach((el) => el.classList.add('is-revealed'));
     });
   }
@@ -83,29 +72,5 @@ gsap.registerPlugin(ScrollTrigger);
       sheet.classList.add('is-section-entered');
       sheet.querySelectorAll('[data-reveal], [data-split-lines]').forEach((el) => el.classList.add('is-revealed'));
     });
-    return;
   }
-
-  sheets.forEach((sheet, index) => {
-    const direction = directionClasses[index % directionClasses.length];
-    gsap.fromTo(
-      sheet,
-      { clipPath: clipFrom[direction] },
-      {
-        clipPath: 'inset(0% 0% 0% 0%)',
-        ease: 'none',
-        scrollTrigger: {
-          trigger: sheet,
-          start: 'top 100%',
-          end: 'top 38%',
-          scrub: 0.35,
-        },
-        onComplete: () => {
-          sheet.style.clipPath = 'none';
-        },
-      }
-    );
-  });
-
-  ScrollTrigger.refresh();
 })();

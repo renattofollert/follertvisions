@@ -157,10 +157,10 @@ function renderFilters() {
   if (!filtersEl) return;
   /** @param {boolean} active */
   const pill = (active) =>
-    `shrink-0 fv-filter-pill ${active ? 'is-active' : ''} px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] min-h-[44px] transition-colors`;
+    `shrink-0 fv-filter-pill rounded-full ${active ? 'is-active' : ''} px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.08em] min-h-[44px] transition-colors`;
   filtersEl.innerHTML =
     tipos.map(([k, l]) => `<button data-tipo="${k}" class="${pill(state.tipo === k)}" aria-pressed="${state.tipo === k}">${l}</button>`).join('') +
-    `<select id="proj" class="shrink-0 fv-filter-pill px-4 min-h-[44px] font-mono text-[11px] uppercase tracking-[0.08em]" aria-label="Filtrar por proyecto">
+    `<select id="proj" class="shrink-0 fv-filter-pill rounded-full px-4 min-h-[44px] max-w-[195px] sm:max-w-[280px] truncate font-mono text-[11px] uppercase tracking-[0.08em]" aria-label="Filtrar por proyecto">
       <option value="todos">Todos los proyectos</option>
       ${projects.map(([id, t]) => `<option value="${esc(id)}" ${state.proyecto === id ? 'selected' : ''}>${esc(t)}</option>`).join('')}
     </select>`;
@@ -245,18 +245,18 @@ function renderGrid() {
           const srcsetAttr = opt.srcset ? `data-srcset="${esc(opt.srcset)}" sizes="(max-width: 767px) 50vw, 25vw"` : '';
           const playable = Boolean(p.embedUrl);
           return `
-        <button data-i="${i}" data-work-id="${esc(p.workId)}" data-cursor="${playable ? 'Reproducir' : 'Ampliar'}" class="media-clip-reveal group relative block ${span} ${ratio} overflow-hidden fv-card-frame text-left focus-visible:outline-2 focus-visible:outline-[#FF6A1A]" aria-label="${playable ? 'Reproducir' : 'Abrir'} ${esc(p.title)}">
+        <button data-i="${i}" data-work-id="${esc(p.workId)}" data-cursor="${playable ? 'Reproducir' : 'Ampliar'}" class="media-clip-reveal group relative block ${span} ${ratio} overflow-hidden rounded-[18px] fv-card-frame text-left focus-visible:outline-2 focus-visible:outline-[#FF6A1A]" aria-label="${playable ? 'Reproducir' : 'Abrir'} ${esc(p.title)}">
           <img data-src="${esc(opt.src)}" ${srcsetAttr} ${dims} alt="${esc(p.alt)}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
-          <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/88 via-[#080808]/12 to-transparent pointer-events-none"></span>
-          ${playable ? '<span class="absolute top-3 right-3 font-mono text-[10px] uppercase tracking-[0.08em] text-[#F2F2EE] bg-[#080808]/70 px-2 py-1">[ ▶ VIDEO ]</span>' : ''}
-          <span class="absolute inset-x-0 bottom-0 p-3 md:p-4">
-            <span class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#FF6A1A]">
-              <span class="tabular-nums">[ ${String(i + 1).padStart(2, '0')} ]</span>
-              <span class="w-5 h-px bg-[#FF6A1A]/50" aria-hidden="true"></span>
+          <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/92 via-[#080808]/20 to-transparent pointer-events-none"></span>
+          ${playable ? '<span class="rounded-full absolute top-2.5 right-2.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#F2F2EE] bg-[#080808]/75 px-2.5 py-1">[ ▶ VIDEO ]</span>' : ''}
+          <span class="absolute inset-x-0 bottom-0 p-3 pt-10 md:p-4 md:pt-10 min-w-0">
+            <span class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#FF6A1A] min-w-0">
+              <span class="tabular-nums shrink-0">[ ${String(i + 1).padStart(2, '0')} ]</span>
+              <span class="w-4 sm:w-5 h-px bg-[#FF6A1A]/50 shrink-0" aria-hidden="true"></span>
               <span class="truncate">${esc(p.client)}</span>
             </span>
-            <span class="mt-1.5 block font-display font-bold uppercase text-xs md:text-sm leading-tight text-[#F2F2EE] truncate">${esc(p.title)}</span>
-            <span class="mt-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#F2F2EE]/70 truncate">${esc(p.year)} · ${esc(p.theme)}</span>
+            <span class="mt-1.5 block font-display font-bold uppercase text-xs md:text-sm leading-[1.18] pb-0.5 text-[#F2F2EE] line-clamp-2">${esc(p.title)}</span>
+            <span class="mt-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#F2F2EE]/75 truncate">${esc(p.year)} · ${esc(p.theme)}</span>
           </span>
         </button>`;
         })
@@ -366,8 +366,25 @@ $('more')?.addEventListener('click', () => {
   renderGrid();
 });
 
+function syncWorldTheme() {
+  const isArteWorld = state.tipo === 'arte';
+  document.documentElement.classList.toggle('fv-world-b', isArteWorld);
+  document.body.classList.toggle('fv-arte-archive', isArteWorld);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) {
+    const isDay = document.documentElement.classList.contains('theme-day');
+    themeMeta.setAttribute(
+      'content',
+      isArteWorld ? (isDay ? '#E6F1F5' : '#06141B') : isDay ? '#F2F2EE' : '#080808'
+    );
+  }
+}
+
+window.addEventListener('fv:themechange', syncWorldTheme);
+
 function update() {
   syncUrl();
+  syncWorldTheme();
   renderFilters();
   renderGrid();
 }

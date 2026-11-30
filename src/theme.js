@@ -62,7 +62,7 @@ const BODY_COLOR_PALETTES = {
     '--fv-surface-subtle': '#E6E6E0',
     '--fv-surface-card': '#E6E6E0',
     '--fv-ink': '#080808',
-    '--fv-ink-muted': '#585852',
+    '--fv-ink-muted': '#5A5A55',
     '--fv-border': 'rgba(8, 8, 8, 0.15)',
     '--fv-border-strong': 'rgba(8, 8, 8, 0.32)',
     '--fv-accent': '#D94E14',
@@ -71,16 +71,16 @@ const BODY_COLOR_PALETTES = {
     '--fv-accent-ink': '#F2F2EE',
     '--fv-header-bg': 'rgba(242, 242, 238, 0.96)',
     '--fv-dialog-bg': '#F2F2EE',
-    '--fv-dialog-head': '#E8E8E2',
+    '--fv-dialog-head': '#EAE8E2',
     '--fv-dialog-stage': '#E0E0DA',
     '--fv-backdrop': 'rgba(8, 8, 8, 0.8)',
     '--surface-canvas': '#F2F2EE',
-    '--surface-elevated': '#E8E8E2',
+    '--surface-elevated': '#EAE8E2',
     '--surface-dialog': '#F2F2EE',
     '--surface-contrast': '#080808',
     '--ink-primary': '#080808',
     '--ink-secondary': '#2A2A28',
-    '--ink-muted': '#585852',
+    '--ink-muted': '#5A5A55',
     '--ink-inverse': '#F2F2EE',
     '--accent-primary': '#D94E14',
     '--accent-text': '#B83D0A',
@@ -94,12 +94,12 @@ const BODY_COLOR_PALETTES = {
     '--fv-page-bg': '#080808',
     '--fv-page-alt': '#F2F2EE',
     '--fv-page-stone': '#080808',
-    '--fv-surface': '#101010',
-    '--fv-surface-subtle': '#0C0C0C',
-    '--fv-surface-card': '#101010',
+    '--fv-surface': '#111111',
+    '--fv-surface-subtle': '#111111',
+    '--fv-surface-card': '#111111',
     '--fv-ink': '#F2F2EE',
     '--fv-ink-muted': '#8E8E88',
-    '--fv-border': 'rgba(255, 255, 255, 0.15)',
+    '--fv-border': 'rgba(242, 242, 238, 0.14)',
     '--fv-border-strong': 'rgba(255, 255, 255, 0.32)',
     '--fv-accent': '#FF6A1A',
     '--fv-accent-solid': '#FF6A1A',
@@ -275,8 +275,8 @@ export function applyEditorialTheme(theme, options = {}) {
     } else if (variant === 'header') {
       btn.innerHTML = `
         ${icon}
-        <span class="hidden sm:inline">${fullLabel}</span>
-        <span class="sm:hidden">${shortLabel}</span>
+        <span class="hidden lg:inline">${fullLabel}</span>
+        <span class="lg:hidden">${shortLabel}</span>
       `;
     } else {
       btn.innerHTML = `

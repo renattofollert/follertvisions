@@ -17,10 +17,10 @@
 .cover { background: url("/textures/cover-abisal.svg") center / cover no-repeat, var(--abyss); }
 .cover__wave, .cover__sea, .cover__caustics { display: none; }
 .cover__shade { background: radial-gradient(ellipse at 50% 62%, transparent 30%, rgb(4 18 31 / 0.7) 100%); }
-.cover__eyebrow { display: inline-block; padding: 7px 12px; border: 1px solid rgb(127 243 227 / 0.45); border-radius: 2px; background: rgb(4 18 31 / 0.6); color: var(--bio); box-shadow: none; font-size: 10px; letter-spacing: 0.24em; }
+.cover__eyebrow { display: inline-block; padding: 7px 14px; border: 1px solid rgb(127 243 227 / 0.45); border-radius: 9999px; background: rgb(4 18 31 / 0.6); color: var(--bio); box-shadow: none; font-size: 10px; letter-spacing: 0.24em; }
 .cover__title { font-size: clamp(4.2rem, 14vw, 12rem); color: var(--foam); -webkit-text-stroke: 0; paint-order: normal; text-shadow: 0 0 44px rgb(127 243 227 / 0.25); }
 .cover__title span { color: transparent; -webkit-text-stroke: 1.5px var(--bio); text-shadow: none; }
-.cover__lead { max-width: 46ch; padding: 0 0 0 14px; border: 0; border-left: 1px solid var(--bio); border-radius: 0; background: none; color: rgb(234 246 246 / 0.82); box-shadow: none; font-weight: 400; }
+.cover__lead { max-width: 46ch; padding: 0 0 0 14px; border: 0; border-left: 1px solid var(--bio); background: none; color: rgb(234 246 246 / 0.82); box-shadow: none; font-weight: 400; }
 .cover__sign { color: rgb(234 246 246 / 0.6); text-shadow: none; }
 .pill { border: 1px solid rgb(127 243 227 / 0.7); background: rgb(4 18 31 / 0.55); color: var(--foam); box-shadow: none; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 .pill--glow { background: rgb(4 18 31 / 0.55); color: var(--foam); box-shadow: 0 0 28px rgb(127 243 227 / 0.25); }
@@ -31,17 +31,17 @@
 .glass { border: 1px solid rgb(127 243 227 / 0.22); background: rgb(4 18 31 / 0.55); color: var(--foam); box-shadow: none; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .seg__btn.is-active, .tabs a[aria-current="page"] { color: var(--abyss); background: var(--bio); box-shadow: none; }
 .hint { color: rgb(234 246 246 / 0.6); text-shadow: none; }
-.tip { border: 1px solid rgb(127 243 227 / 0.5); border-radius: 2px; background: rgb(4 18 31 / 0.88); color: var(--foam); box-shadow: none; }
+.tip { border: 1px solid rgb(127 243 227 / 0.5); border-radius: 14px; background: rgb(4 18 31 / 0.88); color: var(--foam); box-shadow: none; }
 
 /* ---------- Expediente: ficha de exploración ---------- */
-.dossier { border: 1px solid rgb(127 243 227 / 0.3); border-radius: 2px; background: linear-gradient(180deg, var(--deep), var(--abyss)); color: var(--foam); box-shadow: 0 40px 140px rgb(0 0 0 / 0.7), 0 0 60px rgb(127 243 227 / 0.08); }
+.dossier { border: 1px solid rgb(127 243 227 / 0.3); border-radius: 22px; background: linear-gradient(180deg, var(--deep), var(--abyss)); color: var(--foam); box-shadow: 0 40px 140px rgb(0 0 0 / 0.7), 0 0 60px rgb(127 243 227 / 0.08); }
 .dossier *:not(img):not(svg) { color: var(--foam); }
 .dossier #d-code, .dossier #d-collection { color: var(--bio); }
 .dossier__shell::before { content: ""; display: block; height: 1px; margin: -6px 0 16px; background: linear-gradient(90deg, var(--bio), transparent); opacity: 0.7; }
-.dossier__media { border: 1px solid rgb(127 243 227 / 0.3); box-shadow: none; background: rgb(4 18 31 / 0.5); }
+.dossier__media { border: 1px solid rgb(127 243 227 / 0.3); border-radius: 16px; overflow: hidden; box-shadow: none; background: rgb(4 18 31 / 0.5); }
 .dossier__title { color: var(--foam); text-shadow: none; }
 .round { border: 1px solid rgb(127 243 227 / 0.5); box-shadow: none; background: transparent; }
-.filmstrip button { border-color: rgb(127 243 227 / 0.25); }
+.filmstrip button { border-color: rgb(127 243 227 / 0.25); border-radius: 12px; overflow: hidden; }
 .filmstrip button[aria-selected="true"] { border-color: var(--bio); box-shadow: 0 0 16px rgb(127 243 227 / 0.5); }
 
 @media (max-width: 760px) {

@@ -1,7 +1,7 @@
 /* ============================================================================
    FOLLERTVISIONS® — Global Creative Studio Custom Cursor (GPU transform & opacity)
    - Fine pointer only (@media (hover: hover) and (pointer: fine))
-   - Zero border-radius, zero box-shadow, zero layout reflow
+   - Rounded custom reticle, zero box-shadow, zero layout reflow
    - Renders above native <dialog> Top Layer via dynamic re-parenting in cursor.js
    - Automatically adapts polarity on #080808 and #F2F2EE surfaces
    - Strictly disabled under prefers-reduced-motion: reduce and touch devices
@@ -31,7 +31,7 @@
   height: 5px;
   margin-left: -2.5px;
   margin-top: -2.5px;
-  border-radius: 0;
+  border-radius: 9999px;
   background-color: #FF6A1A;
   pointer-events: none;
   will-change: transform, opacity;
@@ -46,7 +46,7 @@
   height: 30px;
   margin-left: -15px;
   margin-top: -15px;
-  border-radius: 0;
+  border-radius: 9999px;
   border: 1px solid rgba(242, 242, 238, 0.56);
   background-color: transparent;
   pointer-events: none;
@@ -61,8 +61,8 @@
   position: fixed;
   top: 0;
   left: 0;
-  padding: 5px 8px;
-  border-radius: 0;
+  padding: 5px 10px;
+  border-radius: 9999px;
   background-color: #080808;
   border: 1px solid rgba(255, 255, 255, 0.24);
   color: #F2F2EE;
@@ -77,6 +77,24 @@
   opacity: 0;
   will-change: transform, opacity;
   transition: opacity 140ms ease, background-color 180ms ease, color 180ms ease, border-color 180ms ease;
+}
+
+.fv-cursor-char {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+}
+
+.fv-cursor-char > span {
+  display: inline-block;
+  transform: translate3d(0, 115%, 0);
+  transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1);
+  transition-delay: calc(var(--char-i, 0) * 14ms);
+  will-change: transform;
+}
+
+.fv-cursor.is-label-revealed .fv-cursor-char > span {
+  transform: translate3d(0, 0%, 0);
 }
 
 /* Polarity inversion over #F2F2EE editorial paper sections */

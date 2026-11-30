@@ -32,6 +32,8 @@ let mediaFallbackObserver = null;
 
 /** @type {ResizeObserver | null} */
 let stickyResizeObserver = null;
+/** @type {WeakSet<HTMLElement>} */
+const observedCurtainSheets = new WeakSet();
 
 /**
  * @typedef {{
@@ -45,6 +47,7 @@ let stickyResizeObserver = null;
  *   isSticky: boolean;
  *   containerBottom: number;
  *   theme: string;
+ *   themeDay: string;
  *   isHero: boolean;
  *   id: string;
  * }} CachedSpan
@@ -56,6 +59,7 @@ let windowResizeTimer = 0;
 let activeClipTriggers = 0;
 let lastRefreshWinW = 0;
 let lastRefreshWinH = 0;
+let scrollVelocitySample = 0;
 
 /** @type {(() => void) | null} */
 let cacheUpdatedListener = null;
@@ -201,6 +205,9 @@ export function refreshScrollTriggers() {
   observeReveals(document);
   observeSections();
   initMediaClipChoreography();
+  initCurtainDepthChoreography();
+  initKineticHovers(document);
+  initAmbientAtmospheres();
   if (geometryChanged && activeClipTriggers > 0) {
     ScrollTrigger.refresh();
   }
@@ -261,6 +268,7 @@ function createCachedSpan(el, flowTop, height, stickyTop, stickyTopStr, isSticky
     isSticky,
     containerBottom,
     theme: el.getAttribute('data-header-theme') || 'dark',
+    themeDay: el.getAttribute('data-header-theme-day') || (isHero ? 'dark' : 'light'),
     isHero,
     id,
   };
@@ -277,6 +285,7 @@ export function syncStickyCurtainOffsets() {
   const docHeight = Math.max(winH, document.documentElement.scrollHeight);
   const maxScroll = Math.max(1, docHeight - winH);
   const currentScrollY = scrollLockDepth > 0 ? savedScrollY : window.scrollY || 0;
+  const isDesktopSticky = winW >= 768;
 
   const mainEl = /** @type {HTMLElement | null} */ (document.querySelector('main'));
   const mainTop = mainEl ? mainEl.offsetTop : 0;
@@ -328,19 +337,29 @@ export function syncStickyCurtainOffsets() {
   const nextSheets = [];
   /** @type {Map<HTMLElement, CachedSpan>} */
   const sheetByEl = new Map();
+  /** @type {{ el: HTMLElement; nextTop: string }[]} */
+  const topWrites = [];
 
-  // Read pass 1: measure all sticky sheets (always pinned at top: 0, zero negative offsets)
+  // Read pass 1: measure all sheets; tall desktop sheets stick at bottom edge (winH - h)
   for (let i = 0; i < sheetEls.length; i += 1) {
     const el = sheetEls[i];
     const h = el.offsetHeight;
     const isHero = el.classList.contains('hero-section');
-    const stickyTop = 0;
+    const isSticky = isDesktopSticky;
+    const stickyTop = isSticky && h > winH ? Math.round(winH - h) : 0;
+    const nextTopStr = isSticky && h > winH ? `${stickyTop}px` : '';
     const { flowTop, containerBottom } = resolveFlowAndBounds(el);
+
+    if (el.style.top !== nextTopStr) {
+      topWrites.push({ el, nextTop: nextTopStr });
+    }
 
     const prev = layoutCache.sheets[i];
     if (
       !prev ||
       prev.el !== el ||
+      prev.isSticky !== isSticky ||
+      Math.abs(prev.stickyTop - stickyTop) >= 2 ||
       Math.abs(prev.height - h) >= 2 ||
       Math.abs(prev.flowTop - flowTop) >= 2
     ) {
@@ -353,14 +372,19 @@ export function syncStickyCurtainOffsets() {
       flowTop,
       h,
       stickyTop,
-      '',
-      true,
+      nextTopStr,
+      isSticky,
       containerBottom,
       isHero,
       el.getAttribute('data-spy-id') || el.id || ''
     );
     nextSheets.push(entry);
     sheetByEl.set(el, entry);
+  }
+
+  // Batched write pass for sticky tops
+  for (let i = 0; i < topWrites.length; i += 1) {
+    topWrites[i].el.style.top = topWrites[i].nextTop;
   }
 
   // Read pass 2: measure all themed sections
@@ -370,7 +394,7 @@ export function syncStickyCurtainOffsets() {
     if (existing) return existing;
     const h = el.offsetHeight;
     const isHero = el.classList.contains('hero-section');
-    const isSheet = el.classList.contains('fv-curtain-sheet');
+    const isSheet = el.classList.contains('fv-curtain-sheet') && isDesktopSticky;
     const { flowTop, containerBottom } = resolveFlowAndBounds(el);
     return createCachedSpan(
       el,
@@ -410,7 +434,7 @@ export function syncStickyCurtainOffsets() {
     }
     const h = el.offsetHeight;
     const isHero = el.classList.contains('hero-section');
-    const isSheet = el.classList.contains('fv-curtain-sheet');
+    const isSheet = el.classList.contains('fv-curtain-sheet') && isDesktopSticky;
     const { flowTop, containerBottom } = resolveFlowAndBounds(el);
     nextSpy.push(
       createCachedSpan(el, flowTop, h, 0, '', isSheet, containerBottom, isHero, id)
@@ -429,6 +453,16 @@ export function syncStickyCurtainOffsets() {
   layoutCache.themed = nextThemed;
   layoutCache.spySections = nextSpy;
 
+  if (stickyResizeObserver) {
+    for (let i = 0; i < sheetEls.length; i += 1) {
+      const sheetEl = sheetEls[i];
+      if (!observedCurtainSheets.has(sheetEl)) {
+        observedCurtainSheets.add(sheetEl);
+        stickyResizeObserver.observe(sheetEl);
+      }
+    }
+  }
+
   if (changed) {
     cacheUpdatedListener?.();
   }
@@ -442,7 +476,7 @@ function initStickyCurtains() {
   lastRefreshWinH = layoutCache.winH;
 
   const sheets = Array.from(document.querySelectorAll('.fv-curtain-sheet'));
-  if (typeof ResizeObserver === 'function' && sheets.length && !stickyResizeObserver) {
+  if (typeof ResizeObserver === 'function' && !stickyResizeObserver) {
     stickyResizeObserver = new ResizeObserver(() => {
       if (stickyResizeTimer) window.clearTimeout(stickyResizeTimer);
       stickyResizeTimer = window.setTimeout(() => {
@@ -450,7 +484,26 @@ function initStickyCurtains() {
         syncStickyCurtainOffsets();
       }, RESIZE_DEBOUNCE_MS);
     });
-    sheets.forEach((sec) => stickyResizeObserver?.observe(sec));
+    sheets.forEach((sec) => {
+      if (sec instanceof HTMLElement && !observedCurtainSheets.has(sec)) {
+        observedCurtainSheets.add(sec);
+        stickyResizeObserver?.observe(sec);
+      }
+    });
+  }
+
+  const resyncInjectedSheets = () => {
+    requestAnimationFrame(() => {
+      refreshScrollTriggers();
+    });
+  };
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', resyncInjectedSheets, { once: true });
+  } else {
+    queueMicrotask(resyncInjectedSheets);
+  }
+  if (document.readyState !== 'complete') {
+    window.addEventListener('load', resyncInjectedSheets, { once: true });
   }
 
   window.addEventListener(
@@ -464,14 +517,23 @@ function initStickyCurtains() {
         if (nextWinW === layoutCache.winW && Math.abs(nextWinH - layoutCache.winH) < 2) {
           return;
         }
+        const horizontalChange = Math.abs(nextWinW - lastRefreshWinW) >= 2;
+        if (horizontalChange) {
+          document.querySelectorAll('[data-reveal-lines], [data-split-lines]').forEach((node) => {
+            if (node instanceof HTMLElement) {
+              prepareDynamicSplitLines(node, true, node.classList.contains('is-revealed'));
+            }
+          });
+        }
         const changed = syncStickyCurtainOffsets();
         const substantialViewportShift =
-          Math.abs(nextWinW - lastRefreshWinW) >= 2 ||
-          Math.abs(nextWinH - lastRefreshWinH) >= 120;
+          horizontalChange || Math.abs(nextWinH - lastRefreshWinH) >= 120;
         if (changed && substantialViewportShift && activeClipTriggers > 0) {
           lastRefreshWinW = nextWinW;
           lastRefreshWinH = nextWinH;
           ScrollTrigger.refresh();
+        } else if (horizontalChange) {
+          lastRefreshWinW = nextWinW;
         }
       }, RESIZE_DEBOUNCE_MS);
     },
@@ -480,19 +542,82 @@ function initStickyCurtains() {
 }
 
 /* ============================================================================
-   2. LINE SPLIT & PURE MASK REVEAL CHOREOGRAPHY (NO FADE SLOP)
+   2. TWO-PHASE COLOR-BLOCK LINE WIPE & WATERFALL REVEAL CHOREOGRAPHY
    ============================================================================ */
 
 /**
- * Split element text into clipped horizontal line wrappers (`translateY(110% -> 0%)`).
+ * Execute Production Portugal two-phase color-block line wipe (`scaleX: 0 -> 1 -> 0`)
+ * revealing typography cleanly behind an animated studio color veil.
+ * @param {HTMLElement} el
+ * @param {boolean} [instant]
+ */
+function triggerSplitLineWipe(el, instant = false) {
+  const inners = /** @type {HTMLElement[]} */ (Array.from(el.querySelectorAll('.reveal-line-inner')));
+  const masks = /** @type {HTMLElement[]} */ (Array.from(el.querySelectorAll('.fv-wipe-mask')));
+  if (!inners.length) return;
+
+  if (instant || prefersReducedMotion || !masks.length) {
+    gsap.set(inners, { autoAlpha: 1, y: 0, clearProps: 'transform' });
+    gsap.set(masks, { scaleX: 0 });
+    return;
+  }
+
+  if (el.dataset.wipePlayed === '1') return;
+  el.dataset.wipePlayed = '1';
+
+  try {
+    const tl = gsap.timeline({ defaults: { overwrite: 'auto' } });
+    tl.to(
+      masks,
+      {
+        scaleX: 1,
+        transformOrigin: 'right center',
+        duration: 0.28,
+        stagger: 0.055,
+        ease: 'power2.inOut',
+      },
+      0
+    )
+      .set(inners, { autoAlpha: 1, y: 0 }, '>')
+      .to(
+        masks,
+        {
+          scaleX: 0,
+          transformOrigin: 'left center',
+          duration: 0.46,
+          stagger: 0.055,
+          ease: 'power3.out',
+        },
+        '>'
+      );
+  } catch {
+    gsap.set(inners, { autoAlpha: 1, y: 0 });
+    gsap.set(masks, { scaleX: 0 });
+  }
+}
+
+/**
+ * Split element text into clipped horizontal line wrappers + two-phase color wipe masks.
+ * Saves original markup on first pass so font load and horizontal resize re-splits cleanly.
  * @param {HTMLElement} el
  * @param {boolean} [forceReset]
+ * @param {boolean} [preserveRevealed]
  */
-export function prepareDynamicSplitLines(el, forceReset = false) {
+export function prepareDynamicSplitLines(el, forceReset = false, preserveRevealed = false) {
   if (!el) return;
+  if (el.dataset.splitOriginalHtml === undefined) {
+    el.dataset.splitOriginalHtml = el.innerHTML;
+  }
+  const wasRevealed = preserveRevealed && el.classList.contains('is-revealed');
   if (forceReset) {
     delete el.dataset.linesPrepared;
-    el.classList.remove('is-revealed');
+    delete el.dataset.wipePlayed;
+    if (!wasRevealed) {
+      el.classList.remove('is-revealed');
+    }
+    if (el.dataset.splitOriginalHtml !== undefined) {
+      el.innerHTML = el.dataset.splitOriginalHtml;
+    }
   }
   if (el.dataset.linesPrepared === '1') return;
   el.dataset.linesPrepared = '1';
@@ -557,10 +682,13 @@ export function prepareDynamicSplitLines(el, forceReset = false) {
   });
   if (currentLine.length) lines.push(currentLine);
 
+  const alignStyle = window.getComputedStyle(el).textAlign;
   const frag = document.createDocumentFragment();
   lines.forEach((words, idx) => {
     const clip = document.createElement('span');
     clip.className = 'reveal-line-clip';
+    if (alignStyle === 'right') clip.style.marginLeft = 'auto';
+    else if (alignStyle === 'center') clip.style.marginInline = 'auto';
 
     const inner = document.createElement('span');
     inner.className = 'reveal-line-inner';
@@ -571,12 +699,22 @@ export function prepareDynamicSplitLines(el, forceReset = false) {
       inner.appendChild(w);
     });
 
+    const mask = document.createElement('span');
+    mask.className = 'fv-wipe-mask';
+    mask.setAttribute('aria-hidden', 'true');
+
     clip.appendChild(inner);
+    clip.appendChild(mask);
     frag.appendChild(clip);
   });
 
   el.innerHTML = '';
   el.appendChild(frag);
+  el.dataset.wipeReady = prefersReducedMotion ? '0' : '1';
+
+  if (wasRevealed) {
+    triggerSplitLineWipe(el, true);
+  }
 }
 
 /** @param {ParentNode} root */
@@ -595,18 +733,39 @@ function observeReveals(root = document) {
   );
   if (!targets.length) return;
 
+  const revealElement = (/** @type {HTMLElement} */ el, /** @type {boolean} */ instant = false) => {
+    el.classList.add('is-revealed');
+    if (el.dataset.wipeReady === '1') {
+      triggerSplitLineWipe(el, instant);
+    }
+  };
+
   if (prefersReducedMotion || typeof IntersectionObserver !== 'function') {
-    targets.forEach((el) => el.classList.add('is-revealed'));
+    targets.forEach((el) => revealElement(el, true));
     return;
   }
+
+  let nextWaterfallTime = 0;
+  const scheduleWaterfallReveal = (/** @type {HTMLElement} */ el) => {
+    const now = performance.now();
+    const startAt = Math.max(now, nextWaterfallTime);
+    nextWaterfallTime = startAt + 85;
+    const delay = startAt - now;
+    if (delay <= 8) {
+      revealElement(el);
+    } else {
+      window.setTimeout(() => revealElement(el), delay);
+    }
+  };
 
   if (!revealObserver) {
     revealObserver = new IntersectionObserver(
       (entries, observer) => {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
-          entry.target.classList.add('is-revealed');
-          observer.unobserve(entry.target);
+          const el = /** @type {HTMLElement} */ (entry.target);
+          scheduleWaterfallReveal(el);
+          observer.unobserve(el);
         });
       },
       { threshold: 0.06, rootMargin: '0px 0px -30px 0px' }
@@ -633,7 +792,10 @@ function observeReveals(root = document) {
     }
   });
 
-  immediateReveal.forEach((el) => el.classList.add('is-revealed'));
+  immediateReveal.forEach((el, idx) => {
+    if (idx === 0) revealElement(el);
+    else window.setTimeout(() => revealElement(el), idx * 75);
+  });
   toObserve.forEach((el) => revealObserver?.observe(el));
 }
 
@@ -694,7 +856,7 @@ function initMediaClipChoreography() {
   if (prefersReducedMotion) {
     mediaFrames.forEach((frame) => {
       frame.classList.add('is-revealed');
-      frame.style.clipPath = 'inset(0% 0% 0% 0%)';
+      frame.style.clipPath = 'inset(0% 0% 0% 0% round 18px)';
     });
     return;
   }
@@ -706,7 +868,7 @@ function initMediaClipChoreography() {
           if (!entry.isIntersecting) return;
           const el = /** @type {HTMLElement} */ (entry.target);
           el.classList.add('is-revealed');
-          el.style.clipPath = 'inset(0% 0% 0% 0%)';
+          el.style.clipPath = 'inset(0% 0% 0% 0% round 18px)';
           obs.unobserve(el);
         });
       },
@@ -739,7 +901,7 @@ function initMediaClipChoreography() {
   immediateOpen.forEach((frame) => {
     frame.dataset.clipBound = '1';
     frame.classList.add('is-revealed');
-    frame.style.clipPath = 'inset(0% 0% 0% 0%)';
+    frame.style.clipPath = 'inset(0% 0% 0% 0% round 18px)';
   });
 
   scrollBound.forEach((frame) => {
@@ -758,9 +920,9 @@ function initMediaClipChoreography() {
 
       gsap.fromTo(
         frame,
-        { clipPath: 'inset(15% 15% 15% 15%)' },
+        { clipPath: 'inset(15% 15% 15% 15% round 18px)' },
         {
-          clipPath: 'inset(0% 0% 0% 0%)',
+          clipPath: 'inset(0% 0% 0% 0% round 18px)',
           ease: 'none',
           scrollTrigger: {
             trigger: frame,
@@ -831,7 +993,7 @@ function initHeaderAndSectionTransitions() {
       const { top, bottom } = getCachedVerticalSpan(span, scrollY);
       if (top <= probeY && bottom > probeY) {
         if (isDayTheme) {
-          return span.isHero ? 'dark' : 'light';
+          return span.themeDay || (span.isHero ? 'dark' : 'light');
         }
         return span.theme || 'dark';
       }
@@ -936,13 +1098,13 @@ function initHeaderAndSectionTransitions() {
   );
   window.addEventListener('fv:themechange', () => {
     isDayTheme = document.documentElement.classList.contains('theme-day');
-    updateHeaderState(window.scrollY);
+    updateHeaderState(scrollLockDepth > 0 ? savedScrollY : window.scrollY);
   });
   updateHeaderState(window.scrollY);
 }
 
 /* ============================================================================
-   5. FLOATING WORK PREVIEW (SUBTLE DESKTOP INDEX HOVER)
+   5. VELOCITY-REACTIVE FLOATING PREVIEW (PHYSICS TILT & SQUASH/STRETCH)
    ============================================================================ */
 
 function initFloatingPreviewController() {
@@ -966,6 +1128,18 @@ function initFloatingPreviewController() {
   let cachedWinH = window.innerHeight;
   let isActive = false;
 
+  const targetPos = { x: 0, y: 0 };
+  const currentPos = { x: 0, y: 0 };
+  const velocity = { x: 0, y: 0 };
+  let revealProgress = 0;
+  let currentAngle = 0;
+  let currentStretch = 0;
+  let physicsRaf = 0;
+  let lastPhysicsTs = 0;
+
+  const clamp = (/** @type {number} */ v, /** @type {number} */ min, /** @type {number} */ max) =>
+    Math.min(Math.max(v, min), max);
+
   const measureBox = () => {
     cachedWinW = window.innerWidth;
     cachedWinH = window.innerHeight;
@@ -974,14 +1148,71 @@ function initFloatingPreviewController() {
   };
   window.addEventListener('resize', measureBox, { passive: true });
 
-  const xTo = gsap.quickTo(floatingPreview, 'x', { duration: 0.36, ease: 'power3.out' });
-  const yTo = gsap.quickTo(floatingPreview, 'y', { duration: 0.36, ease: 'power3.out' });
-
   const computeCoords = (/** @type {MouseEvent} */ event) => {
-    const minRightSideX = Math.round(cachedWinW * 0.6);
-    const tx = Math.min(cachedWinW - cachedW - 28, Math.max(minRightSideX, event.clientX + 28));
-    const ty = Math.max(92, Math.min(cachedWinH - cachedH - 24, event.clientY - cachedH * 0.45));
+    const minRightSideX = Math.round(cachedWinW * 0.58);
+    const tx = clamp(event.clientX + 28, minRightSideX, cachedWinW - cachedW - 28);
+    const ty = clamp(event.clientY - cachedH * 0.45, 92, cachedWinH - cachedH - 24);
     return { tx, ty };
+  };
+
+  const stepPhysics = (/** @type {number} */ now) => {
+    physicsRaf = 0;
+    const dt = lastPhysicsTs ? Math.min(now - lastPhysicsTs, 64) : 16.666;
+    lastPhysicsTs = now;
+
+    const prevX = currentPos.x;
+    const prevY = currentPos.y;
+    if (isActive) {
+      const follow = 1 - Math.pow(1 - 0.19, dt / 16.666);
+      currentPos.x += (targetPos.x - currentPos.x) * follow;
+      currentPos.y += (targetPos.y - currentPos.y) * follow;
+    }
+
+    const velFollow = 1 - Math.exp(-dt / 95);
+    const seconds = Math.max(dt, 1) / 1000;
+    velocity.x += ((currentPos.x - prevX) / seconds - velocity.x) * velFollow;
+    velocity.y += ((currentPos.y - prevY) / seconds - velocity.y) * velFollow;
+
+    const speed = Math.hypot(velocity.x, velocity.y);
+    const motionStrength = (speed * speed) / (speed * speed + 260 * 260);
+    const targetAngle = Math.tanh(velocity.x / 460) * 10 * motionStrength;
+    const stretchTarget = motionStrength * 0.065;
+    const deformFollow = 1 - Math.exp(-dt / 115);
+    currentAngle += (targetAngle - currentAngle) * deformFollow;
+    currentStretch += (stretchTarget - currentStretch) * deformFollow;
+
+    const targetReveal = isActive ? 1 : 0;
+    const revealEase = 1 - Math.exp(-dt / (targetReveal > revealProgress ? 85 : 68));
+    revealProgress += (targetReveal - revealProgress) * revealEase;
+    if (Math.abs(targetReveal - revealProgress) < 0.002) revealProgress = targetReveal;
+
+    const popScale = 0.78 + (1 - Math.pow(1 - revealProgress, 3)) * 0.22 + Math.sin(revealProgress * Math.PI) * 0.045;
+    gsap.set(floatingPreview, {
+      x: currentPos.x,
+      y: currentPos.y,
+      rotation: currentAngle,
+      scaleX: popScale * (1 + currentStretch),
+      scaleY: popScale * (1 - currentStretch),
+      opacity: Math.min(1, revealProgress * 3.5),
+    });
+
+    if (
+      isActive ||
+      revealProgress > 0.002 ||
+      Math.abs(currentAngle) > 0.05 ||
+      Math.abs(currentStretch) > 0.001
+    ) {
+      physicsRaf = window.requestAnimationFrame(stepPhysics);
+    } else {
+      lastPhysicsTs = 0;
+      floatingPreview.classList.remove('is-active');
+    }
+  };
+
+  const wakePhysics = () => {
+    if (!physicsRaf) {
+      physicsRaf = window.requestAnimationFrame(stepPhysics);
+    }
   };
 
   floatingShowHandler = (/** @type {MouseEvent} */ event, /** @type {any} */ work) => {
@@ -989,8 +1220,8 @@ function initFloatingPreviewController() {
 
     floatingFrame.className =
       work.orientation === '9:16'
-        ? 'relative aspect-[9/14] max-h-[280px] w-full overflow-hidden bg-[#080808]'
-        : 'relative aspect-video w-full overflow-hidden bg-[#080808]';
+        ? 'relative aspect-[9/14] max-h-[280px] w-full overflow-hidden rounded-[14px] bg-[#080808]'
+        : 'relative aspect-video w-full overflow-hidden rounded-[14px] bg-[#080808]';
 
     floatingImg.src = work.optimizedCover || work.cover;
     floatingImg.alt = work.displayTitle || work.title;
@@ -1011,29 +1242,33 @@ function initFloatingPreviewController() {
 
     measureBox();
     const { tx, ty } = computeCoords(event);
-    if (!isActive) {
-      gsap.set(floatingPreview, { x: tx, y: ty });
-    } else {
-      xTo(tx);
-      yTo(ty);
+    targetPos.x = tx;
+    targetPos.y = ty;
+    if (!isActive && revealProgress < 0.02) {
+      currentPos.x = tx;
+      currentPos.y = ty;
+      velocity.x = 0;
+      velocity.y = 0;
+      currentAngle = 0;
+      currentStretch = 0;
     }
     isActive = true;
-    floatingPreview.style.opacity = '1';
     floatingPreview.classList.add('is-active');
+    wakePhysics();
   };
 
   floatingMoveHandler = (/** @type {MouseEvent} */ event) => {
     if (!isActive || !isDesktopPointer()) return;
     const { tx, ty } = computeCoords(event);
-    xTo(tx);
-    yTo(ty);
+    targetPos.x = tx;
+    targetPos.y = ty;
+    wakePhysics();
   };
 
   floatingHideHandler = () => {
     if (!isActive) return;
     isActive = false;
-    floatingPreview.style.opacity = '0';
-    floatingPreview.classList.remove('is-active');
+    wakePhysics();
     if (floatingVideo) {
       floatingVideo.pause();
       floatingVideo.removeAttribute('src');
@@ -1053,11 +1288,287 @@ export function triggerFloatingPreview(action, event = null, workPayload = null)
   else if (action === 'hide') floatingHideHandler?.();
 }
 
+/* ============================================================================
+   6. CURTAIN DEPTH COMPRESSION, HERO HALFTONE & KINETIC HOVERS
+   ============================================================================ */
+
+/**
+ * Scrub subtle depth compression (`scale`, `y`, `opacity`) on the outgoing curtain's inner content
+ * as the next rounded sheet glides over it on desktop (`>= 768px`), leaving `position: sticky` untouched.
+ */
+function initCurtainDepthChoreography() {
+  if (prefersReducedMotion || window.innerWidth < 768) return;
+  const sheets = /** @type {HTMLElement[]} */ (
+    Array.from(document.querySelectorAll('main > .fv-curtain-sheet'))
+  );
+  if (sheets.length < 2) return;
+
+  for (let i = 0; i < sheets.length - 1; i += 1) {
+    const current = sheets[i];
+    const next = sheets[i + 1];
+    if (current.dataset.curtainDepthBound === '1') continue;
+    current.dataset.curtainDepthBound = '1';
+
+    const innerTargets = Array.from(current.children).filter((child) => {
+      if (!(child instanceof HTMLElement)) return false;
+      if (child.classList.contains('fv-ambient-stage')) return false;
+      if (current.classList.contains('hero-section') && child.getAttribute('aria-hidden') === 'true') {
+        return false;
+      }
+      return true;
+    });
+    if (!innerTargets.length) continue;
+
+    activeClipTriggers += 1;
+    gsap.fromTo(
+      innerTargets,
+      { scale: 1, y: 0, opacity: 1 },
+      {
+        scale: 0.962,
+        y: -22,
+        opacity: 0.56,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: next,
+          start: 'top bottom',
+          end: 'top top',
+          scrub: 0.55,
+        },
+      }
+    );
+  }
+}
+
+/**
+ * Hero Card Halftone Pixel Matrix (replicated from productionportugal.com Script 18).
+ */
+function initHeroHalftoneCards() {
+  if (prefersReducedMotion || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const cards = /** @type {HTMLElement[]} */ (Array.from(document.querySelectorAll('.hero-nav-card')));
+  if (!cards.length) return;
+
+  const pixelSize = 2;
+  cards.forEach((card) => {
+    if (card.dataset.halftoneInit === '1') return;
+    const img = /** @type {HTMLImageElement | null} */ (card.querySelector('img'));
+    if (!img) return;
+    card.dataset.halftoneInit = '1';
+
+    const canvas = document.createElement('canvas');
+    canvas.className = 'hero-nav-card-halftone';
+    card.appendChild(canvas);
+
+    const grid = document.createElement('div');
+    grid.className = 'hero-nav-card-halftone-grid';
+    card.appendChild(grid);
+
+    const ctx = canvas.getContext('2d');
+    const tinyCanvas = document.createElement('canvas');
+    const tinyCtx = tinyCanvas.getContext('2d');
+    if (!ctx || !tinyCtx) return;
+
+    const drawHalftone = () => {
+      const rect = card.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+        tinyCanvas.width = Math.max(1, Math.round(w / pixelSize));
+        tinyCanvas.height = Math.max(1, Math.round(h / pixelSize));
+      }
+      ctx.imageSmoothingEnabled = false;
+      tinyCtx.imageSmoothingEnabled = false;
+
+      if (!img.complete || img.naturalWidth === 0) return;
+      const srcRatio = img.naturalWidth / img.naturalHeight;
+      const dstRatio = w / h;
+      let sx = 0;
+      let sy = 0;
+      let sw = img.naturalWidth;
+      let sh = img.naturalHeight;
+      if (srcRatio > dstRatio) {
+        sw = img.naturalHeight * dstRatio;
+        sx = (img.naturalWidth - sw) / 2;
+      } else {
+        sh = img.naturalWidth / dstRatio;
+        sy = (img.naturalHeight - sh) / 2;
+      }
+      tinyCtx.drawImage(img, sx, sy, sw, sh, 0, 0, tinyCanvas.width, tinyCanvas.height);
+      ctx.drawImage(tinyCanvas, 0, 0, tinyCanvas.width, tinyCanvas.height, 0, 0, w, h);
+    };
+
+    card.addEventListener('pointerenter', () => {
+      drawHalftone();
+      card.classList.add('is-halftone-active');
+    });
+    card.addEventListener('pointerleave', () => {
+      card.classList.remove('is-halftone-active');
+    });
+    if (img.complete) drawHalftone();
+    else img.addEventListener('load', drawHalftone, { once: true });
+  });
+}
+
+/**
+ * Kinetic Directional Row Hovers + Magnetic Arrows (productionportugal.com Script 13 + Style 14).
+ * @param {ParentNode} root
+ */
+function initKineticHovers(root = document) {
+  const isTouch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  if (!finePointer || isTouch || prefersReducedMotion) return;
+
+  document.body.classList.add('fv-hover-enabled');
+
+  const setPointerVars = (/** @type {HTMLElement} */ item, /** @type {PointerEvent} */ event) => {
+    const rect = item.getBoundingClientRect();
+    const xRatio = (event.clientX - rect.left) / Math.max(1, rect.width);
+    const yRatio = (event.clientY - rect.top) / Math.max(1, rect.height);
+    const x = (xRatio - 0.5) * Math.min(rect.width * 0.12, 18);
+    const y = (yRatio - 0.5) * Math.min(rect.height * 0.35, 9);
+    item.style.setProperty('--fv-hover-x', `${x.toFixed(2)}px`);
+    item.style.setProperty('--fv-hover-y', `${y.toFixed(2)}px`);
+  };
+
+  const resetPointerVars = (/** @type {HTMLElement} */ item) => {
+    item.style.setProperty('--fv-hover-x', '0px');
+    item.style.setProperty('--fv-hover-y', '0px');
+  };
+
+  root.querySelectorAll('.work-row, .fv-authority-row').forEach((node) => {
+    if (!(node instanceof HTMLElement) || node.dataset.kineticBound === '1') return;
+    node.dataset.kineticBound = '1';
+    node.addEventListener('pointerenter', (e) => {
+      const rect = node.getBoundingClientRect();
+      node.style.setProperty('--fv-hover-origin', e.clientX - rect.left < rect.width / 2 ? 'left' : 'right');
+      setPointerVars(node, e);
+    });
+    node.addEventListener('pointermove', (e) => setPointerVars(node, e));
+    node.addEventListener('pointerleave', () => resetPointerVars(node));
+  });
+
+  root.querySelectorAll('.editorial-link, .link-arrow-hover, .fv-authority-cta, .hero-counter-reveal').forEach((node) => {
+    if (!(node instanceof HTMLElement) || node.dataset.kineticBound === '1') return;
+    node.dataset.kineticBound = '1';
+    node.classList.add('fv-magnetic-link');
+    node.addEventListener('pointermove', (e) => setPointerVars(node, e));
+    node.addEventListener('pointerleave', () => resetPointerVars(node));
+  });
+}
+
+/**
+ * Scroll-Velocity-Reactive Marquee: boosts Web Animation playbackRate smoothly with scroll speed.
+ */
+function initVelocityMarquee() {
+  if (prefersReducedMotion) return;
+  const tracks = /** @type {HTMLElement[]} */ (Array.from(document.querySelectorAll('.marquee-track')));
+  if (!tracks.length) return;
+
+  let smoothRate = 1;
+  let raf = 0;
+
+  const updateRate = () => {
+    raf = 0;
+    const boost = Math.min(2.6, Math.abs(scrollVelocitySample) * 0.14);
+    const targetRate = 1 + boost;
+    smoothRate += (targetRate - smoothRate) * 0.12;
+    scrollVelocitySample *= 0.88;
+
+    tracks.forEach((track) => {
+      if (typeof track.getAnimations === 'function') {
+        track.getAnimations().forEach((anim) => {
+          try {
+            anim.playbackRate = smoothRate;
+          } catch {
+            // ignore
+          }
+        });
+      }
+    });
+
+    if (Math.abs(smoothRate - 1) > 0.015 || Math.abs(scrollVelocitySample) > 0.05) {
+      raf = window.requestAnimationFrame(updateRate);
+    } else {
+      smoothRate = 1;
+    }
+  };
+
+  const wake = () => {
+    if (!raf) raf = window.requestAnimationFrame(updateRate);
+  };
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (!lenis) {
+        scrollVelocitySample = Math.max(scrollVelocitySample, 4);
+        wake();
+      }
+    },
+    { passive: true }
+  );
+
+  // Hook into Lenis velocity updates via shared event
+  window.addEventListener('fv:scrollvelocity', wake);
+}
+
+/**
+ * Organic volumetric tide & studio glow blobs paused cleanly offscreen via IntersectionObserver.
+ */
+function initAmbientAtmospheres() {
+  if (prefersReducedMotion) return;
+  const targets = [
+    {
+      selector: '#arte-banner',
+      blobA: 'radial-gradient(circle, rgba(56, 189, 248, 0.35), transparent 65%)',
+      blobB: 'radial-gradient(circle, rgba(14, 165, 233, 0.25), transparent 65%)',
+    },
+    {
+      selector: '#perfil',
+      blobA: 'radial-gradient(circle, rgba(255, 106, 26, 0.14), transparent 68%)',
+      blobB: 'radial-gradient(circle, rgba(217, 78, 20, 0.10), transparent 68%)',
+    },
+  ];
+
+  /** @type {HTMLElement[]} */
+  const mounted = [];
+  targets.forEach(({ selector, blobA, blobB }) => {
+    const sec = document.querySelector(selector);
+    if (!(sec instanceof HTMLElement) || sec.dataset.ambientBound === '1') return;
+    sec.dataset.ambientBound = '1';
+    sec.setAttribute('data-ambient-active', 'false');
+
+    const stage = document.createElement('div');
+    stage.className = 'fv-ambient-stage';
+    stage.setAttribute('aria-hidden', 'true');
+    stage.innerHTML = `
+      <div class="fv-ambient-blob" style="width:52vw;height:52vw;max-width:680px;max-height:680px;top:-18%;right:-10%;background:${blobA};"></div>
+      <div class="fv-ambient-blob fv-ambient-blob--b" style="width:42vw;height:42vw;max-width:540px;max-height:540px;bottom:-22%;left:-8%;background:${blobB};"></div>
+    `;
+    sec.prepend(stage);
+    mounted.push(sec);
+  });
+
+  if (mounted.length && typeof IntersectionObserver === 'function') {
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          entry.target.setAttribute('data-ambient-active', entry.isIntersecting ? 'true' : 'false');
+        });
+      },
+      { threshold: 0.05 }
+    );
+    mounted.forEach((sec) => io.observe(sec));
+  }
+}
+
 /** @param {HTMLElement} container */
 export function bindDynamicWorkRows(container) {
   if (!container) return;
   observeReveals(container);
   initMediaClipChoreography();
+  initKineticHovers(container);
 }
 
 /** @param {HTMLElement} container */
@@ -1068,7 +1579,7 @@ export function bindDynamicMosaicCards(container) {
 }
 
 /* ============================================================================
-   6. CUSTOM HOME EDITORIAL LOADER (#fv-home-loader)
+   7. CUSTOM HOME EDITORIAL LOADER (#fv-home-loader)
    ============================================================================ */
 
 export function initHomeLoader() {
@@ -1076,7 +1587,7 @@ export function initHomeLoader() {
 }
 
 /* ============================================================================
-   7. TRANSICIÓN ENTRE PÁGINAS
+   8. TRANSICIÓN ENTRE PÁGINAS
    ============================================================================ */
 
 export function initPageTransitions() {
@@ -1093,63 +1604,81 @@ export function initMotionSystem() {
 
   /** @type {any} */ (window).__fvMotionReady = true;
   prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isCoarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+
+  ScrollTrigger.config({ ignoreMobileResize: true });
+  gsap.ticker.lagSmoothing(500, 33);
 
   const root = document.documentElement;
   if (prefersReducedMotion) {
     root.classList.remove('js-motion');
   } else {
     root.classList.add('js-motion');
-    lenis = new Lenis({
-      lerp: 0.12,
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-      touchMultiplier: 1.1,
-      syncTouch: false,
-      prevent: (node) =>
-        Boolean(node instanceof Element && node.closest('dialog, [data-lenis-prevent], .project-space')),
-    });
+    if (!isCoarsePointer) {
+      lenis = new Lenis({
+        lerp: 0.088,
+        smoothWheel: true,
+        wheelMultiplier: 0.95,
+        touchMultiplier: 1.05,
+        syncTouch: false,
+        prevent: (node) =>
+          Boolean(node instanceof Element && node.closest('dialog, [data-lenis-prevent], .project-space')),
+      });
 
-    let lastHeaderY = -1;
-    let lastTriggerY = -1;
+      let lastHeaderY = -1;
+      let lastTriggerY = -1;
 
-    lenis.on('scroll', (/** @type {{ scroll: number; velocity?: number }} */ e) => {
-      const scrollY = e.scroll ?? window.scrollY;
-      const velocity = Math.abs(e.velocity || 0);
+      lenis.on('scroll', (/** @type {{ scroll: number; velocity?: number }} */ e) => {
+        const scrollY = e.scroll ?? window.scrollY;
+        const velocity = Math.abs(e.velocity || 0);
+        scrollVelocitySample = Math.max(scrollVelocitySample, velocity);
+        if (velocity > 0.1) window.dispatchEvent(new Event('fv:scrollvelocity'));
 
-      if (Math.abs(scrollY - lastHeaderY) >= 0.25 || scrollY === 0) {
-        lastHeaderY = scrollY;
-        externalHeaderUpdater?.(scrollY);
-      }
+        if (Math.abs(scrollY - lastHeaderY) >= 0.25 || scrollY === 0) {
+          lastHeaderY = scrollY;
+          externalHeaderUpdater?.(scrollY);
+        }
 
-      if (
-        activeClipTriggers > 0 &&
-        (Math.abs(scrollY - lastTriggerY) >= 0.75 || (velocity < 0.02 && scrollY !== lastTriggerY))
-      ) {
-        lastTriggerY = scrollY;
-        ScrollTrigger.update();
-      }
-    });
+        if (
+          activeClipTriggers > 0 &&
+          (Math.abs(scrollY - lastTriggerY) >= 0.75 || (velocity < 0.02 && scrollY !== lastTriggerY))
+        ) {
+          lastTriggerY = scrollY;
+          ScrollTrigger.update();
+        }
+      });
 
-    gsap.ticker.add((time) => {
-      lenis?.raf(time * 1000);
-    });
-    gsap.ticker.lagSmoothing(0);
+      gsap.ticker.add((time) => {
+        lenis?.raf(time * 1000);
+      });
+    }
   }
 
   initHomeLoader();
   initStickyCurtains();
   initHeroReveal();
+  initHeroHalftoneCards();
   initHeaderAndSectionTransitions();
   initFloatingPreviewController();
+  initKineticHovers(document);
+  initVelocityMarquee();
+  initAmbientAtmospheres();
+  initCurtainDepthChoreography();
   initPageTransitions();
   observeSections();
   initMediaClipChoreography();
 
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(() => {
+      document.querySelectorAll('[data-reveal-lines], [data-split-lines]').forEach((node) => {
+        if (node instanceof HTMLElement) {
+          prepareDynamicSplitLines(node, true, node.classList.contains('is-revealed'));
+        }
+      });
       const changed = syncStickyCurtainOffsets();
       observeReveals(document);
       initMediaClipChoreography();
+      initCurtainDepthChoreography();
       if (changed && activeClipTriggers > 0) {
         ScrollTrigger.refresh();
       }

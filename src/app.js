@@ -259,7 +259,7 @@ function updateFilterButtonStyles() {
   filterBtns.forEach((btn) => {
     const isActive = (btn.dataset.workFilter || 'TODO') === currentWorkFilter;
     btn.setAttribute('aria-pressed', String(isActive));
-    btn.className = `work-filter-btn fv-filter-pill ${
+    btn.className = `work-filter-btn fv-filter-pill rounded-full ${
       isActive ? 'is-active' : ''
     } px-4 py-2 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[40px]`;
   });
@@ -296,13 +296,13 @@ function renderWorksIndex() {
           <button
             type="button"
             data-open-director="${escapeHtml(work.id)}"
-            class="flex items-center gap-3 sm:gap-5 min-w-0 text-left flex-1 focus-visible:outline-none cursor-pointer"
+            class="w-full flex items-center gap-3 sm:gap-5 min-w-0 text-left flex-1 focus-visible:outline-none cursor-pointer"
             aria-label="Abrir ficha audiovisual de ${escapeHtml(title)}"
           >
-            <span class="font-mono text-xs uppercase tracking-[0.16em] fv-accent-text tabular-nums shrink-0">${num}</span>
+            <span class="fv-row-index font-mono text-xs uppercase tracking-[0.16em] fv-accent-text tabular-nums shrink-0">${num}</span>
             ${mediaHtml}
-            <div class="min-w-0">
-              <h3 class="font-display font-extrabold uppercase text-base sm:text-xl md:text-2xl leading-[1.06] tracking-[-0.02em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors truncate">
+            <div class="fv-row-title-wrap min-w-0 flex-1">
+              <h3 class="font-display font-extrabold uppercase text-base sm:text-xl md:text-2xl leading-[1.12] pb-0.5 tracking-[-0.02em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors truncate">
                 ${escapeHtml(title)}
               </h3>
               <p class="mt-1 font-sans font-light text-xs sm:text-sm fv-muted-text line-clamp-1 max-w-[54ch]">
@@ -311,12 +311,12 @@ function renderWorksIndex() {
             </div>
           </button>
 
-          <div class="flex items-center justify-between sm:justify-end gap-5 pl-7 sm:pl-0 shrink-0 font-mono text-[11px] uppercase tracking-[0.14em] fv-muted-text">
+          <div class="flex items-center justify-between sm:justify-end gap-4 sm:gap-5 pl-7 sm:pl-0 shrink-0 min-w-0 font-mono text-[11px] uppercase tracking-[0.14em] fv-muted-text">
             <span class="truncate">${escapeHtml(work.client)} · ${escapeHtml(work.year)}</span>
             <button
               type="button"
               data-open-director="${escapeHtml(work.id)}"
-              class="editorial-link fv-ink-text cursor-pointer shrink-0"
+              class="editorial-link fv-ink-text cursor-pointer shrink-0 min-h-[44px] inline-flex items-center"
               aria-label="Ver ${escapeHtml(title)}"
             >
               <span>Ver ficha</span>
@@ -538,7 +538,7 @@ function renderDirectorModal() {
     const resolved = resolveDetailVideo(work.videoUrl);
     const ratioClass = work.orientation === '9:16' ? 'aspect-[9/16] max-h-[58svh] mx-auto w-auto' : 'aspect-video w-full';
 
-    playerShell.className = `fv-dialog-stage fv-border-line relative ${ratioClass} border overflow-hidden`;
+    playerShell.className = `fv-dialog-stage fv-border-line rounded-2xl relative ${ratioClass} border overflow-hidden`;
     playerShell.innerHTML = `
       <button
         type="button"
@@ -554,7 +554,7 @@ function renderDirectorModal() {
           class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-500"
         />
         <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/70 via-transparent to-transparent pointer-events-none"></span>
-        <span class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center gap-2.5 px-5 py-3 border border-white/50 bg-[#080808]/88 group-hover:bg-[#FF6A1A] group-hover:border-[#FF6A1A] group-hover:text-[#080808] font-mono text-[11px] uppercase tracking-[0.08em] text-[#F2F2EE] transition-colors">
+        <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-2.5 px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-white/50 bg-[#080808]/88 group-hover:bg-[#FF6A1A] group-hover:border-[#FF6A1A] group-hover:text-[#080808] font-mono text-[11px] uppercase tracking-[0.08em] text-[#F2F2EE] transition-colors">
           <span>▶ Reproducir${resolved ? ` · ${escapeHtml(resolved.platform)}` : ''}</span>
         </span>
       </button>

@@ -24,8 +24,8 @@ function ensureStyles() {
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      background: linear-gradient(180deg, #06141B 0%, #0B2532 100%);
-      color: #E0F2FE;
+      background: linear-gradient(180deg, var(--fv-sea-bg-start) 0%, var(--fv-sea-bg-end) 100%);
+      color: var(--fv-sea-ink);
       overflow: hidden;
       transform: translate3d(0, 0%, 0);
       transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
@@ -45,13 +45,15 @@ function ensureStyles() {
       position: relative;
       width: 100%;
       height: 6px;
-      background: rgba(224, 242, 254, 0.14);
+      border-radius: 9999px;
+      background: var(--fv-sea-border);
       overflow: hidden;
     }
     .fv-arte-tide-fill {
       width: 100%;
       height: 100%;
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.55) 0%, #38BDF8 100%);
+      border-radius: 9999px;
+      background: var(--fv-sea-accent);
       transform-origin: left center;
       transform: scaleX(0);
       will-change: transform;
@@ -103,36 +105,36 @@ export function openArteLoader(options = {}) {
   loader.innerHTML = `
     <div class="pointer-events-none absolute inset-0 overflow-hidden opacity-20" aria-hidden="true">
       <svg class="fv-arte-wave-a absolute -left-[8%] bottom-[8%] w-[116%] h-[42%]" viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none">
-        <path d="M0,192 C240,128 420,256 720,192 C1020,128 1200,240 1440,176" stroke="#38BDF8" stroke-width="1.5" />
-        <path d="M0,240 C260,180 480,280 760,224 C1040,168 1240,264 1440,216" stroke="#E0F2FE" stroke-width="1" stroke-opacity="0.7" />
-        <path d="M0,284 C300,236 520,308 820,264 C1100,222 1280,290 1440,256" stroke="#38BDF8" stroke-width="1" stroke-opacity="0.55" />
+        <path d="M0,192 C240,128 420,256 720,192 C1020,128 1200,240 1440,176" stroke="var(--fv-sea-accent)" stroke-width="1.5" />
+        <path d="M0,240 C260,180 480,280 760,224 C1040,168 1240,264 1440,216" stroke="var(--fv-sea-ink)" stroke-width="1" stroke-opacity="0.7" />
+        <path d="M0,284 C300,236 520,308 820,264 C1100,222 1280,290 1440,256" stroke="var(--fv-sea-accent)" stroke-width="1" stroke-opacity="0.55" />
       </svg>
       <svg class="fv-arte-wave-b absolute -left-[6%] top-[14%] w-[112%] h-[34%]" viewBox="0 0 1440 240" preserveAspectRatio="none" fill="none">
-        <path d="M0,96 C280,156 520,44 820,108 C1100,168 1260,72 1440,124" stroke="#E0F2FE" stroke-width="1" stroke-opacity="0.6" />
-        <path d="M0,148 C300,196 560,92 860,152 C1140,208 1280,120 1440,164" stroke="#38BDF8" stroke-width="1.25" stroke-opacity="0.8" />
+        <path d="M0,96 C280,156 520,44 820,108 C1100,168 1260,72 1440,124" stroke="var(--fv-sea-ink)" stroke-width="1" stroke-opacity="0.6" />
+        <path d="M0,148 C300,196 560,92 860,152 C1140,208 1280,120 1440,164" stroke="var(--fv-sea-accent)" stroke-width="1.25" stroke-opacity="0.8" />
       </svg>
     </div>
 
-    <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 pt-7 md:pt-9 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.1em] text-[#E0F2FE]/80">
-      <span class="text-[#38BDF8]">[ LADO B · TALLER &amp; LITORAL ]</span>
-      <span class="hidden sm:inline text-[#E0F2FE]/65">[ ALGARROBO · SANTIAGO ]</span>
+    <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 pt-5 sm:pt-7 md:pt-9 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--fv-sea-ink)]/80">
+      <span class="text-[var(--fv-sea-accent)]">[ LADO B · TALLER &amp; LITORAL ]</span>
+      <span class="hidden sm:inline text-[var(--fv-sea-ink)] opacity-65">[ ALGARROBO · SANTIAGO ]</span>
     </div>
 
     <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 my-auto flex flex-col gap-5 md:gap-7">
       <div class="flex flex-col gap-3">
-        <h2 class="font-display font-extrabold uppercase tracking-[-0.04em] text-[clamp(2.4rem,8.5vw,7rem)] leading-[0.94] text-[#E0F2FE]">
+        <h2 class="font-display font-extrabold uppercase tracking-[-0.04em] text-[clamp(2.4rem,8.5vw,7rem)] leading-[0.96] max-w-full break-words text-[var(--fv-sea-ink)]">
           TAMBIÉN SOY ARTE
         </h2>
-        <p class="max-w-[54ch] font-sans font-light text-sm sm:text-base md:text-lg leading-[1.6] text-[#E0F2FE]/80">
+        <p class="max-w-[54ch] font-sans font-light text-sm sm:text-base md:text-lg leading-[1.6] text-[var(--fv-sea-ink)] opacity-80">
           Pintura en relieve, intervención de objetos, costura y experimentación visual fuera de cámara.
         </p>
       </div>
 
       <div class="flex flex-col gap-3 pt-2">
         <div class="flex items-baseline justify-between gap-4">
-          <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-[#38BDF8]">[ NIVEL DE MAREA ]</span>
-          <span class="font-display font-extrabold tabular-nums text-[clamp(2.4rem,8.5vw,7rem)] leading-[0.9] tracking-[-0.04em] text-[#E0F2FE]">
-            <span id="fv-arte-loader-pct">00</span><span class="text-[#38BDF8]">%</span>
+          <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fv-sea-accent)]">[ NIVEL DE MAREA ]</span>
+          <span class="font-display font-extrabold tabular-nums text-[clamp(2.4rem,8.5vw,7rem)] leading-[0.94] tracking-[-0.04em] text-[var(--fv-sea-ink)]">
+            <span id="fv-arte-loader-pct">00</span><span class="text-[var(--fv-sea-accent)]">%</span>
           </span>
         </div>
         <div class="fv-arte-tide-track">
@@ -144,14 +146,16 @@ export function openArteLoader(options = {}) {
         <button
           type="button"
           id="fv-arte-enter-btn"
-          class="bg-[#E0F2FE] text-[#06141B] hover:bg-[#38BDF8] font-mono text-xs uppercase tracking-[0.12em] px-8 py-4 font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+          disabled
+          aria-disabled="true"
+          class="fv-arte-cta-btn pointer-events-none w-full sm:w-auto rounded-full font-mono text-xs uppercase tracking-[0.12em] px-6 sm:px-8 py-4 font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fv-sea-accent)] min-h-[48px]"
         >
           Sumergirse en el taller ↗
         </button>
       </div>
     </div>
 
-    <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 pb-7 md:pb-9 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.1em] text-[#E0F2FE]/65">
+    <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 pb-5 sm:pb-7 md:pb-9 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--fv-sea-ink)] opacity-65">
       <span>[ OBRA PLÁSTICA &amp; TEXTIL ]</span>
       <span>[ FOLLERTVISIONS® ]</span>
     </div>
@@ -207,15 +211,22 @@ export function openArteLoader(options = {}) {
   window.addEventListener('keydown', onKeyDown);
 
   const DURATION = 1300;
-  const startTs = performance.now();
+  /** @type {number | null} */
+  let startTs = null;
+  let lastPct = -1;
 
   /** @param {number} now */
   const tick = (now) => {
+    if (entered) return;
+    if (startTs === null) startTs = now;
     const raw = Math.min(1, (now - startTs) / DURATION);
     const eased = 1 - Math.pow(1 - raw, 3);
     const pct = Math.min(100, Math.round(eased * 100));
 
-    if (pctEl) pctEl.textContent = String(pct).padStart(2, '0');
+    if (pct !== lastPct) {
+      lastPct = pct;
+      if (pctEl) pctEl.textContent = String(pct).padStart(2, '0');
+    }
     if (barEl) barEl.style.transform = `scaleX(${eased.toFixed(4)})`;
 
     if (raw < 1) {
@@ -230,6 +241,12 @@ export function openArteLoader(options = {}) {
     if (enterWrap) {
       enterWrap.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
       enterWrap.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+    }
+    if (enterBtn) {
+      enterBtn.disabled = false;
+      enterBtn.setAttribute('aria-disabled', 'false');
+      enterBtn.classList.remove('pointer-events-none');
+      enterBtn.classList.add('pointer-events-auto');
     }
   };
 

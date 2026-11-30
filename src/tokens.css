@@ -62,10 +62,10 @@
   --logo-filter-dark: none;
   --logo-filter-light: brightness(0);
 
-  /* Strict zero radius & zero box-shadow */
-  --radius-frame: 0px;
-  --radius-control: 0px;
-  --radius-dialog: 0px;
+  /* Unified rounded studio radii & zero box-shadow */
+  --radius-frame: 18px;
+  --radius-control: 9999px;
+  --radius-dialog: 22px;
   --elevation-dialog: none;
 
   /* Crisp studio motion tokens */

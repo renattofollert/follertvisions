@@ -69,10 +69,52 @@ export function initCustomCursor() {
   let mouseY = -100;
   let ringX = -100;
   let ringY = -100;
+  let labelX = -100;
+  let labelY = -100;
   let ringScale = 1;
   let targetScale = 1;
   let visible = false;
   let rafId = 0;
+  let lastRenderTime = 0;
+  let currentLabelText = '';
+  let labelRevealFrame = 0;
+
+  /** @param {string} nextText */
+  const setAnimatedLabel = (nextText) => {
+    if (!nextText) {
+      currentLabelText = '';
+      cancelAnimationFrame(labelRevealFrame);
+      labelRevealFrame = 0;
+      container.classList.remove('has-label', 'is-label-revealed');
+      return;
+    }
+
+    container.classList.add('has-label');
+    if (currentLabelText === nextText) return;
+    currentLabelText = nextText;
+
+    cancelAnimationFrame(labelRevealFrame);
+    container.classList.remove('is-label-revealed');
+
+    const frag = document.createDocumentFragment();
+    Array.from(nextText).forEach((ch, idx) => {
+      const wrap = document.createElement('span');
+      wrap.className = 'fv-cursor-char';
+      const inner = document.createElement('span');
+      inner.style.setProperty('--char-i', String(idx));
+      inner.textContent = ch === ' ' ? '\u00A0' : ch;
+      wrap.appendChild(inner);
+      frag.appendChild(wrap);
+    });
+    labelEl.replaceChildren(frag);
+
+    labelRevealFrame = requestAnimationFrame(() => {
+      labelRevealFrame = requestAnimationFrame(() => {
+        labelRevealFrame = 0;
+        container.classList.add('is-label-revealed');
+      });
+    });
+  };
 
   /** @param {Element | null} target */
   const detectLightSurface = (target) => {
@@ -182,33 +224,45 @@ export function initCustomCursor() {
     container.classList.toggle('is-over-frame', ctx.overFrame);
     container.classList.toggle('is-on-light', detectLightSurface(target));
 
-    if (ctx.label) {
-      if (labelEl.textContent !== ctx.label) labelEl.textContent = ctx.label;
-      container.classList.add('has-label');
-    } else {
-      container.classList.remove('has-label');
-    }
+    setAnimatedLabel(ctx.label);
     targetScale = ctx.scale;
   };
 
-  const renderFrame = () => {
+  const renderFrame = (/** @type {number} */ now) => {
     rafId = 0;
     if (!visible) return;
 
+    const dt = lastRenderTime ? Math.min(now - lastRenderTime, 64) : 16.666;
+    lastRenderTime = now;
+    const ringFollow = 1 - Math.pow(1 - 0.2, dt / 16.666);
+    const labelFollow = 1 - Math.pow(1 - 0.11, dt / 16.666);
+
     const dx = mouseX - ringX;
     const dy = mouseY - ringY;
+    const lx = mouseX - labelX;
+    const ly = mouseY - labelY;
     const ds = targetScale - ringScale;
 
-    ringX += dx * 0.18;
-    ringY += dy * 0.18;
-    ringScale += ds * 0.18;
+    ringX += dx * ringFollow;
+    ringY += dy * ringFollow;
+    labelX += lx * labelFollow;
+    labelY += ly * labelFollow;
+    ringScale += ds * ringFollow;
 
     dot.style.transform = `translate3d(${mouseX.toFixed(1)}px, ${mouseY.toFixed(1)}px, 0)`;
     ring.style.transform = `translate3d(${ringX.toFixed(1)}px, ${ringY.toFixed(1)}px, 0) scale(${ringScale.toFixed(3)})`;
-    labelEl.style.transform = `translate3d(${(ringX + 18).toFixed(1)}px, ${(ringY + 18).toFixed(1)}px, 0)`;
+    labelEl.style.transform = `translate3d(${(labelX + 18).toFixed(1)}px, ${(labelY + 18).toFixed(1)}px, 0)`;
 
-    if (Math.abs(dx) > 0.25 || Math.abs(dy) > 0.25 || Math.abs(ds) > 0.005) {
+    if (
+      Math.abs(dx) > 0.25 ||
+      Math.abs(dy) > 0.25 ||
+      Math.abs(lx) > 0.25 ||
+      Math.abs(ly) > 0.25 ||
+      Math.abs(ds) > 0.005
+    ) {
       rafId = window.requestAnimationFrame(renderFrame);
+    } else {
+      lastRenderTime = 0;
     }
   };
 
@@ -229,6 +283,8 @@ export function initCustomCursor() {
         visible = true;
         ringX = mouseX;
         ringY = mouseY;
+        labelX = mouseX;
+        labelY = mouseY;
         container.classList.add('is-visible');
       }
 

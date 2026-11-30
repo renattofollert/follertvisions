@@ -249,7 +249,12 @@ export function initSharedNav() {
   const iconClose = document.getElementById('menu-icon-close');
 
   if (toggleBtn && panel && iconOpen && iconClose) {
+    let closeTimer = 0;
     const setOpen = (/** @type {boolean} */ open) => {
+      if (closeTimer) {
+        window.clearTimeout(closeTimer);
+        closeTimer = 0;
+      }
       toggleBtn.setAttribute('aria-expanded', String(open));
       toggleBtn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
       if (open) {
@@ -261,11 +266,12 @@ export function initSharedNav() {
       } else {
         panel.classList.remove('is-open');
         panel.classList.add('is-closed');
-        window.setTimeout(() => {
+        closeTimer = window.setTimeout(() => {
+          closeTimer = 0;
           if (toggleBtn.getAttribute('aria-expanded') === 'false') {
             panel.classList.add('hidden');
           }
-        }, 220);
+        }, 460);
       }
       iconOpen.classList.toggle('hidden', open);
       iconClose.classList.toggle('hidden', !open);

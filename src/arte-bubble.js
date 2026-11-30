@@ -22,7 +22,6 @@ import {
   BackSide,
 } from 'three';
 
-const BUBBLE_ID = 'arte-bubble';
 const ARTE_URL = '/arte';
 
 export function getOceanPerformanceProfile(isSoftwareGl = false) {
@@ -672,132 +671,11 @@ export function createSkyShaderMaterial({
 }
 
 /* ==========================================================================
-   4. LANDING PORTAL BUBBLE & NAV INTEGRATION (ONLY ON /, ZERO HOME OCEAN)
+   4. NAV INTEGRATION (ONLY ON /, ZERO FLOATING BUBBLE OR HOME OCEAN)
    ========================================================================== */
 function isLanding() {
   const path = window.location.pathname.toLowerCase();
   return path === '/' || path === '/index.html';
-}
-
-function injectStyles() {
-  if (document.getElementById('arte-bubble-styles')) return;
-  const style = document.createElement('style');
-  style.id = 'arte-bubble-styles';
-  style.textContent = `
-    .arte-bubble {
-      position: fixed;
-      top: 0;
-      left: 0;
-      z-index: 38;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      max-width: min(20rem, calc(100vw - 3rem));
-      padding: 0.72rem 1.1rem;
-      color: #F2F2EE;
-      background: rgba(8, 8, 8, 0.88);
-      border: 1px solid rgba(242, 242, 238, 0.28);
-      border-radius: 0;
-      box-shadow: none;
-      font-family: 'Syne', 'Inter', sans-serif;
-      font-size: clamp(0.78rem, 2.2vw, 0.94rem);
-      font-weight: 800;
-      line-height: 1.15;
-      text-align: center;
-      text-decoration: none;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      will-change: transform;
-      transition: color 180ms ease, border-color 180ms ease, background-color 180ms ease;
-    }
-
-    .arte-bubble:hover,
-    .arte-bubble:focus-visible {
-      color: #080808;
-      background: #ff6a1a;
-      border-color: #ff6a1a;
-      box-shadow: none;
-    }
-
-    .arte-bubble:focus-visible {
-      outline: 2px solid #ff6a1a;
-      outline-offset: 4px;
-    }
-
-    @media (max-width: 640px) {
-      .arte-bubble {
-        padding: 0.62rem 0.95rem;
-        font-size: 0.75rem;
-      }
-    }
-  `;
-  document.head.appendChild(style);
-}
-
-function addBubble() {
-  if (!isLanding() || document.getElementById(BUBBLE_ID)) return;
-  const bubble = document.createElement('a');
-  bubble.id = BUBBLE_ID;
-  bubble.href = ARTE_URL;
-  bubble.className = 'arte-bubble';
-  bubble.setAttribute('aria-label', 'Ir a la página de arte: ¡También soy arte!');
-  bubble.textContent = '¡También soy arte!';
-  document.body.appendChild(bubble);
-  initMotion(bubble);
-}
-
-function initMotion(bubble) {
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const padding = 18;
-
-  const hero = document.querySelector('.hero-section') || document.body;
-  let bounds = hero.getBoundingClientRect();
-  let x = Math.max(16, bounds.left + bounds.width * 0.4);
-  let y = Math.max(80, bounds.top + bounds.height * 0.65);
-
-  if (prefersReduced) {
-    bubble.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-    return;
-  }
-
-  let vx = 0.28;
-  let vy = -0.08;
-
-  const updateBounds = () => {
-    bounds = hero.getBoundingClientRect();
-  };
-  window.addEventListener('resize', updateBounds, { passive: true });
-
-  function frame() {
-    if (!document.body.contains(bubble)) return;
-    if (document.hidden) {
-      requestAnimationFrame(frame);
-      return;
-    }
-    const rect = bubble.getBoundingClientRect();
-    const minX = padding;
-    const maxX = Math.max(minX, window.innerWidth - rect.width - padding);
-    const minY = 76;
-    const maxY = Math.max(
-      minY,
-      (bounds.height > 0 ? Math.min(window.innerHeight, bounds.bottom) : window.innerHeight) - rect.height - padding
-    );
-
-    x += vx;
-    y += vy;
-    if (x <= minX || x >= maxX) {
-      vx *= -1;
-      x = Math.max(minX, Math.min(x, maxX));
-    }
-    if (y <= minY || y >= maxY) {
-      vy *= -1;
-      y = Math.max(minY, Math.min(y, maxY));
-    }
-
-    bubble.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
 }
 
 function addDesktopLink() {
@@ -806,7 +684,7 @@ function addDesktopLink() {
   const link = document.createElement('a');
   link.href = ARTE_URL;
   link.dataset.arteLink = 'true';
-  link.className = 'py-2 hover:text-[#FF6A1A] transition-colors duration-200 whitespace-nowrap shrink-0';
+  link.className = 'py-2 opacity-80 hover:opacity-100 hover:text-[#FF6A1A] transition-colors duration-200 whitespace-nowrap shrink-0';
   link.textContent = 'Arte';
   const contacto = Array.from(nav.querySelectorAll('a')).find((item) => item.getAttribute('href') === '/#contacto');
   if (contacto && contacto.parentNode) {
@@ -842,8 +720,6 @@ function addMobileLink() {
 
 function init() {
   if (!isLanding()) return;
-  const existing = document.getElementById(BUBBLE_ID);
-  if (existing) existing.remove();
   addDesktopLink();
   addMobileLink();
 }

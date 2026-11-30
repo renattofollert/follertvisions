@@ -5,13 +5,15 @@
 }
 
 .arte-loader__title {
-  font: 500 clamp(2.6rem, 6.5vw, 5.6rem) / 1.02 var(--font-display);
+  font: 500 clamp(2.05rem, 6.5vw, 5.6rem) / 1.02 var(--font-display);
   letter-spacing: -0.02em;
   text-transform: uppercase;
+  overflow-wrap: break-word;
 }
 
 .archive-title {
-  font: 500 clamp(2.2rem, 4.2vw, 4.1rem) / 1.02 var(--font-display);
+  font: 500 clamp(1.9rem, 4.2vw, 4.1rem) / 1.02 var(--font-display);
   letter-spacing: -0.02em;
   text-transform: uppercase;
+  overflow-wrap: break-word;
 }

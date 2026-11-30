@@ -3,7 +3,9 @@
    ========================================================================== */
 
 #perfil-disciplinas .cmyk-sheets-deck > li {
-  flex: 1 1 0%;
+  min-width: 0;
+  border-radius: 20px;
+  overflow: hidden;
   transition:
     flex 0.55s cubic-bezier(0.22, 1, 0.36, 1),
     filter 0.3s ease,
@@ -11,7 +13,11 @@
   will-change: flex, transform;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
+  #perfil-disciplinas .cmyk-sheets-deck > li {
+    flex: 1 1 0%;
+  }
+
   #perfil-disciplinas .cmyk-sheets-deck:hover > li {
     flex: 0.85 1 0%;
   }
@@ -23,9 +29,10 @@
 }
 
 #perfil-disciplinas .cmyk-sheets-deck > li h4 {
-  font-size: clamp(1.15rem, 1.55vw, 1.5rem) !important;
-  line-height: 1.05 !important;
-  margin-top: 1.5rem;
+  font-size: clamp(1.05rem, 1.35vw, 1.45rem) !important;
+  line-height: 1.08 !important;
+  margin-top: clamp(0.85rem, 1.5vw, 1.5rem);
+  overflow-wrap: break-word;
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -34,7 +41,7 @@
 }
 
 #perfil-disciplinas .cmyk-sheets-deck > li p {
-  margin-top: 0.75rem !important;
+  margin-top: 0.65rem !important;
   line-height: 1.55 !important;
   transition: opacity 0.35s ease;
 }
@@ -83,7 +90,7 @@
 #perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4) {
   background-color: #080808 !important;
   color: #F2F2EE !important;
-  box-shadow: inset 0 0 0 1px rgba(242, 242, 238, 0.16);
+  border: 1px solid rgba(242, 242, 238, 0.22) !important;
 }
 
 #perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4) h4,
