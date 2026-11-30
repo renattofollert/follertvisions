@@ -302,7 +302,7 @@ function renderWorksIndex() {
             <span class="fv-row-index font-mono text-xs uppercase tracking-[0.16em] fv-accent-text tabular-nums shrink-0">${num}</span>
             ${mediaHtml}
             <div class="fv-row-title-wrap min-w-0 flex-1">
-              <h3 class="font-display font-extrabold uppercase text-base sm:text-xl md:text-2xl leading-[1.12] pb-0.5 tracking-[-0.02em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors truncate">
+              <h3 class="font-display font-extrabold uppercase text-base sm:text-xl md:text-2xl leading-[1.12] pb-0.5 tracking-[-0.02em] fv-ink-text group-hover:text-[color:var(--fv-accent-world-a)] transition-colors truncate">
                 ${escapeHtml(title)}
               </h3>
               <p class="mt-1 font-sans font-light text-xs sm:text-sm fv-muted-text line-clamp-1 max-w-[54ch]">
@@ -554,7 +554,7 @@ function renderDirectorModal() {
           class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-500"
         />
         <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/70 via-transparent to-transparent pointer-events-none"></span>
-        <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-2.5 px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-white/50 bg-[#080808]/88 group-hover:bg-[#FF6A1A] group-hover:border-[#FF6A1A] group-hover:text-[#080808] font-mono text-[11px] uppercase tracking-[0.08em] text-[#F2F2EE] transition-colors">
+        <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-2.5 px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-white/50 bg-[#080808]/88 group-hover:bg-[color:var(--fv-accent-world-a)] group-hover:border-[color:var(--fv-accent-world-a)] group-hover:text-[#080808] font-mono text-[11px] uppercase tracking-[0.08em] text-[#F2F2EE] transition-colors">
           <span>▶ Reproducir${resolved ? ` · ${escapeHtml(resolved.platform)}` : ''}</span>
         </span>
       </button>
