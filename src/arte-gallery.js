@@ -187,7 +187,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     finishArteLoaderImmediate();
   } else {
     const startTs = performance.now();
-    const MIN_DURATION = 1150;
+    const MIN_DURATION = 5000;
     let progressVal = 0;
     let assetsReady = false;
 
@@ -206,7 +206,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     };
 
     const fontsReady = doc.fonts?.ready ? doc.fonts.ready.catch(() => {}) : Promise.resolve();
-    const safetyTimeout = new Promise((r) => window.setTimeout(r, 1850));
+    const safetyTimeout = new Promise((r) => window.setTimeout(r, 5400));
 
     Promise.race([
       Promise.all([firstFrameReadyPromise, heroTexReadyPromise, fontsReady]),

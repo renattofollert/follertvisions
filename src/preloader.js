@@ -137,7 +137,7 @@ import * as THREE from 'three';
   timeline.to(mark, { y: 0, duration: 1.05, ease: 'expo.out' }, 0.15);
   timeline.to(state, {
     progress: 1,
-    duration: 2.2,
+    duration: 5,
     ease: 'power2.out',
     onUpdate: () => {
       const value = Math.round(state.progress * 100);
@@ -166,5 +166,5 @@ import * as THREE from 'three';
   };
 
   timeline.eventCallback('onComplete', finish);
-  window.setTimeout(finish, 2600);
+  window.setTimeout(finish, 5400);
 })();
