@@ -60,7 +60,7 @@ html:not(.arte-page) {
   --fv-border-strong: rgba(8, 8, 8, 0.32);
   --fv-accent: #D94E14;
   --fv-accent-solid: #D94E14;
-  --fv-accent-hover: #B23E0E;
+  --fv-accent-hover: #8F0B0B;
   --fv-accent-ink: #F2F2EE;
   --fv-header-bg: rgba(242, 242, 238, 0.96);
   --fv-dialog-bg: #F2F2EE;
@@ -80,9 +80,9 @@ html.dark:not(.arte-page) {
   --fv-ink-muted: #8E8E88;
   --fv-border: rgba(255, 255, 255, 0.15);
   --fv-border-strong: rgba(255, 255, 255, 0.32);
-  --fv-accent: #FF6A1A;
+  --fv-accent: #E51919;
   --fv-accent-solid: #FF6A1A;
-  --fv-accent-hover: #FF8847;
+  --fv-accent-hover: #FF2E2E;
   --fv-accent-ink: #080808;
   --fv-header-bg: rgba(8, 8, 8, 0.96);
   --fv-dialog-bg: #080808;
@@ -976,7 +976,7 @@ body.fv-hover-enabled:has(.hero-nav-card:hover) .hero-bg-media {
   z-index: -1;
   border-radius: 16px;
   pointer-events: none;
-  background: linear-gradient(90deg, rgba(255, 106, 26, 0.14), rgba(255, 106, 26, 0.05) 62%, transparent);
+  background: linear-gradient(90deg, rgba(229, 25, 25, 0.14), rgba(229, 25, 25, 0.05) 62%, transparent);
   transform: scaleX(0);
   transform-origin: var(--fv-hover-origin, left) center;
   transition: transform 680ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -985,7 +985,7 @@ body.fv-hover-enabled:has(.hero-nav-card:hover) .hero-bg-media {
 
 html.theme-day .work-row::after,
 html.theme-day .fv-authority-row::after {
-  background: linear-gradient(90deg, rgba(217, 78, 20, 0.12), rgba(217, 78, 20, 0.04) 62%, transparent);
+  background: linear-gradient(90deg, rgba(185, 16, 16, 0.12), rgba(185, 16, 16, 0.04) 62%, transparent);
 }
 
 body.fv-hover-enabled .work-row:is(:hover, :focus-within)::after,
