@@ -16,34 +16,36 @@ const STYLE = `
 @media(max-width:767px){.fv-authority-strip{padding:52px 0}.fv-authority-value{text-align:left}}
 `;
 
-const target = document.querySelector('.fv-selected-work');
-if (!target) return;
+(function() {
+  const target = document.querySelector('.fv-selected-work');
+  if (!target) return;
 
-const section = document.createElement('section');
-section.className = 'fv-authority-strip';
-section.setAttribute('aria-label', 'Capacidades y colaboraciones');
+  const section = document.createElement('section');
+  section.className = 'fv-authority-strip';
+  section.setAttribute('aria-label', 'Capacidades y colaboraciones');
 
-section.innerHTML = `
-  <div class="fv-authority-inner">
-    <div class="fv-authority-grid">
-      <div>
-        <p class="fv-authority-kicker">[ Dirección · Estrategia · Producción ]</p>
-        <h2 class="fv-authority-title">Piezas que comunican,<br />campañas que se recuerdan.</h2>
-        <p class="fv-authority-copy">FOLLERTVISIONS® desarrolla dirección audiovisual, concepto publicitario, dirección de arte y archivo fotográfico para marcas, proyectos culturales y clientes que buscan una imagen con intención.</p>
-        <a class="fv-authority-cta" href="/#contacto">Hablemos <span aria-hidden="true">↗</span></a>
-      </div>
-      <div class="fv-authority-list">
-        <div class="fv-authority-row"><span class="fv-authority-label">Clientes</span><span class="fv-authority-value">Zona Boulder · Escudo · CCU / Kem · Brotherhood Fight Center</span></div>
-        <div class="fv-authority-row"><span class="fv-authority-label">Capacidades</span><span class="fv-authority-value">Dirección audiovisual · Dirección de arte · Campañas · Fotografía editorial · IA & video</span></div>
-        <div class="fv-authority-row"><span class="fv-authority-label">Formatos</span><span class="fv-authority-value">Reels · Spots · Documental · Campañas · Archivo fotográfico</span></div>
-        <div class="fv-authority-row"><span class="fv-authority-label">Ubicación</span><span class="fv-authority-value">Santiago / Litoral Central, Chile</span></div>
+  section.innerHTML = `
+    <div class="fv-authority-inner">
+      <div class="fv-authority-grid">
+        <div>
+          <p class="fv-authority-kicker">[ Dirección · Estrategia · Producción ]</p>
+          <h2 class="fv-authority-title">Piezas que comunican,<br />campañas que se recuerdan.</h2>
+          <p class="fv-authority-copy">FOLLERTVISIONS® desarrolla dirección audiovisual, concepto publicitario, dirección de arte y archivo fotográfico para marcas, proyectos culturales y clientes que buscan una imagen con intención.</p>
+          <a class="fv-authority-cta" href="/#contacto">Hablemos <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="fv-authority-list">
+          <div class="fv-authority-row"><span class="fv-authority-label">Clientes</span><span class="fv-authority-value">Zona Boulder · Escudo · CCU / Kem · Brotherhood Fight Center</span></div>
+          <div class="fv-authority-row"><span class="fv-authority-label">Capacidades</span><span class="fv-authority-value">Dirección audiovisual · Dirección de arte · Campañas · Fotografía editorial · IA & video</span></div>
+          <div class="fv-authority-row"><span class="fv-authority-label">Formatos</span><span class="fv-authority-value">Reels · Spots · Documental · Campañas · Archivo fotográfico</span></div>
+          <div class="fv-authority-row"><span class="fv-authority-label">Ubicación</span><span class="fv-authority-value">Santiago / Litoral Central, Chile</span></div>
+        </div>
       </div>
     </div>
-  </div>
-`;
+  `;
 
-target.after(section);
+  target.after(section);
 
-const style = document.createElement('style');
-style.textContent = STYLE;
-document.head.appendChild(style);
+  const style = document.createElement('style');
+  style.textContent = STYLE;
+  document.head.appendChild(style);
+})();
