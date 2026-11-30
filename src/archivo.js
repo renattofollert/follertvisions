@@ -6,10 +6,8 @@ import { initEditorialTransitions } from './transitions.js';
 import { initCustomCursor } from './cursor.js';
 import { bindFooterSocial } from './config/social.js';
 import { initThemeToggle } from './theme.js';
-import { initArchivoArtePreloader } from './arte-loader.js';
 
 initThemeToggle();
-initArchivoArtePreloader();
 initMotionSystem();
 initCustomCursor();
 initEditorialTransitions();
@@ -136,13 +134,12 @@ const filtered = () => {
   let list;
   if (state.tipo === 'video') list = videoCovers;
   else if (state.tipo === 'foto') list = photoItems;
-  else if (state.tipo === 'arte') list = all.filter((p) => /** @type {string} */ (p.type) === 'ART');
   else list = all;
   return list.filter((p) => state.proyecto === 'todos' || p.projectId === state.proyecto);
 };
 
 const projects = [...new Map(all.map((p) => [p.projectId, p.title])).entries()];
-const tipos = [['todos', 'Todo'], ['foto', 'Fotografía'], ['video', 'Audiovisual'], ['arte', 'Artes']];
+const tipos = [['todos', 'Todo'], ['foto', 'Fotografía'], ['video', 'Audiovisual']];
 
 function syncUrl() {
   const q = new URLSearchParams();
@@ -366,25 +363,8 @@ $('more')?.addEventListener('click', () => {
   renderGrid();
 });
 
-function syncWorldTheme() {
-  const isArteWorld = state.tipo === 'arte';
-  document.documentElement.classList.toggle('fv-world-b', isArteWorld);
-  document.body.classList.toggle('fv-arte-archive', isArteWorld);
-  const themeMeta = document.querySelector('meta[name="theme-color"]');
-  if (themeMeta) {
-    const isDay = document.documentElement.classList.contains('theme-day');
-    themeMeta.setAttribute(
-      'content',
-      isArteWorld ? (isDay ? '#E6F1F5' : '#06141B') : isDay ? '#F2F2EE' : '#080808'
-    );
-  }
-}
-
-window.addEventListener('fv:themechange', syncWorldTheme);
-
 function update() {
   syncUrl();
-  syncWorldTheme();
   renderFilters();
   renderGrid();
 }
