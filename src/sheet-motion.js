@@ -20,11 +20,11 @@ gsap.registerPlugin(ScrollTrigger);
   const sheets = Array.from(new Set(found));
   if (!sheets.length) return;
 
-  const directionClasses = ['fv-motion-up', 'fv-motion-right-left', 'fv-motion-up', 'fv-motion-left-right'];
+  const directionClasses = ['fv-motion-left-right', 'fv-motion-right-left', 'fv-motion-up', 'fv-motion-left-right'];
   const clipFrom = {
     'fv-motion-up': 'inset(14% 0% 0% 0%)',
     'fv-motion-right-left': 'inset(0% 14% 0% 0%)',
-    'fv-motion-left-right': 'inset(0% 0% 0% 14%)',
+    'fv-motion-left-right': 'inset(0% 0% 0% 18%)',
   };
 
   sheets.forEach((sheet, index) => {
@@ -48,7 +48,7 @@ gsap.registerPlugin(ScrollTrigger);
   style.textContent = `
     .fv-motion-up [data-reveal]:not(.is-revealed){transform:translate3d(0,18px,0)}
     .fv-motion-right-left [data-reveal]:not(.is-revealed){transform:translate3d(28px,0,0)}
-    .fv-motion-left-right [data-reveal]:not(.is-revealed){transform:translate3d(-28px,0,0)}
+    .fv-motion-left-right [data-reveal]:not(.is-revealed){transform:translate3d(-34px,0,0)}
 
     .fv-motion-up [data-reveal-lines]:not(.is-revealed) .reveal-line-inner{transform:translate3d(0,100%,0)}
     .fv-motion-right-left [data-reveal-lines]:not(.is-revealed) .reveal-line-inner{transform:translate3d(100%,0,0)}
