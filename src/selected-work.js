@@ -31,52 +31,50 @@ const STYLE = `
 @media(prefers-reduced-motion:reduce){.fv-selected-work-img,.fv-selected-work-arrow{transition:none}}
 `;
 
-(function() {
-  const hero = document.querySelector('.fv-curtain-sheet');
-  if (!hero) return;
+const hero = document.querySelector('.fv-curtain-sheet');
+if (!hero) return;
 
-  const works = getSelectedWorks();
-  if (!works.length) return;
+const works = getSelectedWorks();
+if (!works.length) return;
 
-  const section = document.createElement('section');
-  section.className = 'fv-selected-work fv-curtain-sheet';
-  section.setAttribute('data-header-theme', 'dark');
-  section.setAttribute('aria-label', 'Trabajos destacados');
+const section = document.createElement('section');
+section.className = 'fv-selected-work fv-curtain-sheet';
+section.setAttribute('data-header-theme', 'dark');
+section.setAttribute('aria-label', 'Trabajos destacados');
 
-  section.innerHTML = `
-    <div class="fv-selected-work-inner">
-      <div class="fv-selected-work-head">
-        <div>
-          <p class="fv-selected-work-kicker">[ 01 ] · Selected Work</p>
-          <h2 class="fv-selected-work-title">Dirección,<br />campañas y reels</h2>
-        </div>
-        <a class="fv-selected-work-link" href="/archivo?tipo=video">
-          Ver archivo <span aria-hidden="true">↗</span>
-        </a>
+section.innerHTML = `
+  <div class="fv-selected-work-inner">
+    <div class="fv-selected-work-head">
+      <div>
+        <p class="fv-selected-work-kicker">[ 01 ] · Selected Work</p>
+        <h2 class="fv-selected-work-title">Dirección,<br />campañas y reels</h2>
       </div>
-      <div class="fv-selected-work-grid">
-        ${works.map(work => `
-          <a class="fv-selected-work-card" href="/portafolio" aria-label="Ver ${work.displayTitle || work.title}">
-            <div class="fv-selected-work-media">
-              <img class="fv-selected-work-img" src="${work.cover}" alt="${work.displayTitle || work.title}" loading="lazy" decoding="async">
-              <div class="fv-selected-work-scrim"></div>
-              <div class="fv-selected-work-meta">
-                <div>
-                  <h3 class="fv-selected-work-name">${work.displayTitle || work.title}</h3>
-                  <span class="fv-selected-work-sub">${work.client} · ${work.year} · ${work.role}</span>
-                </div>
-                <span class="fv-selected-work-arrow" aria-hidden="true">↗</span>
-              </div>
-            </div>
-          </a>
-        `).join('')}
-      </div>
+      <a class="fv-selected-work-link" href="/archivo?tipo=video">
+        Ver archivo <span aria-hidden="true">↗</span>
+      </a>
     </div>
-  `;
+    <div class="fv-selected-work-grid">
+      ${works.map(work => `
+        <a class="fv-selected-work-card" href="/portafolio" aria-label="Ver ${work.displayTitle || work.title}">
+          <div class="fv-selected-work-media">
+            <img class="fv-selected-work-img" src="${work.cover}" alt="${work.displayTitle || work.title}" loading="lazy" decoding="async">
+            <div class="fv-selected-work-scrim"></div>
+            <div class="fv-selected-work-meta">
+              <div>
+                <h3 class="fv-selected-work-name">${work.displayTitle || work.title}</h3>
+                <span class="fv-selected-work-sub">${work.client} · ${work.year} · ${work.role}</span>
+              </div>
+              <span class="fv-selected-work-arrow" aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </a>
+      `).join('')}
+    </div>
+  </div>
+`;
 
-  hero.after(section);
+hero.after(section);
 
-  const style = document.createElement('style');
-  style.textContent = STYLE;
-  document.head.appendChild(style);
-})();
+const style = document.createElement('style');
+style.textContent = STYLE;
+document.head.appendChild(style);
