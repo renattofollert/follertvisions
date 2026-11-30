@@ -152,8 +152,9 @@ bindFooterSocial();
 })();
 
 const arteBannerBtn = document.getElementById('arte-banner-btn');
-arteBannerBtn?.addEventListener('click', () => {
-  openArteLoader({ mode: 'navigate', targetUrl: '/archivo?tipo=arte' });
+arteBannerBtn?.addEventListener('click', (e) => {
+  e.preventDefault();
+  openArteLoader({ mode: 'navigate', targetUrl: '/arte' });
 });
 
 /** @param {string} id */
@@ -886,3 +887,30 @@ function triggerExport(btn) {
 }
 
 /** @type {any} */ (window).triggerExport = triggerExport;
+
+/* ============================================================================
+   9. HERO BACKDROP IMAGE CAROUSEL (ROTATING ATTACHED PHOTOS)
+   ============================================================================ */
+(function initHeroBackdropCarousel() {
+  const backdropImg = /** @type {HTMLImageElement | null} */ (document.getElementById('hero-backdrop-img'));
+  if (!backdropImg) return;
+
+  const images = [
+    '/assets/aistudio/IMG_0984_a27c49e6.jpg',
+    '/assets/aistudio/IMG_0900_55f0a756.jpg',
+    '/assets/aistudio/IMG_2237_739ce7c7.JPG'
+  ];
+
+  let currentIndex = 0;
+  backdropImg.src = images[0];
+
+  setInterval(() => {
+    currentIndex = (currentIndex + 1) % images.length;
+    backdropImg.style.transition = 'opacity 0.8s ease';
+    backdropImg.style.opacity = '0.2';
+    setTimeout(() => {
+      backdropImg.src = images[currentIndex];
+      backdropImg.style.opacity = '0.75';
+    }, 800);
+  }, 6000);
+})();

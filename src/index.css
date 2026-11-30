@@ -1099,3 +1099,15 @@ html.theme-day #contacto::before {
     page-break-inside: avoid !important;
   }
 }
+
+/* Marco blanco y padding para trabajos visuales en la esfera / galería */
+.plate-frame {
+  border: 14px solid #FFFFFF !important;
+  padding: 16px !important;
+  background-color: rgba(6, 20, 27, 0.95) !important;
+}
+.plate-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

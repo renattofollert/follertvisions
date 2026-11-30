@@ -77,16 +77,18 @@ if (sections.length) {
   };
 
   const updateThemePolarity = () => {
-    const probeY = window.innerHeight * 0.5;
+    const scrollY = window.scrollY;
+    const probe = scrollY + window.innerHeight * 0.5;
     const themedSections = document.querySelectorAll('[data-header-theme]');
     const isDay = document.documentElement.classList.contains('theme-day');
     let visibleTheme = isDay ? 'light' : 'dark';
     let isWorldB = false;
 
-    for (let i = themedSections.length - 1; i >= 0; i -= 1) {
+    for (let i = 0; i < themedSections.length; i++) {
       const el = themedSections[i];
-      const rect = el.getBoundingClientRect();
-      if (rect.top <= probeY && rect.bottom > probeY) {
+      const top = el.offsetTop;
+      const height = el.offsetHeight;
+      if (probe >= top && probe < top + height) {
         isWorldB = el.id === 'arte-banner';
         if (isDay) {
           visibleTheme =
@@ -105,21 +107,21 @@ if (sections.length) {
 
   const update = () => {
     frame = null;
-    const focusLine = window.innerHeight * 0.42;
-    let closest = sections[0];
-    let closestDistance = Number.POSITIVE_INFINITY;
+    const scrollY = window.scrollY;
+    const probe = scrollY + window.innerHeight * 0.4;
 
-    sections.forEach(section => {
-      const rect = section.getBoundingClientRect();
-      const distance = Math.abs(rect.top + rect.height / 2 - focusLine);
-
-      if (distance < closestDistance) {
-        closest = section;
-        closestDistance = distance;
+    let activeSection = sections[0];
+    for (let i = 0; i < sections.length; i++) {
+      const sec = sections[i];
+      const top = sec.offsetTop;
+      if (probe >= top) {
+        activeSection = sec;
       }
-    });
+    }
 
-    if (closest) setActive(closest.id);
+    if (activeSection) {
+      setActive(activeSection.id);
+    }
     updateThemePolarity();
   };
 

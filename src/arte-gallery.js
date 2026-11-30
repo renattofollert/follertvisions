@@ -1139,12 +1139,12 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   const ringGeos = [];
   const ringMats = [];
   function createChromeRing(radius, tubeRadius, tiltX, tiltY, tiltZ, roughness = 0.16, opacity = 1.0) {
-    const geo = new TorusGeometry(radius, tubeRadius, isSoftwareGl ? 8 : 12, isSoftwareGl ? 84 : 140);
+    const geo = new TorusGeometry(radius, tubeRadius * 2.0, isSoftwareGl ? 8 : 12, isSoftwareGl ? 84 : 140);
     const mat = new MeshStandardMaterial({
-      color: 0xd8e0e8,
-      metalness: 0.92,
-      roughness,
-      envMapIntensity: 1.35,
+      color: 0xeef3f8,
+      metalness: 0.98,
+      roughness: Math.max(0.04, roughness * 0.4),
+      envMapIntensity: 2.2,
       transparent: opacity < 1.0,
       opacity,
     });

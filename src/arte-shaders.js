@@ -284,16 +284,12 @@ export const panelFrag = /* glsl */ `
     float luma = dot(col, vec3(0.299, 0.587, 0.114));
     col = mix(col, vec3(luma) * 0.80 + uSkyHorizon * 0.12, uRecede * 0.46);
 
-    // Crisp hairline metallic-paper bevel edge
+    // Crisp white gallery frame border (thicker)
     vec2 edgeDist = min(vUv, 1.0 - vUv);
     float minEdge = min(edgeDist.x, edgeDist.y);
-    float border = 1.0 - smoothstep(0.004, 0.012, minEdge);
-    vec3 borderCol = mix(
-      vec3(0.93, 0.94, 0.95),
-      vec3(0.85, 0.22, 0.12),
-      clamp(uHover * 0.62 + uFocus * 0.52, 0.0, 1.0)
-    );
-    col = mix(col, borderCol, border * (0.48 + 0.38 * max(uHover, uFocus)));
+    float border = 1.0 - smoothstep(0.012, 0.042, minEdge);
+    vec3 borderCol = vec3(1.0, 1.0, 1.0);
+    col = mix(col, borderCol, border * (0.92 + 0.08 * max(uHover, uFocus)));
 
     float finalAlpha = uAlpha * mix(1.0, 0.38, uRecede);
     if (finalAlpha < 0.01) discard;

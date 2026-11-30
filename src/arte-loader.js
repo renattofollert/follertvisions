@@ -75,7 +75,7 @@ function ensureStyles() {
  */
 export function openArteLoader(options = {}) {
   const mode = options.mode || 'navigate';
-  const targetUrl = options.targetUrl || '/archivo?tipo=arte';
+  const targetUrl = options.targetUrl || '/arte';
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (reducedMotion) {
