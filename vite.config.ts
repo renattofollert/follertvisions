@@ -50,6 +50,12 @@ function cleanRoutesPlugin(): Plugin {
             '    <script type="module" src="/src/section-indicator.js"></script>\n  </body>'
           );
         }
+        if (ctx.filename.endsWith('index.html') && !output.includes('/src/selected-work.js')) {
+          output = output.replace(
+            '</body>',
+            '    <script type="module" src="/src/selected-work.js"></script>\n  </body>'
+          );
+        }
         if (
           ctx.filename.endsWith('index.html') ||
           ctx.filename.endsWith('arte.html') ||
