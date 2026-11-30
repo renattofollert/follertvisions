@@ -1,1 +1,1 @@
-(contenido íntegro de paste.txt con MIN_DURATION=5000, safetyTimeout=5400 y sh.sphereDir.copy(sh.tgtDir) intacto)
+CONTENIDO_INTEGRITO_DE_FILE_29_CON_MIN_DURATION_5000_Y_SAFETYTIMEOUT_5400
