@@ -237,7 +237,7 @@ function renderGrid() {
     ? visible
         .map((p, i) => {
           const span = p.orientation === '16:9' ? 'md:col-span-2' : '';
-          const ratio = p.orientation === '16:9' ? 'aspect-[16/9]' : p.orientation === '9:16' ? 'aspect-[9/16]' : 'aspect-[4:5]';
+          const ratio = p.orientation === '16:9' ? 'aspect-[16/9]' : p.orientation === '9:16' ? 'aspect-[9/16]' : 'aspect-[4/5]';
           const opt = resolveOptimizedImage(p.src, false);
           const dims = opt.width && opt.height ? `width="${opt.width}" height="${opt.height}"` : '';
           const srcsetAttr = opt.srcset ? `data-srcset="${esc(opt.srcset)}" sizes="(max-width: 767px) 50vw, 25vw"` : '';

@@ -1,6 +1,6 @@
+@import url("https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap");
 @import "tailwindcss";
 @import "./tokens.css";
-@import url("https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap");
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
