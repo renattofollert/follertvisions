@@ -31,11 +31,11 @@
       <p class="fv-statement-index" data-reveal>[ 00 ]</p>
     </div>
     <h2 class="fv-statement-title" data-split-lines>
-      Dirección con intención.<br />
-      Imagen que <span class="fv-statement-accent">se recuerda</span>.
+      Ver lo invisible.<br />
+      Construir el <span class="fv-statement-accent">presente</span>.
     </h2>
     <div class="fv-statement-bottom">
-      <p class="fv-statement-copy" data-reveal>Dirección audiovisual, concepto publicitario y fotografía editorial para marcas, proyectos y relatos que necesitan una imagen con propósito.</p>
+      <p class="fv-statement-copy" data-reveal>Piezas audiovisuales, campañas y archivo documental desarrollados desde el cruce entre estrategia publicitaria y realización en terreno. Santiago — Litoral Central.</p>
       <a class="fv-statement-link" href="#audiovisual" data-reveal>
         Ver trabajo <span aria-hidden="true">↗</span>
       </a>
