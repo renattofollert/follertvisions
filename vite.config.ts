@@ -62,6 +62,12 @@ function cleanRoutesPlugin(): Plugin {
             '    <script type="module" src="/src/authority-strip.js"></script>\n  </body>'
           );
         }
+        if (ctx.filename.endsWith('index.html') && !output.includes('/src/statement-refine.js')) {
+          output = output.replace(
+            '</body>',
+            '    <script type="module" src="/src/statement-refine.js"></script>\n  </body>'
+          );
+        }
         if (
           ctx.filename.endsWith('index.html') ||
           ctx.filename.endsWith('arte.html') ||
