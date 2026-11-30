@@ -1,11 +1,11 @@
-const STYLE = `
+(() => {
+  const STYLE = `
 .fv-statement-refined{position:relative;z-index:40;background:#F2F2EE;color:#080808;padding:104px 0 116px;overflow:hidden}
 .fv-statement-refined::before{content:"";position:absolute;inset:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.035'/%3E%3C/svg%3E");pointer-events:none}
 .fv-statement-inner{position:relative;max-width:1400px;margin:0 auto;padding:0 20px}
 @media(min-width:768px){.fv-statement-inner{padding:0 40px}}
 .fv-statement-top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding-bottom:18px;margin-bottom:42px;border-bottom:1px solid rgba(8,8,8,.16)}
-.fv-statement-kicker{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(8,8,8,.62)}
-.fv-statement-index{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(8,8,8,.62)}
+.fv-statement-kicker,.fv-statement-index{margin:0;font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(8,8,8,.62)}
 .fv-statement-title{margin:0;font-family:var(--font-display,Switzer,Inter,sans-serif);font-weight:600;font-size:clamp(2.4rem,6.4vw,6rem);line-height:.94;letter-spacing:-.045em;text-transform:uppercase}
 .fv-statement-accent{color:#D94E14}
 .fv-statement-bottom{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:26px;margin-top:48px;padding-top:22px;border-top:1px solid rgba(8,8,8,.16)}
@@ -17,32 +17,33 @@ const STYLE = `
 @media(prefers-reduced-motion:reduce){.fv-statement-link span{transition:none}}
 `;
 
-const statement = document.getElementById('statement');
-if (!statement) return;
+  const statement = document.getElementById('statement');
+  if (!statement) return;
 
-statement.className = 'fv-statement-refined fv-curtain-sheet';
-statement.setAttribute('data-header-theme', 'light');
-statement.setAttribute('aria-label', 'Manifiesto FOLLERTVISIONS');
+  statement.className = 'fv-statement-refined fv-curtain-sheet section-border-sweep';
+  statement.setAttribute('data-header-theme', 'light');
+  statement.setAttribute('aria-label', 'Manifiesto FOLLERTVISIONS');
 
-statement.innerHTML = `
+  statement.innerHTML = `
   <div class="fv-statement-inner">
     <div class="fv-statement-top">
-      <p class="fv-statement-kicker">[ Manifiesto ]</p>
-      <p class="fv-statement-index">[ 00 ]</p>
+      <p class="fv-statement-kicker" data-reveal>[ Manifiesto ]</p>
+      <p class="fv-statement-index" data-reveal>[ 00 ]</p>
     </div>
-    <h2 class="fv-statement-title">
+    <h2 class="fv-statement-title" data-split-lines>
       Dirección con intención.<br />
       Imagen que <span class="fv-statement-accent">se recuerda</span>.
     </h2>
     <div class="fv-statement-bottom">
-      <p class="fv-statement-copy">Dirección audiovisual, concepto publicitario y fotografía editorial para marcas, proyectos y relatos que necesitan una imagen con propósito.</p>
-      <a class="fv-statement-link" href="#audiovisual">
+      <p class="fv-statement-copy" data-reveal>Dirección audiovisual, concepto publicitario y fotografía editorial para marcas, proyectos y relatos que necesitan una imagen con propósito.</p>
+      <a class="fv-statement-link" href="#audiovisual" data-reveal>
         Ver trabajo <span aria-hidden="true">↗</span>
       </a>
     </div>
   </div>
 `;
 
-const style = document.createElement('style');
-style.textContent = STYLE;
-document.head.appendChild(style);
+  const style = document.createElement('style');
+  style.textContent = STYLE;
+  document.head.appendChild(style);
+})();
