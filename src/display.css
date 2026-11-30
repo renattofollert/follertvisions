@@ -98,16 +98,11 @@ body:not(.arte-page) .profile-arch-frame {
 .fv-display-giant {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.35rem, 8vw, 9rem);
-  line-height: 0.92;
+  font-size: clamp(2.15rem, 7.4vw, 6.4rem);
+  line-height: 0.94;
   letter-spacing: -0.04em;
   text-transform: uppercase;
-}
-
-@media (min-width: 440px) {
-  .fv-display-giant {
-    font-size: clamp(3rem, 8vw, 9rem);
-  }
+  max-width: 100%;
 }
 
 .fv-meta-tag {
@@ -415,6 +410,11 @@ html.fv-theme-switching .fv-filter-pill {
   background-color: #0D0D0D;
   color: #F2F2EE;
   border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+#arte-banner {
+  background-color: #080808;
+  color: #F2F2EE;
 }
 
 #contacto {
@@ -802,9 +802,8 @@ html.fv-loader-skip #fv-home-loader {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(1.25rem, 3vw, 2.5rem);
   transform: translate3d(0, 0%, 0);
-  transition: transform 820ms cubic-bezier(0.76, 0, 0.24, 1);
+  transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
   will-change: transform;
 }
 

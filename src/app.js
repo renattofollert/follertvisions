@@ -19,6 +19,7 @@ import { WORKS, getProjectGallery, getAllPhotos } from './data/works.js';
 import { VIDEO_WORKS } from './data/videos.js';
 import { resolveOptimizedImage } from './data/image-meta.js';
 import { resolveDetailVideo } from './data/arte-projects.js';
+import { openArteLoader } from './arte-loader.js';
 
 initThemeToggle();
 initSharedNav();
@@ -26,6 +27,134 @@ initMotionSystem();
 initCustomCursor();
 initEditorialTransitions();
 bindFooterSocial();
+
+/* ============================================================================
+   0. INTERACTIVE VIEWFINDER PRELOADER (#fv-home-loader) & ARTE BANNER
+   ============================================================================ */
+(function initInteractiveHomeLoader() {
+  const loader = document.getElementById('fv-home-loader');
+  if (!loader) return;
+
+  const root = document.documentElement;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let seen = false;
+  try {
+    seen = sessionStorage.getItem('fv_loader_home') === '1';
+  } catch {
+    seen = false;
+  }
+
+  if (reduced || seen || root.classList.contains('fv-loader-skip')) {
+    root.classList.add('fv-loader-skip');
+    loader.setAttribute('hidden', '');
+    loader.setAttribute('aria-hidden', 'true');
+    loader.style.display = 'none';
+    return;
+  }
+
+  const pctEl = document.getElementById('fv-home-loader-pct');
+  const barEl = document.getElementById('fv-home-loader-bar');
+  const enterWrap = document.getElementById('fv-home-enter-wrap');
+  const enterBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('fv-home-enter-btn'));
+
+  const prevOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+
+  if (pctEl) pctEl.textContent = '00';
+  if (barEl) barEl.style.transform = 'scaleX(0)';
+  if (enterBtn) {
+    enterBtn.disabled = true;
+    enterBtn.setAttribute('aria-disabled', 'true');
+    enterBtn.classList.remove('pointer-events-auto');
+    enterBtn.classList.add('pointer-events-none');
+  }
+
+  let readyToEnter = false;
+  let leaving = false;
+
+  const dismissLoader = () => {
+    if (!readyToEnter || leaving) return;
+    leaving = true;
+    window.removeEventListener('keydown', handleKeydown);
+
+    try {
+      sessionStorage.setItem('fv_loader_home', '1');
+    } catch {
+      // ignore
+    }
+
+    loader.classList.add('is-leaving');
+    document.body.style.overflow = prevOverflow;
+
+    window.setTimeout(() => {
+      root.classList.add('fv-loader-skip');
+      loader.setAttribute('hidden', '');
+      loader.setAttribute('aria-hidden', 'true');
+      loader.style.display = 'none';
+    }, 820);
+  };
+
+  /** @param {KeyboardEvent} e */
+  const handleKeydown = (e) => {
+    if (!readyToEnter || document.getElementById('fv-arte-loader')) return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      dismissLoader();
+    }
+  };
+
+  enterBtn?.addEventListener('click', dismissLoader);
+  window.addEventListener('keydown', handleKeydown);
+
+  const DURATION = 1400;
+  /** @type {number | null} */
+  let startTs = null;
+  let lastPct = -1;
+
+  /** @param {number} now */
+  const tick = (now) => {
+    if (leaving) return;
+    if (startTs === null) startTs = now;
+
+    const raw = Math.min(1, (now - startTs) / DURATION);
+    const eased = 1 - Math.pow(1 - raw, 3);
+    const pct = Math.min(100, Math.round(eased * 100));
+
+    if (pct !== lastPct) {
+      lastPct = pct;
+      if (pctEl) pctEl.textContent = String(pct).padStart(2, '0');
+    }
+    if (barEl) barEl.style.transform = `scaleX(${eased.toFixed(4)})`;
+
+    if (raw < 1) {
+      requestAnimationFrame(tick);
+      return;
+    }
+
+    if (pctEl) pctEl.textContent = '100';
+    if (barEl) barEl.style.transform = 'scaleX(1)';
+    readyToEnter = true;
+
+    if (enterWrap) {
+      enterWrap.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      enterWrap.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+    }
+
+    if (enterBtn) {
+      enterBtn.disabled = false;
+      enterBtn.setAttribute('aria-disabled', 'false');
+      enterBtn.classList.remove('pointer-events-none');
+      enterBtn.classList.add('pointer-events-auto');
+    }
+  };
+
+  requestAnimationFrame(tick);
+})();
+
+const arteBannerBtn = document.getElementById('arte-banner-btn');
+arteBannerBtn?.addEventListener('click', () => {
+  openArteLoader({ mode: 'navigate', targetUrl: '/archivo?tipo=arte' });
+});
 
 /** @param {string} id */
 const byId = (id) => document.getElementById(id);

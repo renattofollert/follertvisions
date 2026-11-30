@@ -123,8 +123,14 @@
 
 /* Strictly disable on touch/coarse devices or reduced motion */
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
-  .fv-cursor {
+  #fv-cursor,
+  .fv-cursor,
+  .fv-cursor__dot,
+  .fv-cursor__ring,
+  .fv-cursor__label {
     display: none !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
   }
 }
 

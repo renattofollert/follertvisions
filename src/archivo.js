@@ -6,8 +6,10 @@ import { initEditorialTransitions } from './transitions.js';
 import { initCustomCursor } from './cursor.js';
 import { bindFooterSocial } from './config/social.js';
 import { initThemeToggle } from './theme.js';
+import { initArchivoArtePreloader } from './arte-loader.js';
 
 initThemeToggle();
+initArchivoArtePreloader();
 initMotionSystem();
 initCustomCursor();
 initEditorialTransitions();

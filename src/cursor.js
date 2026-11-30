@@ -14,8 +14,9 @@ export function initCustomCursor() {
   initialized = true;
 
   const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const noHover = window.matchMedia('(hover: none)').matches;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!canHover || reducedMotion) return;
+  if (!canHover || noHover || reducedMotion) return;
 
   const root = document.documentElement;
   root.classList.add('fv-cursor-active');

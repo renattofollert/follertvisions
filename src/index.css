@@ -1,6 +1,7 @@
 @import url("https://api.fontshare.com/v2/css?f[]=switzer@400,500,600&display=swap");
 @import "tailwindcss";
 @import "./tokens.css";
+@import "./typography.css";
 @import "./disciplinas-cmyk.css";
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -77,11 +78,12 @@
    HERO LOADER TYPOGRAPHY (SWITZER — SOFTENED WEIGHT)
    ============================================================================ */
 
-.fv-home-loader .font-display {
+#fv-home-loader .font-display,
+#fv-arte-loader .font-display {
   font-weight: 600;
   letter-spacing: -0.02em;
-  font-size: clamp(3rem, 9.5vw, 7rem);
-  line-height: 0.92;
+  font-size: clamp(2.4rem, 8.5vw, 7rem);
+  line-height: 0.94;
 }
 
 /* ============================================================================

@@ -1,10 +1,12 @@
 const SECTION_STYLE = `
-.fv-section-indicator{position:fixed;top:50%;right:clamp(14px,2.2vw,34px);transform:translateY(-50%);z-index:90;pointer-events:none;opacity:0;transition:opacity .45s cubic-bezier(.22,1,.36,1)}
+.fv-section-indicator{position:fixed;top:50%;right:clamp(14px,2.2vw,34px);transform:translateY(-50%);z-index:90;color:#F2F2EE;pointer-events:none;opacity:0;transition:opacity .45s cubic-bezier(.22,1,.36,1),color .25s ease}
+.fv-section-indicator.is-light{color:#080808}
 .fv-section-indicator.is-ready{opacity:1}
 .fv-section-indicator-list{display:flex;flex-direction:column;align-items:flex-end;gap:14px;margin:0;padding:0;list-style:none}
 .fv-section-indicator-list li{display:flex;justify-content:flex-end}
 .fv-section-indicator a{position:relative;display:inline-flex;align-items:center;gap:10px;padding:6px 0;color:currentColor;text-decoration:none;pointer-events:auto}
 .fv-indicator-dot{position:relative;display:block;width:7px;height:7px;border-radius:999px;background:currentColor;opacity:.28;transition:opacity .3s ease,transform .3s cubic-bezier(.22,1,.36,1),background-color .3s ease}
+.fv-section-indicator.is-light .fv-indicator-dot{opacity:.38}
 .fv-section-indicator a::after{content:"";position:absolute;inset:-8px -10px;border-radius:999px}
 .fv-indicator-label{font-family:var(--font-mono,ui-monospace,SFMono-Regular,Menlo,monospace);font-size:10px;line-height:1;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;opacity:0;transform:translateX(6px);transition:opacity .28s ease,transform .28s cubic-bezier(.22,1,.36,1)}
 .fv-section-indicator a:hover .fv-indicator-label,.fv-section-indicator a:focus-visible .fv-indicator-label{opacity:.85;transform:translateX(0)}
@@ -55,7 +57,7 @@ const sections = links
   .filter(Boolean);
 
 if (sections.length) {
-  let activeId = sections[0].id;
+  let activeId = '';
   let frame = null;
 
   const setActive = id => {
@@ -69,6 +71,29 @@ if (sections.length) {
     });
 
     indicator.dataset.active = activeId;
+  };
+
+  const updateThemePolarity = () => {
+    const isMobile = window.innerWidth <= 767;
+    const probeY = isMobile ? window.innerHeight - 36 : window.innerHeight * 0.5;
+    const themedSections = document.querySelectorAll('[data-header-theme]');
+    const isDay = document.documentElement.classList.contains('theme-day');
+    let visibleTheme = isDay ? 'light' : 'dark';
+
+    for (let i = themedSections.length - 1; i >= 0; i -= 1) {
+      const el = themedSections[i];
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= probeY && rect.bottom > probeY) {
+        if (isDay) {
+          visibleTheme = el.classList.contains('hero-section') ? 'dark' : 'light';
+        } else {
+          visibleTheme = el.getAttribute('data-header-theme') || 'dark';
+        }
+        break;
+      }
+    }
+
+    indicator.classList.toggle('is-light', visibleTheme === 'light');
   };
 
   const update = () => {
@@ -88,6 +113,7 @@ if (sections.length) {
     });
 
     if (closest) setActive(closest.id);
+    updateThemePolarity();
   };
 
   const requestUpdate = () => {
@@ -103,6 +129,7 @@ if (sections.length) {
   sections.forEach(section => observer.observe(section));
   window.addEventListener('scroll', requestUpdate, { passive: true });
   window.addEventListener('resize', requestUpdate, { passive: true });
+  window.addEventListener('fv:themechange', requestUpdate);
 
   update();
   requestAnimationFrame(() => indicator.classList.add('is-ready'));

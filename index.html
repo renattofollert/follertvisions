@@ -43,7 +43,7 @@
             "@type": "Person",
             "name": "Renato Follert Pérez",
             "alternateName": "FOLLERTVISIONS®",
-            "jobTitle": "Director Audiovisual & Publicista",
+            "jobTitle": "Realización Audiovisual & Publicidad",
             "alumniOf": {
               "@type": "CollegeOrUniversity",
               "name": "Universidad Finis Terrae"
@@ -76,7 +76,6 @@
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" as="image" type="image/webp" fetchpriority="high" />
     <link rel="stylesheet" href="/src/index.css" />
-    <link rel="stylesheet" href="/src/typography.css" />
     <script>
       (function () {
         try {
@@ -117,26 +116,55 @@
     </script>
   </head>
   <body class="fv-body selection:bg-[#FF6A1A] selection:text-[#080808]">
-    <!-- Editorial Curtain Loader -->
-    <div id="fv-home-loader" class="fv-home-loader" aria-hidden="true">
-      <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-[#F2F2EE]/75">
-        <span>[ FOLLERTVISIONS® ]</span>
+    <!-- Interactive Camera Viewfinder / Projection Room Loader -->
+    <div id="fv-home-loader" class="fv-home-loader" role="dialog" aria-modal="true" aria-label="Sala de proyección FOLLERTVISIONS®">
+      <!-- Camera Viewfinder Corner Marks -->
+      <div class="pointer-events-none fixed inset-4 sm:inset-7 z-0" aria-hidden="true">
+        <span class="absolute top-0 left-0 w-5 h-5 border-t border-l border-[#F2F2EE]/35"></span>
+        <span class="absolute top-0 right-0 w-5 h-5 border-t border-r border-[#F2F2EE]/35"></span>
+        <span class="absolute bottom-0 left-0 w-5 h-5 border-b border-l border-[#F2F2EE]/35"></span>
+        <span class="absolute bottom-0 right-0 w-5 h-5 border-b border-r border-[#F2F2EE]/35"></span>
+      </div>
+
+      <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 pt-7 sm:pt-9 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.08em] text-[#F2F2EE]/80">
+        <span class="inline-flex items-center gap-2">
+          <span class="inline-block w-2 h-2 bg-[#FF6A1A]" aria-hidden="true"></span>
+          <span>[ REC · 24FPS ]</span>
+        </span>
         <span>[ SANTIAGO / ALGARROBO ]</span>
       </div>
-      <div class="my-auto flex flex-col gap-6">
-        <div class="flex items-baseline justify-between gap-4">
-          <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E8E88]">[ REEL 2026 ]</span>
-          <span class="font-display font-extrabold text-[clamp(3.25rem,11vw,8.5rem)] leading-[0.88] tracking-[-0.04em] tabular-nums text-[#F2F2EE]">
-            <span id="fv-home-loader-pct">00</span>
-          </span>
+
+      <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 my-auto flex flex-col gap-5 sm:gap-6">
+        <div class="flex items-baseline justify-between gap-4 flex-wrap">
+          <div class="flex flex-col gap-1.5">
+            <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#FF6A1A]">[ FOLLERTVISIONS® ]</span>
+            <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E8E88]">[ SALA DE PROYECCIÓN · REEL 2026 ]</span>
+          </div>
+          <div class="font-display font-extrabold text-[clamp(2.4rem,8.5vw,7rem)] leading-[0.9] tracking-[-0.04em] tabular-nums text-[#F2F2EE]">
+            <span id="fv-home-loader-pct">00</span><span class="text-[#FF6A1A]">%</span>
+          </div>
         </div>
+
         <div class="fv-home-loader-bar-track">
           <div id="fv-home-loader-bar" class="fv-home-loader-bar-fill"></div>
         </div>
+
+        <div id="fv-home-enter-wrap" class="pt-3 opacity-0 translate-y-4 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+          <button
+            type="button"
+            id="fv-home-enter-btn"
+            disabled
+            aria-disabled="true"
+            class="pointer-events-none bg-[#FF6A1A] text-[#080808] hover:bg-[#F2F2EE] font-mono text-xs uppercase tracking-[0.12em] px-8 py-4 font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F2F2EE]"
+          >
+            Entrar al portafolio ↗
+          </button>
+        </div>
       </div>
-      <div class="flex items-center justify-between font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E8E88]">
-        <span>[ DIRECCIÓN AUDIOVISUAL ]</span>
-        <span>[ ARCHIVO &amp; PRODUCCIÓN ]</span>
+
+      <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 pb-7 sm:pb-9 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.08em] text-[#8E8E88]">
+        <span>[ FOLLERTVISIONS® ]</span>
+        <span>[ DIRECCIÓN AUDIOVISUAL · ARCHIVO ]</span>
       </div>
     </div>
 
@@ -834,6 +862,21 @@
                 <p class="mt-4 md:mt-6 font-sans font-light text-sm md:text-lg leading-[1.68] fv-ink-text opacity-85 max-w-[52ch]">
                   Soy Renato Follert Pérez. Cuando una idea me atrapa, no descanso hasta sacarla de la cabeza y darle forma física: crear mundos, construir experiencias y poner una mirada distinta donde otros ven lo mismo de siempre. Mientras curso Publicidad en la Universidad Finis Terrae, uso <strong class="font-medium fv-ink-text">FOLLERTVISIONS®</strong> como mi laboratorio de dirección, montaje y archivo documental entre Santiago y el Litoral Central.
                 </p>
+
+                <div class="grid grid-cols-3 gap-4 pt-6 mt-2 border-t fv-border-line fv-meta-tag">
+                  <div>
+                    <div class="fv-muted-text text-[10px]">BASE</div>
+                    <div class="fv-ink-text mt-1">Santiago · Algarrobo</div>
+                  </div>
+                  <div>
+                    <div class="fv-muted-text text-[10px]">ENFOQUE</div>
+                    <div class="fv-ink-text mt-1">Dirección · Montaje · Archivo</div>
+                  </div>
+                  <div>
+                    <div class="fv-muted-text text-[10px]">FORMACIÓN</div>
+                    <div class="fv-ink-text mt-1">Publicidad · U. Finis Terrae</div>
+                  </div>
+                </div>
               </div>
             </div>
 
@@ -848,7 +891,7 @@
                       sizes="(max-width: 1023px) 280px, 330px"
                       width="960"
                       height="1420"
-                      alt="Retrato editorial de Renato Follert Pérez, director audiovisual y publicista"
+                      alt="Retrato editorial de Renato Follert Pérez — Realización Audiovisual y Publicidad"
                       loading="lazy"
                       decoding="async"
                       class="w-full h-full object-cover contrast-[1.06]"
@@ -901,65 +944,53 @@
             <span class="fv-meta-tag fv-muted-text tabular-nums">[ 01 — 04 ]</span>
           </div>
 
-          <ol class="grid grid-cols-1 md:grid-cols-2 border fv-border-line">
-            <li class="perfil-stagger-item p-5 md:p-8 border-b md:border-r fv-border-line flex items-start justify-between gap-4 group" style="--stagger-delay: 80ms;">
-              <div class="flex items-baseline gap-4 min-w-0">
-                <span class="fv-meta-tag fv-accent-text tabular-nums shrink-0">[ 01 ]</span>
-                <div>
-                  <h4 class="font-display font-extrabold uppercase text-lg md:text-2xl tracking-[-0.02em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors">
-                    Dirección audiovisual
-                  </h4>
-                  <p class="mt-1.5 font-sans font-light text-xs md:text-sm leading-[1.6] fv-muted-text max-w-[44ch]">
-                    Dirección integral desde el tratamiento visual hasta el corte final. Comerciales, piezas de marca y documental deportivo con enfoque en ritmo, narrativa y cámara.
-                  </p>
-                </div>
+          <ol class="cmyk-sheets-deck flex flex-col md:flex-row w-full border fv-border-line overflow-hidden">
+            <li class="perfil-stagger-item flex flex-col justify-between min-h-[240px] md:min-h-[380px] p-6 md:p-8 border-b md:border-b-0 md:border-r fv-border-line" style="--stagger-delay: 80ms;">
+              <span class="fv-meta-tag tabular-nums">[ 01 ]</span>
+              <div>
+                <h4 class="font-display font-extrabold uppercase text-lg md:text-2xl tracking-[-0.02em]">
+                  Dirección audiovisual
+                </h4>
+                <p class="mt-1.5 font-sans font-light text-xs md:text-sm leading-[1.6] max-w-[44ch]">
+                  Dirección integral desde el tratamiento visual hasta el corte final. Comerciales, piezas de marca y documental deportivo con enfoque en ritmo, narrativa y cámara.
+                </p>
               </div>
-              <span class="arrow-glyph font-mono text-xs fv-muted-text group-hover:text-[#FF6A1A] transition-colors shrink-0" aria-hidden="true">↗</span>
             </li>
 
-            <li class="perfil-stagger-item p-5 md:p-8 border-b fv-border-line flex items-start justify-between gap-4 group" style="--stagger-delay: 130ms;">
-              <div class="flex items-baseline gap-4 min-w-0">
-                <span class="fv-meta-tag fv-accent-text tabular-nums shrink-0">[ 02 ]</span>
-                <div>
-                  <h4 class="font-display font-extrabold uppercase text-lg md:text-2xl tracking-[-0.02em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors">
-                    Concepto publicitario
-                  </h4>
-                  <p class="mt-1.5 font-sans font-light text-xs md:text-sm leading-[1.6] fv-muted-text max-w-[44ch]">
-                    Desarrollo de ideas, guiones y bajadas creativas con criterio estratégico. Piezas pensadas para resolver un objetivo real de marca y sostener la atención.
-                  </p>
-                </div>
+            <li class="perfil-stagger-item flex flex-col justify-between min-h-[240px] md:min-h-[380px] p-6 md:p-8 border-b md:border-b-0 md:border-r fv-border-line" style="--stagger-delay: 160ms;">
+              <span class="fv-meta-tag tabular-nums">[ 02 ]</span>
+              <div>
+                <h4 class="font-display font-extrabold uppercase text-lg md:text-2xl tracking-[-0.02em]">
+                  Concepto publicitario
+                </h4>
+                <p class="mt-1.5 font-sans font-light text-xs md:text-sm leading-[1.6] max-w-[44ch]">
+                  Desarrollo de ideas, guiones y bajadas creativas con criterio estratégico. Piezas pensadas para resolver un objetivo real de marca y sostener la atención.
+                </p>
               </div>
-              <span class="arrow-glyph font-mono text-xs fv-muted-text group-hover:text-[#FF6A1A] transition-colors shrink-0" aria-hidden="true">↗</span>
             </li>
 
-            <li class="perfil-stagger-item p-5 md:p-8 border-b md:border-b-0 md:border-r fv-border-line flex items-start justify-between gap-4 group" style="--stagger-delay: 180ms;">
-              <div class="flex items-baseline gap-4 min-w-0">
-                <span class="fv-meta-tag fv-accent-text tabular-nums shrink-0">[ 03 ]</span>
-                <div>
-                  <h4 class="font-display font-extrabold uppercase text-lg md:text-2xl tracking-[-0.02em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors">
-                    Dirección de arte
-                  </h4>
-                  <p class="mt-1.5 font-sans font-light text-xs md:text-sm leading-[1.6] fv-muted-text max-w-[44ch]">
-                    Diseño de puesta en escena, locaciones, iluminación y estética aplicada. Construcción visual coherente para darle identidad propia a cada producción.
-                  </p>
-                </div>
+            <li class="perfil-stagger-item flex flex-col justify-between min-h-[240px] md:min-h-[380px] p-6 md:p-8 border-b md:border-b-0 md:border-r fv-border-line" style="--stagger-delay: 240ms;">
+              <span class="fv-meta-tag tabular-nums">[ 03 ]</span>
+              <div>
+                <h4 class="font-display font-extrabold uppercase text-lg md:text-2xl tracking-[-0.02em]">
+                  Dirección de arte
+                </h4>
+                <p class="mt-1.5 font-sans font-light text-xs md:text-sm leading-[1.6] max-w-[44ch]">
+                  Diseño de puesta en escena, locaciones, iluminación y estética aplicada. Construcción visual coherente para darle identidad propia a cada producción.
+                </p>
               </div>
-              <span class="arrow-glyph font-mono text-xs fv-muted-text group-hover:text-[#FF6A1A] transition-colors shrink-0" aria-hidden="true">↗</span>
             </li>
 
-            <li class="perfil-stagger-item p-5 md:p-8 flex items-start justify-between gap-4 group" style="--stagger-delay: 230ms;">
-              <div class="flex items-baseline gap-4 min-w-0">
-                <span class="fv-meta-tag fv-accent-text tabular-nums shrink-0">[ 04 ]</span>
-                <div>
-                  <h4 class="font-display font-extrabold uppercase text-lg md:text-2xl tracking-[-0.02em] fv-ink-text group-hover:text-[#FF6A1A] transition-colors">
-                    Fotografía editorial
-                  </h4>
-                  <p class="mt-1.5 font-sans font-light text-xs md:text-sm leading-[1.6] fv-muted-text max-w-[44ch]">
-                    Retrato, producto y series documentales en terreno entre Santiago y el Litoral Central, trabajando tanto con luz natural como en estudio.
-                  </p>
-                </div>
+            <li class="perfil-stagger-item flex flex-col justify-between min-h-[240px] md:min-h-[380px] p-6 md:p-8" style="--stagger-delay: 320ms;">
+              <span class="fv-meta-tag tabular-nums">[ 04 ]</span>
+              <div>
+                <h4 class="font-display font-extrabold uppercase text-lg md:text-2xl tracking-[-0.02em]">
+                  Fotografía editorial
+                </h4>
+                <p class="mt-1.5 font-sans font-light text-xs md:text-sm leading-[1.6] max-w-[44ch]">
+                  Retrato, producto y series documentales en terreno entre Santiago y el Litoral Central, trabajando tanto con luz natural como en estudio.
+                </p>
               </div>
-              <span class="arrow-glyph font-mono text-xs fv-muted-text group-hover:text-[#FF6A1A] transition-colors shrink-0" aria-hidden="true">↗</span>
             </li>
           </ol>
         </div>
@@ -967,6 +998,51 @@
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pt-4 border-t fv-border-line flex flex-wrap items-center justify-between gap-4 fv-meta-tag fv-muted-text">
           <span>[ DISCIPLINAS DE ESTUDIO ]</span>
           <span>[ SANTIAGO / ALGARROBO ]</span>
+        </div>
+      </section>
+
+      <!-- 05C. BANNER EDITORIAL — ¡TAMBIÉN SOY ARTE! -->
+      <section
+        id="arte-banner"
+        data-header-theme="dark"
+        style="--sweep-color: rgba(56, 189, 248, 0.35);"
+        class="section-border-sweep fv-curtain-sheet z-[75] relative overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[96px] pb-10 md:pb-14 bg-[#080808] text-[#F2F2EE] border-y border-[#38BDF8]/30"
+      >
+        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto flex flex-col gap-6 md:gap-8">
+          <div class="reveal-item flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#38BDF8]/30 fv-meta-tag">
+            <span class="text-[#38BDF8]">[ 03.5 · LADO B / TALLER ]</span>
+            <span class="text-[#E0F2FE]/65">[ LITORAL CENTRAL · OBRA MANUAL ]</span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
+            <div class="lg:col-span-8">
+              <h2
+                data-split-lines
+                class="heading-balance fv-display-giant text-[#E0F2FE]"
+              >
+                ¡TAMBIÉN SOY ARTE!
+              </h2>
+              <p class="mt-5 font-sans font-light text-sm md:text-lg leading-[1.68] text-[#E0F2FE]/80 max-w-[56ch]">
+                Fuera de cámara trabajo con las manos y la marea del Litoral Central: pintura en relieve, intervención de objetos, costura y experimentación plástica como extensión directa de mi mirada visual.
+              </p>
+            </div>
+
+            <div class="lg:col-span-4 flex lg:justify-end">
+              <button
+                type="button"
+                id="arte-banner-btn"
+                class="inline-flex items-center justify-center gap-3 bg-[#E0F2FE] text-[#06141B] hover:bg-[#38BDF8] font-mono text-xs uppercase tracking-[0.12em] px-8 py-4 font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap min-h-[48px]"
+              >
+                <span>Explorar archivo de arte</span>
+                <span aria-hidden="true">↗</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pt-4 border-t border-[#38BDF8]/30 flex flex-wrap items-center justify-between gap-4 fv-meta-tag text-[#E0F2FE]/60">
+          <span>[ PINTURA · TEXTIL · OBJETO ]</span>
+          <span>[ ALGARROBO · SANTIAGO ]</span>
         </div>
       </section>
 

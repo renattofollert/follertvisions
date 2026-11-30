@@ -1,0 +1,259 @@
+// @ts-check
+
+const STYLE_ID = 'fv-arte-loader-styles';
+const LOADER_ID = 'fv-arte-loader';
+const HANDOFF_KEY = 'fv_loader_arte_entered';
+
+function ensureStyles() {
+  if (document.getElementById(STYLE_ID)) return;
+  const style = document.createElement('style');
+  style.id = STYLE_ID;
+  style.textContent = `
+    @keyframes fv-tide-drift-a {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      50% { transform: translate3d(-4%, 6px, 0); }
+    }
+    @keyframes fv-tide-drift-b {
+      0%, 100% { transform: translate3d(-2%, 0, 0); }
+      50% { transform: translate3d(3%, -8px, 0); }
+    }
+    .fv-arte-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 99996;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #06141B 0%, #0B2532 100%);
+      color: #E0F2FE;
+      overflow: hidden;
+      transform: translate3d(0, 0%, 0);
+      transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+      will-change: transform;
+    }
+    .fv-arte-loader.is-leaving {
+      transform: translate3d(0, -100%, 0);
+      pointer-events: none;
+    }
+    .fv-arte-wave-a {
+      animation: fv-tide-drift-a 11s ease-in-out infinite;
+    }
+    .fv-arte-wave-b {
+      animation: fv-tide-drift-b 15s ease-in-out infinite;
+    }
+    .fv-arte-tide-track {
+      position: relative;
+      width: 100%;
+      height: 6px;
+      background: rgba(224, 242, 254, 0.14);
+      overflow: hidden;
+    }
+    .fv-arte-tide-fill {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.55) 0%, #38BDF8 100%);
+      transform-origin: left center;
+      transform: scaleX(0);
+      will-change: transform;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fv-arte-loader,
+      .fv-arte-wave-a,
+      .fv-arte-wave-b {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+/**
+ * @param {{ mode?: 'navigate' | 'reveal'; targetUrl?: string; onEnter?: () => void }} [options]
+ */
+export function openArteLoader(options = {}) {
+  const mode = options.mode || 'navigate';
+  const targetUrl = options.targetUrl || '/archivo?tipo=arte';
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (reducedMotion) {
+    if (mode === 'navigate') {
+      try {
+        sessionStorage.setItem(HANDOFF_KEY, '1');
+      } catch {
+        // ignore
+      }
+      window.location.href = targetUrl;
+    }
+    return;
+  }
+
+  ensureStyles();
+
+  const existing = document.getElementById(LOADER_ID);
+  if (existing) existing.remove();
+
+  const loader = document.createElement('div');
+  loader.id = LOADER_ID;
+  loader.className = 'fv-arte-loader';
+  loader.setAttribute('role', 'dialog');
+  loader.setAttribute('aria-modal', 'true');
+  loader.setAttribute('aria-label', 'Antesala Taller y Litoral — También Soy Arte');
+
+  loader.innerHTML = `
+    <div class="pointer-events-none absolute inset-0 overflow-hidden opacity-20" aria-hidden="true">
+      <svg class="fv-arte-wave-a absolute -left-[8%] bottom-[8%] w-[116%] h-[42%]" viewBox="0 0 1440 320" preserveAspectRatio="none" fill="none">
+        <path d="M0,192 C240,128 420,256 720,192 C1020,128 1200,240 1440,176" stroke="#38BDF8" stroke-width="1.5" />
+        <path d="M0,240 C260,180 480,280 760,224 C1040,168 1240,264 1440,216" stroke="#E0F2FE" stroke-width="1" stroke-opacity="0.7" />
+        <path d="M0,284 C300,236 520,308 820,264 C1100,222 1280,290 1440,256" stroke="#38BDF8" stroke-width="1" stroke-opacity="0.55" />
+      </svg>
+      <svg class="fv-arte-wave-b absolute -left-[6%] top-[14%] w-[112%] h-[34%]" viewBox="0 0 1440 240" preserveAspectRatio="none" fill="none">
+        <path d="M0,96 C280,156 520,44 820,108 C1100,168 1260,72 1440,124" stroke="#E0F2FE" stroke-width="1" stroke-opacity="0.6" />
+        <path d="M0,148 C300,196 560,92 860,152 C1140,208 1280,120 1440,164" stroke="#38BDF8" stroke-width="1.25" stroke-opacity="0.8" />
+      </svg>
+    </div>
+
+    <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 pt-7 md:pt-9 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.1em] text-[#E0F2FE]/80">
+      <span class="text-[#38BDF8]">[ LADO B · TALLER &amp; LITORAL ]</span>
+      <span class="hidden sm:inline text-[#E0F2FE]/65">[ ALGARROBO · SANTIAGO ]</span>
+    </div>
+
+    <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 my-auto flex flex-col gap-5 md:gap-7">
+      <div class="flex flex-col gap-3">
+        <h2 class="font-display font-extrabold uppercase tracking-[-0.04em] text-[clamp(2.4rem,8.5vw,7rem)] leading-[0.94] text-[#E0F2FE]">
+          TAMBIÉN SOY ARTE
+        </h2>
+        <p class="max-w-[54ch] font-sans font-light text-sm sm:text-base md:text-lg leading-[1.6] text-[#E0F2FE]/80">
+          Pintura en relieve, intervención de objetos, costura y experimentación visual fuera de cámara.
+        </p>
+      </div>
+
+      <div class="flex flex-col gap-3 pt-2">
+        <div class="flex items-baseline justify-between gap-4">
+          <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-[#38BDF8]">[ NIVEL DE MAREA ]</span>
+          <span class="font-display font-extrabold tabular-nums text-[clamp(2.4rem,8.5vw,7rem)] leading-[0.9] tracking-[-0.04em] text-[#E0F2FE]">
+            <span id="fv-arte-loader-pct">00</span><span class="text-[#38BDF8]">%</span>
+          </span>
+        </div>
+        <div class="fv-arte-tide-track">
+          <div id="fv-arte-loader-bar" class="fv-arte-tide-fill"></div>
+        </div>
+      </div>
+
+      <div id="fv-arte-enter-wrap" class="pt-2 opacity-0 translate-y-4 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
+        <button
+          type="button"
+          id="fv-arte-enter-btn"
+          class="bg-[#E0F2FE] text-[#06141B] hover:bg-[#38BDF8] font-mono text-xs uppercase tracking-[0.12em] px-8 py-4 font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+        >
+          Sumergirse en el taller ↗
+        </button>
+      </div>
+    </div>
+
+    <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 pb-7 md:pb-9 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.1em] text-[#E0F2FE]/65">
+      <span>[ OBRA PLÁSTICA &amp; TEXTIL ]</span>
+      <span>[ FOLLERTVISIONS® ]</span>
+    </div>
+  `;
+
+  document.body.appendChild(loader);
+  const prevOverflow = document.body.style.overflow;
+  document.body.style.overflow = 'hidden';
+
+  const pctEl = document.getElementById('fv-arte-loader-pct');
+  const barEl = document.getElementById('fv-arte-loader-bar');
+  const enterWrap = document.getElementById('fv-arte-enter-wrap');
+  const enterBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('fv-arte-enter-btn'));
+
+  let readyToEnter = false;
+  let entered = false;
+
+  const enter = () => {
+    if (!readyToEnter || entered) return;
+    entered = true;
+    window.removeEventListener('keydown', onKeyDown);
+
+    if (mode === 'navigate') {
+      try {
+        sessionStorage.setItem(HANDOFF_KEY, '1');
+      } catch {
+        // ignore
+      }
+      loader.classList.add('is-leaving');
+      window.setTimeout(() => {
+        window.location.href = targetUrl;
+      }, 420);
+      return;
+    }
+
+    loader.classList.add('is-leaving');
+    document.body.style.overflow = prevOverflow;
+    options.onEnter?.();
+    window.setTimeout(() => {
+      loader.remove();
+    }, 820);
+  };
+
+  /** @param {KeyboardEvent} e */
+  const onKeyDown = (e) => {
+    if (e.key === 'Enter' && readyToEnter) {
+      e.preventDefault();
+      enter();
+    }
+  };
+
+  enterBtn?.addEventListener('click', enter);
+  window.addEventListener('keydown', onKeyDown);
+
+  const DURATION = 1300;
+  const startTs = performance.now();
+
+  /** @param {number} now */
+  const tick = (now) => {
+    const raw = Math.min(1, (now - startTs) / DURATION);
+    const eased = 1 - Math.pow(1 - raw, 3);
+    const pct = Math.min(100, Math.round(eased * 100));
+
+    if (pctEl) pctEl.textContent = String(pct).padStart(2, '0');
+    if (barEl) barEl.style.transform = `scaleX(${eased.toFixed(4)})`;
+
+    if (raw < 1) {
+      requestAnimationFrame(tick);
+      return;
+    }
+
+    if (pctEl) pctEl.textContent = '100';
+    if (barEl) barEl.style.transform = 'scaleX(1)';
+    readyToEnter = true;
+
+    if (enterWrap) {
+      enterWrap.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+      enterWrap.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+    }
+  };
+
+  requestAnimationFrame(tick);
+}
+
+/**
+ * Checks whether `/archivo?tipo=arte` was entered directly and opens `#fv-arte-loader`.
+ */
+export function initArchivoArtePreloader() {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('tipo') !== 'arte') return;
+
+  let cameFromHomeLoader = false;
+  try {
+    if (sessionStorage.getItem(HANDOFF_KEY) === '1') {
+      sessionStorage.removeItem(HANDOFF_KEY);
+      cameFromHomeLoader = true;
+    }
+  } catch {
+    cameFromHomeLoader = false;
+  }
+
+  if (cameFromHomeLoader) return;
+
+  openArteLoader({ mode: 'reveal' });
+}

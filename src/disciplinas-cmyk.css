@@ -1,101 +1,97 @@
 /* ==========================================================================
-   FOLLERTVISIONS® — Paleta CMYK Editorial (#perfil-disciplinas)
+   FOLLERTVISIONS® — 4x1 Láminas CMYK Vivas (#perfil-disciplinas)
    ========================================================================== */
 
-#perfil-disciplinas ol > li {
-  padding: 2.25rem 2rem;
-  transition: filter 0.25s ease, transform 0.25s ease;
+#perfil-disciplinas .cmyk-sheets-deck > li {
+  flex: 1 1 0%;
+  transition:
+    flex 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.3s ease,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: flex, transform;
 }
 
-#perfil-disciplinas ol > li:hover {
-  filter: brightness(1.06);
+@media (min-width: 768px) {
+  #perfil-disciplinas .cmyk-sheets-deck:hover > li {
+    flex: 0.85 1 0%;
+  }
+
+  #perfil-disciplinas .cmyk-sheets-deck > li:hover {
+    flex: 1.75 1 0%;
+    filter: brightness(1.05);
+  }
 }
 
-/* Mantiene los 4 títulos en 1 sola línea en desktop para alinear las filas */
-#perfil-disciplinas ol > li h4 {
-  font-size: clamp(1.1rem, 1.75vw, 1.6rem) !important;
+#perfil-disciplinas .cmyk-sheets-deck > li h4 {
+  font-size: clamp(1.15rem, 1.55vw, 1.5rem) !important;
   line-height: 1.05 !important;
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  margin-top: 1.5rem;
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-#perfil-disciplinas ol > li:hover h4 {
-  transform: translateX(4px);
+#perfil-disciplinas .cmyk-sheets-deck > li:hover h4 {
+  transform: translateY(-3px);
 }
 
-#perfil-disciplinas ol > li p {
+#perfil-disciplinas .cmyk-sheets-deck > li p {
   margin-top: 0.75rem !important;
   line-height: 1.55 !important;
-}
-
-#perfil-disciplinas ol > li .arrow-glyph {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-#perfil-disciplinas ol > li:hover .arrow-glyph {
-  transform: translate(3px, -3px);
+  transition: opacity 0.35s ease;
 }
 
 /* 01 — Cian */
-#perfil-disciplinas ol > li:nth-child(1) {
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(1) {
   background-color: #00AEEF !important;
   color: #080808 !important;
   border-color: rgba(8, 8, 8, 0.22) !important;
 }
 
 /* 02 — Magenta */
-#perfil-disciplinas ol > li:nth-child(2) {
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(2) {
   background-color: #EC008C !important;
   color: #080808 !important;
   border-color: rgba(8, 8, 8, 0.22) !important;
 }
 
 /* 03 — Amarillo */
-#perfil-disciplinas ol > li:nth-child(3) {
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3) {
   background-color: #FFF200 !important;
   color: #080808 !important;
   border-color: rgba(8, 8, 8, 0.22) !important;
 }
 
 /* Contraste oscuro en C, M, Y */
-#perfil-disciplinas ol > li:nth-child(1) h4,
-#perfil-disciplinas ol > li:nth-child(2) h4,
-#perfil-disciplinas ol > li:nth-child(3) h4,
-#perfil-disciplinas ol > li:nth-child(1):hover h4,
-#perfil-disciplinas ol > li:nth-child(2):hover h4,
-#perfil-disciplinas ol > li:nth-child(3):hover h4,
-#perfil-disciplinas ol > li:nth-child(1) span,
-#perfil-disciplinas ol > li:nth-child(2) span,
-#perfil-disciplinas ol > li:nth-child(3) span,
-#perfil-disciplinas ol > li:nth-child(1):hover span,
-#perfil-disciplinas ol > li:nth-child(2):hover span,
-#perfil-disciplinas ol > li:nth-child(3):hover span {
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(1) h4,
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(2) h4,
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3) h4,
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(1):hover h4,
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(2):hover h4,
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3):hover h4,
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(1) span,
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(2) span,
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3) span {
   color: #080808 !important;
 }
 
-#perfil-disciplinas ol > li:nth-child(1) p,
-#perfil-disciplinas ol > li:nth-child(2) p,
-#perfil-disciplinas ol > li:nth-child(3) p {
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(1) p,
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(2) p,
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3) p {
   color: rgba(8, 8, 8, 0.85) !important;
 }
 
 /* 04 — Negro (Key) */
-#perfil-disciplinas ol > li:nth-child(4) {
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4) {
   background-color: #080808 !important;
   color: #F2F2EE !important;
   box-shadow: inset 0 0 0 1px rgba(242, 242, 238, 0.16);
 }
 
-#perfil-disciplinas ol > li:nth-child(4) h4,
-#perfil-disciplinas ol > li:nth-child(4):hover h4,
-#perfil-disciplinas ol > li:nth-child(4) span:first-child {
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4) h4,
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4):hover h4,
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4) span {
   color: #F2F2EE !important;
 }
 
-#perfil-disciplinas ol > li:nth-child(4) p {
-  color: rgba(242, 242, 238, 0.75) !important;
-}
-
-#perfil-disciplinas ol > li:nth-child(4) .arrow-glyph,
-#perfil-disciplinas ol > li:nth-child(4):hover .arrow-glyph {
-  color: rgba(242, 242, 238, 0.75) !important;
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4) p {
+  color: rgba(242, 242, 238, 0.78) !important;
 }

@@ -842,8 +842,8 @@ function addMobileLink() {
 
 function init() {
   if (!isLanding()) return;
-  injectStyles();
-  addBubble();
+  const existing = document.getElementById(BUBBLE_ID);
+  if (existing) existing.remove();
   addDesktopLink();
   addMobileLink();
 }
