@@ -38,6 +38,12 @@ function cleanRoutesPlugin(): Plugin {
       order: 'pre',
       handler(html: string, ctx: {filename: string}) {
         let output = html;
+        if (ctx.filename.endsWith('index.html') && !output.includes('/src/preloader.js')) {
+          output = output.replace(
+            '</body>',
+            '    <script type="module" src="/src/preloader.js"></script>\n  </body>'
+          );
+        }
         if (ctx.filename.endsWith('index.html') && !output.includes('/src/arte-bubble.js')) {
           output = output.replace(
             '</body>',
