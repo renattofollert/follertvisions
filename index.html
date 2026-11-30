@@ -59,13 +59,11 @@
           },
           {
             "@type": "ProfessionalService",
-            "name": "FOLLERTVISIONS®",
             "founder": "Renato Follert Pérez",
             "description": "Dirección audiovisual, concepto publicitario, dirección de arte y fotografía editorial en Santiago y Litoral Central, Chile.",
-            "email": "renatofollert2@gmail.com",
+            "email": "mailto:renatofollert2@gmail.com",
             "areaServed": "Chile",
-            "url": "https://follertvisions.cl/",
-            "sameAs": ["https://instagram.com/follertvisions"]
+            "url": "https://follertvisions.cl/"
           }
         ]
       }
@@ -115,7 +113,10 @@
       })();
     </script>
   </head>
-  <body class="fv-body selection:bg-[#FF6A1A] selection:text-[#080808]">
+  <body class="fv-body selection:bg-[color:var(--fv-accent-world-a)] selection:text-[#080808]">
+    <!-- 35mm Film Grain Overlay -->
+    <div id="fv-film-grain" aria-hidden="true"></div>
+
     <!-- Interactive Camera Viewfinder / Projection Room Loader -->
     <div id="fv-home-loader" class="fv-home-loader" role="dialog" aria-modal="true" aria-label="Sala de proyección FOLLERTVISIONS®">
       <!-- Camera Viewfinder Corner Marks -->
@@ -173,7 +174,7 @@
 
     <a
       href="#contenido"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#FF6A1A] focus:text-[#080808] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[color:var(--fv-accent-world-a)] focus:text-[#080808] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase"
     >
       Saltar al contenido
     </a>
@@ -209,7 +210,7 @@
           <a
             href="/#audiovisual"
             data-nav-target="audiovisual"
-            class="nav-spy-link py-2 opacity-80 hover:opacity-100 hover:text-[#FF6A1A] transition-colors duration-200 whitespace-nowrap shrink-0"
+            class="nav-spy-link py-2 opacity-80 hover:opacity-100 hover:text-[color:var(--fv-accent-world-a)] transition-colors duration-200 whitespace-nowrap shrink-0"
           >
             Trabajo
           </a>
@@ -222,7 +223,7 @@
               aria-expanded="false"
               aria-haspopup="true"
               aria-controls="gallery-dropdown-menu"
-              class="nav-dropdown-btn py-2 inline-flex items-center gap-1.5 opacity-80 hover:opacity-100 hover:text-[#FF6A1A] transition-colors duration-200 whitespace-nowrap cursor-pointer focus-visible:outline-none"
+              class="nav-dropdown-btn py-2 inline-flex items-center gap-1.5 opacity-80 hover:opacity-100 hover:text-[color:var(--fv-accent-world-a)] transition-colors duration-200 whitespace-nowrap cursor-pointer focus-visible:outline-none"
             >
               <span>Galería</span>
               <svg id="gallery-dropdown-chevron" class="w-3.5 h-3.5 transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -273,14 +274,14 @@
           <a
             href="/#perfil"
             data-nav-target="perfil"
-            class="nav-spy-link py-2 opacity-80 hover:opacity-100 hover:text-[#FF6A1A] transition-colors duration-200 whitespace-nowrap shrink-0"
+            class="nav-spy-link py-2 opacity-80 hover:opacity-100 hover:text-[color:var(--fv-accent-world-a)] transition-colors duration-200 whitespace-nowrap shrink-0"
           >
             Perfil
           </a>
           <a
             href="/#contacto"
             data-nav-target="contacto"
-            class="nav-spy-link py-2 opacity-80 hover:opacity-100 hover:text-[#FF6A1A] transition-colors duration-200 whitespace-nowrap shrink-0"
+            class="nav-spy-link py-2 opacity-80 hover:opacity-100 hover:text-[color:var(--fv-accent-world-a)] transition-colors duration-200 whitespace-nowrap shrink-0"
           >
             Contacto
           </a>
@@ -338,7 +339,7 @@
         class="hidden md:hidden mobile-menu-panel fv-drawer fv-border-line is-closed border-t px-5 py-4"
       >
         <div class="flex flex-col divide-y fv-divide-line font-sans text-sm">
-          <a href="/#audiovisual" class="mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[#FF6A1A]">
+          <a href="/#audiovisual" class="mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[color:var(--fv-accent-world-a)]">
             <span>Trabajo</span>
             <span class="font-mono text-xs fv-accent-text tabular-nums">01</span>
           </a>
@@ -350,7 +351,7 @@
               id="mobile-gallery-accordion-btn"
               aria-expanded="false"
               aria-controls="mobile-gallery-accordion-panel"
-              class="w-full min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[#FF6A1A] transition-colors cursor-pointer"
+              class="w-full min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[color:var(--fv-accent-world-a)] transition-colors cursor-pointer"
             >
               <span class="font-medium">Galería</span>
               <svg id="mobile-accordion-icon" class="w-4 h-4 fv-accent-text transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -359,32 +360,33 @@
             </button>
             <div
               id="mobile-gallery-accordion-panel"
-              class="hidden flex-col pl-4 pb-2 pt-1 gap-1 border-l border-[#FF6A1A]/40 ml-2 mt-1"
+              class="hidden flex-col pl-4 pb-2 pt-1 gap-1 border-l ml-2 mt-1"
+              style="border-color: color-mix(in srgb, var(--fv-accent-world-a) 40%, transparent);"
             >
-              <a href="/archivo" class="mobile-nav-link min-h-[44px] flex items-center justify-between text-xs fv-muted-text hover:text-[#FF6A1A] transition-colors">
+              <a href="/archivo" class="mobile-nav-link min-h-[44px] flex items-center justify-between text-xs fv-muted-text hover:text-[color:var(--fv-accent-world-a)] transition-colors">
                 <span>Todos los proyectos</span>
                 <span class="font-mono text-[10px] fv-accent-text">ALL ↗</span>
               </a>
-              <a href="/archivo?tipo=foto" class="mobile-nav-link min-h-[44px] flex items-center justify-between text-xs fv-muted-text hover:text-[#FF6A1A] transition-colors">
+              <a href="/archivo?tipo=foto" class="mobile-nav-link min-h-[44px] flex items-center justify-between text-xs fv-muted-text hover:text-[color:var(--fv-accent-world-a)] transition-colors">
                 <span>Fotografía</span>
                 <span class="font-mono text-[10px] fv-accent-text">01 ↗</span>
               </a>
-              <a href="/archivo?tipo=video" class="mobile-nav-link min-h-[44px] flex items-center justify-between text-xs fv-muted-text hover:text-[#FF6A1A] transition-colors">
+              <a href="/archivo?tipo=video" class="mobile-nav-link min-h-[44px] flex items-center justify-between text-xs fv-muted-text hover:text-[color:var(--fv-accent-world-a)] transition-colors">
                 <span>Audiovisual</span>
                 <span class="font-mono text-[10px] fv-accent-text">02 ↗</span>
               </a>
-              <a href="/archivo?tipo=arte" class="mobile-nav-link min-h-[44px] flex items-center justify-between text-xs fv-muted-text hover:text-[#FF6A1A] transition-colors">
+              <a href="/archivo?tipo=arte" class="mobile-nav-link min-h-[44px] flex items-center justify-between text-xs fv-muted-text hover:text-[color:var(--fv-accent-world-a)] transition-colors">
                 <span>Artes</span>
                 <span class="font-mono text-[10px] fv-accent-text">03 ↗</span>
               </a>
             </div>
           </div>
 
-          <a href="/#perfil" class="mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[#FF6A1A]">
+          <a href="/#perfil" class="mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[color:var(--fv-accent-world-a)]">
             <span>Perfil</span>
             <span class="font-mono text-xs fv-accent-text tabular-nums">02</span>
           </a>
-          <a href="/#contacto" class="mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[#FF6A1A]">
+          <a href="/#contacto" class="mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[color:var(--fv-accent-world-a)]">
             <span>Contacto</span>
             <span class="font-mono text-xs fv-accent-text tabular-nums">03</span>
           </a>
@@ -394,7 +396,7 @@
               type="button"
               data-theme-toggle
               data-theme-variant="mobile-row"
-              class="w-full min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[#FF6A1A] transition-colors cursor-pointer text-left"
+              class="w-full min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[color:var(--fv-accent-world-a)] transition-colors cursor-pointer text-left"
               aria-label="Cambiar entre Modo Día y Modo Noche"
               aria-pressed="false"
             >
@@ -408,7 +410,7 @@
           <div class="pt-3 pb-1">
             <a
               href="/#contacto"
-              class="mobile-nav-link rounded-full w-full min-h-[48px] flex items-center justify-between px-5 bg-[#FF6A1A] text-[#080808] font-mono text-xs uppercase tracking-[0.1em] font-semibold"
+              class="mobile-nav-link rounded-full w-full min-h-[48px] flex items-center justify-between px-5 bg-[color:var(--fv-accent-world-a)] text-[#080808] font-mono text-xs uppercase tracking-[0.1em] font-semibold"
             >
               <span>Hablemos</span>
               <span aria-hidden="true">↗</span>
@@ -456,7 +458,7 @@
           <span class="hero-meta-reveal fv-meta-tag text-[#F2F2EE]/75">[ FOLLERTVISIONS® ]</span>
           <div class="hero-meta-reveal text-right fv-meta-tag text-[#F2F2EE]/80 tabular-nums">
             <span>[ SANTIAGO / ALGARROBO ]</span>
-            <span aria-hidden="true" class="text-[#FF6A1A] mx-1.5">·</span>
+            <span aria-hidden="true" class="text-[color:var(--fv-accent-world-a)] mx-1.5">·</span>
             <time id="santiago-live-clock" aria-label="Hora local en Santiago">--:-- CL</time>
           </div>
         </div>
@@ -491,10 +493,10 @@
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pb-6 md:pb-8 flex flex-col md:flex-row md:items-end justify-between gap-4 md:gap-8">
           <a
             href="/#audiovisual"
-            class="hero-counter-reveal group inline-flex items-center gap-3 fv-meta-tag text-[#F2F2EE]/80 hover:text-[#FF6A1A] transition-colors self-start"
+            class="hero-counter-reveal group inline-flex items-center gap-3 fv-meta-tag text-[#F2F2EE]/80 hover:text-[color:var(--fv-accent-world-a)] transition-colors self-start"
             aria-label="Desplazar hacia la sección Trabajo"
           >
-            <span class="tabular-nums">[ <span class="text-[#FF6A1A]">01</span> / 04 ] · [ REEL 2026 ]</span>
+            <span class="tabular-nums">[ <span class="text-[color:var(--fv-accent-world-a)]">01</span> / 04 ] · [ REEL 2026 ]</span>
             <span class="inline-block transition-transform duration-300 group-hover:translate-y-1" aria-hidden="true">↓</span>
           </a>
 
@@ -502,7 +504,7 @@
             <!-- Card 1: Trabajo -->
             <a
               href="/#audiovisual"
-              class="hero-nav-card group relative w-[46%] flex-1 md:flex-none md:w-[240px] h-[112px] md:h-[140px] border border-white/20 hover:border-[#FF6A1A] bg-[#080808] overflow-hidden transition-colors duration-200 focus-visible:outline-none"
+              class="hero-nav-card group relative w-[46%] flex-1 md:flex-none md:w-[240px] h-[112px] md:h-[140px] border border-white/20 hover:border-[color:var(--fv-accent-world-a)] bg-[#080808] overflow-hidden transition-colors duration-200 focus-visible:outline-none"
               aria-label="Ir a Trabajo audiovisual"
             >
               <img
@@ -517,7 +519,7 @@
                 class="hero-nav-card-media w-full h-full object-cover opacity-80"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-[#080808]/90 via-[#080808]/25 to-transparent pointer-events-none"></div>
-              <span class="absolute top-3 right-3 font-mono text-xs text-[#F2F2EE]/80 group-hover:text-[#FF6A1A] arrow-glyph pointer-events-none" aria-hidden="true">↗</span>
+              <span class="absolute top-3 right-3 font-mono text-xs text-[#F2F2EE]/80 group-hover:text-[color:var(--fv-accent-world-a)] arrow-glyph pointer-events-none" aria-hidden="true">↗</span>
               <span class="absolute bottom-3 left-3 fv-meta-tag text-[#F2F2EE] pointer-events-none">
                 Trabajo
               </span>
@@ -526,7 +528,7 @@
             <!-- Card 2: Archivo foto -->
             <a
               href="/archivo"
-              class="hero-nav-card group relative w-[46%] flex-1 md:flex-none md:w-[240px] h-[112px] md:h-[140px] border border-white/20 hover:border-[#FF6A1A] bg-[#080808] overflow-hidden transition-colors duration-200 focus-visible:outline-none"
+              class="hero-nav-card group relative w-[46%] flex-1 md:flex-none md:w-[240px] h-[112px] md:h-[140px] border border-white/20 hover:border-[color:var(--fv-accent-world-a)] bg-[#080808] overflow-hidden transition-colors duration-200 focus-visible:outline-none"
               aria-label="Ir a Archivo fotográfico"
             >
               <img
@@ -541,7 +543,7 @@
                 class="hero-nav-card-media w-full h-full object-cover opacity-80"
               />
               <div class="absolute inset-0 bg-gradient-to-t from-[#080808]/90 via-[#080808]/25 to-transparent pointer-events-none"></div>
-              <span class="absolute top-3 right-3 font-mono text-xs text-[#F2F2EE]/80 group-hover:text-[#FF6A1A] arrow-glyph pointer-events-none" aria-hidden="true">↗</span>
+              <span class="absolute top-3 right-3 font-mono text-xs text-[#F2F2EE]/80 group-hover:text-[color:var(--fv-accent-world-a)] arrow-glyph pointer-events-none" aria-hidden="true">↗</span>
               <span class="absolute bottom-3 left-3 fv-meta-tag text-[#F2F2EE] pointer-events-none">
                 Archivo foto
               </span>
@@ -568,7 +570,7 @@
             data-statement-scrub
             class="heading-balance fv-display-giant text-[#080808]"
           >
-            Ver lo invisible.<br />Construir el <span class="text-[#D94E14]">presente</span>.
+            Ver lo invisible.<br />Construir el <span class="text-[color:var(--fv-accent-world-a)]">presente</span>.
           </h2>
 
           <div class="reveal-item pt-6 border-t border-[#080808]/15 flex flex-wrap items-center justify-between gap-4 fv-meta-tag text-[#080808]/65">
@@ -694,7 +696,7 @@
           <div class="reveal-item flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#080808]/15">
             <div>
               <p class="fv-meta-tag text-[#080808]/65 tabular-nums">
-                <span class="text-[#D94E14] font-medium">[ 02 ]</span> · Archivo foto
+                <span class="text-[color:var(--fv-accent-world-a)] font-medium">[ 02 ]</span> · Archivo foto
               </p>
               <h2
                 data-split-lines
@@ -775,7 +777,7 @@
           <div class="reveal-item flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#080808]/15">
             <div>
               <p class="fv-meta-tag text-[#080808]/65 tabular-nums">
-                <span class="text-[#D94E14] font-medium">[ 02 · CONT. ]</span> · Archivo foto · Selección 04 — 06
+                <span class="text-[color:var(--fv-accent-world-a)] font-medium">[ 02 · CONT. ]</span> · Archivo foto · Selección 04 — 06
               </p>
               <h3
                 data-split-lines
@@ -843,7 +845,7 @@
 
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pt-4 border-t border-[#080808]/15 flex items-center justify-between gap-4 fv-meta-tag text-[#080808]/65">
           <span>[ CATÁLOGO FOTOGRÁFICO · CL ]</span>
-          <a href="/archivo" class="link-arrow-hover text-[#080808] hover:text-[#D94E14] transition-colors">
+          <a href="/archivo" class="link-arrow-hover text-[#080808] hover:text-[color:var(--fv-accent-world-a)] transition-colors">
             <span>Archivo completo</span>
             <span class="arrow-glyph" aria-hidden="true">↗</span>
           </a>
@@ -1066,7 +1068,7 @@
       >
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto py-6 md:py-10 flex flex-col justify-between gap-8 md:gap-12">
           <div class="flex items-center justify-between gap-4 fv-meta-tag text-[#080808]/75">
-            <span><span class="text-[#D94E14]">[ 04 ]</span> · Contacto</span>
+            <span><span class="text-[color:var(--fv-accent-world-a)]">[ 04 ]</span> · Contacto</span>
             <span>[ SANTIAGO / ALGARROBO ]</span>
           </div>
 
@@ -1087,7 +1089,7 @@
                   <span class="contact-email-base whitespace-nowrap">renatofollert2@gmail.com</span>
                   <span class="contact-email-fill whitespace-nowrap" aria-hidden="true">renatofollert2@gmail.com</span>
                 </span>
-                <span class="arrow-glyph inline-block shrink-0 text-[#080808] group-hover:text-[#D94E14] transition-colors" aria-hidden="true">↗</span>
+                <span class="arrow-glyph inline-block shrink-0 text-[#080808] group-hover:text-[color:var(--fv-accent-world-a)] transition-colors" aria-hidden="true">↗</span>
               </a>
 
               <div class="flex flex-wrap items-center justify-between gap-4 md:gap-6 pt-6 border-t border-[#080808]/15">
@@ -1095,7 +1097,7 @@
                   <button
                     type="button"
                     id="copy-email-btn"
-                    class="rounded-full inline-flex items-center justify-center px-6 py-3 bg-[#080808] hover:bg-[#D94E14] text-[#F2F2EE] font-mono text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-200 min-h-[44px]"
+                    class="rounded-full inline-flex items-center justify-center px-6 py-3 bg-[#080808] hover:bg-[color:var(--fv-accent-world-a)] text-[#F2F2EE] font-mono text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-200 min-h-[44px]"
                   >
                     Copiar correo
                   </button>
@@ -1112,7 +1114,7 @@
                     href="https://instagram.com/follertvisions"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="link-arrow-hover social-link-underline inline-flex items-center justify-center gap-2 px-2 py-3 fv-meta-tag font-medium text-[#080808] hover:text-[#D94E14] min-h-[44px]"
+                    class="link-arrow-hover social-link-underline inline-flex items-center justify-center gap-2 px-2 py-3 fv-meta-tag font-medium text-[#080808] hover:text-[color:var(--fv-accent-world-a)] min-h-[44px]"
                   >
                     <span>Instagram · @follertvisions</span>
                     <span class="arrow-glyph" aria-hidden="true">↗</span>
@@ -1141,13 +1143,13 @@
             <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
               <a
                 data-social="linkedin"
-                class="inline-flex items-center gap-1.5 fv-muted-text hover:text-[#FF6A1A] transition-colors py-2 min-h-[44px] aria-[disabled=true]:opacity-50 aria-[disabled=true]:cursor-not-allowed"
+                class="inline-flex items-center gap-1.5 fv-muted-text hover:text-[color:var(--fv-accent-world-a)] transition-colors py-2 min-h-[44px] aria-[disabled=true]:opacity-50 aria-[disabled=true]:cursor-not-allowed"
               >
                 <span>LinkedIn</span>
               </a>
               <a
                 href="/portafolio"
-                class="inline-flex items-center fv-muted-text hover:text-[#FF6A1A] transition-colors py-2 min-h-[44px]"
+                class="inline-flex items-center fv-muted-text hover:text-[color:var(--fv-accent-world-a)] transition-colors py-2 min-h-[44px]"
               >
                 Portafolio
               </a>
@@ -1159,7 +1161,7 @@
                 aria-label="Cambiar entre Modo Día y Modo Noche"
               >
               </button>
-              <a href="#" class="link-arrow-hover inline-flex items-center fv-ink-text hover:text-[#FF6A1A] transition-colors py-2 min-h-[44px]">
+              <a href="#" class="link-arrow-hover inline-flex items-center fv-ink-text hover:text-[color:var(--fv-accent-world-a)] transition-colors py-2 min-h-[44px]">
                 <span>Volver arriba</span>
                 <span class="arrow-glyph" aria-hidden="true">↑</span>
               </a>
