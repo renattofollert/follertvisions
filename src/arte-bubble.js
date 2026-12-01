@@ -680,7 +680,7 @@ function isLanding() {
 
 function addDesktopLink() {
   const nav = document.querySelector('nav[aria-label="Navegación principal"]');
-  if (!nav || nav.querySelector('a[data-arte-link="true"]')) return;
+  if (!nav || nav.querySelector('a[data-arte-link="true"], a[href="/arte"]')) return;
   const link = document.createElement('a');
   link.href = ARTE_URL;
   link.dataset.arteLink = 'true';
@@ -696,7 +696,7 @@ function addDesktopLink() {
 
 function addMobileLink() {
   const panel = document.getElementById('mobile-menu-panel');
-  if (!panel || panel.querySelector('a[data-arte-mobile-link="true"]')) return;
+  if (!panel || panel.querySelector('a[data-arte-mobile-link="true"], a[href="/arte"]')) return;
   const link = document.createElement('a');
   link.href = ARTE_URL;
   link.dataset.arteMobileLink = 'true';

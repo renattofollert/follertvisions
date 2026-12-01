@@ -621,6 +621,21 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
       const srcEl = doc.createElement('source');
       srcEl.src = resolved.src;
       vid.appendChild(srcEl);
+
+      const showVideoFallback = () => {
+        stageWrap.textContent = '';
+        const poster = doc.createElement('img');
+        poster.src = it.hd || it.image;
+        poster.alt = it.title;
+        poster.decoding = 'async';
+        const badge = doc.createElement('span');
+        badge.className = 'video-play-badge';
+        badge.textContent = 'VIDEO NO DISPONIBLE';
+        stageWrap.append(poster, badge);
+      };
+      vid.addEventListener('error', showVideoFallback, { once: true });
+      srcEl.addEventListener('error', showVideoFallback, { once: true });
+
       stageWrap.appendChild(vid);
 
       if ('IntersectionObserver' in window) {
@@ -656,7 +671,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         const frame = doc.createElement('iframe');
         frame.src = `${resolved.src}${resolved.src.includes('?') ? '&' : '?'}autoplay=1`;
         frame.title = it.title;
-        frame.allow = 'autoplay; fullscreen; picture-in-picture';
+        frame.referrerPolicy = 'strict-origin-when-cross-origin';
+        frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
         frame.allowFullscreen = true;
         stageWrap.textContent = '';
         stageWrap.appendChild(frame);
@@ -732,6 +748,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   }
 
   function renderProjectDetails(it) {
+    projectSpace.dataset.projectKey = it.slug || String(it.i);
     const piecePos = String(it.i + 1).padStart(2, '0');
     const totalStr = String(items.length).padStart(2, '0');
     const counterLabel = `PIEZA ${piecePos} / ${totalStr}`;
@@ -817,9 +834,17 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     closeLoupe();
     if (pVideoSlot) {
       pVideoSlot.querySelectorAll('video').forEach((v) => v.pause());
+      pVideoSlot.querySelectorAll('iframe').forEach((f) => {
+        f.src = 'about:blank';
+      });
       pVideoSlot.textContent = '';
       pVideoSlot.hidden = true;
     }
+    delete projectSpace.dataset.projectKey;
+    if (pTitle) pTitle.textContent = '';
+    if (pLead) pLead.textContent = '';
+    if (pExecution) pExecution.textContent = '';
+    if (pFrameRail) pFrameRail.textContent = '';
     currentProject = null;
     S.detailTarget = 0;
     S.detailHover = null;

@@ -17,10 +17,10 @@
   --ink-muted: #585852;
   --ink-inverse: #F2F2EE;
 
-  /* Single studio accent (WCAG AA on #F2F2EE) */
-  --accent-primary: #D94E14;
-  --accent-text: #B83D0A;
-  --accent-ink: #F2F2EE;
+  /* Single studio accent (#FF6A1A) */
+  --accent-primary: #FF6A1A;
+  --accent-text: #D94E14;
+  --accent-ink: #080808;
 
   /* Hairlines (1px architectural cuts) */
   --line-hairline: rgba(8, 8, 8, 0.15);

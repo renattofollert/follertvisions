@@ -157,7 +157,7 @@ export function initCustomCursor() {
     if (customEl) {
       const raw = (customEl.getAttribute('data-cursor') || '').trim();
       const isMedia = Boolean(
-        customEl.closest('.plate-frame, .mosaic-card, .media-frame, .video-poster-trigger, .work-row, .pf-work')
+        customEl.closest('.plate-frame, .mosaic-card, .media-frame, .video-poster-trigger, .work-row, .work-card, .pf-work')
       );
       return {
         interactive: true,
@@ -179,7 +179,7 @@ export function initCustomCursor() {
 
     if (
       target.closest(
-        '.work-row, [data-open-director], [data-open-gallery], .archive-tile, .chapter-card, #hudExplore, #hudBottomExplore, .hero-nav-card, .pf-work'
+        '.work-row, .work-card, [data-open-director], [data-open-gallery], .archive-tile, .chapter-card, #hudExplore, #hudBottomExplore, .hero-nav-card, .pf-work'
       )
     ) {
       return { interactive: true, media: true, textInput: false, overFrame: false, label: '[ Explorar ]', scale: 1.55 };

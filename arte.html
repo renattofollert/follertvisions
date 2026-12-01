@@ -24,8 +24,8 @@
     <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/jetbrains-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/arte.css" />
     <link rel="stylesheet" href="/src/arte-typography.css" />
@@ -65,11 +65,11 @@
     <div id="arteLoader" class="arte-loader" role="presentation" aria-hidden="true">
       <div class="arte-loader__inner">
         <div class="arte-loader__top">
-          <span class="arte-loader__tag">[ FOLLERT CREATIONS ]</span>
-          <span class="arte-loader__tag">[ ARCHIVO ESFÉRICO 3D ]</span>
+          <span class="arte-loader__tag">FOLLERT CREATIONS</span>
+          <span class="arte-loader__tag">ARCHIVO ESFÉRICO 3D</span>
         </div>
         <div class="arte-loader__center">
-          <p class="arte-loader__eyebrow">[ SANTIAGO / LITORAL CENTRAL · 2020 — 2026 ]</p>
+          <p class="arte-loader__eyebrow">SANTIAGO / LITORAL CENTRAL · 2020 — 2026</p>
           <p class="arte-loader__title">
             <span class="arte-loader__line"><span>FOLLERT</span></span>
             <span class="arte-loader__line"><span>CREATIONS</span></span>
@@ -80,8 +80,8 @@
             <div class="arte-loader__bar" id="arteLoaderBar"></div>
           </div>
           <div class="arte-loader__meta">
-            <span id="arteLoaderStatus">[ INICIALIZANDO ESCENA OCEÁNICA ]</span>
-            <span id="arteLoaderCount" class="tabular-nums">[ 00 — 100 ]</span>
+            <span id="arteLoaderStatus">INICIALIZANDO ESCENA OCEÁNICA</span>
+            <span id="arteLoaderCount" class="tabular-nums">00 — 100</span>
           </div>
         </div>
       </div>
@@ -102,7 +102,7 @@
           type="button"
           data-orb
           data-slug="arte-grafica"
-          data-title="Gráfica"
+          data-title="Mi universo de bolsillo"
           data-category="arte"
           data-collection-label="Arte &amp; diseño"
           data-discipline="ARTE / PIEZA VISUAL"
@@ -114,7 +114,7 @@
           data-image="https://lh3.googleusercontent.com/d/1rTII-xt_94DGURodWHEeACzR4QMYOtje=w960"
           data-image-hd="https://lh3.googleusercontent.com/d/1rTII-xt_94DGURodWHEeACzR4QMYOtje=w1600"
         >
-          <span class="orb__name">Gráfica</span>
+          <span class="orb__name">Mi universo de bolsillo</span>
           <span class="orb__code">A1 · Pieza visual</span>
         </button>
 
@@ -431,28 +431,24 @@
           <span class="title-line"><span>FOLLERT</span></span>
           <span class="title-line"><span>CREATIONS</span></span>
         </h1>
-        <p class="archive-meta">[ ARCHIVO DE OBRA · 2020 — 2026 ]</p>
 
         <nav class="discipline-nav" aria-label="Filtrar archivo por disciplina">
-          <span class="disc-rule" aria-hidden="true"></span>
+          <button class="disc-btn is-active" type="button" data-filter="all" aria-pressed="true">Todo</button>
           <button class="disc-btn" type="button" data-filter="arte" aria-pressed="false">Arte</button>
           <button class="disc-btn" type="button" data-filter="fotografia" aria-pressed="false">Foto</button>
           <button class="disc-btn" type="button" data-filter="audiovisual" aria-pressed="false">Audiovisual</button>
-          <button class="disc-btn is-active" type="button" data-filter="all" aria-pressed="true">Todo</button>
-          <span class="disc-rule" aria-hidden="true"></span>
         </nav>
       </section>
 
       <aside class="editorial-right" aria-live="polite" aria-label="Obra seleccionada">
-        <p class="piece-counter">[ PIEZA <strong id="hudNum">01</strong> / <span id="hudTotal">14</span> ]</p>
-        <div class="piece-rule" aria-hidden="true"></div>
-        <h2 class="piece-title" id="hudTitle">Gráfica</h2>
-        <p class="piece-discipline" id="hudDiscipline">ARTE /<br />PIEZA VISUAL</p>
-        <p class="piece-coords" id="hudCoords">33.4489° S<br />70.6693° O</p>
+        <p class="piece-counter"><strong id="hudNum">01</strong> / <span id="hudTotal">14</span></p>
+        <h2 class="piece-title" id="hudTitle">Mi universo de bolsillo</h2>
+        <p class="piece-discipline" id="hudDiscipline" hidden>ARTE / PIEZA VISUAL</p>
+        <p class="piece-coords" id="hudCoords" hidden>33.4489° S / 70.6693° O</p>
         <div class="piece-actions">
           <button class="piece-release" id="hudRelease" type="button" hidden>Vista esfera</button>
           <button class="piece-cta" id="hudExplore" type="button">
-            <span>EXPLORAR PIEZA</span>
+            <span>Explorar pieza</span>
             <span class="piece-cta__arrow" aria-hidden="true">↗</span>
           </button>
         </div>
@@ -461,23 +457,19 @@
       <footer class="editorial-bottom">
         <div class="bottom-left">
           <button class="explore-trigger" id="hudBottomExplore" type="button">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" aria-hidden="true">
               <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.2" />
               <ellipse cx="12" cy="12" rx="4.4" ry="9.5" stroke="currentColor" stroke-width="1.1" />
               <path d="M2.5 12H21.5M12 2.5V21.5" stroke="currentColor" stroke-width="1.1" />
             </svg>
-            <span>EXPLORAR</span>
+            <span>Explorar</span>
           </button>
-          <p class="interaction-guide" aria-hidden="true">
-            <span>[ DRAG — ROTAR ]</span>
-            <span>[ SCROLL — ACERCAR ]</span>
-            <span>[ CLICK — EXPLORAR ]</span>
-          </p>
+          <p class="interaction-guide" aria-hidden="true" hidden></p>
         </div>
 
-        <nav class="piece-index" id="pieceIndex" aria-label="Índice numerado de obras"></nav>
+        <nav class="piece-index" id="pieceIndex" aria-label="Índice numerado de obras" hidden></nav>
 
-        <p class="bottom-location">[ SANTIAGO / LITORAL CENTRAL, CHILE ]</p>
+        <p class="bottom-location" hidden>Santiago / Litoral Central</p>
       </footer>
     </div>
 
@@ -517,7 +509,7 @@
             <span class="eyebrow-dot" aria-hidden="true">·</span>
             <span id="pCollection">ARTE &amp; DISEÑO</span>
           </p>
-          <h1 class="project-title" id="pTitle">Gráfica</h1>
+          <h1 class="project-title" id="pTitle">Mi universo de bolsillo</h1>
           <p class="project-subtitle">
             <span id="pDiscipline">ARTE / PIEZA VISUAL</span>
             <span id="pWhereWhen">SANTIAGO, CHILE · 2026</span>
@@ -552,38 +544,38 @@
       <section class="project-facts" id="pFacts" aria-label="Ficha técnica y dirección de obra">
         <div class="project-facts__inner">
           <dl class="facts-grid">
-            <div class="fact-item">
-              <dt>PROYECTO</dt>
+            <div class="fact-item" hidden>
+              <dt>Proyecto</dt>
               <dd id="fProject">—</dd>
             </div>
             <div class="fact-item">
-              <dt>CLIENTE</dt>
+              <dt>Cliente</dt>
               <dd id="fClient">—</dd>
             </div>
             <div class="fact-item">
-              <dt>AÑO</dt>
+              <dt>Año</dt>
               <dd id="fYear">—</dd>
             </div>
             <div class="fact-item">
-              <dt>DISCIPLINA</dt>
+              <dt>Disciplina</dt>
               <dd id="fDiscipline">—</dd>
             </div>
-            <div class="fact-item">
-              <dt>DIRECCIÓN CREATIVA</dt>
+            <div class="fact-item" hidden>
+              <dt>Dirección creativa</dt>
               <dd id="fDirection">—</dd>
             </div>
-            <div class="fact-item">
-              <dt>PRODUCCIÓN</dt>
+            <div class="fact-item" hidden>
+              <dt>Producción</dt>
               <dd id="fProduction">—</dd>
             </div>
             <div class="fact-item">
-              <dt>UBICACIÓN</dt>
+              <dt>Ubicación</dt>
               <dd id="fLocation">—</dd>
             </div>
           </dl>
 
           <div class="facts-editorial">
-            <p class="facts-editorial__label">MEMORIA DE OBRA</p>
+            <p class="facts-editorial__label">Memoria de obra</p>
             <p class="facts-editorial__text" id="pExecution"></p>
             <p class="facts-editorial__meta" id="pCamera"></p>
           </div>
@@ -597,8 +589,7 @@
         </div>
 
         <header class="section-marker">
-          <span class="section-marker__num">02</span>
-          <span class="section-marker__label">ARCHIVO DE LÁMINAS &amp; REGISTRO</span>
+          <span class="section-marker__label">Láminas &amp; registro</span>
           <span class="section-marker__count" id="pGalleryCount"></span>
         </header>
 

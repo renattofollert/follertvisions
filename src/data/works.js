@@ -1,9 +1,3 @@
-// CÓMO AGREGAR UN PROYECTO Y SUS FOTOS:
-// 1. Video o campaña: agrega un objeto en VIDEO_WORKS (src/data/videos.js) con id, projectId, cover y gallery[] opcional.
-// 2. Serie fotográfica: agrega una serie en PHOTO_SERIES (src/data/photos.js) con sus tomas dentro de frames[].
-// 3. Campos opcionales por foto: featured: true (prioridad en landing) y order: 1 (orden manual); si faltan, ordena por año más reciente.
-// 4. Toda foto nueva aparece automáticamente en el mosaico (sección 02) y en /archivo.html sin editar HTML ni JS.
-
 // @ts-check
 import { PHOTO_SERIES, PHOTO_FRAMES, PHOTO_WORKS } from './photos.js';
 import { VIDEO_WORKS } from './videos.js';
@@ -11,8 +5,10 @@ import { VIDEO_WORKS } from './videos.js';
 /**
  * ============================================================================
  * ÍNDICE UNIFICADO DE OBRAS — FOLLERTVISIONS®
- * Combina VIDEO_WORKS y PHOTO_WORKS para alimentar el Hero Grid (#hero-gallery),
- * el Mosaico Fotográfico y /archivo.html mediante getAllPhotos().
+ * Separa claramente:
+ * 1) VIDEO_WORKS -> Casos de Estudio comerciales (Dirección & Campañas)
+ * 2) getEditorialArchivePhotos() -> Archivo Fotográfico / Editorial sin duplicar comerciales
+ * 3) getAllPhotos() -> Archivo completo para /archivo.html
  * ============================================================================
  * @typedef {import('./videos.js').WorkItem} WorkItem
  * @typedef {import('./videos.js').ProjectGalleryItem} ProjectGalleryItem
@@ -28,7 +24,10 @@ import { VIDEO_WORKS } from './videos.js';
  * @property {string} date
  * @property {string} dateLabel
  * @property {string} role
+ * @property {string} camera
+ * @property {string} location
  * @property {string} theme
+ * @property {string} category
  * @property {WorkItem["type"]} type
  * @property {"16:9" | "9:16" | "3:4" | "4:3" | "4:5" | "1:1"} orientation
  * @property {string} src
@@ -42,16 +41,16 @@ import { VIDEO_WORKS } from './videos.js';
 export const WORKS = [...VIDEO_WORKS, ...PHOTO_WORKS];
 
 /**
- * Devuelve las 3 obras principales destacadas para Selected Work en la landing.
+ * Devuelve las obras comerciales destacadas para Dirección & Campañas en la landing.
  * @returns {WorkItem[]}
  */
 export function getSelectedWorks() {
-  const explicit = WORKS.filter((work) => Boolean(work.selected));
-  return (explicit.length >= 3 ? explicit : WORKS).slice(0, 3);
+  const explicit = VIDEO_WORKS.filter((work) => Boolean(work.selected));
+  return (explicit.length >= 3 ? explicit : VIDEO_WORKS).slice(0, 4);
 }
 
 /**
- * Devuelve la galería final de imágenes para cualquier obra:
+ * Devuelve la galería exclusiva de cualquier proyecto (Caso de Estudio o Serie):
  * 1) work.gallery explícito si existe
  * 2) PHOTO_FRAMES vinculados por projectId / seriesCode
  * 3) Portada individual (work.cover) como respaldo
@@ -110,8 +109,90 @@ export function getProjectGallery(work) {
 }
 
 /**
- * Recorre todos los proyectos de WORKS usando getProjectGallery(work),
- * deduplica por src y ordena: featured primero, luego order ascendente y año/fecha más reciente.
+ * Normaliza ruta o nombre de archivo base para evitar colisiones entre /src/assets y /optimized.
+ * @param {string} src
+ * @returns {string}
+ */
+function normalizeAssetKey(src) {
+  const clean = (src || '').trim().split('?')[0].split('#')[0];
+  const base = clean.split('/').pop() || clean;
+  return base
+    .replace(/-(?:640|960|1280|1600)w\.(?:webp|avif|jpe?g|png)$/i, '')
+    .replace(/\.(?:webp|avif|jpe?g|png)$/i, '')
+    .toLowerCase();
+}
+
+/**
+ * Devuelve exclusivamente las fotografías independientes del Archivo Fotográfico / Editorial,
+ * excluyendo cualquier imagen ya asignada a los Casos de Estudio comerciales (VIDEO_WORKS).
+ * @returns {Array<CatalogPhoto & { displayTitle: string; ambientPalette: [string, string, string] }>}
+ */
+export function getEditorialArchivePhotos() {
+  /** @type {Set<string>} */
+  const commercialSrcs = new Set();
+  /** @type {Set<string>} */
+  const commercialKeys = new Set();
+  VIDEO_WORKS.forEach((work) => {
+    if (work.cover) {
+      commercialSrcs.add(work.cover.trim());
+      commercialKeys.add(normalizeAssetKey(work.cover));
+    }
+    (work.gallery || []).forEach((g) => {
+      if (g.src) {
+        commercialSrcs.add(g.src.trim());
+        commercialKeys.add(normalizeAssetKey(g.src));
+      }
+    });
+  });
+
+  /** @type {Set<string>} */
+  const seenSrc = new Set();
+  /** @type {Array<{ frame: typeof PHOTO_FRAMES[number]; idx: number }>} */
+  const list = [];
+
+  PHOTO_FRAMES.forEach((frame, idx) => {
+    const cleanSrc = (frame.src || '').trim();
+    const key = normalizeAssetKey(cleanSrc);
+    if (!cleanSrc || commercialSrcs.has(cleanSrc) || commercialKeys.has(key) || seenSrc.has(cleanSrc)) return;
+    seenSrc.add(cleanSrc);
+    list.push({ frame, idx });
+  });
+
+  list.sort((a, b) => {
+    const ao = typeof a.frame.order === 'number' ? a.frame.order : 999;
+    const bo = typeof b.frame.order === 'number' ? b.frame.order : 999;
+    if (ao !== bo) return ao - bo;
+    return b.frame.date.localeCompare(a.frame.date);
+  });
+
+  return list.map(({ frame }, idx) => ({
+    id: frame.id,
+    workId: frame.seriesCode,
+    projectId: frame.projectId,
+    title: frame.project,
+    displayTitle: frame.project,
+    client: frame.client,
+    year: frame.year,
+    date: frame.date,
+    dateLabel: frame.dateLabel,
+    role: frame.role,
+    camera: frame.camera,
+    location: frame.location,
+    theme: frame.category,
+    category: frame.category,
+    type: 'PHOTO',
+    orientation: /** @type {"16:9" | "9:16" | "3:4" | "4:3" | "4:5" | "1:1"} */ (frame.orientation || '4:5'),
+    src: frame.src,
+    caption: frame.caption,
+    alt: `${frame.project} — ${frame.caption}`,
+    featured: Boolean(frame.featured),
+    order: typeof frame.order === 'number' ? frame.order : idx + 1,
+    ambientPalette: ['#1A1917', '#5E5B54', '#0B0B0A'],
+  }));
+}
+
+/**
+ * Recorre todos los proyectos de WORKS usando getProjectGallery(work) para /archivo.html
  * @returns {Array<CatalogPhoto & { displayTitle: string; ambientPalette: [string, string, string] }>}
  */
 export function getAllPhotos() {
@@ -157,7 +238,10 @@ export function getAllPhotos() {
           date: work.date || work.year,
           dateLabel: work.dateLabel || work.year,
           role: work.role,
+          camera: work.format,
+          location: work.location || 'Chile',
           theme,
+          category: theme,
           type: work.type,
           orientation: item.orientation || work.orientation || '4:5',
           src: normalizedSrc,

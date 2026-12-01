@@ -6,6 +6,7 @@ import { initEditorialTransitions } from './transitions.js';
 import { initCustomCursor } from './cursor.js';
 import { bindFooterSocial } from './config/social.js';
 import { initThemeToggle } from './theme.js';
+import { resolveDetailVideo } from './data/arte-projects.js';
 
 initThemeToggle();
 initMotionSystem();
@@ -14,7 +15,6 @@ initEditorialTransitions();
 bindFooterSocial();
 
 const PAGE = 18;
-const PLACEHOLDER_VIDEO_IDS = ['jNQXAC9IVRw'];
 const all = getAllPhotos();
 const params = new URLSearchParams(location.search);
 const state = {
@@ -32,54 +32,37 @@ const esc = (s) => {
   return String(s ?? '').replace(/[&<>"']/g, (c) => map[c] || c);
 };
 
-/** @param {string | undefined} url */
-function getEmbedUrl(url) {
-  const raw = (url || '').trim();
-  if (!raw) return '';
-  const vimeo = raw.match(/vimeo\.com\/(?:video\/)?(\d+)/);
-  if (vimeo) return `https://player.vimeo.com/video/${vimeo[1]}?autoplay=1&title=0&byline=0&portrait=0`;
-  /** @type {string | undefined} */
-  let yt;
-  const watch = raw.match(/[?&]v=([\w-]{11})/);
-  const short = raw.match(/youtube\.com\/shorts\/([\w-]{11})/);
-  const be = raw.match(/youtu\.be\/([\w-]{11})/);
-  const embed = raw.match(/youtube(?:-nocookie)?\.com\/embed\/([\w-]{11})/);
-  if (watch) yt = watch[1];
-  else if (short) yt = short[1];
-  else if (be) yt = be[1];
-  else if (embed) yt = embed[1];
-  else if (/^[\w-]{11}$/.test(raw)) yt = raw;
-  if (!yt || PLACEHOLDER_VIDEO_IDS.includes(yt)) return '';
-  return `https://www.youtube-nocookie.com/embed/${yt}?autoplay=1&rel=0&modestbranding=1`;
-}
-
 /** @type {any[]} */
 const videoCovers = VIDEO_WORKS.filter((work) => work.type === 'VIDEO' && Boolean(work.cover))
-  .map((work, index) => ({
-    id: `${work.id}-COVER`,
-    workId: work.id,
-    projectId: work.projectId || work.id,
-    title: work.displayTitle || work.title,
-    displayTitle: work.displayTitle || work.title,
-    client: work.client,
-    year: work.year,
-    date: work.date || work.year,
-    dateLabel: work.dateLabel || work.year,
-    role: work.role,
-    theme:
-      (Array.isArray(work.tags) && work.tags.find((tag) => tag !== 'VIDEO' && tag !== 'Campañas' && tag !== work.platform)) ||
-      work.platform ||
-      'Audiovisual',
-    type: 'VIDEO',
-    orientation: work.orientation || '16:9',
-    src: work.cover,
-    caption: work.hook || work.title,
-    alt: work.displayTitle || work.title,
-    featured: Boolean(work.featured),
-    order: typeof work.order === 'number' ? work.order : index + 1,
-    embedUrl: getEmbedUrl(work.videoUrl),
-    videoUrl: work.videoUrl,
-  }))
+  .map((work, index) => {
+    const resolvedVideo = resolveDetailVideo(work.videoUrl);
+    return {
+      id: `${work.id}-COVER`,
+      workId: work.id,
+      projectId: work.projectId || work.id,
+      title: work.displayTitle || work.title,
+      displayTitle: work.displayTitle || work.title,
+      client: work.client,
+      year: work.year,
+      date: work.date || work.year,
+      dateLabel: work.dateLabel || work.year,
+      role: work.role,
+      theme:
+        (Array.isArray(work.tags) && work.tags.find((tag) => tag !== 'VIDEO' && tag !== 'Campañas' && tag !== work.platform)) ||
+        work.platform ||
+        'Audiovisual',
+      type: 'VIDEO',
+      orientation: work.orientation || '16:9',
+      src: work.cover,
+      caption: work.hook || work.title,
+      alt: work.displayTitle || work.title,
+      featured: Boolean(work.featured),
+      order: typeof work.order === 'number' ? work.order : index + 1,
+      resolvedVideo,
+      embedUrl: resolvedVideo?.src || '',
+      videoUrl: work.videoUrl,
+    };
+  })
   .sort((a, b) => {
     const yearDiff = Number.parseInt(b.year || '0', 10) - Number.parseInt(a.year || '0', 10);
     if (yearDiff !== 0) return yearDiff;
@@ -240,7 +223,7 @@ function renderGrid() {
           const opt = resolveOptimizedImage(p.src, false);
           const dims = opt.width && opt.height ? `width="${opt.width}" height="${opt.height}"` : '';
           const srcsetAttr = opt.srcset ? `data-srcset="${esc(opt.srcset)}" sizes="(max-width: 767px) 50vw, 25vw"` : '';
-          const playable = Boolean(p.embedUrl);
+          const playable = Boolean(p.resolvedVideo);
           return `
         <button data-i="${i}" data-work-id="${esc(p.workId)}" data-cursor="${playable ? 'Reproducir' : 'Ampliar'}" class="media-clip-reveal group relative block ${span} ${ratio} overflow-hidden rounded-[18px] fv-card-frame text-left focus-visible:outline-2 focus-visible:outline-[#FF6A1A]" aria-label="${playable ? 'Reproducir' : 'Abrir'} ${esc(p.title)}">
           <img data-src="${esc(opt.src)}" ${srcsetAttr} ${dims} alt="${esc(p.alt)}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
@@ -268,31 +251,73 @@ function renderGrid() {
 }
 
 const viewer = /** @type {HTMLDialogElement | null} */ ($('viewer'));
-let current = 0;
+/** @type {any | null} */
+let selectedViewerItem = null;
+let current = -1;
 
 /** @type {HTMLIFrameElement | null} */
 let videoFrame = null;
+/** @type {HTMLVideoElement | null} */
+let directVideoEl = null;
 
-/** @param {string} embedUrl @param {string} title @param {string} orientation */
-function showVideo(embedUrl, title, orientation) {
+/**
+ * @param {{ kind: 'video' | 'iframe'; src: string; platform: string }} resolved
+ * @param {string} title
+ * @param {string} orientation
+ * @param {string} posterSrc
+ * @param {string} altText
+ */
+function showVideo(resolved, title, orientation, posterSrc, altText) {
   const imgEl = /** @type {HTMLImageElement | null} */ ($('viewer-img'));
   const stage = imgEl?.parentElement;
   if (!imgEl || !stage) return;
+
+  hideVideo();
+  const vertical = orientation === '9:16';
+
+  if (resolved.kind === 'video') {
+    if (!directVideoEl) {
+      directVideoEl = document.createElement('video');
+      directVideoEl.controls = true;
+      directVideoEl.autoplay = true;
+      directVideoEl.playsInline = true;
+      directVideoEl.preload = 'metadata';
+      directVideoEl.className = 'block mx-auto bg-[#080808] object-contain';
+      stage.appendChild(directVideoEl);
+    }
+    directVideoEl.poster = posterSrc;
+    directVideoEl.style.width = vertical ? 'min(100%, 44svh)' : '100%';
+    directVideoEl.style.aspectRatio = vertical ? '9 / 16' : '16 / 9';
+    directVideoEl.style.maxHeight = '72svh';
+    directVideoEl.style.display = 'block';
+    directVideoEl.onerror = () => {
+      hideVideo();
+      imgEl.src = posterSrc;
+      imgEl.alt = altText;
+    };
+    directVideoEl.src = resolved.src;
+    imgEl.style.display = 'none';
+    return;
+  }
+
   if (!videoFrame) {
     videoFrame = document.createElement('iframe');
-    videoFrame.setAttribute('allow', 'autoplay; fullscreen; picture-in-picture; encrypted-media');
+    videoFrame.setAttribute(
+      'allow',
+      'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen'
+    );
     videoFrame.setAttribute('allowfullscreen', '');
     videoFrame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
     videoFrame.className = 'block mx-auto border-0 bg-[#080808]';
     stage.appendChild(videoFrame);
   }
-  const vertical = orientation === '9:16';
+  const sep = resolved.src.includes('?') ? '&' : '?';
   videoFrame.title = title;
   videoFrame.style.width = vertical ? 'min(100%, 44svh)' : '100%';
   videoFrame.style.aspectRatio = vertical ? '9 / 16' : '16 / 9';
   videoFrame.style.maxHeight = '72svh';
   videoFrame.style.display = 'block';
-  videoFrame.src = embedUrl;
+  videoFrame.src = `${resolved.src}${sep}autoplay=1`;
   imgEl.style.display = 'none';
 }
 
@@ -302,15 +327,43 @@ function hideVideo() {
     videoFrame.src = 'about:blank';
     videoFrame.style.display = 'none';
   }
+  if (directVideoEl) {
+    directVideoEl.pause();
+    directVideoEl.onerror = null;
+    directVideoEl.removeAttribute('src');
+    directVideoEl.load();
+    directVideoEl.style.display = 'none';
+  }
   if (imgEl) imgEl.style.display = '';
+}
+
+function resetViewerState() {
+  selectedViewerItem = null;
+  current = -1;
+  if (viewer) delete viewer.dataset.projectKey;
+  hideVideo();
+  const titleEl = $('viewer-title');
+  const subEl = $('viewer-sub');
+  const metaEl = $('viewer-meta');
+  const imgEl = /** @type {HTMLImageElement | null} */ ($('viewer-img'));
+  if (titleEl) titleEl.textContent = '';
+  if (subEl) subEl.textContent = '';
+  if (metaEl) metaEl.textContent = '';
+  if (imgEl) {
+    imgEl.removeAttribute('src');
+    imgEl.alt = '';
+  }
 }
 
 /** @param {number} i */
 function openViewer(i) {
   const list = filtered();
   if (!list.length || !viewer) return;
-  current = (i + list.length) % list.length;
-  const p = list[current];
+  current = ((i % list.length) + list.length) % list.length;
+  selectedViewerItem = list[current];
+  const p = selectedViewerItem;
+  if (!p) return;
+  viewer.dataset.projectKey = p.id;
   const optHi = resolveOptimizedImage(p.src, true);
 
   const titleEl = $('viewer-title');
@@ -322,8 +375,8 @@ function openViewer(i) {
   if (subEl) subEl.textContent = `${p.client} · ${p.year}`;
   if (metaEl) metaEl.textContent = p.caption;
 
-  if (p.embedUrl) {
-    showVideo(p.embedUrl, p.title, p.orientation);
+  if (p.resolvedVideo) {
+    showVideo(p.resolvedVideo, p.title, p.orientation, optHi.src, p.alt);
   } else {
     hideVideo();
     if (imgEl) {
@@ -346,7 +399,7 @@ $('viewer-close')?.addEventListener('click', () => viewer?.close());
 $('viewer-prev')?.addEventListener('click', () => openViewer(current - 1));
 $('viewer-next')?.addEventListener('click', () => openViewer(current + 1));
 viewer?.addEventListener('close', () => {
-  hideVideo();
+  resetViewerState();
   unlockPageScroll();
 });
 viewer?.addEventListener('click', (e) => {

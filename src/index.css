@@ -18,8 +18,8 @@ html.dark {
   --fv-bg-secondary: #111111;
   --fv-ink-primary: #F2F2EE;
   --fv-ink-muted: #8E8E88;
-  --fv-accent-world-a: #E51919;
-  --fv-accent-world-a-hover: #FF2E2E;
+  --fv-accent-world-a: #FF6A1A;
+  --fv-accent-world-a-hover: #FF8533;
   --fv-border-subtle: rgba(242, 242, 238, 0.14);
 
   /* Mundo B: Litoral Central · Lado B, Taller & Arte (Marea Nocturna) */
@@ -38,8 +38,8 @@ html.theme-day {
   --fv-bg-secondary: #EAE8E2;
   --fv-ink-primary: #080808;
   --fv-ink-muted: #5A5A55;
-  --fv-accent-world-a: #B91010;
-  --fv-accent-world-a-hover: #8F0B0B;
+  --fv-accent-world-a: #FF6A1A;
+  --fv-accent-world-a-hover: #D94E14;
   --fv-border-subtle: rgba(8, 8, 8, 0.15);
 
   /* Mundo B: Litoral Central · Luz Costera de Algarrobo (Marea de Día) */
@@ -994,7 +994,7 @@ html.js-motion [data-reveal-lines].is-revealed .reveal-line-inner {
   inset: 0;
   z-index: 95;
   pointer-events: none;
-  opacity: 0.032;
+  opacity: 0.022;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
   background-size: 180px 180px;
@@ -1002,7 +1002,7 @@ html.js-motion [data-reveal-lines].is-revealed .reveal-line-inner {
 }
 
 html.theme-day #fv-film-grain {
-  opacity: 0.028;
+  opacity: 0.02;
   mix-blend-mode: multiply;
 }
 
@@ -1012,45 +1012,6 @@ html.theme-day #fv-film-grain {
   50% { transform: translate3d(1%, -2%, 0); }
   75% { transform: translate3d(-1%, -1%, 0); }
   100% { transform: translate3d(2%, 1%, 0); }
-}
-
-#statement::before,
-#audiovisual::before,
-#fotografia::before,
-#fotografia-catalogo::before,
-#perfil::before,
-#contacto::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-}
-
-html.dark #statement::before,
-html.dark #audiovisual::before,
-html.dark #fotografia::before,
-html.dark #fotografia-catalogo::before,
-html.dark #perfil::before,
-html.dark #contacto::before {
-  background: radial-gradient(circle at 75% 25%, rgba(229, 25, 25, 0.08), transparent 55%);
-  animation: fvAmbientPulse 10s ease-in-out infinite alternate;
-}
-
-html.theme-day #statement::before,
-html.theme-day #audiovisual::before,
-html.theme-day #fotografia::before,
-html.theme-day #fotografia-catalogo::before,
-html.theme-day #perfil::before,
-html.theme-day #contacto::before {
-  background:
-    radial-gradient(circle at 20% 20%, rgba(185, 16, 16, 0.055), transparent 50%),
-    radial-gradient(circle at 85% 80%, rgba(8, 8, 8, 0.04), transparent 50%);
-}
-
-@keyframes fvAmbientPulse {
-  from { opacity: 0.55; }
-  to { opacity: 1; }
 }
 
 /* ============================================================================

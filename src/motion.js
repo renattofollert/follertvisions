@@ -597,6 +597,21 @@ function triggerSplitLineWipe(el, instant = false) {
 }
 
 /**
+ * Clear split-line wrapper state and cached original HTML so dynamic titles (e.g. modals)
+ * never render stale text from a previous item.
+ * @param {HTMLElement | null} el
+ */
+export function clearDynamicSplitLines(el) {
+  if (!el) return;
+  delete el.dataset.splitOriginalHtml;
+  delete el.dataset.linesPrepared;
+  delete el.dataset.wipePlayed;
+  delete el.dataset.wipeReady;
+  el.classList.remove('is-revealed');
+  el.textContent = '';
+}
+
+/**
  * Split element text into clipped horizontal line wrappers + two-phase color wipe masks.
  * Saves original markup on first pass so font load and horizontal resize re-splits cleanly.
  * @param {HTMLElement} el
@@ -605,7 +620,8 @@ function triggerSplitLineWipe(el, instant = false) {
  */
 export function prepareDynamicSplitLines(el, forceReset = false, preserveRevealed = false) {
   if (!el) return;
-  if (el.dataset.splitOriginalHtml === undefined) {
+  const hasSplitDom = Boolean(el.querySelector('.reveal-line-clip'));
+  if (!hasSplitDom || el.dataset.splitOriginalHtml === undefined) {
     el.dataset.splitOriginalHtml = el.innerHTML;
   }
   const wasRevealed = preserveRevealed && el.classList.contains('is-revealed');
@@ -615,7 +631,7 @@ export function prepareDynamicSplitLines(el, forceReset = false, preserveReveale
     if (!wasRevealed) {
       el.classList.remove('is-revealed');
     }
-    if (el.dataset.splitOriginalHtml !== undefined) {
+    if (hasSplitDom && el.dataset.splitOriginalHtml !== undefined) {
       el.innerHTML = el.dataset.splitOriginalHtml;
     }
   }
@@ -727,7 +743,7 @@ function observeReveals(root = document) {
   const targets = /** @type {HTMLElement[]} */ (
     Array.from(
       root.querySelectorAll(
-        '[data-reveal], [data-reveal-lines], [data-split-lines], .reveal-item, .perfil-stagger-item, .work-row, .mosaic-card'
+        '[data-reveal], [data-reveal-lines], [data-split-lines], .reveal-item, .perfil-stagger-item, .work-row, .work-card, .mosaic-card'
       )
     )
   );
@@ -962,6 +978,8 @@ function initHeaderAndSectionTransitions() {
   const toggleBtn = document.getElementById('mobile-menu-toggle');
   const progressBar = document.getElementById('scroll-progress');
   const navLinks = /** @type {HTMLElement[]} */ (Array.from(document.querySelectorAll('.nav-spy-link')));
+  const portalEl = document.getElementById('portal-arte-inicio');
+  const heroEl = /** @type {HTMLElement | null} */ (document.querySelector('.hero-section'));
 
   if (!layoutCache.ready) {
     syncStickyCurtainOffsets();
@@ -970,6 +988,8 @@ function initHeaderAndSectionTransitions() {
   let lastY = window.scrollY;
   let isHidden = false;
   let isDayTheme = document.documentElement.classList.contains('theme-day');
+  /** @type {boolean | null} */
+  let prevInPortal = null;
   /** @type {boolean | null} */
   let prevScrolled = null;
   /** @type {boolean | null} */
@@ -1021,7 +1041,15 @@ function initHeaderAndSectionTransitions() {
   const updateHeaderState = (/** @type {number} */ scrollY) => {
     if (!header) return;
     const isMenuOpen = Boolean(toggleBtn && toggleBtn.getAttribute('aria-expanded') === 'true');
-    const scrolled = Boolean(isMenuOpen || scrollY > 40);
+    const portalEnd = portalEl ? (heroEl ? computeNaturalFlowTop(heroEl) : portalEl.offsetHeight) : 0;
+    const inPortal = Boolean(portalEl && !isMenuOpen && scrollY < Math.max(0, portalEnd - 80));
+    if (inPortal !== prevInPortal) {
+      prevInPortal = inPortal;
+      header.classList.toggle('is-in-portal', inPortal);
+    }
+
+    const scrollThreshold = portalEl ? portalEnd + 40 : 40;
+    const scrolled = Boolean(isMenuOpen || scrollY > scrollThreshold);
     if (scrolled !== prevScrolled) {
       prevScrolled = scrolled;
       header.classList.toggle('is-scrolled', scrolled);
@@ -1514,53 +1542,11 @@ function initVelocityMarquee() {
 }
 
 /**
- * Organic volumetric tide & studio glow blobs paused cleanly offscreen via IntersectionObserver.
+ * Home sheets remain pure matte obsidian/paper; organic marine atmosphere lives exclusively
+ * in Stage 02 Portal 3D (#portal-arte-inicio) and /arte.
  */
 function initAmbientAtmospheres() {
-  if (prefersReducedMotion) return;
-  const targets = [
-    {
-      selector: '#arte-banner',
-      blobA: 'radial-gradient(circle, rgba(56, 189, 248, 0.35), transparent 65%)',
-      blobB: 'radial-gradient(circle, rgba(14, 165, 233, 0.25), transparent 65%)',
-    },
-    {
-      selector: '#perfil',
-      blobA: 'radial-gradient(circle, rgba(255, 106, 26, 0.14), transparent 68%)',
-      blobB: 'radial-gradient(circle, rgba(217, 78, 20, 0.10), transparent 68%)',
-    },
-  ];
-
-  /** @type {HTMLElement[]} */
-  const mounted = [];
-  targets.forEach(({ selector, blobA, blobB }) => {
-    const sec = document.querySelector(selector);
-    if (!(sec instanceof HTMLElement) || sec.dataset.ambientBound === '1') return;
-    sec.dataset.ambientBound = '1';
-    sec.setAttribute('data-ambient-active', 'false');
-
-    const stage = document.createElement('div');
-    stage.className = 'fv-ambient-stage';
-    stage.setAttribute('aria-hidden', 'true');
-    stage.innerHTML = `
-      <div class="fv-ambient-blob" style="width:52vw;height:52vw;max-width:680px;max-height:680px;top:-18%;right:-10%;background:${blobA};"></div>
-      <div class="fv-ambient-blob fv-ambient-blob--b" style="width:42vw;height:42vw;max-width:540px;max-height:540px;bottom:-22%;left:-8%;background:${blobB};"></div>
-    `;
-    sec.prepend(stage);
-    mounted.push(sec);
-  });
-
-  if (mounted.length && typeof IntersectionObserver === 'function') {
-    const io = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          entry.target.setAttribute('data-ambient-active', entry.isIntersecting ? 'true' : 'false');
-        });
-      },
-      { threshold: 0.05 }
-    );
-    mounted.forEach((sec) => io.observe(sec));
-  }
+  // Intentionally disabled on Home sheets for crisp Production Portugal editorial contrast.
 }
 
 /** @param {HTMLElement} container */

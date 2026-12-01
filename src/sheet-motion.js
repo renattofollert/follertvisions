@@ -1,13 +1,11 @@
+// @ts-check
 (async () => {
   const main = document.querySelector('main');
   if (!main) return;
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const selector = '#statement,[id*="selected"],[id*="authority"],[class*="selected-work"],[class*="authority"]';
-  const found = Array.from(document.querySelectorAll(selector))
-    .map((el) => el.closest('.fv-curtain-sheet') || el)
-    .filter((el) => el instanceof HTMLElement && main.contains(el) && !el.classList.contains('hero-section'));
-  const sheets = Array.from(new Set(found));
+  const sheets = Array.from(main.querySelectorAll(':scope > section.fv-curtain-sheet:not(.hero-section)'))
+    .filter((el) => el instanceof HTMLElement);
   if (!sheets.length) return;
 
   const directionClasses = ['fv-motion-up', 'fv-motion-right-left', 'fv-motion-left-right'];
@@ -17,14 +15,29 @@
     sheet.classList.add('section-border-sweep', direction);
     sheet.style.clipPath = '';
 
-    sheet.querySelectorAll('h1, h2, h3').forEach((h) => {
+    sheet.querySelectorAll('h2, h3').forEach((h) => {
+      if (
+        h.hasAttribute('data-no-auto-split') ||
+        h.closest('[data-no-auto-split]') ||
+        h.closest('.campaign-card') ||
+        h.closest('.discipline-item')
+      ) {
+        return;
+      }
       if (!h.hasAttribute('data-split-lines') && !h.hasAttribute('data-reveal-lines')) {
         h.setAttribute('data-split-lines', '');
       }
     });
 
-    sheet.querySelectorAll('p, a, li, figcaption, [class*="kicker"], [class*="meta"]').forEach((el) => {
-      if (el.closest('[data-split-lines]')) return;
+    sheet.querySelectorAll('p:not([data-no-reveal])').forEach((el) => {
+      if (
+        el.closest('[data-split-lines]') ||
+        el.closest('[data-no-reveal]') ||
+        el.closest('.campaign-card') ||
+        el.closest('.discipline-item')
+      ) {
+        return;
+      }
       if (!el.hasAttribute('data-reveal')) el.setAttribute('data-reveal', '');
     });
   });

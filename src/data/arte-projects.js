@@ -20,6 +20,7 @@ export function toOptimizedPath(rawPath, hd = false) {
 
 const byVideoId = Object.fromEntries(VIDEO_WORKS.map((w) => [w.id, w]));
 const bySeriesCode = Object.fromEntries(PHOTO_SERIES.map((s) => [s.seriesCode, s]));
+const bySeriesProjectId = Object.fromEntries(PHOTO_SERIES.map((s) => [s.projectId, s]));
 
 /**
  * Rich, factual project metadata & multi-asset gallery data keyed by /arte slug.
@@ -293,16 +294,16 @@ export const ARTE_PROJECT_META = {
   },
 
   'casa-rengo-foto': {
-    client: bySeriesCode['06'].client,
-    year: bySeriesCode['06'].year,
+    client: byVideoId['01']?.client || 'Zona Boulder',
+    year: byVideoId['01']?.year || '2026',
     creativeDirection: 'Renato Follert — Fotografía Documental',
     production: 'Zona Boulder / FOLLERTVISIONS®',
-    location: bySeriesCode['06'].location,
-    camera: bySeriesCode['06'].camera,
+    location: byVideoId['01']?.location || 'Ñuñoa, Santiago',
+    camera: 'Canon 35mm · f/2.0',
     galleryLayout: 'kinetic',
     execution: 'Tres registros documentales de escalada indoor capturando tensión física, magnesio en suspensión y geometría.',
     videoUrl: '',
-    media: bySeriesCode['06'].frames.map((f, idx) => ({
+    media: (byVideoId['01']?.gallery || []).map((f, idx) => ({
       src: toOptimizedPath(f.src, false),
       hd: toOptimizedPath(f.src, true),
       caption: f.caption,
@@ -312,16 +313,16 @@ export const ARTE_PROJECT_META = {
   },
 
   'litoral-central': {
-    client: bySeriesCode['07'].client,
-    year: bySeriesCode['07'].year,
+    client: bySeriesProjectId['litoral-central']?.client || bySeriesCode['07']?.client || 'Archivo Personal',
+    year: bySeriesProjectId['litoral-central']?.year || bySeriesCode['07']?.year || '2026',
     creativeDirection: 'Renato Follert — Fotografía Editorial',
     production: 'FOLLERTVISIONS®',
-    location: bySeriesCode['07'].location,
-    camera: bySeriesCode['07'].camera,
+    location: bySeriesProjectId['litoral-central']?.location || bySeriesCode['07']?.location || 'El Quisco — Algarrobo',
+    camera: bySeriesProjectId['litoral-central']?.camera || bySeriesCode['07']?.camera || 'Formato Medio 6x7 · 90mm',
     galleryLayout: 'horizon',
     execution: 'Serie en formato medio 6x7 trabajando la relación silenciosa entre cuerpo, granito y océano Pacífico.',
     videoUrl: '',
-    media: bySeriesCode['07'].frames.map((f, idx) => ({
+    media: (bySeriesProjectId['litoral-central']?.frames || bySeriesCode['07']?.frames || []).map((f, idx) => ({
       src: toOptimizedPath(f.src, false),
       hd: toOptimizedPath(f.src, true),
       caption: f.caption,
@@ -331,37 +332,35 @@ export const ARTE_PROJECT_META = {
   },
 
   'retrato-urbano': {
-    client: bySeriesCode['09'].client,
-    year: bySeriesCode['09'].year,
+    client: bySeriesProjectId['retrato-urbano']?.client || bySeriesCode['08']?.client || 'Archivo Personal',
+    year: bySeriesProjectId['retrato-urbano']?.year || bySeriesCode['08']?.year || '2026',
     creativeDirection: 'Renato Follert — Retrato & Dirección',
     production: 'FOLLERTVISIONS®',
-    location: bySeriesCode['09'].location,
-    camera: bySeriesCode['09'].camera,
+    location: bySeriesProjectId['retrato-urbano']?.location || bySeriesCode['08']?.location || 'Santiago Centro',
+    camera: bySeriesProjectId['retrato-urbano']?.camera || bySeriesCode['08']?.camera || '85mm · f/2.8',
     galleryLayout: 'vertical-strip',
     execution: 'Luz direccional y encuadre cerrado priorizando actitud, textura y presencia frente a cámara.',
     videoUrl: '',
-    media: [
-      ...bySeriesCode['09'].frames.map((f, idx) => ({
-        src: toOptimizedPath(f.src, false),
-        hd: toOptimizedPath(f.src, true),
-        caption: f.caption,
-        aspect: f.orientation === '3:4' ? 0.75 : 0.8,
-        role: idx === 0 ? 'hero' : 'detail',
-      })),
-    ],
+    media: (bySeriesProjectId['retrato-urbano']?.frames || bySeriesCode['08']?.frames || []).map((f, idx) => ({
+      src: toOptimizedPath(f.src, false),
+      hd: toOptimizedPath(f.src, true),
+      caption: f.caption,
+      aspect: f.orientation === '3:4' ? 0.75 : 0.8,
+      role: idx === 0 ? 'hero' : 'detail',
+    })),
   },
 
   'la-pata-mut': {
-    client: bySeriesCode['08'].client,
-    year: bySeriesCode['08'].year,
+    client: bySeriesProjectId['la-pata-mut']?.client || bySeriesCode['09']?.client || 'Editorial Urbano / MUT',
+    year: bySeriesProjectId['la-pata-mut']?.year || bySeriesCode['09']?.year || '2026',
     creativeDirection: 'Renato Follert — Fotografía Comercial & Producto',
     production: 'La Pata (MUT) / FOLLERTVISIONS®',
-    location: bySeriesCode['08'].location,
-    camera: bySeriesCode['08'].camera,
+    location: bySeriesProjectId['la-pata-mut']?.location || bySeriesCode['09']?.location || 'Providencia, Santiago',
+    camera: bySeriesProjectId['la-pata-mut']?.camera || bySeriesCode['09']?.camera || '50mm · Luz Direccional',
     galleryLayout: 'atelier',
     execution: 'Control especular en barra destacando textura gastronómica sobre hormigón y acero cepillado.',
     videoUrl: '',
-    media: bySeriesCode['08'].frames.map((f, idx) => ({
+    media: (bySeriesProjectId['la-pata-mut']?.frames || bySeriesCode['09']?.frames || []).map((f, idx) => ({
       src: toOptimizedPath(f.src, false),
       hd: toOptimizedPath(f.src, true),
       caption: f.caption,
@@ -371,11 +370,11 @@ export const ARTE_PROJECT_META = {
   },
 
   'titanes-foto': {
-    client: bySeriesCode['06'].client,
-    year: bySeriesCode['06'].year,
+    client: byVideoId['01']?.client || 'Zona Boulder',
+    year: byVideoId['01']?.year || '2026',
     creativeDirection: 'Renato Follert — Fotografía Deportiva',
     production: 'Zona Boulder',
-    location: bySeriesCode['06'].location,
+    location: byVideoId['01']?.location || 'Ñuñoa, Santiago',
     camera: 'Leica 35mm · f/2.0',
     galleryLayout: 'kinetic',
     execution: 'Detalle mineral de textura, volumen geométrico y agarre en muro de hormigón.',
@@ -406,16 +405,16 @@ export const ARTE_PROJECT_META = {
   },
 
   'planta-mundo': {
-    client: bySeriesCode['11'].client,
-    year: bySeriesCode['11'].year,
+    client: bySeriesProjectId['planta-mundo']?.client || bySeriesCode['10']?.client || 'Serie Editorial',
+    year: bySeriesProjectId['planta-mundo']?.year || bySeriesCode['10']?.year || '2025',
     creativeDirection: 'Renato Follert — Dirección de Arte & Producto',
     production: 'Planta Mundo / FOLLERTVISIONS®',
-    location: bySeriesCode['11'].location,
-    camera: bySeriesCode['11'].camera,
+    location: bySeriesProjectId['planta-mundo']?.location || bySeriesCode['10']?.location || 'Santiago, CL',
+    camera: bySeriesProjectId['planta-mundo']?.camera || bySeriesCode['10']?.camera || 'Macro 90mm · Difusión Natural',
     galleryLayout: 'atelier',
     execution: 'Fotografía botánica con difusión natural controlada sobre base mineral y óptica macro.',
     videoUrl: '',
-    media: bySeriesCode['11'].frames.map((f, idx) => ({
+    media: (bySeriesProjectId['planta-mundo']?.frames || bySeriesCode['10']?.frames || []).map((f, idx) => ({
       src: toOptimizedPath(f.src, false),
       hd: toOptimizedPath(f.src, true),
       caption: f.caption,
@@ -593,6 +592,8 @@ export const ARTE_PROJECT_META = {
   },
 };
 
+const PLACEHOLDER_VIDEO_IDS = new Set(['jNQXAC9IVRw']);
+
 /**
  * Safely turn YouTube / Vimeo / direct MP4/WebM into embed/playback metadata
  * @param {string} rawInput
@@ -604,6 +605,14 @@ export function resolveDetailVideo(rawInput) {
   if (/\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(value)) {
     return { kind: 'video', src: value, platform: 'VIDEO' };
   }
+  const driveMatch = value.match(/drive\.google\.com\/file\/d\/([A-Za-z0-9_-]+)/i);
+  if (driveMatch) {
+    return {
+      kind: 'iframe',
+      src: `https://drive.google.com/file/d/${driveMatch[1]}/preview`,
+      platform: 'DRIVE',
+    };
+  }
   const vimeoMatch = value.match(/(?:vimeo\.com\/|player\.vimeo\.com\/video\/)(\d+)/i);
   if (vimeoMatch) {
     return {
@@ -613,14 +622,159 @@ export function resolveDetailVideo(rawInput) {
     };
   }
   const ytMatch =
-    value.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{6,15})/i) ||
+    value.match(/(?:youtube(?:-nocookie)?\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/i) ||
     value.match(/^([A-Za-z0-9_-]{11})$/);
   if (ytMatch) {
+    const ytId = ytMatch[1];
+    if (PLACEHOLDER_VIDEO_IDS.has(ytId)) return null;
     return {
       kind: 'iframe',
-      src: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?rel=0&modestbranding=1&color=white`,
+      src: `https://www.youtube-nocookie.com/embed/${ytId}?rel=0&modestbranding=1&showinfo=0&controls=1`,
       platform: 'YOUTUBE',
     };
   }
   return null;
 }
+
+/**
+ * @typedef {Object} HomeArteWork
+ * @property {string} slug
+ * @property {string} code
+ * @property {string} title
+ * @property {string} discipline
+ * @property {string} year
+ * @property {string} location
+ * @property {string} desc
+ * @property {string} src
+ * @property {string} hd
+ * @property {number} aspect
+ */
+
+/**
+ * Piezas curadas para el Portal 3D ligero de Inicio (09 · Follert Creations / También soy arte),
+ * sincronizadas con las obras reales del archivo canónico /arte.
+ * @type {HomeArteWork[]}
+ */
+export const HOME_ARTE_WORKS = [
+  {
+    slug: 'arte-grafica',
+    code: 'A1',
+    title: 'Mi universo de bolsillo',
+    discipline: 'ARTE / PIEZA VISUAL',
+    year: '2026',
+    location: 'Santiago, Chile',
+    desc: 'Pieza gráfica de autor.',
+    src: 'https://lh3.googleusercontent.com/d/1rTII-xt_94DGURodWHEeACzR4QMYOtje=w960',
+    hd: 'https://lh3.googleusercontent.com/d/1rTII-xt_94DGURodWHEeACzR4QMYOtje=w1600',
+    aspect: 0.8,
+  },
+  {
+    slug: 'arte-hcopia-11',
+    code: 'A2',
+    title: 'HCopia 11',
+    discipline: 'ARTE / PIEZA VISUAL',
+    year: '2026',
+    location: 'Santiago, Chile',
+    desc: 'Exploración visual experimental.',
+    src: 'https://lh3.googleusercontent.com/d/18enYymAAn_bvUwKXv8xSIRgvyBvWG-Hz=w960',
+    hd: 'https://lh3.googleusercontent.com/d/18enYymAAn_bvUwKXv8xSIRgvyBvWG-Hz=w1600',
+    aspect: 0.8,
+  },
+  {
+    slug: 'arte-edicion-camisa',
+    code: 'A3',
+    title: 'Edición Camisa',
+    discipline: 'ARTE / COSTURA & INTERVENCIÓN',
+    year: '2026',
+    location: 'Santiago, Chile',
+    desc: 'Edición visual y textil sobre prenda.',
+    src: 'https://lh3.googleusercontent.com/d/1E_mR9TNZa6pXw46RLWw6qiGruZxuxeDO=w960',
+    hd: 'https://lh3.googleusercontent.com/d/1E_mR9TNZa6pXw46RLWw6qiGruZxuxeDO=w1600',
+    aspect: 0.8,
+  },
+  {
+    slug: 'arte-cuadro',
+    code: 'A4',
+    title: 'Cuadro',
+    discipline: 'ARTE / RELIEVE & MATERIA',
+    year: '2026',
+    location: 'Santiago, Chile',
+    desc: 'Composición visual de autor.',
+    src: 'https://lh3.googleusercontent.com/d/10tjQ7UKHNNvDpYitZESZpcVdQHjAM1YE=w960',
+    hd: 'https://lh3.googleusercontent.com/d/10tjQ7UKHNNvDpYitZESZpcVdQHjAM1YE=w1600',
+    aspect: 0.8,
+  },
+  {
+    slug: 'arte-tabela',
+    code: 'A5',
+    title: 'Tabela',
+    discipline: 'ARTE / EXPERIMENTACIÓN',
+    year: '2026',
+    location: 'Santiago, Chile',
+    desc: 'Pieza gráfica experimental.',
+    src: 'https://lh3.googleusercontent.com/d/1UWd67ur1DsSH471GX5WTbEmgnQQY5rAn=w960',
+    hd: 'https://lh3.googleusercontent.com/d/1UWd67ur1DsSH471GX5WTbEmgnQQY5rAn=w1600',
+    aspect: 0.8,
+  },
+  {
+    slug: 'arte-entradas',
+    code: 'A6',
+    title: 'Entradas',
+    discipline: 'ARTE / DISEÑO GRÁFICO',
+    year: '2026',
+    location: 'Santiago, Chile',
+    desc: 'Diseño gráfico de entradas.',
+    src: 'https://lh3.googleusercontent.com/d/1pViMhdn4G05cMi-aUYbZWz2LpS9tA2Rf=w960',
+    hd: 'https://lh3.googleusercontent.com/d/1pViMhdn4G05cMi-aUYbZWz2LpS9tA2Rf=w1600',
+    aspect: 0.8,
+  },
+  {
+    slug: 'arte-edicion-botella-vino',
+    code: 'A7',
+    title: 'Edición Botella Vino',
+    discipline: 'ARTE / OBJETO INTERVENIDO',
+    year: '2026',
+    location: 'Santiago, Chile',
+    desc: 'Edición visual de objeto y producto.',
+    src: 'https://lh3.googleusercontent.com/d/1cqBQ6ZmobW5OAbh5A_3snbVjglQCE0CS=w960',
+    hd: 'https://lh3.googleusercontent.com/d/1cqBQ6ZmobW5OAbh5A_3snbVjglQCE0CS=w1600',
+    aspect: 0.8,
+  },
+  {
+    slug: 'arte-subaru-impreza',
+    code: 'A8',
+    title: 'Subaru Impreza',
+    discipline: 'ARTE / PIEZA VISUAL',
+    year: '2026',
+    location: 'Santiago, Chile',
+    desc: 'Interpretación visual automotriz.',
+    src: 'https://lh3.googleusercontent.com/d/1wfZ1keWggLzy6Q1PHs2EVcKXQPZ-66lg=w960',
+    hd: 'https://lh3.googleusercontent.com/d/1wfZ1keWggLzy6Q1PHs2EVcKXQPZ-66lg=w1600',
+    aspect: 0.8,
+  },
+  {
+    slug: 'arte-renato-follert',
+    code: 'A9',
+    title: 'Renato Follert',
+    discipline: 'ARTE / IDENTIDAD VISUAL',
+    year: '2026',
+    location: 'Santiago, Chile',
+    desc: 'Identidad visual personal.',
+    src: 'https://lh3.googleusercontent.com/d/1bBwkTuMhUGoP1PefD9OEIAY17OmFVGgq=w960',
+    hd: 'https://lh3.googleusercontent.com/d/1bBwkTuMhUGoP1PefD9OEIAY17OmFVGgq=w1600',
+    aspect: 0.8,
+  },
+  {
+    slug: 'arte-f1-copia',
+    code: 'A10',
+    title: 'F1 Copia',
+    discipline: 'ARTE / PIEZA VISUAL',
+    year: '2026',
+    location: 'Santiago, Chile',
+    desc: 'Interpretación visual automotriz.',
+    src: 'https://lh3.googleusercontent.com/d/1QC88w3_fF8HSMq8uV70wvoqvth0HiB77=w960',
+    hd: 'https://lh3.googleusercontent.com/d/1QC88w3_fF8HSMq8uV70wvoqvth0HiB77=w1600',
+    aspect: 0.8,
+  },
+];
+

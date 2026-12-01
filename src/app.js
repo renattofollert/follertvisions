@@ -3,7 +3,6 @@ import { initThemeToggle } from './theme.js';
 import { initSharedNav, renderMediaBlockHtml, escapeHtml } from './components/ui.js';
 import {
   initMotionSystem,
-  triggerFloatingPreview,
   bindDynamicWorkRows,
   bindDynamicMosaicCards,
   scrollToTarget,
@@ -11,15 +10,17 @@ import {
   unlockPageScroll,
   refreshScrollTriggers,
   prepareDynamicSplitLines,
+  clearDynamicSplitLines,
 } from './motion.js';
 import { initCustomCursor } from './cursor.js';
 import { initEditorialTransitions } from './transitions.js';
 import { bindFooterSocial, SOCIAL_CONFIG } from './config/social.js';
-import { WORKS, getProjectGallery, getAllPhotos } from './data/works.js';
+import { WORKS, getProjectGallery, getAllPhotos, getEditorialArchivePhotos } from './data/works.js';
 import { VIDEO_WORKS } from './data/videos.js';
 import { resolveOptimizedImage } from './data/image-meta.js';
 import { resolveDetailVideo } from './data/arte-projects.js';
 import { openArteLoader } from './arte-loader.js';
+import { initPortalSphere } from './portal-sphere.js';
 
 initThemeToggle();
 initSharedNav();
@@ -62,19 +63,15 @@ bindFooterSocial();
 
   if (pctEl) pctEl.textContent = '00';
   if (barEl) barEl.style.transform = 'scaleX(0)';
-  if (enterBtn) {
-    enterBtn.disabled = true;
-    enterBtn.setAttribute('aria-disabled', 'true');
-    enterBtn.classList.remove('pointer-events-auto');
-    enterBtn.classList.add('pointer-events-none');
-  }
 
-  let readyToEnter = false;
+  const readyToEnter = true;
   let leaving = false;
+  let autoDismissTimer = 0;
 
   const dismissLoader = () => {
     if (!readyToEnter || leaving) return;
     leaving = true;
+    window.clearTimeout(autoDismissTimer);
     window.removeEventListener('keydown', handleKeydown);
 
     try {
@@ -104,9 +101,25 @@ bindFooterSocial();
   };
 
   enterBtn?.addEventListener('click', dismissLoader);
+  loader.addEventListener('click', (e) => {
+    if (e.target === loader || (e.target instanceof Element && e.target.closest('#fv-home-enter-btn'))) {
+      dismissLoader();
+    }
+  });
   window.addEventListener('keydown', handleKeydown);
 
-  const DURATION = 1400;
+  if (enterWrap) {
+    enterWrap.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
+    enterWrap.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
+  }
+  if (enterBtn) {
+    enterBtn.disabled = false;
+    enterBtn.setAttribute('aria-disabled', 'false');
+    enterBtn.classList.remove('pointer-events-none');
+    enterBtn.classList.add('pointer-events-auto');
+  }
+
+  const DURATION = 1800;
   /** @type {number | null} */
   let startTs = null;
   let lastPct = -1;
@@ -133,23 +146,28 @@ bindFooterSocial();
 
     if (pctEl) pctEl.textContent = '100';
     if (barEl) barEl.style.transform = 'scaleX(1)';
-    readyToEnter = true;
-
-    if (enterWrap) {
-      enterWrap.classList.remove('opacity-0', 'translate-y-4', 'pointer-events-none');
-      enterWrap.classList.add('opacity-100', 'translate-y-0', 'pointer-events-auto');
-    }
-
-    if (enterBtn) {
-      enterBtn.disabled = false;
-      enterBtn.setAttribute('aria-disabled', 'false');
-      enterBtn.classList.remove('pointer-events-none');
-      enterBtn.classList.add('pointer-events-auto');
-    }
+    autoDismissTimer = window.setTimeout(dismissLoader, 160);
   };
 
   requestAnimationFrame(tick);
 })();
+
+initPortalSphere({
+  onEnterHome: () => {
+    const heroEl = document.getElementById('hero') || document.querySelector('.hero-section');
+    if (heroEl instanceof HTMLElement) {
+      scrollToTarget(heroEl);
+      try {
+        history.replaceState(null, '', '#hero');
+      } catch {
+        // ignore
+      }
+    }
+  },
+  onOpenFullArte: (targetUrl) => {
+    openArteLoader({ mode: 'navigate', targetUrl });
+  },
+});
 
 const arteBannerBtn = document.getElementById('arte-banner-btn');
 arteBannerBtn?.addEventListener('click', (e) => {
@@ -214,6 +232,20 @@ document.addEventListener('click', (event) => {
     heroVideo.classList.remove('hidden');
   };
 
+  const hideOnError = () => {
+    heroVideo.pause();
+    heroVideo.classList.add('hidden');
+  };
+
+  heroVideo.addEventListener('error', hideOnError, { once: true });
+  heroVideo.querySelectorAll('source').forEach((srcEl) => {
+    srcEl.addEventListener('error', () => {
+      if (heroVideo.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) {
+        hideOnError();
+      }
+    }, { once: true });
+  });
+
   if (heroVideo.readyState >= 2) {
     revealVideo();
   } else {
@@ -275,96 +307,46 @@ function renderWorksIndex() {
   }
 
   worksIndexEl.innerHTML = list
-    .map((work, idx) => {
+    .map((work) => {
       const title = work.displayTitle || work.title;
-      const num = String(idx + 1).padStart(2, '0');
       const mediaHtml = renderMediaBlockHtml({
         rawSrc: work.cover,
         alt: `${title} — ${work.hook}`,
-        sizes: '(max-width: 767px) 24vw, 128px',
-        preferHi: false,
-        frameClass: 'media-frame aspect-video w-16 sm:w-28 shrink-0',
+        sizes: '(max-width: 767px) 92vw, 46vw',
+        preferHi: true,
+        frameClass: 'media-frame media-clip-reveal aspect-video w-full rounded-[14px] overflow-hidden bg-[#111]',
         imgClass: 'media-img media-zoom-target',
         fallbackLabel: title,
       });
 
       return `
-        <article
-          class="work-row work-interactive group py-2.5 md:py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-5 cursor-pointer"
+        <button
+          type="button"
+          data-open-director="${escapeHtml(work.id)}"
           data-work-id="${escapeHtml(work.id)}"
           data-cursor="Explorar"
+          class="work-card group w-full text-left cursor-pointer focus-visible:outline-none"
+          aria-label="Abrir ficha audiovisual de ${escapeHtml(title)}"
         >
-          <button
-            type="button"
-            data-open-director="${escapeHtml(work.id)}"
-            class="w-full flex items-center gap-3 sm:gap-5 min-w-0 text-left flex-1 focus-visible:outline-none cursor-pointer"
-            aria-label="Abrir ficha audiovisual de ${escapeHtml(title)}"
-          >
-            <span class="fv-row-index font-mono text-xs uppercase tracking-[0.16em] fv-accent-text tabular-nums shrink-0">${num}</span>
-            ${mediaHtml}
-            <div class="fv-row-title-wrap min-w-0 flex-1">
-              <h3 class="font-display font-extrabold uppercase text-base sm:text-xl md:text-2xl leading-[1.12] pb-0.5 tracking-[-0.02em] fv-ink-text group-hover:text-[color:var(--fv-accent-world-a)] transition-colors truncate">
+          ${mediaHtml}
+          <div class="pt-3.5 flex items-start justify-between gap-4">
+            <div class="min-w-0">
+              <h3 class="font-display font-bold uppercase text-lg sm:text-xl md:text-2xl leading-[1.08] tracking-[-0.025em] fv-ink-text group-hover:text-[color:var(--fv-accent-world-a)] transition-colors">
                 ${escapeHtml(title)}
               </h3>
-              <p class="mt-1 font-sans font-light text-xs sm:text-sm fv-muted-text line-clamp-1 max-w-[54ch]">
-                ${escapeHtml(work.hook)}
+              <p class="mt-1.5 font-mono text-[11px] uppercase tracking-[0.08em] fv-muted-text">
+                ${escapeHtml(work.client)} · ${escapeHtml(work.year)}
               </p>
             </div>
-          </button>
-
-          <div class="flex items-center justify-between sm:justify-end gap-4 sm:gap-5 pl-7 sm:pl-0 shrink-0 min-w-0 font-mono text-[11px] uppercase tracking-[0.14em] fv-muted-text">
-            <span class="truncate">${escapeHtml(work.client)} · ${escapeHtml(work.year)}</span>
-            <button
-              type="button"
-              data-open-director="${escapeHtml(work.id)}"
-              class="editorial-link fv-ink-text cursor-pointer shrink-0 min-h-[44px] inline-flex items-center"
-              aria-label="Ver ${escapeHtml(title)}"
-            >
-              <span>Ver ficha</span>
-              <span class="arrow-glyph" aria-hidden="true">↗</span>
-            </button>
+            <span class="font-mono text-base fv-muted-text group-hover:text-[color:var(--fv-accent-world-a)] transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5 shrink-0" aria-hidden="true">↗</span>
           </div>
-        </article>
+        </button>
       `;
     })
     .join('');
 
   bindDynamicWorkRows(worksIndexEl);
   refreshScrollTriggers();
-
-  worksIndexEl.querySelectorAll('.work-row').forEach((row) => {
-    const workId = row.getAttribute('data-work-id');
-    const work = VIDEO_WORKS.find((item) => item.id === workId);
-    if (!work) return;
-
-    const opt = resolveOptimizedImage(work.cover, false);
-    const resolved = resolveDetailVideo(work.videoUrl);
-    const payload = {
-      ...work,
-      optimizedCover: opt.src,
-      typeLabel: work.platform,
-      isDirectVideo: resolved?.kind === 'video',
-      embedUrl: resolved?.kind === 'video' ? resolved.src : '',
-    };
-
-    row.addEventListener('mouseenter', (e) => {
-      triggerFloatingPreview('show', /** @type {MouseEvent} */ (e), payload);
-    });
-    row.addEventListener('mousemove', (e) => {
-      triggerFloatingPreview('move', /** @type {MouseEvent} */ (e));
-    });
-    row.addEventListener('mouseleave', () => {
-      triggerFloatingPreview('hide');
-    });
-  });
-
-  worksIndexEl.querySelectorAll('[data-open-director]').forEach((btn) => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const id = btn.getAttribute('data-open-director') || '';
-      openDirectorModal(id);
-    });
-  });
 }
 
 filterBtns.forEach((btn) => {
@@ -379,8 +361,9 @@ updateFilterButtonStyles();
 renderWorksIndex();
 
 /* ============================================================================
-   4. CURATED PHOTO MOSAIC (#photo-gallery-grid)
+   4. CURATED PHOTO MOSAIC (#photo-gallery-grid — EDITORIAL ONLY, DEDUPLICATED)
    ============================================================================ */
+const editorialPhotos = getEditorialArchivePhotos();
 const allCatalogPhotos = getAllPhotos();
 const photoGridEl = byId('photo-gallery-grid');
 const photoGridEl2 = byId('photo-gallery-grid-2');
@@ -400,9 +383,8 @@ function resolveMosaicCardClass(orientation) {
  * @param {boolean} [isCurtainTrio]
  */
 function renderMosaicCardHtml(photo, idx, isCurtainTrio = false) {
-  const globalIdx = allCatalogPhotos.findIndex((item) => item.id === photo.id);
+  const globalIdx = editorialPhotos.findIndex((item) => item.id === photo.id);
   const cardClass = isCurtainTrio ? 'mosaic-card-tall' : resolveMosaicCardClass(photo.orientation);
-  const num = String(idx + 1).padStart(2, '0');
   const mediaHtml = renderMediaBlockHtml({
     rawSrc: photo.src,
     alt: photo.alt || photo.title,
@@ -419,12 +401,12 @@ function renderMosaicCardHtml(photo, idx, isCurtainTrio = false) {
       data-lightbox-index="${globalIdx >= 0 ? globalIdx : idx}"
       data-cursor="Ampliar"
       class="mosaic-card ${cardClass} group focus-visible:outline-none"
-      aria-label="${escapeHtml(photo.title)} — ${num}"
+      aria-label="${escapeHtml(photo.title)}"
     >
       ${mediaHtml}
       <div class="mosaic-caption">
         <div class="mosaic-caption-row">
-          <span class="mosaic-caption-title">${num} — ${escapeHtml(photo.title)}</span>
+          <span class="mosaic-caption-title">${escapeHtml(photo.title)}</span>
           <span class="mosaic-caption-arrow arrow-glyph" aria-hidden="true">↗</span>
         </div>
         <span class="mosaic-caption-meta">${escapeHtml(photo.client)} · ${escapeHtml(photo.year)}</span>
@@ -446,7 +428,7 @@ function mountPhotoGrid(container, items, startIndex, isCurtainTrio) {
   container.querySelectorAll('[data-lightbox-index]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const idx = Number(btn.getAttribute('data-lightbox-index') || 0);
-      openPhotoLightbox(idx);
+      openPhotoLightbox(idx, editorialPhotos);
     });
   });
 }
@@ -454,11 +436,11 @@ function mountPhotoGrid(container, items, startIndex, isCurtainTrio) {
 function renderPhotoMosaic() {
   if (!photoGridEl) return;
 
-  const featured = allCatalogPhotos.filter((p) => p.featured);
-  const curated = (featured.length >= 6 ? featured : allCatalogPhotos).slice(0, 6);
+  const featured = editorialPhotos.filter((p) => p.featured);
+  const curated = (featured.length >= 6 ? featured : editorialPhotos).slice(0, 6);
 
   if (photoCounterEl) {
-    photoCounterEl.textContent = `Adelanto curado · ${String(curated.length).padStart(2, '0')} de ${String(allCatalogPhotos.length).padStart(2, '0')}`;
+    photoCounterEl.textContent = `${String(curated.length).padStart(2, '0')} de ${String(editorialPhotos.length).padStart(2, '0')} fotografías`;
   }
 
   if (photoGridEl2) {
@@ -472,21 +454,122 @@ function renderPhotoMosaic() {
 renderPhotoMosaic();
 
 /* ============================================================================
+   4B. DOCUMENT-LEVEL PROJECT TRIGGER DELEGATION
+   ============================================================================ */
+document.addEventListener('click', (event) => {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+
+  const directorTrigger = target.closest('[data-open-director]');
+  if (directorTrigger instanceof HTMLElement) {
+    event.preventDefault();
+    event.stopPropagation();
+    const workId = directorTrigger.getAttribute('data-open-director') || '';
+    if (workId) openDirectorModal(workId);
+    return;
+  }
+
+  const galleryTrigger = target.closest('[data-open-gallery]');
+  if (galleryTrigger instanceof HTMLElement) {
+    event.preventDefault();
+    event.stopPropagation();
+    const workId = galleryTrigger.getAttribute('data-open-gallery') || '';
+    if (workId) openProjectGalleryModal(workId);
+    return;
+  }
+
+  const workRow = target.closest('.work-row[data-work-id]');
+  if (workRow instanceof HTMLElement && !target.closest('a, button')) {
+    const workId = workRow.getAttribute('data-work-id') || '';
+    if (workId) openDirectorModal(workId);
+  }
+});
+
+/* ============================================================================
    5. DIRECTOR VIDEO MODAL (#director-modal)
    ============================================================================ */
 const directorModal = /** @type {HTMLDialogElement | null} */ (byId('director-modal'));
-let activeDirectorIdx = 0;
+/** @type {import('./data/videos.js').WorkItem | null} */
+let selectedDirectorProject = null;
+let activeDirectorIdx = -1;
 
 function clearDirectorPlayer() {
   const playerShell = byId('modal-player-shell');
-  if (playerShell) playerShell.innerHTML = '';
+  if (!playerShell) return;
+  playerShell.querySelectorAll('video').forEach((video) => {
+    video.pause();
+    video.removeAttribute('src');
+  });
+  playerShell.querySelectorAll('iframe').forEach((frame) => {
+    frame.src = 'about:blank';
+  });
+  playerShell.innerHTML = '';
+}
+
+function resetDirectorModalState() {
+  selectedDirectorProject = null;
+  activeDirectorIdx = -1;
+  if (directorModal) delete directorModal.dataset.projectKey;
+  clearDirectorPlayer();
+
+  const titleEl = byId('modal-project-title');
+  if (titleEl) clearDynamicSplitLines(titleEl);
+
+  const textIds = [
+    'modal-slate-code',
+    'modal-category-label',
+    'modal-platform-badge',
+    'modal-project-hook',
+    'modal-client',
+    'modal-role',
+    'modal-year',
+    'modal-format',
+    'modal-brief',
+    'modal-execution',
+    'modal-position-counter',
+  ];
+  textIds.forEach((id) => {
+    const el = byId(id);
+    if (el) el.textContent = '';
+  });
+}
+
+/**
+ * @param {HTMLElement} shell
+ * @param {string} posterSrc
+ * @param {string} titleText
+ * @param {string} badgeText
+ */
+function renderModalPlayerFallback(shell, posterSrc, titleText, badgeText) {
+  shell.innerHTML = `
+    <div class="relative block w-full h-full bg-[#080808]">
+      <img
+        src="${escapeHtml(posterSrc)}"
+        alt="${escapeHtml(titleText)}"
+        decoding="async"
+        onerror="this.style.opacity='0';"
+        class="w-full h-full object-cover opacity-60"
+      />
+      <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/85 via-[#080808]/35 to-transparent pointer-events-none"></span>
+      <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-white/25 bg-[#080808]/88 font-mono text-[11px] uppercase tracking-[0.08em] text-[#F2F2EE]/85">
+        <span>${escapeHtml(badgeText)}</span>
+      </span>
+    </div>
+  `;
 }
 
 /** @param {string} workId */
 function openDirectorModal(workId) {
   if (!directorModal || !VIDEO_WORKS.length) return;
-  const idx = VIDEO_WORKS.findIndex((w) => w.id === workId);
-  activeDirectorIdx = idx >= 0 ? idx : 0;
+  const idx = VIDEO_WORKS.findIndex((w) => w.id === workId || w.projectId === workId);
+  const nextIdx = idx >= 0 ? idx : 0;
+  const nextProject = VIDEO_WORKS[nextIdx] || null;
+  if (!nextProject) return;
+
+  resetDirectorModalState();
+  activeDirectorIdx = nextIdx;
+  selectedDirectorProject = nextProject;
+
   if (!directorModal.open) {
     lockPageScroll();
     directorModal.showModal();
@@ -495,10 +578,12 @@ function openDirectorModal(workId) {
 }
 
 function renderDirectorModal() {
-  const work = VIDEO_WORKS[activeDirectorIdx];
-  if (!work) return;
+  const work = selectedDirectorProject || (activeDirectorIdx >= 0 ? VIDEO_WORKS[activeDirectorIdx] : null);
+  if (!work || !directorModal) return;
 
   const title = work.displayTitle || work.title;
+  directorModal.dataset.projectKey = work.id;
+
   const slateEl = byId('modal-slate-code');
   const catEl = byId('modal-category-label');
   const badgeEl = byId('modal-platform-badge');
@@ -518,9 +603,10 @@ function renderDirectorModal() {
   if (catEl) catEl.textContent = work.type === 'CAMPAIGN' ? 'Campaña' : 'Dirección audiovisual';
   if (badgeEl) badgeEl.textContent = work.platform;
   if (titleEl) {
+    clearDynamicSplitLines(titleEl);
     titleEl.textContent = title;
     titleEl.setAttribute('data-split-lines', '');
-    prepareDynamicSplitLines(titleEl, true);
+    prepareDynamicSplitLines(titleEl, true, false);
     requestAnimationFrame(() => titleEl.classList.add('is-revealed'));
   }
   if (hookEl) hookEl.textContent = work.hook;
@@ -535,54 +621,68 @@ function renderDirectorModal() {
   }
 
   if (playerShell) {
+    clearDirectorPlayer();
     const opt = resolveOptimizedImage(work.cover, true);
     const resolved = resolveDetailVideo(work.videoUrl);
     const ratioClass = work.orientation === '9:16' ? 'aspect-[9/16] max-h-[58svh] mx-auto w-auto' : 'aspect-video w-full';
 
     playerShell.className = `fv-dialog-stage fv-border-line rounded-2xl relative ${ratioClass} border overflow-hidden`;
-    playerShell.innerHTML = `
-      <button
-        type="button"
-        id="modal-play-trigger"
-        data-cursor="Ver"
-        class="video-poster-trigger group relative block w-full h-full cursor-pointer text-left"
-        aria-label="Reproducir ${escapeHtml(title)}"
-      >
-        <img
-          src="${escapeHtml(opt.src)}"
-          alt="${escapeHtml(title)}"
-          decoding="async"
-          class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-500"
-        />
-        <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/70 via-transparent to-transparent pointer-events-none"></span>
-        <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-2.5 px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-white/50 bg-[#080808]/88 group-hover:bg-[color:var(--fv-accent-world-a)] group-hover:border-[color:var(--fv-accent-world-a)] group-hover:text-[#080808] font-mono text-[11px] uppercase tracking-[0.08em] text-[#F2F2EE] transition-colors">
-          <span>▶ Reproducir${resolved ? ` · ${escapeHtml(resolved.platform)}` : ''}</span>
-        </span>
-      </button>
-    `;
 
-    const playBtn = byId('modal-play-trigger');
-    playBtn?.addEventListener('click', () => {
-      if (!resolved) return;
-      if (resolved.kind === 'video') {
-        playerShell.innerHTML = `
-          <video controls autoplay playsinline preload="metadata" poster="${escapeHtml(opt.src)}" class="w-full h-full object-contain bg-black">
-            <source src="${escapeHtml(resolved.src)}" />
-          </video>
-        `;
-      } else {
-        const sep = resolved.src.includes('?') ? '&' : '?';
-        playerShell.innerHTML = `
-          <iframe
-            src="${escapeHtml(`${resolved.src}${sep}autoplay=1`)}"
-            title="${escapeHtml(title)}"
-            allow="autoplay; fullscreen; picture-in-picture"
-            allowfullscreen
-            class="w-full h-full border-0"
-          ></iframe>
-        `;
-      }
-    });
+    if (!resolved) {
+      renderModalPlayerFallback(playerShell, opt.src, title, 'Video no disponible en este archivo');
+    } else {
+      playerShell.innerHTML = `
+        <button
+          type="button"
+          id="modal-play-trigger"
+          data-cursor="Ver"
+          class="video-poster-trigger group relative block w-full h-full cursor-pointer text-left"
+          aria-label="Reproducir ${escapeHtml(title)}"
+        >
+          <img
+            src="${escapeHtml(opt.src)}"
+            alt="${escapeHtml(title)}"
+            decoding="async"
+            onerror="this.style.opacity='0';"
+            class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-500"
+          />
+          <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/70 via-transparent to-transparent pointer-events-none"></span>
+          <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-2.5 px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-white/50 bg-[#080808]/88 group-hover:bg-[color:var(--fv-accent-world-a)] group-hover:border-[color:var(--fv-accent-world-a)] group-hover:text-[#080808] font-mono text-[11px] uppercase tracking-[0.08em] text-[#F2F2EE] transition-colors">
+            <span>▶ Reproducir · ${escapeHtml(resolved.platform)}</span>
+          </span>
+        </button>
+      `;
+
+      const playBtn = byId('modal-play-trigger');
+      playBtn?.addEventListener('click', () => {
+        if (resolved.kind === 'video') {
+          playerShell.innerHTML = `
+            <video controls autoplay playsinline preload="metadata" poster="${escapeHtml(opt.src)}" class="w-full h-full object-contain bg-black">
+              <source src="${escapeHtml(resolved.src)}" />
+            </video>
+          `;
+          const vidEl = playerShell.querySelector('video');
+          const srcEl = playerShell.querySelector('source');
+          const onVideoError = () => {
+            renderModalPlayerFallback(playerShell, opt.src, title, 'No fue posible reproducir el video');
+          };
+          vidEl?.addEventListener('error', onVideoError, { once: true });
+          srcEl?.addEventListener('error', onVideoError, { once: true });
+        } else {
+          const sep = resolved.src.includes('?') ? '&' : '?';
+          playerShell.innerHTML = `
+            <iframe
+              src="${escapeHtml(`${resolved.src}${sep}autoplay=1`)}"
+              title="${escapeHtml(title)}"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+              allowfullscreen
+              class="w-full h-full border-0"
+            ></iframe>
+          `;
+        }
+      });
+    }
   }
 
   if (scrollBody) scrollBody.scrollTop = 0;
@@ -590,20 +690,24 @@ function renderDirectorModal() {
 
 byId('modal-close-btn')?.addEventListener('click', () => directorModal?.close());
 byId('modal-prev-btn')?.addEventListener('click', () => {
+  if (!VIDEO_WORKS.length) return;
   activeDirectorIdx = (activeDirectorIdx - 1 + VIDEO_WORKS.length) % VIDEO_WORKS.length;
+  selectedDirectorProject = VIDEO_WORKS[activeDirectorIdx] || null;
   renderDirectorModal();
 });
 byId('modal-next-btn')?.addEventListener('click', () => {
+  if (!VIDEO_WORKS.length) return;
   activeDirectorIdx = (activeDirectorIdx + 1) % VIDEO_WORKS.length;
+  selectedDirectorProject = VIDEO_WORKS[activeDirectorIdx] || null;
   renderDirectorModal();
 });
 byId('modal-open-gallery-btn')?.addEventListener('click', () => {
-  const work = VIDEO_WORKS[activeDirectorIdx];
-  if (work) openProjectGalleryModal(work.id);
+  const targetId = selectedDirectorProject?.id || VIDEO_WORKS[activeDirectorIdx]?.id;
   directorModal?.close();
+  if (targetId) openProjectGalleryModal(targetId);
 });
 directorModal?.addEventListener('close', () => {
-  clearDirectorPlayer();
+  resetDirectorModalState();
   unlockPageScroll();
 });
 directorModal?.addEventListener('click', (e) => {
@@ -614,13 +718,45 @@ directorModal?.addEventListener('click', (e) => {
    6. PROJECT GALLERY MODAL (#project-gallery-modal)
    ============================================================================ */
 const projectGalleryModal = /** @type {HTMLDialogElement | null} */ (byId('project-gallery-modal'));
-let activeGalleryWorkIdx = 0;
+/** @type {import('./data/videos.js').WorkItem | null} */
+let selectedGalleryProject = null;
+let activeGalleryWorkIdx = -1;
+
+function resetProjectGalleryModalState() {
+  selectedGalleryProject = null;
+  activeGalleryWorkIdx = -1;
+  if (projectGalleryModal) delete projectGalleryModal.dataset.projectKey;
+
+  const titleEl = byId('gallery-modal-title');
+  if (titleEl) clearDynamicSplitLines(titleEl);
+
+  const gridEl = byId('gallery-modal-grid');
+  if (gridEl) gridEl.innerHTML = '';
+
+  const textIds = [
+    'gallery-modal-code',
+    'gallery-modal-client',
+    'gallery-modal-year',
+    'gallery-modal-role',
+    'gallery-modal-hook',
+    'gallery-modal-brief',
+    'gallery-modal-execution',
+    'gallery-modal-counter',
+  ];
+  textIds.forEach((id) => {
+    const el = byId(id);
+    if (el) el.textContent = '';
+  });
+}
 
 /** @param {string} workId */
 function openProjectGalleryModal(workId) {
   if (!projectGalleryModal || !WORKS.length) return;
   const idx = WORKS.findIndex((w) => w.id === workId || w.projectId === workId);
   activeGalleryWorkIdx = idx >= 0 ? idx : 0;
+  selectedGalleryProject = WORKS[activeGalleryWorkIdx] || null;
+  if (!selectedGalleryProject) return;
+
   if (!projectGalleryModal.open) {
     lockPageScroll();
     projectGalleryModal.showModal();
@@ -629,10 +765,12 @@ function openProjectGalleryModal(workId) {
 }
 
 function renderProjectGalleryModal() {
-  const work = WORKS[activeGalleryWorkIdx];
-  if (!work) return;
+  const work = selectedGalleryProject || (activeGalleryWorkIdx >= 0 ? WORKS[activeGalleryWorkIdx] : null);
+  if (!work || !projectGalleryModal) return;
 
   const title = work.displayTitle || work.title;
+  projectGalleryModal.dataset.projectKey = work.id;
+
   const items = getProjectGallery(work);
   const codeEl = byId('gallery-modal-code');
   const clientEl = byId('gallery-modal-client');
@@ -651,9 +789,10 @@ function renderProjectGalleryModal() {
   if (yearEl) yearEl.textContent = work.year;
   if (roleEl) roleEl.textContent = work.role;
   if (titleEl) {
+    clearDynamicSplitLines(titleEl);
     titleEl.textContent = title;
     titleEl.setAttribute('data-split-lines', '');
-    prepareDynamicSplitLines(titleEl, true);
+    prepareDynamicSplitLines(titleEl, true, false);
     requestAnimationFrame(() => titleEl.classList.add('is-revealed'));
   }
   if (hookEl) hookEl.textContent = work.hook;
@@ -681,7 +820,7 @@ function renderProjectGalleryModal() {
           sizes: '(max-width: 767px) 92vw, 46vw',
           preferHi: false,
           frameClass: `media-frame ${aspect} w-full`,
-          imgClass: 'media-img',
+          imgClass: 'media-img media-zoom-target',
           fallbackLabel: title,
         });
 
@@ -691,7 +830,7 @@ function renderProjectGalleryModal() {
               type="button"
               data-gallery-photo-src="${escapeHtml(item.src)}"
               data-cursor="Ampliar"
-              class="block w-full text-left cursor-pointer focus-visible:outline-none"
+              class="group block w-full text-left cursor-pointer focus-visible:outline-none"
               aria-label="Ampliar lámina ${idx + 1} de ${escapeHtml(title)}"
             >
               ${mediaHtml}
@@ -707,11 +846,14 @@ function renderProjectGalleryModal() {
     gridEl.querySelectorAll('[data-gallery-photo-src]').forEach((btn) => {
       btn.addEventListener('click', () => {
         const src = btn.getAttribute('data-gallery-photo-src') || '';
-        const matchIdx = allCatalogPhotos.findIndex((p) => p.src === src);
-        if (matchIdx >= 0) {
-          openPhotoLightbox(matchIdx);
+        let matchIdx = allCatalogPhotos.findIndex((p) => p.src === src);
+        if (matchIdx < 0) {
+          matchIdx = allCatalogPhotos.findIndex((p) => p.workId === work.id || p.projectId === (work.projectId || work.id));
         }
         projectGalleryModal?.close();
+        if (matchIdx >= 0) {
+          openPhotoLightbox(matchIdx, allCatalogPhotos);
+        }
       });
     });
   }
@@ -721,14 +863,21 @@ function renderProjectGalleryModal() {
 
 byId('gallery-modal-close-btn')?.addEventListener('click', () => projectGalleryModal?.close());
 byId('gallery-modal-prev-btn')?.addEventListener('click', () => {
+  if (!WORKS.length) return;
   activeGalleryWorkIdx = (activeGalleryWorkIdx - 1 + WORKS.length) % WORKS.length;
+  selectedGalleryProject = WORKS[activeGalleryWorkIdx] || null;
   renderProjectGalleryModal();
 });
 byId('gallery-modal-next-btn')?.addEventListener('click', () => {
+  if (!WORKS.length) return;
   activeGalleryWorkIdx = (activeGalleryWorkIdx + 1) % WORKS.length;
+  selectedGalleryProject = WORKS[activeGalleryWorkIdx] || null;
   renderProjectGalleryModal();
 });
-projectGalleryModal?.addEventListener('close', unlockPageScroll);
+projectGalleryModal?.addEventListener('close', () => {
+  resetProjectGalleryModalState();
+  unlockPageScroll();
+});
 projectGalleryModal?.addEventListener('click', (e) => {
   if (e.target === projectGalleryModal) projectGalleryModal.close();
 });
@@ -739,8 +888,27 @@ projectGalleryModal?.addEventListener('click', (e) => {
 const photoLightbox = /** @type {HTMLDialogElement | null} */ (byId('photo-lightbox'));
 const lightboxImg = /** @type {HTMLImageElement | null} */ (byId('lightbox-image'));
 const lightboxZoomBtn = byId('lightbox-zoom-btn');
-let activeLightboxIdx = 0;
+let activeLightboxPool = editorialPhotos;
+/** @type {(import('./data/works.js').CatalogPhoto & { displayTitle: string; ambientPalette: [string, string, string] }) | null} */
+let selectedLightboxPhoto = null;
+let activeLightboxIdx = -1;
 let isLightboxZoomed = false;
+
+function resetPhotoLightboxState() {
+  selectedLightboxPhoto = null;
+  activeLightboxIdx = -1;
+  activeLightboxPool = editorialPhotos;
+  setLightboxZoom(false);
+  if (photoLightbox) delete photoLightbox.dataset.projectKey;
+  if (lightboxImg) {
+    lightboxImg.removeAttribute('src');
+    lightboxImg.alt = '';
+  }
+  ['lightbox-frame-code', 'lightbox-category', 'lightbox-counter', 'lightbox-title', 'lightbox-caption', 'lightbox-meta'].forEach((id) => {
+    const el = byId(id);
+    if (el) el.textContent = '';
+  });
+}
 
 /** @param {boolean} zoomed */
 function setLightboxZoom(zoomed) {
@@ -755,10 +923,20 @@ function setLightboxZoom(zoomed) {
   }
 }
 
-/** @param {number} idx */
-function openPhotoLightbox(idx) {
-  if (!photoLightbox || !allCatalogPhotos.length) return;
-  activeLightboxIdx = ((idx % allCatalogPhotos.length) + allCatalogPhotos.length) % allCatalogPhotos.length;
+/**
+ * @param {number} idx
+ * @param {typeof editorialPhotos} [pool]
+ */
+function openPhotoLightbox(idx, pool) {
+  if (pool && pool.length) {
+    activeLightboxPool = pool;
+  }
+  const sourceList = activeLightboxPool.length ? activeLightboxPool : editorialPhotos;
+  if (!photoLightbox || !sourceList.length) return;
+  activeLightboxIdx = ((idx % sourceList.length) + sourceList.length) % sourceList.length;
+  selectedLightboxPhoto = sourceList[activeLightboxIdx] || null;
+  if (!selectedLightboxPhoto) return;
+
   setLightboxZoom(false);
   if (!photoLightbox.open) {
     lockPageScroll();
@@ -768,8 +946,11 @@ function openPhotoLightbox(idx) {
 }
 
 function renderPhotoLightbox() {
-  const photo = allCatalogPhotos[activeLightboxIdx];
-  if (!photo) return;
+  const sourceList = activeLightboxPool.length ? activeLightboxPool : editorialPhotos;
+  const photo = selectedLightboxPhoto || (activeLightboxIdx >= 0 ? sourceList[activeLightboxIdx] : null);
+  if (!photo || !photoLightbox) return;
+  photoLightbox.dataset.projectKey = photo.id;
+
   const opt = resolveOptimizedImage(photo.src, true);
 
   const frameEl = byId('lightbox-frame-code');
@@ -780,10 +961,10 @@ function renderPhotoLightbox() {
   const metaEl = byId('lightbox-meta');
   const scrollZone = byId('lightbox-backdrop-zone');
 
-  if (frameEl) frameEl.textContent = `[ FRAME ${String(activeLightboxIdx + 1).padStart(2, '0')} ]`;
+  if (frameEl) frameEl.textContent = `FRAME ${String(activeLightboxIdx + 1).padStart(2, '0')}`;
   if (catEl) catEl.textContent = photo.theme;
   if (counterEl) {
-    counterEl.textContent = `${String(activeLightboxIdx + 1).padStart(2, '0')} / ${String(allCatalogPhotos.length).padStart(2, '0')}`;
+    counterEl.textContent = `${String(activeLightboxIdx + 1).padStart(2, '0')} / ${String(sourceList.length).padStart(2, '0')}`;
   }
   if (lightboxImg) {
     lightboxImg.src = opt.src;
@@ -810,7 +991,10 @@ byId('lightbox-next-btn')?.addEventListener('click', () => {
   setLightboxZoom(false);
   openPhotoLightbox(activeLightboxIdx + 1);
 });
-photoLightbox?.addEventListener('close', unlockPageScroll);
+photoLightbox?.addEventListener('close', () => {
+  resetPhotoLightboxState();
+  unlockPageScroll();
+});
 photoLightbox?.addEventListener('click', (e) => {
   if (e.target === photoLightbox) photoLightbox.close();
 });
@@ -824,9 +1008,11 @@ document.addEventListener('keydown', (e) => {
   if (directorModal?.open) {
     if (e.key === 'ArrowLeft') {
       activeDirectorIdx = (activeDirectorIdx - 1 + VIDEO_WORKS.length) % VIDEO_WORKS.length;
+      selectedDirectorProject = VIDEO_WORKS[activeDirectorIdx] || null;
       renderDirectorModal();
     } else if (e.key === 'ArrowRight') {
       activeDirectorIdx = (activeDirectorIdx + 1) % VIDEO_WORKS.length;
+      selectedDirectorProject = VIDEO_WORKS[activeDirectorIdx] || null;
       renderDirectorModal();
     }
     return;
@@ -834,9 +1020,11 @@ document.addEventListener('keydown', (e) => {
   if (projectGalleryModal?.open) {
     if (e.key === 'ArrowLeft') {
       activeGalleryWorkIdx = (activeGalleryWorkIdx - 1 + WORKS.length) % WORKS.length;
+      selectedGalleryProject = WORKS[activeGalleryWorkIdx] || null;
       renderProjectGalleryModal();
     } else if (e.key === 'ArrowRight') {
       activeGalleryWorkIdx = (activeGalleryWorkIdx + 1) % WORKS.length;
+      selectedGalleryProject = WORKS[activeGalleryWorkIdx] || null;
       renderProjectGalleryModal();
     }
   }
@@ -898,19 +1086,32 @@ function triggerExport(btn) {
   const images = [
     '/assets/aistudio/IMG_0984_a27c49e6.jpg',
     '/assets/aistudio/IMG_0900_55f0a756.jpg',
-    '/assets/aistudio/IMG_2237_739ce7c7.JPG'
+    '/assets/aistudio/IMG_2237_739ce7c7.JPG',
   ];
 
   let currentIndex = 0;
   backdropImg.src = images[0];
 
-  setInterval(() => {
-    currentIndex = (currentIndex + 1) % images.length;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  images.slice(1).forEach((src) => {
+    const pre = new Image();
+    pre.src = src;
+  });
+
+  window.setInterval(() => {
+    const nextIndex = (currentIndex + 1) % images.length;
+    const nextSrc = images[nextIndex];
     backdropImg.style.transition = 'opacity 0.8s ease';
     backdropImg.style.opacity = '0.2';
-    setTimeout(() => {
-      backdropImg.src = images[currentIndex];
-      backdropImg.style.opacity = '0.75';
+    window.setTimeout(() => {
+      currentIndex = nextIndex;
+      backdropImg.onerror = () => {
+        backdropImg.onerror = null;
+        backdropImg.style.opacity = '0.9';
+      };
+      backdropImg.src = nextSrc;
+      backdropImg.style.opacity = '0.9';
     }, 800);
   }, 6000);
 })();
