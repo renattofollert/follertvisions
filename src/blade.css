@@ -1,6 +1,6 @@
-/* Capa base de visibilidad segura sin fades genéricos de opacidad. */
+/* Capa de accesibilidad y visibilidad segura sin anular transiciones [data-reveal]. */
 
-[data-reveal] {
+html:not(.js-motion) [data-reveal] {
   opacity: 1;
   transform: none;
 }

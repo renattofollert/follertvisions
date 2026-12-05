@@ -1,10 +1,8 @@
 /* ============================================================================
    FOLLERTVISIONS® — Global Creative Studio Custom Cursor (GPU transform & opacity)
    - Fine pointer only (@media (hover: hover) and (pointer: fine))
-   - Rounded custom reticle, zero box-shadow, zero layout reflow
+   - Minimal reticle aligned with Ocean × Metropolis palette
    - Renders above native <dialog> Top Layer via dynamic re-parenting in cursor.js
-   - Automatically adapts polarity on #080808 and #F2F2EE surfaces
-   - Strictly disabled under prefers-reduced-motion: reduce and touch devices
    ============================================================================ */
 
 .fv-cursor {
@@ -32,7 +30,7 @@
   margin-left: -2.5px;
   margin-top: -2.5px;
   border-radius: 9999px;
-  background-color: #FF6A1A;
+  background-color: var(--accent-red, #E3443E);
   pointer-events: none;
   will-change: transform, opacity;
   transition: opacity 160ms ease, background-color 180ms ease;
@@ -47,7 +45,7 @@
   margin-left: -15px;
   margin-top: -15px;
   border-radius: 9999px;
-  border: 1px solid rgba(242, 242, 238, 0.56);
+  border: 1px solid rgba(232, 232, 226, 0.56);
   background-color: transparent;
   pointer-events: none;
   will-change: transform, opacity;
@@ -63,14 +61,14 @@
   left: 0;
   padding: 5px 10px;
   border-radius: 9999px;
-  background-color: #080808;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  color: #F2F2EE;
+  background-color: var(--bg-main, #090A0D);
+  border: 1px solid var(--border-strong, rgba(92, 157, 165, 0.42));
+  color: var(--text-main, #E8E8E2);
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   font-size: 10px;
   font-weight: 500;
   line-height: 1;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   white-space: nowrap;
   pointer-events: none;
@@ -97,30 +95,30 @@
   transform: translate3d(0, 0%, 0);
 }
 
-/* Polarity inversion over #F2F2EE editorial paper sections */
+/* Polarity inversion over Coastal Mist light sections */
 .fv-cursor.is-on-light .fv-cursor__ring {
-  border-color: rgba(8, 8, 8, 0.52);
+  border-color: rgba(7, 28, 44, 0.48);
 }
 
 .fv-cursor.is-on-light .fv-cursor__label {
-  background-color: #F2F2EE;
-  border-color: rgba(8, 8, 8, 0.35);
-  color: #080808;
+  background-color: #E8ECE9;
+  border-color: rgba(7, 28, 44, 0.3);
+  color: #071C2C;
 }
 
 .fv-cursor.is-interactive .fv-cursor__ring {
-  border-color: #FF6A1A;
-  background-color: rgba(255, 106, 26, 0.08);
+  border-color: var(--accent-red, #E3443E);
+  background-color: rgba(227, 68, 62, 0.08);
 }
 
 .fv-cursor.is-media .fv-cursor__ring {
-  border-color: #F2F2EE;
-  background-color: rgba(8, 8, 8, 0.16);
+  border-color: #E8E8E2;
+  background-color: rgba(9, 10, 13, 0.18);
 }
 
 .fv-cursor.is-on-light.is-media .fv-cursor__ring {
-  border-color: #080808;
-  background-color: rgba(242, 242, 238, 0.18);
+  border-color: #071C2C;
+  background-color: rgba(232, 236, 233, 0.22);
 }
 
 .fv-cursor.is-text-input .fv-cursor__ring,
@@ -139,7 +137,6 @@
   opacity: 0.55;
 }
 
-/* Strictly disable on touch/coarse devices or reduced motion */
 @media (hover: none), (pointer: coarse), (prefers-reduced-motion: reduce) {
   #fv-cursor,
   .fv-cursor,
@@ -152,7 +149,6 @@
   }
 }
 
-/* Suppress native cursor cleanly across all routes, modals, and 3D stage */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   html.fv-cursor-active,
   html.fv-cursor-active body,

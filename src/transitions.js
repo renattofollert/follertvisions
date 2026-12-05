@@ -8,10 +8,10 @@
 const TRANSITION_KEY = 'fv_curtain_transition';
 
 const ROUTE_VEIL_COLORS = {
-  '/arte': '#0B1D30',
-  '/archivo': '#080808',
-  '/portafolio': '#F2F2EE',
-  '/': '#080808',
+  '/arte': '#071C2C',
+  '/archivo': '#090A0D',
+  '/portafolio': '#090A0D',
+  '/': '#090A0D',
 };
 
 let stylesInjected = false;
@@ -31,7 +31,7 @@ function injectCurtainStyles() {
       position: fixed !important;
       inset: 0 !important;
       z-index: 99990 !important;
-      background-color: var(--transition-veil, #080808) !important;
+      background-color: var(--transition-veil, #090A0D) !important;
       pointer-events: none;
       opacity: 1 !important;
       visibility: hidden;
@@ -94,13 +94,12 @@ function ensureCurtainElement() {
 /** @param {string} pathname */
 function resolveVeilForRoute(pathname) {
   const clean = pathname.toLowerCase();
-  const isDay = document.documentElement.classList.contains('theme-day');
-  if (clean.includes('arte')) return isDay ? '#48709B' : ROUTE_VEIL_COLORS['/arte'];
-  if (clean.includes('archivo')) return isDay ? '#F2F2EE' : ROUTE_VEIL_COLORS['/archivo'];
+  if (clean.includes('arte')) return ROUTE_VEIL_COLORS['/arte'];
+  if (clean.includes('archivo')) return ROUTE_VEIL_COLORS['/archivo'];
   if (clean.includes('portafolio') || clean.includes('portfolio')) {
-    return isDay ? '#F2F2EE' : '#080808';
+    return ROUTE_VEIL_COLORS['/portafolio'];
   }
-  return isDay ? '#F2F2EE' : ROUTE_VEIL_COLORS['/'];
+  return ROUTE_VEIL_COLORS['/'];
 }
 
 /**

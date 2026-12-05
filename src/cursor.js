@@ -4,9 +4,9 @@ import './cursor.css';
 let initialized = false;
 
 /**
- * Global custom studio cursor: minimal square dot + lagging hairline frame + bracketed micro-labels.
+ * Global custom studio cursor: minimal square dot + lagging hairline frame + clean micro-labels.
  * - Works consistently across /, /archivo, /arte, /portafolio, and inside native <dialog> top-layers.
- * - Automatically adapts polarity over #080808 dark and #F2F2EE light surfaces.
+ * - Automatically adapts polarity over Void Obsidian (#090A0D) dark and Coastal Mist (#E8ECE9) light surfaces.
  * - Strictly disabled on touch/coarse pointers and prefers-reduced-motion.
  */
 export function initCustomCursor() {
@@ -119,24 +119,7 @@ export function initCustomCursor() {
   /** @param {Element | null} target */
   const detectLightSurface = (target) => {
     if (!target) return false;
-    if (document.body.classList.contains('arte-page')) {
-      return root.classList.contains('theme-day') && Boolean(target.closest('.project-space, .loupe'));
-    }
-    if (document.body.classList.contains('pf-body')) {
-      return !root.classList.contains('dark');
-    }
-    const explicitDark = target.closest('.hero-section, #audiovisual, .outline-marquee-section, #perfil, .fv-footer');
-    const explicitLight = target.closest('#statement, #fotografia, #contacto, .fv-surface-paper, .header-theme-light');
-    if (explicitLight) {
-      return !root.classList.contains('theme-day') ? true : false;
-    }
-    if (explicitDark) {
-      return root.classList.contains('theme-day');
-    }
-    if (target.closest('dialog')) {
-      return root.classList.contains('theme-day');
-    }
-    return root.classList.contains('theme-day');
+    return false;
   };
 
   /** @param {Element | null} target */
@@ -164,17 +147,17 @@ export function initCustomCursor() {
         media: isMedia,
         textInput: false,
         overFrame: false,
-        label: raw ? `[ ${raw} ]` : '',
+        label: raw,
         scale: raw ? 1.55 : 1.32,
       };
     }
 
     if (target.closest('.video-poster-trigger, [data-open-video]')) {
-      return { interactive: true, media: true, textInput: false, overFrame: false, label: '[ Ver ]', scale: 1.5 };
+      return { interactive: true, media: true, textInput: false, overFrame: false, label: 'Ver', scale: 1.5 };
     }
 
     if (target.closest('.plate-frame, .mosaic-card, [data-lightbox-index], #pInspectHero, #viewer-img, #lightbox-image, #loupeImg')) {
-      return { interactive: true, media: true, textInput: false, overFrame: false, label: '[ Ampliar ]', scale: 1.55 };
+      return { interactive: true, media: true, textInput: false, overFrame: false, label: 'Ampliar', scale: 1.55 };
     }
 
     if (
@@ -182,16 +165,16 @@ export function initCustomCursor() {
         '.work-row, .work-card, [data-open-director], [data-open-gallery], .archive-tile, .chapter-card, #hudExplore, #hudBottomExplore, .hero-nav-card, .pf-work'
       )
     ) {
-      return { interactive: true, media: true, textInput: false, overFrame: false, label: '[ Explorar ]', scale: 1.55 };
+      return { interactive: true, media: true, textInput: false, overFrame: false, label: 'Explorar', scale: 1.55 };
     }
 
     const stageEl = target.closest('#stage, .project-space');
     if (stageEl) {
       if (stageEl.classList.contains('is-dragging')) {
-        return { interactive: true, media: false, textInput: false, overFrame: false, label: '[ Arrastrar ]', scale: 1.3 };
+        return { interactive: true, media: false, textInput: false, overFrame: false, label: 'Arrastrar', scale: 1.3 };
       }
       if (stageEl.classList.contains('is-hover')) {
-        return { interactive: true, media: true, textInput: false, overFrame: false, label: '[ Explorar ]', scale: 1.55 };
+        return { interactive: true, media: true, textInput: false, overFrame: false, label: 'Explorar', scale: 1.55 };
       }
       if (target.closest('#stage') && !target.closest('button, a')) {
         return { interactive: false, media: false, textInput: false, overFrame: false, label: '', scale: 1 };
@@ -207,7 +190,7 @@ export function initCustomCursor() {
         media: false,
         textInput: false,
         overFrame: false,
-        label: isExternal ? '[ Abrir ]' : '',
+        label: isExternal ? 'Abrir' : '',
         scale: isExternal ? 1.42 : 1.3,
       };
     }

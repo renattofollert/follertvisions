@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Galería — FOLLERTVISIONS®</title>
     <meta name="description" content="Galería de proyectos de FOLLERTVISIONS®: fotografía, audiovisual y artes. Filtra por tipo, proyecto y año." />
-    <meta name="theme-color" content="#080808" />
+    <meta name="theme-color" content="#090A0D" />
     <link rel="canonical" href="https://follertvisions.cl/archivo.html" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -15,19 +15,13 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('fv_theme');
-          var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-          var theme = saved === 'day' || saved === 'dark' ? saved : (prefersLight ? 'day' : 'dark');
           var root = document.documentElement;
-          if (theme === 'day') {
-            root.classList.remove('dark');
-            root.classList.add('theme-day');
-            root.dataset.theme = 'day';
-          } else {
-            root.classList.add('dark');
-            root.classList.remove('theme-day');
-            root.dataset.theme = 'dark';
-          }
+          root.classList.add('dark');
+          root.classList.remove('theme-day');
+          root.dataset.theme = 'dark';
+          localStorage.setItem('fv_theme', 'dark');
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) metaTheme.setAttribute('content', '#090A0D');
         } catch (e) {}
 
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,9 +36,9 @@
       })();
     </script>
   </head>
-  <body class="fv-body selection:bg-[#FF6A1A] selection:text-[#080808]">
+  <body class="fv-body selection:bg-[color:var(--accent-red)] selection:text-white">
     <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
-    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[#FF6A1A] focus:text-[#080808] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase">Saltar al contenido</a>
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[var(--accent-red)] focus:text-white focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase">Saltar al contenido</a>
 
     <header class="sticky top-0 z-40 fv-header-surface border-b">
       <div class="max-w-[1400px] mx-auto px-4 sm:px-5 md:px-10 h-[64px] md:h-[68px] flex items-center justify-between gap-3 md:gap-6">
@@ -55,31 +49,15 @@
           </picture>
         </a>
         <nav aria-label="Navegación de galería" class="hidden md:flex items-center gap-6 fv-meta-tag fv-muted-text">
-          <a href="/" class="hover:text-[#FF6A1A] transition-colors">Inicio</a>
+          <a href="/#audiovisual" class="hover:text-[var(--accent-red)] transition-colors">Trabajo</a>
           <a href="/archivo" class="fv-accent-text font-medium" aria-current="page">Galería</a>
-          <a href="/#perfil" class="hover:text-[#FF6A1A] transition-colors">Perfil</a>
-          <a href="/#contacto" class="hover:text-[#FF6A1A] transition-colors">Contacto</a>
-          <button
-            type="button"
-            data-theme-toggle
-            data-theme-variant="compact"
-            class="theme-toggle-btn"
-            aria-label="Cambiar entre Modo Día y Modo Noche"
-          >
-            <!-- Injected by theme.js -->
-          </button>
+          <a href="/arte" class="hover:text-[var(--accent-red)] transition-colors">Arte / 3D</a>
+          <a href="/#perfil" class="hover:text-[var(--accent-red)] transition-colors">Perfil</a>
+          <a href="/#contacto" class="hover:text-[var(--accent-red)] transition-colors">Contacto</a>
           <a href="/#contacto" class="fv-btn-contrast inline-flex items-center px-5 py-2.5 fv-meta-tag min-h-[42px] transition-colors">Hablemos</a>
         </nav>
         <div class="md:hidden flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            data-theme-toggle
-            data-theme-variant="compact"
-            class="theme-toggle-btn"
-            aria-label="Cambiar entre Modo Día y Modo Noche"
-          >
-          </button>
-          <a href="/" class="fv-meta-tag fv-muted-text hover:text-[#FF6A1A] transition-colors min-h-[44px] inline-flex items-center px-1 whitespace-nowrap" aria-label="Volver al inicio">← Inicio</a>
+          <a href="/" class="fv-meta-tag fv-muted-text hover:text-[var(--accent-red)] transition-colors min-h-[44px] inline-flex items-center px-1 whitespace-nowrap" aria-label="Volver al inicio">← Inicio</a>
         </div>
       </div>
     </header>
@@ -88,9 +66,9 @@
       <section class="pt-10 md:pt-16 pb-8 md:pb-12">
         <div class="flex flex-wrap items-center justify-between gap-4 fv-meta-tag fv-muted-text">
           <p>
-            <a href="/" class="hover:text-[#FF6A1A] transition-colors">Inicio</a> <span aria-hidden="true">/</span> [ Archivo Visual ]
+            <a href="/" class="hover:text-[var(--accent-red)] transition-colors">Inicio</a> <span aria-hidden="true">/</span> Archivo Visual
           </p>
-          <span>[ SANTIAGO / ALGARROBO ]</span>
+          <span>Santiago · Algarrobo</span>
         </div>
         <div class="mt-5 flex flex-wrap items-end justify-between gap-6">
           <div>
@@ -144,24 +122,16 @@
             <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
             <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="fv-logo-adapt h-5 w-auto opacity-85" />
           </picture>
-          <span>[ SANTIAGO / ALGARROBO ]</span>
+          <span>Santiago · Algarrobo</span>
         </div>
         <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
           <a
             data-social="linkedin"
-            class="inline-flex items-center gap-1.5 fv-meta-tag fv-muted-text hover:text-[#FF6A1A] transition-colors py-2 min-h-[44px] aria-[disabled=true]:opacity-50 aria-[disabled=true]:cursor-not-allowed"
+            class="inline-flex items-center gap-1.5 fv-meta-tag fv-muted-text hover:text-[var(--accent-red)] transition-colors py-2 min-h-[44px] aria-[disabled=true]:opacity-50 aria-[disabled=true]:cursor-not-allowed"
           >
             <span>LinkedIn</span>
           </a>
-          <a href="/portafolio" class="inline-flex items-center fv-meta-tag fv-muted-text hover:text-[#FF6A1A] transition-colors py-2 min-h-[44px]">Portafolio</a>
-          <button
-            type="button"
-            data-theme-toggle
-            data-theme-variant="compact"
-            class="theme-toggle-btn"
-            aria-label="Cambiar entre Modo Día y Modo Noche"
-          >
-          </button>
+          <a href="/portafolio" class="inline-flex items-center fv-meta-tag fv-muted-text hover:text-[var(--accent-red)] transition-colors py-2 min-h-[44px]">Portafolio</a>
           <button
             type="button"
             onclick="triggerExport(this)"
@@ -169,7 +139,7 @@
           >
             Exportar Portafolio
           </button>
-          <a href="/" class="inline-flex items-center fv-meta-tag fv-muted-text hover:text-[#FF6A1A] transition-colors py-2 min-h-[44px]">Volver al inicio ↑</a>
+          <a href="/" class="inline-flex items-center fv-meta-tag fv-muted-text hover:text-[var(--accent-red)] transition-colors py-2 min-h-[44px]">Volver al inicio ↑</a>
         </div>
       </div>
     </footer>

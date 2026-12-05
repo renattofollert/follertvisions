@@ -39,7 +39,7 @@ if (worksHost) {
             <img src="${esc(opt.src)}" ${srcset} ${dims} alt="${esc(title)}" loading="lazy" decoding="async" />
           </div>
           <div class="pf-work-meta">
-            <p class="pf-work-meta__num">[ ${String(index + 1).padStart(2, '0')} ] · ${esc(work.platform)}</p>
+            <p class="pf-work-meta__num">${String(index + 1).padStart(2, '0')} · ${esc(work.platform)}</p>
             <h3 data-split-lines>${esc(title)}</h3>
             <p>${esc(desc)}</p>
             <small>${esc(meta)}</small>
@@ -62,7 +62,7 @@ if (mosaicHost) {
           <div class="pf-mosaic-frame media-clip-reveal">
             <img src="${esc(opt.src)}" ${srcset} ${dims} alt="${esc(p.alt || p.title)}" loading="lazy" decoding="async" />
           </div>
-          <figcaption>[ ${String(index + 1).padStart(2, '0')} ] · ${esc(p.title)}</figcaption>
+          <figcaption>${String(index + 1).padStart(2, '0')} · ${esc(p.title)}</figcaption>
         </figure>
       `;
     })

@@ -1,14 +1,17 @@
 /* ==========================================================================
-   FOLLERTVISIONS® — 4x1 Láminas CMYK Vivas (#perfil-disciplinas)
+   FOLLERTVISIONS® — Disciplines & Services Deck (#perfil-disciplinas)
+   Ocean × Metropolis Dark Surfaces: Graphite, Deep Abyss, Petrol Teal & Slate
    ========================================================================== */
 
 #perfil-disciplinas .cmyk-sheets-deck > li {
   min-width: 0;
-  border-radius: 20px;
+  border-radius: 16px;
   overflow: hidden;
+  border: 1px solid var(--border-line);
   transition:
     flex 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    filter 0.3s ease,
+    border-color 0.25s ease,
+    background-color 0.3s ease,
     transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: flex, transform;
 }
@@ -19,86 +22,71 @@
   }
 
   #perfil-disciplinas .cmyk-sheets-deck:hover > li {
-    flex: 0.85 1 0%;
+    flex: 0.88 1 0%;
   }
 
   #perfil-disciplinas .cmyk-sheets-deck > li:hover {
-    flex: 1.75 1 0%;
-    filter: brightness(1.05);
+    flex: 1.65 1 0%;
+    border-color: var(--accent-red);
+    transform: translateY(-2px);
   }
 }
 
 #perfil-disciplinas .cmyk-sheets-deck > li h4 {
-  font-size: clamp(1.05rem, 1.35vw, 1.45rem) !important;
-  line-height: 1.08 !important;
+  font-size: clamp(1.05rem, 1.35vw, 1.45rem);
+  line-height: 1.08;
   margin-top: clamp(0.85rem, 1.5vw, 1.5rem);
   overflow-wrap: break-word;
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #perfil-disciplinas .cmyk-sheets-deck > li:hover h4 {
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 
 #perfil-disciplinas .cmyk-sheets-deck > li p {
-  margin-top: 0.65rem !important;
-  line-height: 1.55 !important;
+  margin-top: 0.65rem;
+  line-height: 1.6;
   transition: opacity 0.35s ease;
 }
 
-/* 01 — Cian */
+/* Unified Dark Ocean × Metropolis Alternating Sheet Surfaces */
 #perfil-disciplinas .cmyk-sheets-deck > li:nth-child(1) {
-  background-color: #00AEEF !important;
-  color: #080808 !important;
-  border-color: rgba(8, 8, 8, 0.22) !important;
+  background-color: var(--surface-graphite);
+  color: var(--text-main);
 }
 
-/* 02 — Magenta */
 #perfil-disciplinas .cmyk-sheets-deck > li:nth-child(2) {
-  background-color: #EC008C !important;
-  color: #080808 !important;
-  border-color: rgba(8, 8, 8, 0.22) !important;
+  background-color: var(--bg-abyss);
+  color: var(--text-main);
 }
 
-/* 03 — Amarillo */
 #perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3) {
-  background-color: #FFF200 !important;
-  color: #080808 !important;
-  border-color: rgba(8, 8, 8, 0.22) !important;
+  background-color: var(--surface-petrol);
+  color: #E8E8E2;
+  border-color: rgba(92, 157, 165, 0.32);
 }
 
-/* Contraste oscuro en C, M, Y */
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(1) h4,
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(2) h4,
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3) h4,
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(1):hover h4,
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(2):hover h4,
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3):hover h4,
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(1) span,
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(2) span,
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3) span {
-  color: #080808 !important;
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4) {
+  background-color: #0D151D;
+  color: var(--text-main);
+  border-color: var(--border-line);
+}
+
+#perfil-disciplinas .cmyk-sheets-deck > li > span {
+  color: var(--accent-red);
+}
+
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3) > span {
+  color: #E8E8E2;
 }
 
 #perfil-disciplinas .cmyk-sheets-deck > li:nth-child(1) p,
 #perfil-disciplinas .cmyk-sheets-deck > li:nth-child(2) p,
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3) p {
-  color: rgba(8, 8, 8, 0.85) !important;
-}
-
-/* 04 — Negro (Key) */
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4) {
-  background-color: #080808 !important;
-  color: #F2F2EE !important;
-  border: 1px solid rgba(242, 242, 238, 0.22) !important;
-}
-
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4) h4,
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4):hover h4,
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4) span {
-  color: #F2F2EE !important;
-}
-
 #perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4) p {
-  color: rgba(242, 242, 238, 0.78) !important;
+  color: var(--text-soft);
+}
+
+#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3) p {
+  color: rgba(232, 232, 226, 0.88);
 }

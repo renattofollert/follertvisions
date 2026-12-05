@@ -8,7 +8,7 @@
       name="description"
       content="Portafolio curado de Renato Follert Pérez (FOLLERTVISIONS®) — Dirección audiovisual, campañas y archivo fotográfico en Santiago y Litoral Central, Chile."
     />
-    <meta name="theme-color" content="#080808" />
+    <meta name="theme-color" content="#090A0D" />
     <link rel="canonical" href="https://follertvisions.cl/portafolio" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Portafolio — Renato Follert | FOLLERTVISIONS®" />
@@ -25,19 +25,13 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('fv_theme');
-          var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-          var theme = saved === 'day' || saved === 'dark' ? saved : (prefersLight ? 'day' : 'dark');
           var root = document.documentElement;
-          if (theme === 'day') {
-            root.classList.remove('dark');
-            root.classList.add('theme-day');
-            root.dataset.theme = 'day';
-          } else {
-            root.classList.add('dark');
-            root.classList.remove('theme-day');
-            root.dataset.theme = 'dark';
-          }
+          root.classList.add('dark');
+          root.classList.remove('theme-day');
+          root.dataset.theme = 'dark';
+          localStorage.setItem('fv_theme', 'dark');
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) metaTheme.setAttribute('content', '#090A0D');
         } catch (e) {}
 
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -59,24 +53,16 @@
         margin: 18mm;
       }
 
-      :root {
-        --pf-paper: #F2F2EE;
-        --pf-ink: #080808;
-        --pf-muted: rgba(8, 8, 8, 0.64);
-        --pf-line: rgba(8, 8, 8, 0.15);
-        --pf-frame: #EAE8E2;
-        --pf-accent: #D94E14;
-        --pf-topbar-bg: #F2F2EE;
-      }
-
-      html.dark {
-        --pf-paper: #080808;
-        --pf-ink: #F2F2EE;
-        --pf-muted: rgba(242, 242, 238, 0.65);
-        --pf-line: rgba(255, 255, 255, 0.15);
-        --pf-frame: #111111;
-        --pf-accent: #FF6A1A;
-        --pf-topbar-bg: #080808;
+      :root,
+      html.dark,
+      html[data-theme="dark"] {
+        --pf-paper: #090A0D;
+        --pf-ink: #E8E8E2;
+        --pf-muted: #7A9298;
+        --pf-line: rgba(92, 157, 165, 0.22);
+        --pf-frame: #13161C;
+        --pf-accent: #E3443E;
+        --pf-topbar-bg: rgba(9, 10, 13, 0.9);
       }
 
       * {
@@ -140,35 +126,6 @@
         gap: 0.65rem;
       }
 
-      .pf-topbar .theme-toggle-btn {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.45rem;
-        min-height: 40px;
-        padding: 0.4rem 0.85rem;
-        border: 1px solid var(--pf-line);
-        border-radius: 9999px;
-        background: transparent;
-        color: var(--pf-ink);
-        font-family: "JetBrains Mono", ui-monospace, monospace;
-        font-size: 11px;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        cursor: pointer;
-        transition: border-color 180ms ease, color 180ms ease;
-      }
-
-      .pf-topbar .theme-toggle-btn:hover {
-        border-color: var(--pf-accent);
-        color: var(--pf-accent);
-      }
-
-      .pf-topbar .theme-toggle-btn svg {
-        width: 14px;
-        height: 14px;
-        flex-shrink: 0;
-      }
-
       .pf-print-btn {
         display: inline-flex;
         align-items: center;
@@ -190,7 +147,7 @@
       .pf-print-btn:hover {
         background: var(--pf-accent);
         border-color: var(--pf-accent);
-        color: #080808;
+        color: #FFFFFF;
       }
 
       .pf-page {
@@ -213,9 +170,10 @@
         margin: 0;
         font-family: "Syne", "Inter", sans-serif;
         font-weight: 800;
-        font-size: clamp(1.5rem, 6vw, 6.5rem);
+        font-size: clamp(1.35rem, 5.4vw, 6.5rem);
         letter-spacing: -0.04em;
         line-height: 0.96;
+        max-width: 100%;
         overflow-wrap: break-word;
         text-transform: uppercase;
       }
@@ -423,7 +381,7 @@
       @media (max-width: 767px) {
         .pf-cover,
         .pf-work {
-          grid-template-columns: 1fr;
+          grid-template-columns: minmax(0, 1fr);
         }
 
         .pf-cover__meta {
@@ -481,16 +439,21 @@
           display: none !important;
         }
 
+        html,
         html.dark,
+        html[data-theme="dark"],
         body.pf-body,
-        html.dark body.pf-body {
+        html.dark body.pf-body,
+        html[data-theme="dark"] body.pf-body {
           --pf-paper: #ffffff;
-          --pf-ink: #080808;
-          --pf-muted: #555555;
-          --pf-line: rgba(8, 8, 8, 0.16);
-          --pf-frame: #f2f2ee;
+          --pf-ink: #090A0D;
+          --pf-muted: #426B77;
+          --pf-line: rgba(7, 28, 44, 0.16);
+          --pf-frame: #E8ECE9;
           background: #ffffff !important;
-          color: #080808 !important;
+          background-color: #ffffff !important;
+          color: #090A0D !important;
+          transition: none !important;
         }
 
         .media-clip-reveal,
@@ -525,18 +488,10 @@
         <nav class="pf-nav" aria-label="Navegación de portafolio">
           <a href="/">← Inicio</a>
           <a href="/archivo">Galería</a>
-          <a href="/arte">Arte</a>
+          <a href="/arte">Arte / 3D</a>
           <a href="/portafolio" aria-current="page">Portafolio</a>
         </nav>
         <div class="pf-actions">
-          <button
-            type="button"
-            data-theme-toggle
-            data-theme-variant="compact"
-            class="theme-toggle-btn"
-            aria-label="Cambiar entre Modo Día y Modo Noche"
-          >
-          </button>
           <button id="pf-print-btn" type="button" class="pf-print-btn">
             <span>Imprimir / Guardar PDF</span>
           </button>
@@ -548,16 +503,16 @@
       <header class="pf-cover">
         <div>
           <h1 data-split-lines>FOLLERTVISIONS®</h1>
-          <p class="pf-cover__sub">[ RENATO FOLLERT PÉREZ ] — Dirección Audiovisual &amp; Archivo Fotográfico</p>
+          <p class="pf-cover__sub">Renato Follert Pérez — Dirección Audiovisual &amp; Archivo Fotográfico</p>
         </div>
         <div class="pf-cover__meta">
-          <span>[ SANTIAGO / ALGARROBO ]</span><br />
-          <span>[ DOSSIER · 2026 ]</span>
+          <span>Santiago · Algarrobo</span><br />
+          <span>Dossier · 2026</span>
         </div>
       </header>
 
       <section>
-        <h2 class="pf-section-title">[ 01 ] · Sobre</h2>
+        <h2 class="pf-section-title">01 · Sobre</h2>
         <p class="pf-bio">
           Renato Follert es director audiovisual y publicista (Universidad Finis Terrae) con base entre Santiago y el
           Litoral Central de Chile. Su práctica cruza estrategia de marca con ejecución cinematográfica y series
@@ -566,17 +521,17 @@
       </section>
 
       <section>
-        <h2 class="pf-section-title">[ 02 ] · Obras seleccionadas</h2>
+        <h2 class="pf-section-title">02 · Obras seleccionadas</h2>
         <div id="pf-works"></div>
       </section>
 
       <section>
-        <h2 class="pf-section-title">[ 03 ] · Mosaico fotográfico</h2>
+        <h2 class="pf-section-title">03 · Mosaico fotográfico</h2>
         <div id="pf-mosaic" class="pf-mosaic"></div>
       </section>
 
       <footer class="pf-footer">
-        <span>[ FOLLERTVISIONS® ] © 2026 · [ SANTIAGO / ALGARROBO ]</span>
+        <span>FOLLERTVISIONS® © 2026 · Santiago / Algarrobo</span>
         <div class="pf-footer__links">
           <a href="mailto:renatofollert2@gmail.com">renatofollert2@gmail.com</a>
           <a href="https://instagram.com/follertvisions" target="_blank" rel="noopener noreferrer">@follertvisions</a>

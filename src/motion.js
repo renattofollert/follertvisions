@@ -205,6 +205,7 @@ export function refreshScrollTriggers() {
   observeReveals(document);
   observeSections();
   initMediaClipChoreography();
+  initStatementScrub();
   initCurtainDepthChoreography();
   initKineticHovers(document);
   initAmbientAtmospheres();
@@ -764,8 +765,8 @@ function observeReveals(root = document) {
   let nextWaterfallTime = 0;
   const scheduleWaterfallReveal = (/** @type {HTMLElement} */ el) => {
     const now = performance.now();
-    const startAt = Math.max(now, nextWaterfallTime);
-    nextWaterfallTime = startAt + 85;
+    const startAt = Math.min(Math.max(now, nextWaterfallTime), now + 220);
+    nextWaterfallTime = startAt + 55;
     const delay = startAt - now;
     if (delay <= 8) {
       revealElement(el);
@@ -869,11 +870,35 @@ function initMediaClipChoreography() {
   );
   if (!mediaFrames.length) return;
 
-  if (prefersReducedMotion) {
-    mediaFrames.forEach((frame) => {
-      frame.classList.add('is-revealed');
+  const revealFrameSmooth = (/** @type {HTMLElement} */ frame, /** @type {boolean} */ instant = false) => {
+    if (frame.dataset.clipOpened === '1') return;
+    frame.dataset.clipOpened = '1';
+    frame.classList.add('is-revealed');
+    if (instant || prefersReducedMotion) {
       frame.style.clipPath = 'inset(0% 0% 0% 0% round 18px)';
-    });
+      return;
+    }
+    try {
+      gsap.fromTo(
+        frame,
+        { clipPath: 'inset(12% 12% 12% 12% round 18px)' },
+        {
+          clipPath: 'inset(0% 0% 0% 0% round 18px)',
+          duration: 0.86,
+          ease: 'power3.out',
+          overwrite: 'auto',
+          onComplete: () => {
+            frame.style.clipPath = 'inset(0% 0% 0% 0% round 18px)';
+          },
+        }
+      );
+    } catch {
+      frame.style.clipPath = 'inset(0% 0% 0% 0% round 18px)';
+    }
+  };
+
+  if (prefersReducedMotion) {
+    mediaFrames.forEach((frame) => revealFrameSmooth(frame, true));
     return;
   }
 
@@ -883,12 +908,11 @@ function initMediaClipChoreography() {
         entries.forEach((entry) => {
           if (!entry.isIntersecting) return;
           const el = /** @type {HTMLElement} */ (entry.target);
-          el.classList.add('is-revealed');
-          el.style.clipPath = 'inset(0% 0% 0% 0% round 18px)';
+          revealFrameSmooth(el);
           obs.unobserve(el);
         });
       },
-      { threshold: 0.06, rootMargin: '0px 0px -24px 0px' }
+      { threshold: 0.04, rootMargin: '0px 0px -16px 0px' }
     );
   }
 
@@ -896,7 +920,7 @@ function initMediaClipChoreography() {
   const immediateOpen = [];
   /** @type {HTMLElement[]} */
   const scrollBound = [];
-  const clipThresholdY = (layoutCache.winH || window.innerHeight) * 0.9;
+  const clipThresholdY = (layoutCache.winH || window.innerHeight) * 0.94;
 
   // Read phase first before mutating inline styles / initializing ScrollTrigger
   mediaFrames.forEach((frame) => {
@@ -916,43 +940,61 @@ function initMediaClipChoreography() {
   // Write phase
   immediateOpen.forEach((frame) => {
     frame.dataset.clipBound = '1';
-    frame.classList.add('is-revealed');
-    frame.style.clipPath = 'inset(0% 0% 0% 0% round 18px)';
+    revealFrameSmooth(frame, true);
   });
 
   scrollBound.forEach((frame) => {
     frame.dataset.clipBound = '1';
-    // Use GSAP ScrollTrigger scrub for tactile viewport-driven opening without opacity fades
+    // Pair ScrollTrigger entry with IntersectionObserver safety net so sticky curtains never leave frames clipped
+    mediaFallbackObserver?.observe(frame);
     try {
       activeClipTriggers += 1;
-      let completed = false;
-      const completeTrigger = () => {
-        frame.classList.add('is-revealed');
-        if (!completed) {
-          completed = true;
+      ScrollTrigger.create({
+        trigger: frame,
+        start: 'top 92%',
+        once: true,
+        onEnter: () => {
+          revealFrameSmooth(frame);
+          mediaFallbackObserver?.unobserve(frame);
           activeClipTriggers = Math.max(0, activeClipTriggers - 1);
-        }
-      };
+        },
+      });
+    } catch {
+      // IntersectionObserver backup already attached
+    }
+  });
+}
 
+function initStatementScrub() {
+  if (prefersReducedMotion) return;
+  const targets = /** @type {HTMLElement[]} */ (
+    Array.from(document.querySelectorAll('[data-statement-scrub]'))
+  );
+  if (!targets.length) return;
+
+  targets.forEach((el) => {
+    if (el.dataset.scrubBound === '1') return;
+    el.dataset.scrubBound = '1';
+    const section = el.closest('section') || el;
+    try {
+      activeClipTriggers += 1;
       gsap.fromTo(
-        frame,
-        { clipPath: 'inset(15% 15% 15% 15% round 18px)' },
+        el,
+        { y: 18, scale: 0.985 },
         {
-          clipPath: 'inset(0% 0% 0% 0% round 18px)',
+          y: -10,
+          scale: 1,
           ease: 'none',
           scrollTrigger: {
-            trigger: frame,
-            start: 'top 92%',
-            end: 'top 46%',
-            scrub: 0.35,
-            once: true,
-            onEnter: () => frame.classList.add('is-revealed'),
-            onLeave: completeTrigger,
+            trigger: section,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.5,
           },
         }
       );
     } catch {
-      mediaFallbackObserver?.observe(frame);
+      // keep clean static layout if ScrollTrigger fails
     }
   });
 }
@@ -987,7 +1029,6 @@ function initHeaderAndSectionTransitions() {
 
   let lastY = window.scrollY;
   let isHidden = false;
-  let isDayTheme = document.documentElement.classList.contains('theme-day');
   /** @type {boolean | null} */
   let prevInPortal = null;
   /** @type {boolean | null} */
@@ -1001,25 +1042,9 @@ function initHeaderAndSectionTransitions() {
   let prevProgressRatio = -1;
 
   /**
-   * Pure cached-offset theme lookup (zero layout reads during scroll).
-   * Iterates in reverse order so higher-stacked sticky curtains win.
-   * @param {number} scrollY
+   * Ocean x Metropolis uses permanent dark surfaces; keep header contrast dark-locked.
    */
-  const detectThemeAtTopProbe = (scrollY) => {
-    const probeY = 40;
-    const themed = layoutCache.themed;
-    for (let i = themed.length - 1; i >= 0; i -= 1) {
-      const span = themed[i];
-      const { top, bottom } = getCachedVerticalSpan(span, scrollY);
-      if (top <= probeY && bottom > probeY) {
-        if (isDayTheme) {
-          return span.themeDay || (span.isHero ? 'dark' : 'light');
-        }
-        return span.theme || 'dark';
-      }
-    }
-    return isDayTheme ? 'light' : 'dark';
-  };
+  const detectThemeAtTopProbe = () => 'dark';
 
   /**
    * Pure cached-offset nav-spy lookup (zero layout reads during scroll).
@@ -1056,9 +1081,9 @@ function initHeaderAndSectionTransitions() {
       header.classList.toggle('is-hero-over', !scrolled);
     }
 
-    const activeTheme = detectThemeAtTopProbe(scrollY);
-    const isLightHeader = scrolled && !isMenuOpen && activeTheme === 'light';
-    const isDarkHeader = scrolled && !isMenuOpen && activeTheme !== 'light';
+    const activeTheme = detectThemeAtTopProbe();
+    const isLightHeader = false;
+    const isDarkHeader = scrolled && !isMenuOpen && activeTheme === 'dark';
     if (isLightHeader !== prevLightHeader) {
       prevLightHeader = isLightHeader;
       header.classList.toggle('header-theme-light', isLightHeader);
@@ -1124,10 +1149,6 @@ function initHeaderAndSectionTransitions() {
     },
     { passive: true }
   );
-  window.addEventListener('fv:themechange', () => {
-    isDayTheme = document.documentElement.classList.contains('theme-day');
-    updateHeaderState(scrollLockDepth > 0 ? savedScrollY : window.scrollY);
-  });
   updateHeaderState(window.scrollY);
 }
 
@@ -1248,8 +1269,8 @@ function initFloatingPreviewController() {
 
     floatingFrame.className =
       work.orientation === '9:16'
-        ? 'relative aspect-[9/14] max-h-[280px] w-full overflow-hidden rounded-[14px] bg-[#080808]'
-        : 'relative aspect-video w-full overflow-hidden rounded-[14px] bg-[#080808]';
+        ? 'relative aspect-[9/14] max-h-[280px] w-full overflow-hidden rounded-[14px] bg-[#090A0D]'
+        : 'relative aspect-video w-full overflow-hidden rounded-[14px] bg-[#090A0D]';
 
     floatingImg.src = work.optimizedCover || work.cover;
     floatingImg.alt = work.displayTitle || work.title;
@@ -1650,6 +1671,7 @@ export function initMotionSystem() {
   initVelocityMarquee();
   initAmbientAtmospheres();
   initCurtainDepthChoreography();
+  initStatementScrub();
   initPageTransitions();
   observeSections();
   initMediaClipChoreography();
@@ -1664,6 +1686,7 @@ export function initMotionSystem() {
       const changed = syncStickyCurtainOffsets();
       observeReveals(document);
       initMediaClipChoreography();
+      initStatementScrub();
       initCurtainDepthChoreography();
       if (changed && activeClipTriggers > 0) {
         ScrollTrigger.refresh();

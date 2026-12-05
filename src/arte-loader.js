@@ -116,8 +116,8 @@ export function openArteLoader(options = {}) {
     </div>
 
     <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 pt-5 sm:pt-7 md:pt-9 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--fv-sea-ink)]/80">
-      <span class="text-[var(--fv-sea-accent)]">[ LADO B · TALLER &amp; LITORAL ]</span>
-      <span class="hidden sm:inline text-[var(--fv-sea-ink)] opacity-65">[ ALGARROBO · SANTIAGO ]</span>
+      <span class="text-[var(--fv-sea-accent)]">Lado B · Taller &amp; Litoral</span>
+      <span class="hidden sm:inline text-[var(--fv-sea-ink)] opacity-65">Algarrobo · Santiago</span>
     </div>
 
     <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 my-auto flex flex-col gap-5 md:gap-7">
@@ -132,7 +132,7 @@ export function openArteLoader(options = {}) {
 
       <div class="flex flex-col gap-3 pt-2">
         <div class="flex items-baseline justify-between gap-4">
-          <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fv-sea-accent)]">[ NIVEL DE MAREA ]</span>
+          <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fv-sea-accent)]">Nivel de marea</span>
           <span class="font-display font-extrabold tabular-nums text-[clamp(2.4rem,8.5vw,7rem)] leading-[0.94] tracking-[-0.04em] text-[var(--fv-sea-ink)]">
             <span id="fv-arte-loader-pct">00</span><span class="text-[var(--fv-sea-accent)]">%</span>
           </span>
@@ -156,8 +156,8 @@ export function openArteLoader(options = {}) {
     </div>
 
     <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 pb-5 sm:pb-7 md:pb-9 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--fv-sea-ink)] opacity-65">
-      <span>[ OBRA PLÁSTICA &amp; TEXTIL ]</span>
-      <span>[ FOLLERTVISIONS® ]</span>
+      <span>Obra plástica &amp; textil</span>
+      <span>FOLLERTVISIONS®</span>
     </div>
   `;
 

@@ -90,7 +90,7 @@ export const PHOTO_SERIES = [
         src: '/src/assets/images/reel_elquisco_vertical_1795717213334.jpg',
         caption: 'Silueta y horizonte limpio con luz oblicua de última hora.',
         category: 'Paisaje',
-        orientation: '4:5',
+        orientation: '9:16',
         featured: true,
         order: 2,
       },
@@ -294,7 +294,7 @@ export const PHOTO_SERIES = [
         src: '/assets/aistudio/IMG_0984_a27c49e6.jpg',
         caption: 'Apunte visual I — Luz baja y tránsito atmosférico.',
         category: 'Serie personal',
-        orientation: '4:3',
+        orientation: '3:4',
         order: 16,
       },
       {

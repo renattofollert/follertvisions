@@ -5,6 +5,7 @@ import {
   initMotionSystem,
   bindDynamicWorkRows,
   bindDynamicMosaicCards,
+  triggerFloatingPreview,
   scrollToTarget,
   lockPageScroll,
   unlockPageScroll,
@@ -298,6 +299,19 @@ function updateFilterButtonStyles() {
   });
 }
 
+/** @param {import('./data/videos.js').WorkItem} work */
+function buildPreviewPayload(work) {
+  const opt = resolveOptimizedImage(work.cover, false);
+  const resolved = resolveDetailVideo(work.videoUrl);
+  return {
+    ...work,
+    optimizedCover: opt.src,
+    typeLabel: work.projectType || work.platform,
+    isDirectVideo: Boolean(resolved && resolved.kind === 'video'),
+    embedUrl: resolved && resolved.kind === 'video' ? resolved.src : '',
+  };
+}
+
 function renderWorksIndex() {
   if (!worksIndexEl) return;
   const list = getFilteredWorks(currentWorkFilter);
@@ -306,44 +320,254 @@ function renderWorksIndex() {
     worksCounterEl.textContent = `${String(list.length).padStart(2, '0')} ${list.length === 1 ? 'pieza' : 'piezas'}`;
   }
 
-  worksIndexEl.innerHTML = list
-    .map((work) => {
-      const title = work.displayTitle || work.title;
-      const mediaHtml = renderMediaBlockHtml({
-        rawSrc: work.cover,
-        alt: `${title} — ${work.hook}`,
-        sizes: '(max-width: 767px) 92vw, 46vw',
-        preferHi: true,
-        frameClass: 'media-frame media-clip-reveal aspect-video w-full rounded-[14px] overflow-hidden bg-[#111]',
-        imgClass: 'media-img media-zoom-target',
-        fallbackLabel: title,
-      });
+  const isEditorialShowcase = currentWorkFilter === 'TODO' && list.length >= 3;
 
-      return `
-        <button
-          type="button"
-          data-open-director="${escapeHtml(work.id)}"
-          data-work-id="${escapeHtml(work.id)}"
-          data-cursor="Explorar"
-          class="work-card group w-full text-left cursor-pointer focus-visible:outline-none"
-          aria-label="Abrir ficha audiovisual de ${escapeHtml(title)}"
-        >
-          ${mediaHtml}
-          <div class="pt-3.5 flex items-start justify-between gap-4">
-            <div class="min-w-0">
-              <h3 class="font-display font-bold uppercase text-lg sm:text-xl md:text-2xl leading-[1.08] tracking-[-0.025em] fv-ink-text group-hover:text-[color:var(--fv-accent-world-a)] transition-colors">
-                ${escapeHtml(title)}
-              </h3>
-              <p class="mt-1.5 font-mono text-[11px] uppercase tracking-[0.08em] fv-muted-text">
-                ${escapeHtml(work.client)} · ${escapeHtml(work.year)}
+  if (isEditorialShowcase) {
+    const [leadWork, secondWork, thirdWork, ...restWorks] = list;
+    const leadTitle = leadWork.displayTitle || leadWork.title;
+    const secondTitle = secondWork.displayTitle || secondWork.title;
+    const thirdTitle = thirdWork.displayTitle || thirdWork.title;
+
+    const leadMedia = renderMediaBlockHtml({
+      rawSrc: leadWork.cover,
+      alt: `${leadTitle} — ${leadWork.hook}`,
+      sizes: '(max-width: 1023px) 94vw, 62vw',
+      preferHi: true,
+      frameClass: 'media-frame media-clip-reveal aspect-video w-full rounded-[16px] overflow-hidden bg-[#13161C]',
+      imgClass: 'media-img media-zoom-target',
+      fallbackLabel: leadTitle,
+    });
+
+    const secondMedia = renderMediaBlockHtml({
+      rawSrc: secondWork.cover,
+      alt: `${secondTitle} — ${secondWork.hook}`,
+      sizes: '(max-width: 1023px) 94vw, 54vw',
+      preferHi: true,
+      frameClass: 'media-frame media-clip-reveal aspect-[16/10] w-full rounded-[16px] overflow-hidden bg-[#13161C]',
+      imgClass: 'media-img media-zoom-target',
+      fallbackLabel: secondTitle,
+    });
+
+    const thirdMedia = renderMediaBlockHtml({
+      rawSrc: thirdWork.cover,
+      alt: `${thirdTitle} — ${thirdWork.hook}`,
+      sizes: '(max-width: 1023px) 94vw, 38vw',
+      preferHi: true,
+      frameClass: 'media-frame media-clip-reveal aspect-[4/3] w-full rounded-[16px] overflow-hidden bg-[#13161C]',
+      imgClass: 'media-img media-zoom-target',
+      fallbackLabel: thirdTitle,
+    });
+
+    const restHtml = restWorks.length
+      ? `
+        <div class="lg:col-span-12 pt-10 mt-2 border-t fv-border-line grid grid-cols-1 md:grid-cols-3 gap-x-6 gap-y-10">
+          ${restWorks
+            .map((work) => {
+              const title = work.displayTitle || work.title;
+              const isVertical = work.orientation === '9:16';
+              const mediaHtml = renderMediaBlockHtml({
+                rawSrc: work.cover,
+                alt: `${title} — ${work.hook}`,
+                sizes: '(max-width: 767px) 92vw, 30vw',
+                preferHi: true,
+                frameClass: 'media-frame media-clip-reveal aspect-video w-full rounded-[14px] overflow-hidden bg-[#13161C]',
+                imgClass: `media-img media-zoom-target ${isVertical ? 'object-[50%_20%]' : ''}`.trim(),
+                fallbackLabel: title,
+              });
+              return `
+                <button
+                  type="button"
+                  data-open-director="${escapeHtml(work.id)}"
+                  data-work-id="${escapeHtml(work.id)}"
+                  data-preview-work-id="${escapeHtml(work.id)}"
+                  data-cursor="Explorar"
+                  class="work-card group w-full text-left cursor-pointer focus-visible:outline-none"
+                  aria-label="Abrir ficha audiovisual de ${escapeHtml(title)}"
+                >
+                  ${mediaHtml}
+                  <div class="pt-3.5 flex items-start justify-between gap-4">
+                    <div class="min-w-0">
+                      <h3 class="font-display font-bold uppercase text-base sm:text-lg leading-[1.1] tracking-[-0.025em] fv-ink-text group-hover:text-[color:var(--accent-red)] transition-colors">
+                        ${escapeHtml(title)}
+                      </h3>
+                      <p class="mt-1.5 font-mono text-[11px] uppercase tracking-[0.08em] fv-muted-text">
+                        ${escapeHtml(work.client)} · ${escapeHtml(work.year)}
+                      </p>
+                    </div>
+                    <span class="font-mono text-base fv-muted-text group-hover:text-[color:var(--accent-red)] transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5 shrink-0" aria-hidden="true">↗</span>
+                  </div>
+                </button>
+              `;
+            })
+            .join('')}
+        </div>
+      `
+      : '';
+
+    worksIndexEl.innerHTML = `
+      <article
+        class="lg:col-span-12 pb-10 border-b fv-border-line"
+        data-work-id="${escapeHtml(leadWork.id)}"
+        data-preview-work-id="${escapeHtml(leadWork.id)}"
+      >
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
+          <div class="lg:col-span-8">
+            <button
+              type="button"
+              data-open-director="${escapeHtml(leadWork.id)}"
+              data-cursor="Explorar"
+              class="work-card group block w-full text-left cursor-pointer focus-visible:outline-none"
+              aria-label="Abrir ficha audiovisual de ${escapeHtml(leadTitle)}"
+            >
+              ${leadMedia}
+            </button>
+          </div>
+          <div class="lg:col-span-4 flex flex-col justify-between gap-5">
+            <div>
+              <p class="font-mono text-[11px] uppercase tracking-[0.08em] fv-muted-text tabular-nums">
+                01 · ${escapeHtml(leadWork.client)} · ${escapeHtml(leadWork.year)}
+              </p>
+              <button
+                type="button"
+                data-open-director="${escapeHtml(leadWork.id)}"
+                class="block w-full text-left cursor-pointer focus-visible:outline-none group"
+              >
+                <h3 class="mt-2 font-display font-extrabold uppercase text-2xl sm:text-3xl md:text-4xl leading-[0.96] tracking-[-0.03em] fv-ink-text group-hover:text-[color:var(--accent-red)] transition-colors">
+                  ${escapeHtml(leadTitle)}
+                </h3>
+              </button>
+              <p class="mt-3 font-sans font-light text-sm md:text-[15px] leading-[1.62] fv-muted-text">
+                ${escapeHtml(leadWork.hook)}
               </p>
             </div>
-            <span class="font-mono text-base fv-muted-text group-hover:text-[color:var(--fv-accent-world-a)] transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5 shrink-0" aria-hidden="true">↗</span>
+            <div class="pt-4 border-t fv-border-line flex flex-wrap items-center gap-5">
+              <button
+                type="button"
+                data-open-director="${escapeHtml(leadWork.id)}"
+                class="link-arrow-hover fv-meta-tag fv-ink-text hover:text-[color:var(--accent-red)] transition-colors cursor-pointer py-1"
+              >
+                <span>Ver ficha audiovisual</span>
+                <span class="arrow-glyph" aria-hidden="true">↗</span>
+              </button>
+              <button
+                type="button"
+                data-open-gallery="${escapeHtml(leadWork.id)}"
+                class="link-arrow-hover fv-meta-tag fv-muted-text hover:text-[color:var(--accent-red)] transition-colors cursor-pointer py-1"
+              >
+                <span>Galería</span>
+                <span class="arrow-glyph" aria-hidden="true">↗</span>
+              </button>
+            </div>
           </div>
-        </button>
-      `;
-    })
-    .join('');
+        </div>
+      </article>
+
+      <button
+        type="button"
+        data-open-director="${escapeHtml(secondWork.id)}"
+        data-work-id="${escapeHtml(secondWork.id)}"
+        data-preview-work-id="${escapeHtml(secondWork.id)}"
+        data-cursor="Explorar"
+        class="work-card group lg:col-span-7 w-full text-left cursor-pointer focus-visible:outline-none"
+        aria-label="Abrir ficha audiovisual de ${escapeHtml(secondTitle)}"
+      >
+        ${secondMedia}
+        <div class="pt-4 flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <h3 class="font-display font-bold uppercase text-xl sm:text-2xl md:text-3xl leading-[1.04] tracking-[-0.025em] fv-ink-text group-hover:text-[color:var(--accent-red)] transition-colors">
+              ${escapeHtml(secondTitle)}
+            </h3>
+            <p class="mt-1.5 font-mono text-[11px] uppercase tracking-[0.08em] fv-muted-text">
+              02 · ${escapeHtml(secondWork.client)} · ${escapeHtml(secondWork.year)}
+            </p>
+          </div>
+          <span class="font-mono text-base fv-muted-text group-hover:text-[color:var(--accent-red)] transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5 shrink-0" aria-hidden="true">↗</span>
+        </div>
+      </button>
+
+      <button
+        type="button"
+        data-open-director="${escapeHtml(thirdWork.id)}"
+        data-work-id="${escapeHtml(thirdWork.id)}"
+        data-preview-work-id="${escapeHtml(thirdWork.id)}"
+        data-cursor="Explorar"
+        class="work-card group lg:col-span-5 w-full text-left cursor-pointer focus-visible:outline-none"
+        aria-label="Abrir ficha audiovisual de ${escapeHtml(thirdTitle)}"
+      >
+        ${thirdMedia}
+        <div class="pt-4 flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <h3 class="font-display font-bold uppercase text-xl sm:text-2xl leading-[1.06] tracking-[-0.025em] fv-ink-text group-hover:text-[color:var(--accent-red)] transition-colors">
+              ${escapeHtml(thirdTitle)}
+            </h3>
+            <p class="mt-1.5 font-mono text-[11px] uppercase tracking-[0.08em] fv-muted-text">
+              03 · ${escapeHtml(thirdWork.client)} · ${escapeHtml(thirdWork.year)}
+            </p>
+          </div>
+          <span class="font-mono text-base fv-muted-text group-hover:text-[color:var(--accent-red)] transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5 shrink-0" aria-hidden="true">↗</span>
+        </div>
+      </button>
+
+      ${restHtml}
+    `;
+  } else {
+    worksIndexEl.innerHTML = list
+      .map((work) => {
+        const title = work.displayTitle || work.title;
+        const isVertical = work.orientation === '9:16';
+        const mediaHtml = renderMediaBlockHtml({
+          rawSrc: work.cover,
+          alt: `${title} — ${work.hook}`,
+          sizes: '(max-width: 767px) 92vw, 46vw',
+          preferHi: true,
+          frameClass: `media-frame media-clip-reveal ${isVertical ? 'aspect-[4/5] max-h-[54svh]' : 'aspect-video'} w-full rounded-[14px] overflow-hidden bg-[#13161C]`,
+          imgClass: `media-img media-zoom-target ${isVertical ? 'object-[50%_18%]' : ''}`.trim(),
+          fallbackLabel: title,
+        });
+
+        return `
+          <button
+            type="button"
+            data-open-director="${escapeHtml(work.id)}"
+            data-work-id="${escapeHtml(work.id)}"
+            data-preview-work-id="${escapeHtml(work.id)}"
+            data-cursor="Explorar"
+            class="work-card group lg:col-span-6 w-full text-left cursor-pointer focus-visible:outline-none"
+            aria-label="Abrir ficha audiovisual de ${escapeHtml(title)}"
+          >
+            ${mediaHtml}
+            <div class="pt-3.5 flex items-start justify-between gap-4">
+              <div class="min-w-0">
+                <h3 class="font-display font-bold uppercase text-lg sm:text-xl md:text-2xl leading-[1.08] tracking-[-0.025em] fv-ink-text group-hover:text-[color:var(--accent-red)] transition-colors">
+                  ${escapeHtml(title)}
+                </h3>
+                <p class="mt-1.5 font-mono text-[11px] uppercase tracking-[0.08em] fv-muted-text">
+                  ${escapeHtml(work.client)} · ${escapeHtml(work.year)}
+                </p>
+              </div>
+              <span class="font-mono text-base fv-muted-text group-hover:text-[color:var(--accent-red)] transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5 shrink-0" aria-hidden="true">↗</span>
+            </div>
+          </button>
+        `;
+      })
+      .join('');
+  }
+
+  worksIndexEl.querySelectorAll('[data-preview-work-id]').forEach((el) => {
+    const id = el.getAttribute('data-preview-work-id') || '';
+    const work = VIDEO_WORKS.find((item) => item.id === id);
+    if (!work) return;
+    const payload = buildPreviewPayload(work);
+    el.addEventListener('mouseenter', (ev) => {
+      triggerFloatingPreview('show', /** @type {MouseEvent} */ (ev), payload);
+    });
+    el.addEventListener('mousemove', (ev) => {
+      triggerFloatingPreview('move', /** @type {MouseEvent} */ (ev));
+    });
+    el.addEventListener('mouseleave', () => {
+      triggerFloatingPreview('hide');
+    });
+  });
 
   bindDynamicWorkRows(worksIndexEl);
   refreshScrollTriggers();
@@ -373,25 +597,52 @@ const photoCounterEl = byId('photo-counter');
 function resolveMosaicCardClass(orientation) {
   if (orientation === '16:9') return 'mosaic-card-wide';
   if (orientation === '4:3') return 'mosaic-card-landscape';
+  if (orientation === '4:5') return 'mosaic-card-portrait';
+  if (orientation === '9:16') return 'mosaic-card-vertical';
   if (orientation === '1:1') return 'mosaic-card-square';
   return 'mosaic-card-tall';
 }
 
 /**
+ * Compute balanced 12-column desktop spans so authentic photo aspect ratios fit without trailing gaps.
+ * @param {any[]} items
+ * @returns {string[]}
+ */
+function resolveTrioColSpans(items) {
+  if (items.length !== 3) return items.map(() => '');
+  const isWide = (/** @type {any} */ item) => item.orientation === '4:3' || item.orientation === '16:9';
+  const hasLandscape = items.some(isWide);
+  if (hasLandscape) {
+    const hasVertical916 = items.some((item) => item.orientation === '9:16');
+    if (hasVertical916) {
+      return items.map((item) => {
+        if (isWide(item)) return 'md:col-span-5';
+        if (item.orientation === '9:16') return 'md:col-span-3';
+        return 'md:col-span-4';
+      });
+    }
+    return items.map((item) => (isWide(item) ? 'md:col-span-6' : 'md:col-span-3'));
+  }
+  return ['md:col-span-4', 'md:col-span-4', 'md:col-span-4'];
+}
+
+/**
  * @param {any} photo
  * @param {number} idx
- * @param {boolean} [isCurtainTrio]
+ * @param {string} [colSpanClass]
  */
-function renderMosaicCardHtml(photo, idx, isCurtainTrio = false) {
+function renderMosaicCardHtml(photo, idx, colSpanClass = '') {
   const globalIdx = editorialPhotos.findIndex((item) => item.id === photo.id);
-  const cardClass = isCurtainTrio ? 'mosaic-card-tall' : resolveMosaicCardClass(photo.orientation);
+  const cardClass = resolveMosaicCardClass(photo.orientation);
+  const spanAttr = colSpanClass ? ` ${colSpanClass}` : '';
+  const isVertical = photo.orientation === '3:4' || photo.orientation === '4:5' || photo.orientation === '9:16';
   const mediaHtml = renderMediaBlockHtml({
     rawSrc: photo.src,
     alt: photo.alt || photo.title,
     sizes: '(max-width: 767px) 50vw, 33vw',
     preferHi: false,
     frameClass: 'mosaic-media-frame media-frame media-clip-reveal',
-    imgClass: 'mosaic-img media-img media-zoom-target',
+    imgClass: `mosaic-img media-img media-zoom-target ${isVertical ? 'object-[50%_20%]' : ''}`.trim(),
     fallbackLabel: photo.title,
   });
 
@@ -400,7 +651,7 @@ function renderMosaicCardHtml(photo, idx, isCurtainTrio = false) {
       type="button"
       data-lightbox-index="${globalIdx >= 0 ? globalIdx : idx}"
       data-cursor="Ampliar"
-      class="mosaic-card ${cardClass} group focus-visible:outline-none"
+      class="mosaic-card ${cardClass}${spanAttr} group focus-visible:outline-none"
       aria-label="${escapeHtml(photo.title)}"
     >
       ${mediaHtml}
@@ -419,11 +670,11 @@ function renderMosaicCardHtml(photo, idx, isCurtainTrio = false) {
  * @param {HTMLElement | null} container
  * @param {any[]} items
  * @param {number} startIndex
- * @param {boolean} isCurtainTrio
  */
-function mountPhotoGrid(container, items, startIndex, isCurtainTrio) {
+function mountPhotoGrid(container, items, startIndex) {
   if (!container) return;
-  container.innerHTML = items.map((photo, i) => renderMosaicCardHtml(photo, startIndex + i, isCurtainTrio)).join('');
+  const trioSpans = resolveTrioColSpans(items);
+  container.innerHTML = items.map((photo, i) => renderMosaicCardHtml(photo, startIndex + i, trioSpans[i] || '')).join('');
   bindDynamicMosaicCards(container);
   container.querySelectorAll('[data-lightbox-index]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -444,10 +695,10 @@ function renderPhotoMosaic() {
   }
 
   if (photoGridEl2) {
-    mountPhotoGrid(photoGridEl, curated.slice(0, 3), 0, true);
-    mountPhotoGrid(photoGridEl2, curated.slice(3, 6), 3, true);
+    mountPhotoGrid(photoGridEl, curated.slice(0, 3), 0);
+    mountPhotoGrid(photoGridEl2, curated.slice(3, 6), 3);
   } else {
-    mountPhotoGrid(photoGridEl, curated, 0, false);
+    mountPhotoGrid(photoGridEl, curated, 0);
   }
 }
 
@@ -542,7 +793,7 @@ function resetDirectorModalState() {
  */
 function renderModalPlayerFallback(shell, posterSrc, titleText, badgeText) {
   shell.innerHTML = `
-    <div class="relative block w-full h-full bg-[#080808]">
+    <div class="relative block w-full h-full bg-[#090A0D]">
       <img
         src="${escapeHtml(posterSrc)}"
         alt="${escapeHtml(titleText)}"
@@ -550,8 +801,8 @@ function renderModalPlayerFallback(shell, posterSrc, titleText, badgeText) {
         onerror="this.style.opacity='0';"
         class="w-full h-full object-cover opacity-60"
       />
-      <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/85 via-[#080808]/35 to-transparent pointer-events-none"></span>
-      <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-white/25 bg-[#080808]/88 font-mono text-[11px] uppercase tracking-[0.08em] text-[#F2F2EE]/85">
+      <span class="absolute inset-0 bg-gradient-to-t from-[#090A0D]/85 via-[#090A0D]/35 to-transparent pointer-events-none"></span>
+      <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-white/25 bg-[#090A0D]/90 font-mono text-[11px] uppercase tracking-[0.08em] text-[#E8E8E2]/90">
         <span>${escapeHtml(badgeText)}</span>
       </span>
     </div>
@@ -646,8 +897,8 @@ function renderDirectorModal() {
             onerror="this.style.opacity='0';"
             class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-500"
           />
-          <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/70 via-transparent to-transparent pointer-events-none"></span>
-          <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-2.5 px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-white/50 bg-[#080808]/88 group-hover:bg-[color:var(--fv-accent-world-a)] group-hover:border-[color:var(--fv-accent-world-a)] group-hover:text-[#080808] font-mono text-[11px] uppercase tracking-[0.08em] text-[#F2F2EE] transition-colors">
+          <span class="absolute inset-0 bg-gradient-to-t from-[#090A0D]/70 via-transparent to-transparent pointer-events-none"></span>
+          <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-2.5 px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-white/50 bg-[#090A0D]/88 group-hover:bg-[color:var(--accent-red)] group-hover:border-[color:var(--accent-red)] group-hover:text-white font-mono text-[11px] uppercase tracking-[0.08em] text-[#E8E8E2] transition-colors">
             <span>▶ Reproducir · ${escapeHtml(resolved.platform)}</span>
           </span>
         </button>
@@ -688,7 +939,10 @@ function renderDirectorModal() {
   if (scrollBody) scrollBody.scrollTop = 0;
 }
 
-byId('modal-close-btn')?.addEventListener('click', () => directorModal?.close());
+byId('modal-close-btn')?.addEventListener('click', () => {
+  directorModal?.close();
+  resetDirectorModalState();
+});
 byId('modal-prev-btn')?.addEventListener('click', () => {
   if (!VIDEO_WORKS.length) return;
   activeDirectorIdx = (activeDirectorIdx - 1 + VIDEO_WORKS.length) % VIDEO_WORKS.length;
@@ -704,6 +958,7 @@ byId('modal-next-btn')?.addEventListener('click', () => {
 byId('modal-open-gallery-btn')?.addEventListener('click', () => {
   const targetId = selectedDirectorProject?.id || VIDEO_WORKS[activeDirectorIdx]?.id;
   directorModal?.close();
+  resetDirectorModalState();
   if (targetId) openProjectGalleryModal(targetId);
 });
 directorModal?.addEventListener('close', () => {
@@ -711,7 +966,10 @@ directorModal?.addEventListener('close', () => {
   unlockPageScroll();
 });
 directorModal?.addEventListener('click', (e) => {
-  if (e.target === directorModal) directorModal.close();
+  if (e.target === directorModal) {
+    directorModal.close();
+    resetDirectorModalState();
+  }
 });
 
 /* ============================================================================
@@ -836,7 +1094,7 @@ function renderProjectGalleryModal() {
               ${mediaHtml}
             </button>
             <figcaption class="font-mono text-[10px] uppercase tracking-[0.08em] fv-muted-text">
-              [ ${String(idx + 1).padStart(2, '0')} ] · ${escapeHtml(item.caption)}
+              ${String(idx + 1).padStart(2, '0')} · ${escapeHtml(item.caption)}
             </figcaption>
           </figure>
         `;
@@ -861,7 +1119,10 @@ function renderProjectGalleryModal() {
   if (scrollBody) scrollBody.scrollTop = 0;
 }
 
-byId('gallery-modal-close-btn')?.addEventListener('click', () => projectGalleryModal?.close());
+byId('gallery-modal-close-btn')?.addEventListener('click', () => {
+  projectGalleryModal?.close();
+  resetProjectGalleryModalState();
+});
 byId('gallery-modal-prev-btn')?.addEventListener('click', () => {
   if (!WORKS.length) return;
   activeGalleryWorkIdx = (activeGalleryWorkIdx - 1 + WORKS.length) % WORKS.length;
@@ -879,7 +1140,10 @@ projectGalleryModal?.addEventListener('close', () => {
   unlockPageScroll();
 });
 projectGalleryModal?.addEventListener('click', (e) => {
-  if (e.target === projectGalleryModal) projectGalleryModal.close();
+  if (e.target === projectGalleryModal) {
+    projectGalleryModal.close();
+    resetProjectGalleryModalState();
+  }
 });
 
 /* ============================================================================
@@ -1062,8 +1326,7 @@ function triggerExport(btn) {
   const targetUrl = '/portafolio?print=1';
 
   if (curtain && !reduced) {
-    const isDay = document.documentElement.classList.contains('theme-day');
-    curtain.style.setProperty('--transition-veil', isDay ? '#F2F2EE' : '#080808');
+    curtain.style.setProperty('--transition-veil', '#090A0D');
     curtain.classList.remove('is-entering', 'is-revealed');
     curtain.classList.add('is-active');
     window.setTimeout(() => {
@@ -1083,25 +1346,33 @@ function triggerExport(btn) {
   const backdropImg = /** @type {HTMLImageElement | null} */ (document.getElementById('hero-backdrop-img'));
   if (!backdropImg) return;
 
-  const images = [
-    '/assets/aistudio/IMG_0984_a27c49e6.jpg',
-    '/assets/aistudio/IMG_0900_55f0a756.jpg',
-    '/assets/aistudio/IMG_2237_739ce7c7.JPG',
+  const slides = [
+    { src: '/assets/aistudio/IMG_0984_a27c49e6.jpg', width: 3456, height: 5184, focus: 'object-[50%_38%]' },
+    { src: '/assets/aistudio/IMG_0900_55f0a756.jpg', width: 5184, height: 3456, focus: 'object-center' },
+    { src: '/assets/aistudio/IMG_2237_739ce7c7.JPG', width: 5184, height: 3456, focus: 'object-center' },
   ];
 
+  const applySlideMeta = (/** @type {{ src: string; width: number; height: number; focus: string }} */ slide) => {
+    backdropImg.width = slide.width;
+    backdropImg.height = slide.height;
+    backdropImg.classList.remove('object-[50%_38%]', 'object-center');
+    backdropImg.classList.add(slide.focus);
+  };
+
   let currentIndex = 0;
-  backdropImg.src = images[0];
+  applySlideMeta(slides[0]);
+  backdropImg.src = slides[0].src;
 
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  images.slice(1).forEach((src) => {
+  slides.slice(1).forEach((slide) => {
     const pre = new Image();
-    pre.src = src;
+    pre.src = slide.src;
   });
 
   window.setInterval(() => {
-    const nextIndex = (currentIndex + 1) % images.length;
-    const nextSrc = images[nextIndex];
+    const nextIndex = (currentIndex + 1) % slides.length;
+    const nextSlide = slides[nextIndex];
     backdropImg.style.transition = 'opacity 0.8s ease';
     backdropImg.style.opacity = '0.2';
     window.setTimeout(() => {
@@ -1110,7 +1381,8 @@ function triggerExport(btn) {
         backdropImg.onerror = null;
         backdropImg.style.opacity = '0.9';
       };
-      backdropImg.src = nextSrc;
+      applySlideMeta(nextSlide);
+      backdropImg.src = nextSlide.src;
       backdropImg.style.opacity = '0.9';
     }, 800);
   }, 6000);

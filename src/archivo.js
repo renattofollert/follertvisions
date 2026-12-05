@@ -214,7 +214,7 @@ function renderGrid() {
   const moreBtn = $('more');
   if (!gridEl) return;
 
-  if (countEl) countEl.textContent = `[ ${String(visible.length).padStart(2, '0')} / ${String(list.length).padStart(2, '0')} ]`;
+  if (countEl) countEl.textContent = `${String(visible.length).padStart(2, '0')} / ${String(list.length).padStart(2, '0')}`;
   gridEl.innerHTML = list.length
     ? visible
         .map((p, i) => {
@@ -224,19 +224,20 @@ function renderGrid() {
           const dims = opt.width && opt.height ? `width="${opt.width}" height="${opt.height}"` : '';
           const srcsetAttr = opt.srcset ? `data-srcset="${esc(opt.srcset)}" sizes="(max-width: 767px) 50vw, 25vw"` : '';
           const playable = Boolean(p.resolvedVideo);
+          const focusClass = p.orientation === '9:16' || p.orientation === '3:4' ? 'object-[50%_20%]' : '';
           return `
-        <button data-i="${i}" data-work-id="${esc(p.workId)}" data-cursor="${playable ? 'Reproducir' : 'Ampliar'}" class="media-clip-reveal group relative block ${span} ${ratio} overflow-hidden rounded-[18px] fv-card-frame text-left focus-visible:outline-2 focus-visible:outline-[#FF6A1A]" aria-label="${playable ? 'Reproducir' : 'Abrir'} ${esc(p.title)}">
-          <img data-src="${esc(opt.src)}" ${srcsetAttr} ${dims} alt="${esc(p.alt)}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.035]" />
-          <span class="absolute inset-0 bg-gradient-to-t from-[#080808]/92 via-[#080808]/20 to-transparent pointer-events-none"></span>
-          ${playable ? '<span class="rounded-full absolute top-2.5 right-2.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#F2F2EE] bg-[#080808]/75 px-2.5 py-1">[ ▶ VIDEO ]</span>' : ''}
+        <button data-i="${i}" data-work-id="${esc(p.workId)}" data-cursor="${playable ? 'Reproducir' : 'Ampliar'}" class="media-clip-reveal group relative block ${span} ${ratio} overflow-hidden rounded-[18px] fv-card-frame text-left focus-visible:outline-2 focus-visible:outline-[var(--accent-red)]" aria-label="${playable ? 'Reproducir' : 'Abrir'} ${esc(p.title)}">
+          <img data-src="${esc(opt.src)}" ${srcsetAttr} ${dims} alt="${esc(p.alt)}" loading="lazy" decoding="async" class="absolute inset-0 w-full h-full object-cover ${focusClass} transition-transform duration-500 group-hover:scale-[1.035]" />
+          <span class="absolute inset-0 bg-gradient-to-t from-[#090A0D]/92 via-[#090A0D]/20 to-transparent pointer-events-none"></span>
+          ${playable ? '<span class="rounded-full absolute top-2.5 right-2.5 font-mono text-[10px] uppercase tracking-[0.08em] text-[#E8E8E2] bg-[#090A0D]/80 px-2.5 py-1">▶ VIDEO</span>' : ''}
           <span class="absolute inset-x-0 bottom-0 p-3 pt-10 md:p-4 md:pt-10 min-w-0">
-            <span class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[#FF6A1A] min-w-0">
-              <span class="tabular-nums shrink-0">[ ${String(i + 1).padStart(2, '0')} ]</span>
-              <span class="w-4 sm:w-5 h-px bg-[#FF6A1A]/50 shrink-0" aria-hidden="true"></span>
+            <span class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-[var(--accent-red)] min-w-0">
+              <span class="tabular-nums shrink-0">${String(i + 1).padStart(2, '0')}</span>
+              <span class="w-4 sm:w-5 h-px bg-[var(--accent-red)]/55 shrink-0" aria-hidden="true"></span>
               <span class="truncate">${esc(p.client)}</span>
             </span>
-            <span class="mt-1.5 block font-display font-bold uppercase text-xs md:text-sm leading-[1.18] pb-0.5 text-[#F2F2EE] line-clamp-2">${esc(p.title)}</span>
-            <span class="mt-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#F2F2EE]/75 truncate">${esc(p.year)} · ${esc(p.theme)}</span>
+            <span class="mt-1.5 block font-display font-bold uppercase text-xs md:text-sm leading-[1.18] pb-0.5 text-[#E8E8E2] line-clamp-2">${esc(p.title)}</span>
+            <span class="mt-1 block font-mono text-[10px] uppercase tracking-[0.08em] text-[#E8E8E2]/75 truncate">${esc(p.year)} · ${esc(p.theme)}</span>
           </span>
         </button>`;
         })
@@ -282,7 +283,7 @@ function showVideo(resolved, title, orientation, posterSrc, altText) {
       directVideoEl.autoplay = true;
       directVideoEl.playsInline = true;
       directVideoEl.preload = 'metadata';
-      directVideoEl.className = 'block mx-auto bg-[#080808] object-contain';
+      directVideoEl.className = 'block mx-auto bg-[#090A0D] object-contain';
       stage.appendChild(directVideoEl);
     }
     directVideoEl.poster = posterSrc;
@@ -308,7 +309,7 @@ function showVideo(resolved, title, orientation, posterSrc, altText) {
     );
     videoFrame.setAttribute('allowfullscreen', '');
     videoFrame.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-    videoFrame.className = 'block mx-auto border-0 bg-[#080808]';
+    videoFrame.className = 'block mx-auto border-0 bg-[#090A0D]';
     stage.appendChild(videoFrame);
   }
   const sep = resolved.src.includes('?') ? '&' : '?';
@@ -436,8 +437,7 @@ function triggerExport(btn) {
   const targetUrl = '/portafolio?print=1';
 
   if (curtain && !reduced) {
-    const isDay = document.documentElement.classList.contains('theme-day');
-    curtain.style.setProperty('--transition-veil', isDay ? '#F2F2EE' : '#080808');
+    curtain.style.setProperty('--transition-veil', '#090A0D');
     curtain.classList.remove('is-entering', 'is-revealed');
     curtain.classList.add('is-active');
     window.setTimeout(() => {

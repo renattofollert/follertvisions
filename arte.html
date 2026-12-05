@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#48709B" />
+    <meta name="theme-color" content="#071C2C" />
     <title>Follert Creations — Archivo de Obra | Follertvisions®</title>
     <meta
       name="description"
@@ -32,19 +32,13 @@
     <script>
       (function () {
         try {
-          var saved = localStorage.getItem('fv_theme');
-          var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
-          var theme = saved === 'day' || saved === 'dark' ? saved : (prefersLight ? 'day' : 'dark');
           var root = document.documentElement;
-          if (theme === 'day') {
-            root.classList.remove('dark');
-            root.classList.add('theme-day');
-            root.dataset.theme = 'day';
-          } else {
-            root.classList.add('dark');
-            root.classList.remove('theme-day');
-            root.dataset.theme = 'dark';
-          }
+          root.classList.add('dark');
+          root.classList.remove('theme-day');
+          root.dataset.theme = 'dark';
+          localStorage.setItem('fv_theme', 'dark');
+          var metaTheme = document.querySelector('meta[name="theme-color"]');
+          if (metaTheme) metaTheme.setAttribute('content', '#071C2C');
           var skipArteLoader = false;
           try {
             skipArteLoader = sessionStorage.getItem('fv_loader_arte') === '1';
@@ -407,14 +401,6 @@
             <a href="/">Inicio</a>
             <a href="/archivo">Galería</a>
             <a href="/#contacto">Contacto</a>
-            <button
-              type="button"
-              data-theme-toggle
-              data-theme-variant="compact"
-              class="arte-theme-btn"
-              aria-label="Cambiar entre Modo Día y Modo Noche"
-            >
-            </button>
           </nav>
         </div>
 

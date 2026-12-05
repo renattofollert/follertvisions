@@ -684,8 +684,8 @@ function addDesktopLink() {
   const link = document.createElement('a');
   link.href = ARTE_URL;
   link.dataset.arteLink = 'true';
-  link.className = 'py-2 opacity-80 hover:opacity-100 hover:text-[#FF6A1A] transition-colors duration-200 whitespace-nowrap shrink-0';
-  link.textContent = 'Arte';
+  link.className = 'nav-link py-2 opacity-80 hover:opacity-100 hover:text-[color:var(--accent-red)] transition-colors duration-200 whitespace-nowrap shrink-0';
+  link.textContent = 'Arte / 3D';
   const contacto = Array.from(nav.querySelectorAll('a')).find((item) => item.getAttribute('href') === '/#contacto');
   if (contacto && contacto.parentNode) {
     contacto.parentNode.insertBefore(link, contacto);
@@ -700,12 +700,12 @@ function addMobileLink() {
   const link = document.createElement('a');
   link.href = ARTE_URL;
   link.dataset.arteMobileLink = 'true';
-  link.className = 'mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[#FF6A1A]';
+  link.className = 'mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[color:var(--accent-red)]';
   const label = document.createElement('span');
-  label.textContent = 'Arte';
+  label.textContent = 'Arte / 3D';
   const num = document.createElement('span');
-  num.className = 'font-mono text-xs text-[#FF6A1A] tabular-nums';
-  num.textContent = '04';
+  num.className = 'font-mono text-xs text-[color:var(--accent-red)]';
+  num.textContent = '↗';
   link.append(label, num);
   const contacto = Array.from(panel.querySelectorAll('a.mobile-nav-link')).find(
     (item) => item.getAttribute('href') === '/#contacto'
