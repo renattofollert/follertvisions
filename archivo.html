@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Galería — FOLLERTVISIONS®</title>
     <meta name="description" content="Galería de proyectos de FOLLERTVISIONS®: fotografía, audiovisual y artes. Filtra por tipo, proyecto y año." />
-    <meta name="theme-color" content="#090A0D" />
+    <meta name="theme-color" content="#060A10" />
     <link rel="canonical" href="https://follertvisions.cl/archivo.html" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -17,11 +17,9 @@
         try {
           var root = document.documentElement;
           root.classList.add('dark');
-          root.classList.remove('theme-day');
           root.dataset.theme = 'dark';
-          localStorage.setItem('fv_theme', 'dark');
           var metaTheme = document.querySelector('meta[name="theme-color"]');
-          if (metaTheme) metaTheme.setAttribute('content', '#090A0D');
+          if (metaTheme) metaTheme.setAttribute('content', '#060A10');
         } catch (e) {}
 
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -36,9 +34,9 @@
       })();
     </script>
   </head>
-  <body class="fv-body selection:bg-[color:var(--accent-red)] selection:text-white">
+  <body class="fv-body selection:bg-[color:var(--accent-red)] selection:text-[#060A10]">
     <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
-    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[var(--accent-red)] focus:text-white focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase">Saltar al contenido</a>
+    <a href="#contenido" class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[var(--accent-red)] focus:text-[#060A10] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase">Saltar al contenido</a>
 
     <header class="sticky top-0 z-40 fv-header-surface border-b">
       <div class="max-w-[1400px] mx-auto px-4 sm:px-5 md:px-10 h-[64px] md:h-[68px] flex items-center justify-between gap-3 md:gap-6">
@@ -75,9 +73,6 @@
             <h1 data-split-lines class="fv-display-giant fv-ink-text">
               Galería
             </h1>
-            <p class="mt-4 max-w-[52ch] font-sans font-light text-base md:text-lg leading-[1.6] fv-ink-text opacity-75">
-              Archivo visual por proyectos. Explora fotografía, audiovisual y artes sin perder el hilo de cada producción.
-            </p>
           </div>
           <p id="count" class="fv-meta-tag fv-muted-text shrink-0 tabular-nums"></p>
         </div>

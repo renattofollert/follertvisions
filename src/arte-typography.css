@@ -3,7 +3,10 @@
 }
 
 .arte-loader__title {
-  font: 800 clamp(2.15rem, 6.8vw, 5.8rem) / 0.92 var(--font-display);
+  font: 800 clamp(2rem, 5.5vw, 4.5rem) / 0.96 var(--font-display);
+  max-width: 90vw;
+  padding-inline: 5vw;
+  box-sizing: border-box;
   letter-spacing: -0.04em;
   text-transform: uppercase;
   overflow-wrap: break-word;

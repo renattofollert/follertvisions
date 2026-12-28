@@ -62,48 +62,6 @@ export const ARTE_PROJECT_META = {
     ],
   },
 
-  'taller-alerce': {
-    client: 'Taller Alerce',
-    year: '2025',
-    creativeDirection: 'Renato Follert — Dirección de Arte & Registro',
-    production: 'FOLLERTVISIONS®',
-    location: 'Santiago, Chile',
-    camera: 'Luz natural difundida · 50mm',
-    galleryLayout: 'architectural',
-    execution: 'Registro espacial de carpintería en maderas nativas, veta, uniones y ritmo geométrico.',
-    videoUrl: '',
-    media: [
-      {
-        src: '/optimized/images/hero_taller_alerce_1795716647860-960w.webp',
-        hd: '/optimized/images/hero_taller_alerce_1795716647860-1600w.webp',
-        caption: 'Vista general de arquitectura interior y carpintería en madera nativa.',
-        aspect: 1.25,
-        role: 'hero',
-      },
-      {
-        src: '/optimized/images/proyecto_cocina_castano_1795716648851-960w.webp',
-        hd: '/optimized/images/proyecto_cocina_castano_1795716648851-1600w.webp',
-        caption: 'Serie cocina en castaño: proporción, grano de madera y luz lateral.',
-        aspect: 1.25,
-        role: 'wide',
-      },
-      {
-        src: '/optimized/images/proyecto_libreria_alerce_1795716649890-960w.webp',
-        hd: '/optimized/images/proyecto_libreria_alerce_1795716649890-1600w.webp',
-        caption: 'Librería en alerce: ritmo vertical y sombra arquitectónica.',
-        aspect: 0.85,
-        role: 'detail',
-      },
-      {
-        src: '/optimized/images/proyecto_celosia_roble_1795716647285-960w.webp',
-        hd: '/optimized/images/proyecto_celosia_roble_1795716647285-1600w.webp',
-        caption: 'Celosía en roble: repetición lineal y calidez estructural.',
-        aspect: 1.25,
-        role: 'strip',
-      },
-    ],
-  },
-
   'mut-gastronomia': {
     client: 'Mercado Urbano Tobalaba (MUT)',
     year: '2026',
@@ -156,41 +114,6 @@ export const ARTE_PROJECT_META = {
         caption: 'Lectura arquitectónica y escala humana en vía pública.',
         aspect: 0.75,
         role: 'detail',
-      },
-    ],
-  },
-
-  'titanes-arte': {
-    client: 'Taller Alerce / Carpintería de Autor',
-    year: '2024',
-    creativeDirection: 'Renato Follert — Diseño Espacial & Registro',
-    production: 'FOLLERTVISIONS®',
-    location: 'Santiago, Chile',
-    camera: 'Óptica normal · Luz natural',
-    galleryLayout: 'architectural',
-    execution: 'Estudio espacial donde ritmo de madera, sombra proyectada y carpintería definen el plano visual.',
-    videoUrl: '',
-    media: [
-      {
-        src: '/optimized/images/proyecto_celosia_roble_1795716647285-960w.webp',
-        hd: '/optimized/images/proyecto_celosia_roble_1795716647285-1600w.webp',
-        caption: 'Celosía en roble — módulo repetitivo y geometría en tensión.',
-        aspect: 1.25,
-        role: 'hero',
-      },
-      {
-        src: '/optimized/images/proyecto_libreria_alerce_1795716649890-960w.webp',
-        hd: '/optimized/images/proyecto_libreria_alerce_1795716649890-1600w.webp',
-        caption: 'Librería en alerce — estudio de densidad lineal y oficio.',
-        aspect: 0.85,
-        role: 'detail',
-      },
-      {
-        src: '/optimized/images/proyecto_mesa_nogal_1795716649022-960w.webp',
-        hd: '/optimized/images/proyecto_mesa_nogal_1795716649022-1600w.webp',
-        caption: 'Mesa en nogal americano bajo luz natural de tarde.',
-        aspect: 1.25,
-        role: 'wide',
       },
     ],
   },
@@ -556,40 +479,6 @@ export const ARTE_PROJECT_META = {
     ],
   },
 
-  'kem-spot': {
-    client: 'Taller Alerce & Registro Material',
-    year: '2024',
-    creativeDirection: 'Renato Follert — Diseño & Registro Visual',
-    production: 'FOLLERTVISIONS®',
-    location: 'Santiago, Chile',
-    camera: 'Óptica cine · Luz natural de tarde',
-    galleryLayout: 'architectural',
-    execution: 'Registro visual en nogal americano y maderas nobles bajo luz rasante de tarde.',
-    videoUrl: '',
-    media: [
-      {
-        src: '/optimized/images/proyecto_mesa_nogal_1795716649022-960w.webp',
-        hd: '/optimized/images/proyecto_mesa_nogal_1795716649022-1600w.webp',
-        caption: 'Mesa en nogal americano: lectura de veta, reflejo y escala espacial.',
-        aspect: 1.25,
-        role: 'hero',
-      },
-      {
-        src: '/optimized/images/proyecto_cocina_castano_1795716648851-960w.webp',
-        hd: '/optimized/images/proyecto_cocina_castano_1795716648851-1600w.webp',
-        caption: 'Continuidad material en serie de carpintería interior.',
-        aspect: 1.25,
-        role: 'wide',
-      },
-      {
-        src: '/optimized/images/hero_taller_alerce_1795716647860-960w.webp',
-        hd: '/optimized/images/hero_taller_alerce_1795716647860-1600w.webp',
-        caption: 'Espacio de taller y ensamblaje de mobiliario arquitectónico.',
-        aspect: 1.25,
-        role: 'detail',
-      },
-    ],
-  },
 };
 
 const PLACEHOLDER_VIDEO_IDS = new Set(['jNQXAC9IVRw']);

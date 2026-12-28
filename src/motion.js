@@ -6,6 +6,8 @@ import { initEditorialTransitions } from './transitions.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
+export { gsap, ScrollTrigger };
+
 /** @type {Lenis | null} */
 let lenis = null;
 let initialized = false;
@@ -47,7 +49,6 @@ const observedCurtainSheets = new WeakSet();
  *   isSticky: boolean;
  *   containerBottom: number;
  *   theme: string;
- *   themeDay: string;
  *   isHero: boolean;
  *   id: string;
  * }} CachedSpan
@@ -60,6 +61,10 @@ let activeClipTriggers = 0;
 let lastRefreshWinW = 0;
 let lastRefreshWinH = 0;
 let scrollVelocitySample = 0;
+let isCoarsePointer = false;
+
+/** @type {{ trigger: ScrollTrigger; targets: HTMLElement[]; attrs: string[] }[]} */
+const parallaxTriggers = [];
 
 /** @type {(() => void) | null} */
 let cacheUpdatedListener = null;
@@ -93,10 +98,10 @@ export function stopLenis() {
 }
 
 /**
- * Resume Lenis smooth scrolling cleanly after modal closes.
+ * Resume Lenis smooth scrolling cleanly after modal closes on desktop fine-pointer viewports.
  */
 export function startLenis() {
-  if (lenis && !prefersReducedMotion) {
+  if (lenis && !prefersReducedMotion && !isCoarsePointer && window.innerWidth >= 768 && scrollLockDepth === 0) {
     lenis.start();
   }
 }
@@ -191,7 +196,7 @@ export function scrollToTarget(target) {
     destination = computeNaturalFlowTop(target);
   }
 
-  if (prefersReducedMotion || !lenis) {
+  if (prefersReducedMotion || !lenis || window.innerWidth < 768) {
     if (typeof destination === 'number') {
       window.scrollTo({ top: destination, behavior: prefersReducedMotion ? 'auto' : 'smooth' });
     }
@@ -200,16 +205,39 @@ export function scrollToTarget(target) {
   lenis.scrollTo(destination, { duration: 1.05 });
 }
 
+function teardownParallaxBelowBreakpoint() {
+  if (!parallaxTriggers.length) return;
+  while (parallaxTriggers.length) {
+    const entry = parallaxTriggers.pop();
+    if (!entry) continue;
+    try {
+      entry.trigger.kill();
+    } catch {
+      // ignore
+    }
+    entry.targets.forEach((el) => {
+      entry.attrs.forEach((attr) => {
+        delete el.dataset[attr];
+      });
+      gsap.set(el, { clearProps: 'transform,opacity' });
+    });
+  }
+}
+
 export function refreshScrollTriggers() {
   const geometryChanged = syncStickyCurtainOffsets();
   observeReveals(document);
   observeSections();
   initMediaClipChoreography();
-  initStatementScrub();
-  initCurtainDepthChoreography();
+  if (prefersReducedMotion || window.innerWidth < 768) {
+    teardownParallaxBelowBreakpoint();
+  } else {
+    initStatementScrub();
+    initCurtainDepthChoreography();
+  }
   initKineticHovers(document);
   initAmbientAtmospheres();
-  if (geometryChanged && activeClipTriggers > 0) {
+  if (geometryChanged || parallaxTriggers.length > 0 || activeClipTriggers > 0) {
     ScrollTrigger.refresh();
   }
 }
@@ -269,7 +297,6 @@ function createCachedSpan(el, flowTop, height, stickyTop, stickyTopStr, isSticky
     isSticky,
     containerBottom,
     theme: el.getAttribute('data-header-theme') || 'dark',
-    themeDay: el.getAttribute('data-header-theme-day') || (isHero ? 'dark' : 'light'),
     isHero,
     id,
   };
@@ -526,10 +553,19 @@ function initStickyCurtains() {
             }
           });
         }
+        if (prefersReducedMotion || nextWinW < 768) {
+          stopLenis();
+          teardownParallaxBelowBreakpoint();
+        } else {
+          startLenis();
+          initStatementScrub();
+          initCurtainDepthChoreography();
+        }
+        initKineticHovers(document);
         const changed = syncStickyCurtainOffsets();
         const substantialViewportShift =
           horizontalChange || Math.abs(nextWinH - lastRefreshWinH) >= 120;
-        if (changed && substantialViewportShift && activeClipTriggers > 0) {
+        if (changed && substantialViewportShift && (activeClipTriggers > 0 || parallaxTriggers.length > 0)) {
           lastRefreshWinW = nextWinW;
           lastRefreshWinH = nextWinH;
           ScrollTrigger.refresh();
@@ -966,7 +1002,7 @@ function initMediaClipChoreography() {
 }
 
 function initStatementScrub() {
-  if (prefersReducedMotion) return;
+  if (prefersReducedMotion || window.innerWidth < 768) return;
   const targets = /** @type {HTMLElement[]} */ (
     Array.from(document.querySelectorAll('[data-statement-scrub]'))
   );
@@ -977,8 +1013,7 @@ function initStatementScrub() {
     el.dataset.scrubBound = '1';
     const section = el.closest('section') || el;
     try {
-      activeClipTriggers += 1;
-      gsap.fromTo(
+      const tween = gsap.fromTo(
         el,
         { y: 18, scale: 0.985 },
         {
@@ -993,6 +1028,13 @@ function initStatementScrub() {
           },
         }
       );
+      if (tween.scrollTrigger) {
+        parallaxTriggers.push({
+          trigger: tween.scrollTrigger,
+          targets: [el],
+          attrs: ['scrubBound'],
+        });
+      }
     } catch {
       // keep clean static layout if ScrollTrigger fails
     }
@@ -1034,8 +1076,6 @@ function initHeaderAndSectionTransitions() {
   /** @type {boolean | null} */
   let prevScrolled = null;
   /** @type {boolean | null} */
-  let prevLightHeader = null;
-  /** @type {boolean | null} */
   let prevDarkHeader = null;
   /** @type {string | null} */
   let prevActiveTarget = null;
@@ -1073,8 +1113,7 @@ function initHeaderAndSectionTransitions() {
       header.classList.toggle('is-in-portal', inPortal);
     }
 
-    const scrollThreshold = portalEl ? portalEnd + 40 : 40;
-    const scrolled = Boolean(isMenuOpen || scrollY > scrollThreshold);
+    const scrolled = Boolean(isMenuOpen || scrollY > 40);
     if (scrolled !== prevScrolled) {
       prevScrolled = scrolled;
       header.classList.toggle('is-scrolled', scrolled);
@@ -1082,12 +1121,7 @@ function initHeaderAndSectionTransitions() {
     }
 
     const activeTheme = detectThemeAtTopProbe();
-    const isLightHeader = false;
     const isDarkHeader = scrolled && !isMenuOpen && activeTheme === 'dark';
-    if (isLightHeader !== prevLightHeader) {
-      prevLightHeader = isLightHeader;
-      header.classList.toggle('header-theme-light', isLightHeader);
-    }
     if (isDarkHeader !== prevDarkHeader) {
       prevDarkHeader = isDarkHeader;
       header.classList.toggle('header-theme-dark', isDarkHeader);
@@ -1115,8 +1149,9 @@ function initHeaderAndSectionTransitions() {
       }
     }
 
-    // Over sticky curtains, keep fixed header consistently present above sheets (z-[100])
-    if (layoutCache.sheets.length > 0 || isMenuOpen || scrollY <= 90) {
+    // Minimal retractile header: visible at portal/hero top, hides on scroll down, reveals on scroll up
+    const retractMinY = portalEl ? portalEnd + 90 : 90;
+    if (inPortal || isMenuOpen || scrollY <= retractMinY) {
       if (isHidden) {
         header.classList.remove('nav-hidden');
         isHidden = false;
@@ -1126,7 +1161,7 @@ function initHeaderAndSectionTransitions() {
     }
 
     const diff = scrollY - lastY;
-    if (diff > 14 && !isHidden && scrollY > 140) {
+    if (diff > 14 && !isHidden && scrollY > retractMinY + 50) {
       header.classList.add('nav-hidden');
       isHidden = true;
     } else if (diff < -8 && isHidden) {
@@ -1145,7 +1180,10 @@ function initHeaderAndSectionTransitions() {
   window.addEventListener(
     'scroll',
     () => {
-      if (!lenis) updateHeaderState(window.scrollY);
+      if (!lenis || window.innerWidth < 768) {
+        updateHeaderState(window.scrollY);
+        ScrollTrigger.update();
+      }
     },
     { passive: true }
   );
@@ -1269,8 +1307,8 @@ function initFloatingPreviewController() {
 
     floatingFrame.className =
       work.orientation === '9:16'
-        ? 'relative aspect-[9/14] max-h-[280px] w-full overflow-hidden rounded-[14px] bg-[#090A0D]'
-        : 'relative aspect-video w-full overflow-hidden rounded-[14px] bg-[#090A0D]';
+        ? 'relative aspect-[9/14] max-h-[280px] w-full overflow-hidden rounded-[14px] bg-[#060A10]'
+        : 'relative aspect-video w-full overflow-hidden rounded-[14px] bg-[#060A10]';
 
     floatingImg.src = work.optimizedCover || work.cover;
     floatingImg.alt = work.displayTitle || work.title;
@@ -1358,18 +1396,19 @@ function initCurtainDepthChoreography() {
     if (current.dataset.curtainDepthBound === '1') continue;
     current.dataset.curtainDepthBound = '1';
 
-    const innerTargets = Array.from(current.children).filter((child) => {
-      if (!(child instanceof HTMLElement)) return false;
-      if (child.classList.contains('fv-ambient-stage')) return false;
-      if (current.classList.contains('hero-section') && child.getAttribute('aria-hidden') === 'true') {
-        return false;
-      }
-      return true;
-    });
+    const innerTargets = /** @type {HTMLElement[]} */ (
+      Array.from(current.children).filter((child) => {
+        if (!(child instanceof HTMLElement)) return false;
+        if (child.classList.contains('fv-ambient-stage')) return false;
+        if (current.classList.contains('hero-section') && child.getAttribute('aria-hidden') === 'true') {
+          return false;
+        }
+        return true;
+      })
+    );
     if (!innerTargets.length) continue;
 
-    activeClipTriggers += 1;
-    gsap.fromTo(
+    const tween = gsap.fromTo(
       innerTargets,
       { scale: 1, y: 0, opacity: 1 },
       {
@@ -1385,6 +1424,13 @@ function initCurtainDepthChoreography() {
         },
       }
     );
+    if (tween.scrollTrigger) {
+      parallaxTriggers.push({
+        trigger: tween.scrollTrigger,
+        targets: [current, ...innerTargets],
+        attrs: ['curtainDepthBound'],
+      });
+    }
   }
 }
 
@@ -1464,9 +1510,12 @@ function initHeroHalftoneCards() {
  * @param {ParentNode} root
  */
 function initKineticHovers(root = document) {
-  const isTouch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
+  const hasTouch = navigator.maxTouchPoints > 0 || 'ontouchstart' in window;
   const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if (!finePointer || isTouch || prefersReducedMotion) return;
+  if (!finePointer || hasTouch || prefersReducedMotion || window.innerWidth < 768) {
+    document.body.classList.remove('fv-hover-enabled');
+    return;
+  }
 
   document.body.classList.add('fv-hover-enabled');
 
@@ -1485,17 +1534,19 @@ function initKineticHovers(root = document) {
     item.style.setProperty('--fv-hover-y', '0px');
   };
 
-  root.querySelectorAll('.work-row, .fv-authority-row').forEach((node) => {
-    if (!(node instanceof HTMLElement) || node.dataset.kineticBound === '1') return;
-    node.dataset.kineticBound = '1';
-    node.addEventListener('pointerenter', (e) => {
-      const rect = node.getBoundingClientRect();
-      node.style.setProperty('--fv-hover-origin', e.clientX - rect.left < rect.width / 2 ? 'left' : 'right');
-      setPointerVars(node, e);
+  root
+    .querySelectorAll('.work-row, .fv-authority-row, .work-card, .mosaic-card, .archive-tile, #perfil-disciplinas .cmyk-sheets-deck > li')
+    .forEach((node) => {
+      if (!(node instanceof HTMLElement) || node.dataset.kineticBound === '1') return;
+      node.dataset.kineticBound = '1';
+      node.addEventListener('pointerenter', (e) => {
+        const rect = node.getBoundingClientRect();
+        node.style.setProperty('--fv-hover-origin', e.clientX - rect.left < rect.width / 2 ? 'left' : 'right');
+        setPointerVars(node, e);
+      });
+      node.addEventListener('pointermove', (e) => setPointerVars(node, e));
+      node.addEventListener('pointerleave', () => resetPointerVars(node));
     });
-    node.addEventListener('pointermove', (e) => setPointerVars(node, e));
-    node.addEventListener('pointerleave', () => resetPointerVars(node));
-  });
 
   root.querySelectorAll('.editorial-link, .link-arrow-hover, .fv-authority-cta, .hero-counter-reveal').forEach((node) => {
     if (!(node instanceof HTMLElement) || node.dataset.kineticBound === '1') return;
@@ -1583,6 +1634,7 @@ export function bindDynamicMosaicCards(container) {
   if (!container) return;
   observeReveals(container);
   initMediaClipChoreography();
+  initKineticHovers(container);
 }
 
 /* ============================================================================
@@ -1610,8 +1662,9 @@ export function initMotionSystem() {
   initialized = true;
 
   /** @type {any} */ (window).__fvMotionReady = true;
-  prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isCoarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
+  const reducedMotionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+  prefersReducedMotion = reducedMotionMq.matches;
+  isCoarsePointer = window.matchMedia('(hover: none), (pointer: coarse)').matches;
 
   ScrollTrigger.config({ ignoreMobileResize: true });
   gsap.ticker.lagSmoothing(500, 33);
@@ -1646,10 +1699,7 @@ export function initMotionSystem() {
           externalHeaderUpdater?.(scrollY);
         }
 
-        if (
-          activeClipTriggers > 0 &&
-          (Math.abs(scrollY - lastTriggerY) >= 0.75 || (velocity < 0.02 && scrollY !== lastTriggerY))
-        ) {
+        if (Math.abs(scrollY - lastTriggerY) >= 0.5 || (velocity < 0.02 && scrollY !== lastTriggerY)) {
           lastTriggerY = scrollY;
           ScrollTrigger.update();
         }
@@ -1658,8 +1708,29 @@ export function initMotionSystem() {
       gsap.ticker.add((time) => {
         lenis?.raf(time * 1000);
       });
+
+      if (window.innerWidth < 768) {
+        stopLenis();
+      }
     }
   }
+
+  reducedMotionMq.addEventListener?.('change', (ev) => {
+    prefersReducedMotion = ev.matches;
+    if (prefersReducedMotion) {
+      root.classList.remove('js-motion');
+      stopLenis();
+      teardownParallaxBelowBreakpoint();
+    } else {
+      root.classList.add('js-motion');
+      if (window.innerWidth >= 768) {
+        startLenis();
+        initStatementScrub();
+        initCurtainDepthChoreography();
+      }
+      initKineticHovers(document);
+    }
+  });
 
   initHomeLoader();
   initStickyCurtains();
@@ -1688,7 +1759,7 @@ export function initMotionSystem() {
       initMediaClipChoreography();
       initStatementScrub();
       initCurtainDepthChoreography();
-      if (changed && activeClipTriggers > 0) {
+      if (changed && (activeClipTriggers > 0 || parallaxTriggers.length > 0)) {
         ScrollTrigger.refresh();
       }
     });

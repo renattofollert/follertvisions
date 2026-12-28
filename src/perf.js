@@ -1,8 +1,5 @@
 // @ts-check
-// Optimización transversal de imágenes y videos (lazy/async) + estilos de display.
 import './display.css';
-import './blade.css';
-import './blade.js';
 
 /** @param {ParentNode} [root] */
 function optimizeMedia(root = document) {

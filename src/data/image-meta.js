@@ -108,15 +108,6 @@ export const IMAGE_META = {
     "w960": 960,
     "h960": 536
   },
-  "/src/assets/images/hero_taller_alerce_1795716647860.jpg": {
-    "src": "/optimized/images/hero_taller_alerce_1795716647860-960w.webp",
-    "srcHi": "/optimized/images/hero_taller_alerce_1795716647860-1600w.webp",
-    "srcset": "/optimized/images/hero_taller_alerce_1795716647860-960w.webp 960w, /optimized/images/hero_taller_alerce_1795716647860-1600w.webp 1376w",
-    "w": 1376,
-    "h": 768,
-    "w960": 960,
-    "h960": 536
-  },
   "/src/assets/images/perfil_renato_follert_1795716799083.jpg": {
     "src": "/optimized/images/perfil_renato_follert_1795716799083-960w.webp",
     "srcHi": "/optimized/images/perfil_renato_follert_1795716799083-1600w.webp",
@@ -143,42 +134,6 @@ export const IMAGE_META = {
     "h": 1200,
     "w960": 896,
     "h960": 1200
-  },
-  "/src/assets/images/proyecto_celosia_roble_1795716647285.jpg": {
-    "src": "/optimized/images/proyecto_celosia_roble_1795716647285-960w.webp",
-    "srcHi": "/optimized/images/proyecto_celosia_roble_1795716647285-1600w.webp",
-    "srcset": "/optimized/images/proyecto_celosia_roble_1795716647285-960w.webp 960w, /optimized/images/proyecto_celosia_roble_1795716647285-1600w.webp 1200w",
-    "w": 1200,
-    "h": 896,
-    "w960": 960,
-    "h960": 716
-  },
-  "/src/assets/images/proyecto_cocina_castano_1795716648851.jpg": {
-    "src": "/optimized/images/proyecto_cocina_castano_1795716648851-960w.webp",
-    "srcHi": "/optimized/images/proyecto_cocina_castano_1795716648851-1600w.webp",
-    "srcset": "/optimized/images/proyecto_cocina_castano_1795716648851-960w.webp 960w, /optimized/images/proyecto_cocina_castano_1795716648851-1600w.webp 1200w",
-    "w": 1200,
-    "h": 896,
-    "w960": 960,
-    "h960": 716
-  },
-  "/src/assets/images/proyecto_libreria_alerce_1795716649890.jpg": {
-    "src": "/optimized/images/proyecto_libreria_alerce_1795716649890-960w.webp",
-    "srcHi": "/optimized/images/proyecto_libreria_alerce_1795716649890-1600w.webp",
-    "srcset": "/optimized/images/proyecto_libreria_alerce_1795716649890-960w.webp 960w, /optimized/images/proyecto_libreria_alerce_1795716649890-1600w.webp 1200w",
-    "w": 1200,
-    "h": 896,
-    "w960": 960,
-    "h960": 716
-  },
-  "/src/assets/images/proyecto_mesa_nogal_1795716649022.jpg": {
-    "src": "/optimized/images/proyecto_mesa_nogal_1795716649022-960w.webp",
-    "srcHi": "/optimized/images/proyecto_mesa_nogal_1795716649022-1600w.webp",
-    "srcset": "/optimized/images/proyecto_mesa_nogal_1795716649022-960w.webp 960w, /optimized/images/proyecto_mesa_nogal_1795716649022-1600w.webp 1200w",
-    "w": 1200,
-    "h": 896,
-    "w960": 960,
-    "h960": 716
   },
   "/src/assets/images/reel_elquisco_vertical_1795717213334.jpg": {
     "src": "/optimized/images/reel_elquisco_vertical_1795717213334-960w.webp",

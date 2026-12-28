@@ -26,7 +26,7 @@ import { createProjectGalleryComponent } from './arte-project-gallery.js';
 import { initCustomCursor } from './cursor.js';
 import { initEditorialTransitions } from './transitions.js';
 import { bindFooterSocial } from './config/social.js';
-import { initThemeToggle } from './theme.js';
+import gsap from 'gsap';
 import {
   WebGLRenderer,
   Scene,
@@ -143,7 +143,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
   if (!stage || !canvas || !orbEls.length || !projectSpace) return;
 
-  initThemeToggle();
   initCustomCursor();
   initEditorialTransitions();
   bindFooterSocial();
@@ -173,6 +172,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     loaderFinished = true;
     if (arteLoader) {
       arteLoader.classList.add('is-done');
+      arteLoader.style.pointerEvents = 'none';
+      arteLoader.style.visibility = 'hidden';
       arteLoader.hidden = true;
     }
     body.classList.add('arte-ready');
@@ -187,9 +188,10 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     finishArteLoaderImmediate();
   } else {
     const startTs = performance.now();
-    const MIN_DURATION = 5000;
+    const MIN_DURATION = 480;
     let progressVal = 0;
     let assetsReady = false;
+    let hardDismissTimer = 0;
 
     const setLoaderProgress = (pct, statusText) => {
       const clamped = clamp(Math.round(pct), 0, 100);
@@ -205,8 +207,29 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
       }
     };
 
+    const leaveLoader = () => {
+      if (loaderFinished) return;
+      loaderFinished = true;
+      window.clearTimeout(hardDismissTimer);
+      setLoaderProgress(100, '[ ESCENA OCEÁNICA LISTA ]');
+      try {
+        sessionStorage.setItem(ARTE_LOADER_KEY, '1');
+      } catch (_) {
+        /* ignore */
+      }
+      arteLoader.style.pointerEvents = 'none';
+      arteLoader.classList.add('is-leaving');
+      body.classList.add('arte-ready');
+      window.setTimeout(() => {
+        arteLoader.classList.add('is-done');
+        arteLoader.style.pointerEvents = 'none';
+        arteLoader.style.visibility = 'hidden';
+        arteLoader.hidden = true;
+      }, 380);
+    };
+
     const fontsReady = doc.fonts?.ready ? doc.fonts.ready.catch(() => {}) : Promise.resolve();
-    const safetyTimeout = new Promise((r) => window.setTimeout(r, 5400));
+    const safetyTimeout = new Promise((r) => window.setTimeout(r, 540));
 
     Promise.race([
       Promise.all([firstFrameReadyPromise, heroTexReadyPromise, fontsReady]),
@@ -215,31 +238,21 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
       assetsReady = true;
     });
 
+    hardDismissTimer = window.setTimeout(leaveLoader, 650);
+
     const stepLoader = (now) => {
       if (loaderFinished) return;
       const elapsed = now - startTs;
       const timeRatio = clamp(elapsed / MIN_DURATION, 0, 1);
-      const targetPct = assetsReady ? 100 : Math.min(88, Math.round(timeRatio * 88));
-      const nextPct = progressVal + (targetPct - progressVal) * 0.18;
+      const targetPct = assetsReady ? Math.round(timeRatio * 100) : Math.min(88, Math.round(timeRatio * 88));
+      const nextPct = Math.max(progressVal, targetPct);
       setLoaderProgress(
         assetsReady && timeRatio >= 1 ? 100 : nextPct,
         assetsReady ? '[ ESCENA OCEÁNICA LISTA ]' : '[ COMPILANDO ESCENA 3D ]'
       );
 
-      if (assetsReady && elapsed >= MIN_DURATION && progressVal >= 98) {
-        setLoaderProgress(100, '[ ESCENA OCEÁNICA LISTA ]');
-        loaderFinished = true;
-        try {
-          sessionStorage.setItem(ARTE_LOADER_KEY, '1');
-        } catch (_) {
-          /* ignore */
-        }
-        arteLoader.classList.add('is-leaving');
-        body.classList.add('arte-ready');
-        window.setTimeout(() => {
-          arteLoader.classList.add('is-done');
-          arteLoader.hidden = true;
-        }, 840);
+      if ((assetsReady && elapsed >= MIN_DURATION) || elapsed >= 620) {
+        leaveLoader();
         return;
       }
       window.requestAnimationFrame(stepLoader);
@@ -532,11 +545,22 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   };
 
   /* ---------- Loupe Lightbox (Full-Scale Photography Inspection) ---------- */
+  function preloadMedia(m) {
+    if (!m) return;
+    const im = new Image();
+    im.src = m.hd || m.src;
+  }
+
   function renderLoupeFrame(idx) {
     if (!currentProject || !loupe) return;
     const media = currentProject.media;
     loupeIdx = ((idx % media.length) + media.length) % media.length;
     const m = media[loupeIdx];
+
+    const nextMedia = media[(loupeIdx + 1) % media.length];
+    const prevMedia = media[(loupeIdx - 1 + media.length) % media.length];
+    preloadMedia(nextMedia);
+    preloadMedia(prevMedia);
 
     if (loupeCounter) {
       loupeCounter.textContent = `${String(loupeIdx + 1).padStart(2, '0')} / ${String(media.length).padStart(2, '0')}`;
@@ -731,6 +755,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     currentHeroMediaIdx = targetIdx;
     const activeMedia = media[targetIdx];
 
+    const nextMedia = media[(targetIdx + 1) % media.length];
+    const prevMedia = media[(targetIdx - 1 + media.length) % media.length];
+    preloadMedia(nextMedia);
+    preloadMedia(prevMedia);
+
     if (pHeroCaption) pHeroCaption.textContent = activeMedia?.caption || currentProject.title;
     if (pFallbackImg) {
       pFallbackImg.src = activeMedia?.hd || activeMedia?.src || currentProject.image;
@@ -816,6 +845,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     projectGalleryComponent?.setOpen(true);
     requestAnimationFrame(() => {
       body.classList.add('in-project');
+      if (!reduceMotion && typeof gsap !== 'undefined') {
+        gsap.fromTo(
+          projectSpace,
+          { opacity: 0, y: 32, scale: 0.98 },
+          { opacity: 1, y: 0, scale: 1, duration: 0.65, ease: 'power3.out', overwrite: 'auto' }
+        );
+      }
     });
 
     const targetUrl = `${window.location.pathname}${window.location.search}#${target.slug}`;
@@ -828,6 +864,36 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     }
     pBackTop?.focus({ preventScroll: true });
   }
+
+  let touchStartX = 0;
+  let touchStartY = 0;
+  projectSpace.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'touch') {
+      touchStartX = e.clientX;
+      touchStartY = e.clientY;
+    }
+  });
+  projectSpace.addEventListener('pointerup', (e) => {
+    if (e.pointerType === 'touch' && currentProject) {
+      const dx = e.clientX - touchStartX;
+      const dy = e.clientY - touchStartY;
+      if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+        if (dx < 0) {
+          if (currentProject.media.length > 1) {
+            selectProjectHeroMedia(currentHeroMediaIdx + 1);
+          } else {
+            stepProjectChapter(1);
+          }
+        } else {
+          if (currentProject.media.length > 1) {
+            selectProjectHeroMedia(currentHeroMediaIdx - 1);
+          } else {
+            stepProjectChapter(-1);
+          }
+        }
+      }
+    }
+  });
 
   function exitProjectUniverse({ pushHistory = true } = {}) {
     if (!currentProject && !body.classList.contains('in-project')) return;
@@ -1404,16 +1470,16 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   startProgressiveLoads();
 
   /* ---------- Responsive Sizing & Adaptive DPR ---------- */
-  const isSmallScreen = Math.min(window.innerWidth, window.innerHeight) < 700;
   let W = 1;
   let H = 1;
-  let dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.5 : 2);
+  let dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
   let initializedCam = false;
+  const allowParallax = () => finePointer && !reduceMotion && window.innerWidth >= 768;
 
   function applySize() {
     W = Math.max(1, stage.clientWidth);
     H = Math.max(1, stage.clientHeight);
-    renderer.setPixelRatio(dpr);
+    renderer.setPixelRatio(Math.min(dpr, 1.5));
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
 
@@ -1518,11 +1584,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   const onPointerMove = (e) => {
     if (loupe?.open) return;
 
-    if (finePointer) {
+    if (allowParallax()) {
       const factorX = currentProject ? 0.65 : 0.55;
       const factorY = currentProject ? 0.42 : 0.36;
       S.targetParallaxX = (e.clientX / Math.max(1, W) - 0.5) * factorX;
       S.targetParallaxY = (e.clientY / Math.max(1, H) - 0.5) * factorY;
+    } else {
+      S.targetParallaxX = 0;
+      S.targetParallaxY = 0;
     }
 
     if (currentProject) {
@@ -1666,13 +1735,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   const onContextLost = (e) => {
     e.preventDefault();
     running = false;
-    window.cancelAnimationFrame(rafId);
-    window.clearTimeout(afterDrawTimer);
+    stopLoop();
   };
   const onContextRestored = () => {
     running = true;
-    lastMs = 0;
-    scheduleNextFrame();
+    ensureLoopRunning();
   };
   canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.addEventListener('webglcontextrestored', onContextRestored);
@@ -1697,9 +1764,41 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   let lastMs = 0;
   let perfAcc = 0;
   let perfFrames = 0;
+  let inViewport = true;
   let running = true;
   let rafId = 0;
   let afterDrawTimer = 0;
+
+  const isLoopActive = () => running && inViewport && !doc.hidden;
+
+  function stopLoop() {
+    window.cancelAnimationFrame(rafId);
+    window.clearTimeout(afterDrawTimer);
+    rafId = 0;
+    afterDrawTimer = 0;
+    lastMs = 0;
+  }
+
+  function ensureLoopRunning() {
+    if (!isLoopActive() || rafId || afterDrawTimer) return;
+    lastMs = 0;
+    scheduleNextFrame();
+  }
+
+  let canvasObserver = null;
+  if (typeof IntersectionObserver === 'function') {
+    canvasObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          inViewport = entry.isIntersecting;
+          if (inViewport) ensureLoopRunning();
+          else stopLoop();
+        });
+      },
+      { threshold: 0.01 }
+    );
+    canvasObserver.observe(canvas);
+  }
 
   function afterDraw(cb) {
     const gl = renderer.getContext();
@@ -1707,7 +1806,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
       const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
       gl.flush();
       const poll = () => {
-        if (!running) return;
+        if (!isLoopActive()) return;
         const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
         if (state === gl.UNSIGNALED) {
           afterDrawTimer = window.setTimeout(poll, 5);
@@ -1723,10 +1822,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   }
 
   function scheduleNextFrame() {
-    if (!running || doc.hidden) return;
+    if (!isLoopActive()) return;
     if (isSoftwareGl) {
       afterDraw(() => {
-        if (running && !doc.hidden) rafId = window.requestAnimationFrame(tick);
+        afterDrawTimer = 0;
+        if (isLoopActive()) rafId = window.requestAnimationFrame(tick);
       });
     } else {
       rafId = window.requestAnimationFrame(tick);
@@ -1734,7 +1834,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   }
 
   function tick(ms) {
-    if (!running || doc.hidden) {
+    rafId = 0;
+    if (!isLoopActive()) {
       lastMs = 0;
       return;
     }
@@ -1760,6 +1861,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     }
 
     const tSec = reduceMotion ? 0 : ms * 0.001;
+    const parallaxOn = allowParallax();
+    const effScroll = parallaxOn ? S.detailScroll : 0;
 
     /* 1. Continuous Celestial Sky & Living Ocean */
     skyUniforms.uTime.value = tSec;
@@ -1770,8 +1873,15 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     oceanUniforms.uArchiveGlow.value = MathUtils.lerp(focusedItem ? 1.0 : 0.6, 0.28, db);
 
     /* 2. Blended Archive Camera <-> Project Exhibition Camera */
-    S.parallaxX = MathUtils.damp(S.parallaxX, S.targetParallaxX, 4.5, dt);
-    S.parallaxY = MathUtils.damp(S.parallaxY, S.targetParallaxY, 4.5, dt);
+    if (!parallaxOn) {
+      S.targetParallaxX = 0;
+      S.targetParallaxY = 0;
+      S.parallaxX = 0;
+      S.parallaxY = 0;
+    } else {
+      S.parallaxX = MathUtils.damp(S.parallaxX, S.targetParallaxX, 4.5, dt);
+      S.parallaxY = MathUtils.damp(S.parallaxY, S.targetParallaxY, 4.5, dt);
+    }
     S.camDist = MathUtils.damp(S.camDist, S.targetCamDist, 6.2, dt);
 
     _vArchCam.set(
@@ -1781,11 +1891,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     );
     _vArchLook.set(S.parallaxX * 0.14, 0.34 + S.parallaxY * 0.12, 0);
 
-    const scrollLift = S.detailScroll * 1.45;
+    const scrollLift = effScroll * 1.45;
     _vDetailCam.set(
       S.parallaxX * 0.88 - 0.28,
       0.56 - S.parallaxY * 0.55 + scrollLift * 0.42,
-      6.15 - S.detailScroll * 0.65
+      6.15 - effScroll * 0.65
     );
     _vDetailLook.set(
       S.parallaxX * 0.18 + 0.18,
@@ -1907,8 +2017,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
       heroDetailMesh.position.set(
         heroXBase + S.parallaxX * 0.16,
-        0.58 + floatY - S.detailScroll * 0.45,
-        0.55 - enterPull - S.detailScroll * 0.55
+        0.58 + floatY - effScroll * 0.45,
+        0.55 - enterPull - effScroll * 0.55
       );
       heroDetailMesh.rotation.set(
         S.parallaxY * 0.09,
@@ -1939,11 +2049,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         const phase = idx * 2.1 + 0.7;
         const dy = reduceMotion ? 0 : Math.sin(tSec * 0.52 + phase) * 0.085;
         const dx = reduceMotion ? 0 : Math.cos(tSec * 0.38 + phase) * 0.045;
-        const parallaxMult = 0.25 + idx * 0.14;
+        const parallaxMult = parallaxOn ? 0.25 + idx * 0.14 : 0;
 
         mesh.position.set(
           anchor.x + dx - S.parallaxX * parallaxMult,
-          anchor.y + dy + S.parallaxY * (parallaxMult * 0.5) - S.detailScroll * (0.65 + idx * 0.18),
+          anchor.y + dy + S.parallaxY * (parallaxMult * 0.5) - effScroll * (0.65 + idx * 0.18),
           anchor.z - (1 - db) * 1.6
         );
         mesh.rotation.set(
@@ -1980,12 +2090,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   window.addEventListener('popstate', onPopState);
 
   const onVisibilityChange = () => {
-    lastMs = 0;
-    if (!doc.hidden && running) {
-      window.cancelAnimationFrame(rafId);
-      window.clearTimeout(afterDrawTimer);
-      rafId = window.requestAnimationFrame(tick);
-    }
+    if (isLoopActive()) ensureLoopRunning();
+    else stopLoop();
   };
   doc.addEventListener('visibilitychange', onVisibilityChange);
 
@@ -1995,14 +2101,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     openProjectUniverse(initialHashItem, { pushHistory: false });
   }
 
-  rafId = window.requestAnimationFrame(tick);
+  ensureLoopRunning();
 
   /* ---------- Clean GPU Resource & Listener Disposal ---------- */
   function disposeAll() {
     running = false;
-    window.cancelAnimationFrame(rafId);
-    window.clearTimeout(afterDrawTimer);
+    stopLoop();
     window.clearTimeout(closeTimer);
+    canvasObserver?.disconnect();
     resizeObserver.disconnect();
     doc.removeEventListener('visibilitychange', onVisibilityChange);
     window.removeEventListener('popstate', onPopState);

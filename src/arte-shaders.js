@@ -1,26 +1,20 @@
 /* ==========================================================================
-   FOLLERT CREATIONS — The Floating Archive
-   Custom GLSL shaders calibrated for natural coastal daylight cinema look:
-   1. Sky Dome: cerulean-slate zenith, pale coastal horizon & ray-marched 3D
-      sunlit cumulus clouds with multi-scattering & warm-silver undersides
-   2. Living Ocean: dark slate-navy choppy Gerstner waves, Fresnel sky
-      reflections, intense golden-silver solar glitter path & crisp foam crests
-   3. Archival Fragments: curved physical photographic plates with directional
-      sunlight, subtle archival edge catchlight & focus depth
+   FOLLERT CREATIONS — The Floating Archive Shaders
+   Permanent Dark Ocean × Metropolis Atmosphere (#060A10 / #0D1520 / #1EE3CF)
    ========================================================================== */
 
 export const PALETTE = {
-  skyZenith: 0x456d99,
-  skyMid: 0x7ba1c5,
-  skyHorizon: 0xd3dde2,
-  sunColor: 0xfff3dc,
-  cloudLit: 0xf8f6f0,
-  cloudShadow: 0x869aaf,
-  oceanDeep: 0x040d18,
-  oceanMid: 0x0b2034,
-  oceanScatter: 0x16415c,
-  foam: 0xe9eff4,
-  accent: 0xd9381e,
+  skyZenith: 0x040914,
+  skyMid: 0x091728,
+  skyHorizon: 0x10273e,
+  sunColor: 0xd9f2f7,
+  cloudLit: 0x3b6380,
+  cloudShadow: 0x091522,
+  oceanDeep: 0x02070d,
+  oceanMid: 0x061423,
+  oceanScatter: 0x10465e,
+  foam: 0x8ad6e0,
+  accent: 0x1ee3cf,
 };
 
 export { SKY_LAYERED_VERT as skyVert, SKY_LAYERED_FRAG as skyFrag } from './arte-bubble.js';
@@ -77,7 +71,6 @@ export const oceanVert = /* glsl */ `
 
     float dist = length(xz);
     float damp = 1.0 - smoothstep(28.0, 128.0, dist);
-    // Natural oceanic swell-set grouping (waves build in sets rather than uniform grid)
     float swellSet = 0.80 + 0.24 * sin(xz.x * 0.045 + xz.y * 0.032 - uTime * 0.28);
 
     vec3 tangent = vec3(1.0, 0.0, 0.0);
@@ -91,7 +84,6 @@ export const oceanVert = /* glsl */ `
     offset += gerstnerWave(xz, vec2(0.32, -0.95), 0.14 * d, 8.6, 0.62, tangent, binormal, compression);
     offset += gerstnerWave(xz, vec2(-0.92, -0.39), 0.10 * d, 5.2, 0.70, tangent, binormal, compression);
 
-    // GPU displacement map lookup for secondary swell interference & horizontal crest pinch
     vec2 uvA = xz * 0.038 + vec2(uTime * 0.018, -uTime * 0.012);
     vec4 dispA = texture2D(uDispMap, uvA);
     float mapH = (dispA.r * 2.0 - 1.0) * 0.26 * damp;
@@ -147,7 +139,6 @@ export const oceanFrag = /* glsl */ `
     float fineFade = 1.0 - smoothstep(6.0, 34.0, dist);
     float foamFade = microFade * (1.0 - smoothstep(18.0, 68.0, dist) * 0.55);
 
-    // GPU displacement map texture lookups for multi-scale capillary micro-normals & foam lace
     vec2 mUv1 = vWorldPos.xz * 0.13 + vec2(uTime * 0.032, -uTime * 0.021);
     vec2 mUv2 = (mat2(0.84, -0.54, 0.54, 0.84) * vWorldPos.xz) * 0.34 + vec2(-uTime * 0.044, uTime * 0.028);
     vec4 tex1 = texture2D(uDispMap, mUv1);
@@ -165,11 +156,9 @@ export const oceanFrag = /* glsl */ `
 
     vec3 N = normalize(vNormalW + vec3(-microSlope.x, 0.0, -microSlope.y) * microFade);
 
-    // Schlick Fresnel (F0 = 0.024 for seawater)
     float NdotV = clamp(dot(N, V), 0.001, 0.9999);
     float fresnel = 0.024 + 0.976 * pow(1.0 - NdotV, 4.5);
 
-    // Sky & moving cloud reflection sampled along reflected view vector
     vec3 R = reflect(-V, N);
     float reflElev = clamp(R.y, 0.0, 1.0);
     vec3 skyRefl = mix(uSkyHorizon, uSkyZenith, smoothstep(0.0, 0.58, reflElev));
@@ -179,36 +168,33 @@ export const oceanFrag = /* glsl */ `
     float reflCloudMask = smoothstep(0.48, 0.80, reflCloudSample) * (1.0 - reflElev * 0.72);
     skyRefl = mix(skyRefl, mix(uFoam, uSunColor, 0.12), reflCloudMask * 0.28);
 
-    // Deep abyssal troughs & backlit translucent sea-green/slate crest scatter
     vec3 waterBody = mix(uOceanDeep, uOceanMid, 0.30 + 0.70 * vCrest);
     float backScatter = pow(max(dot(V, -L + N * 0.52), 0.0001), 3.4) * (0.16 + 0.84 * vCrest);
     float topScatter = max(0.0, N.y) * vCrest * 0.14;
     waterBody += uOceanScatter * (backScatter * 0.68 + topScatter);
 
-    // Soft oceanic shadow pool beneath the floating sculpture
     float underShadow = exp(-dot(vWorldPos.xz, vWorldPos.xz) * 0.042) * (0.42 + 0.12 * uArchiveGlow);
     waterBody *= 1.0 - underShadow * 0.46;
 
     vec3 col = mix(waterBody, skyRefl, clamp(fresnel * 0.68, 0.0, 0.84));
 
-    // Dual-lobe solar specular path: sharp sunlit water facets + warm silver sheen
+    // Cyan-silver liquid specular sheen reacting to sun + horizon
     vec3 H = normalize(L + V);
     float NdotH = max(dot(N, H), 0.0001);
-    float specSparkle = pow(NdotH, 320.0) * 2.45;
-    float specGlint = pow(NdotH, 52.0) * 0.42;
-    float specBroad = pow(NdotH, 12.0) * 0.095;
-    col += uSunColor * (specSparkle + specGlint + specBroad) * (1.0 - underShadow * 0.32);
+    float specSparkle = pow(NdotH, 320.0) * 2.25;
+    float specGlint = pow(NdotH, 52.0) * 0.44;
+    float specBroad = pow(NdotH, 12.0) * 0.11;
+    vec3 liquidCyan = vec3(0.1176, 0.8902, 0.8118);
+    col += mix(uSunColor, liquidCyan, 0.34) * (specSparkle + specGlint + specBroad) * (1.0 - underShadow * 0.30);
 
-    // Subtle GPU-textured lacy crest foam + leeward wind streaks (distance-antialiased)
     float crestTrigger = smoothstep(0.72, 1.18, vFoamEnergy + (foamWeb - 0.42) * 0.28);
-    float crestFoam = crestTrigger * (0.32 + 0.68 * foamWeb) * foamFade * 0.52;
-    float windStreaks = smoothstep(0.66, 0.90, tex2.r) * smoothstep(0.38, 0.88, vCrest) * fineFade * 0.13;
+    float crestFoam = crestTrigger * (0.32 + 0.68 * foamWeb) * foamFade * 0.48;
+    float windStreaks = smoothstep(0.66, 0.90, tex2.r) * smoothstep(0.38, 0.88, vCrest) * fineFade * 0.12;
 
-    float totalFoam = clamp(crestFoam + windStreaks, 0.0, 0.62);
+    float totalFoam = clamp(crestFoam + windStreaks, 0.0, 0.58);
     vec3 foamLit = mix(uOceanScatter * 1.35 + 0.12, uFoam, 0.62 + 0.38 * max(dot(N, L), 0.0));
     col = mix(col, foamLit, totalFoam);
 
-    // Seamless infinite horizon mist matching coastal sky horizon
     float fogFactor = 1.0 - exp(-pow(max(dist * 0.0108, 0.0001), 1.65));
     fogFactor = max(fogFactor, smoothstep(86.0, 132.0, dist));
     vec3 horizonMist = mix(uSkyHorizon, uSunColor * 0.96, pow(max(dot(normalize(vWorldPos - cameraPosition), L), 0.0001), 4.5) * 0.34);
@@ -250,16 +236,14 @@ export const panelFrag = /* glsl */ `
   varying vec3 vWorldPos;
 
   void main() {
-    // Support cover-fit crop & optional subtle detail window for secondary orbital shards
     vec2 subUv = (vUv - 0.5) * uSubRect.x + 0.5 + vec2(uSubRect.y, -uSubRect.y * 0.5);
     vec2 cuv = clamp((subUv - 0.5) * uTexScale + 0.5, 0.002, 0.998);
     vec3 img = texture2D(uMap, cuv).rgb;
 
     float grain = fract(sin(dot(vUv * 40.0, vec2(12.9898, 78.233))) * 43758.5453);
-    vec3 placeholder = mix(vec3(0.08, 0.13, 0.19), vec3(0.16, 0.23, 0.31), vUv.y) + grain * 0.025;
+    vec3 placeholder = mix(vec3(0.05, 0.09, 0.14), vec3(0.11, 0.18, 0.26), vUv.y) + grain * 0.025;
     vec3 art = mix(placeholder, img, uLoaded);
 
-    // Realistic directional sunlight & deep rear-hemisphere sculptural depth
     vec3 N = normalize(vNormalW);
     vec3 V = normalize(cameraPosition - vWorldPos);
     if (dot(N, V) < 0.0) N = -N;
@@ -268,28 +252,26 @@ export const panelFrag = /* glsl */ `
     float skyFill = clamp(N.y * 0.5 + 0.5, 0.0, 1.0);
 
     vec3 lighting = mix(
-      vec3(0.66, 0.73, 0.81),
-      vec3(1.06, 1.04, 0.99),
+      vec3(0.66, 0.75, 0.84),
+      vec3(1.06, 1.05, 1.02),
       skyFill * 0.42 + sunLight * 0.38 + facingCam * 0.25
     );
     lighting = mix(lighting, vec3(1.02), clamp(uHover * 0.65 + uFocus * 0.88, 0.0, 1.0));
     vec3 col = art * lighting;
 
-    // Gentle aerial depth across back-of-sphere plates for volumetric separation
     float dist = length(cameraPosition - vWorldPos);
     float backDepth = smoothstep(8.2, 13.8, dist) * (1.0 - uFocus);
     col = mix(col, mix(uOceanMid, uSkyHorizon, 0.38), backDepth * (0.28 + 0.18 * uIsSecondary));
 
-    // Recede non-selected fragments smoothly when a piece comes forward
     float luma = dot(col, vec3(0.299, 0.587, 0.114));
     col = mix(col, vec3(luma) * 0.80 + uSkyHorizon * 0.12, uRecede * 0.46);
 
-    // Crisp white gallery frame border (thicker)
+    // Subtle hairline borderless catchlight on edge focus
     vec2 edgeDist = min(vUv, 1.0 - vUv);
     float minEdge = min(edgeDist.x, edgeDist.y);
-    float border = 1.0 - smoothstep(0.012, 0.042, minEdge);
-    vec3 borderCol = vec3(1.0, 1.0, 1.0);
-    col = mix(col, borderCol, border * (0.92 + 0.08 * max(uHover, uFocus)));
+    float border = 1.0 - smoothstep(0.008, 0.024, minEdge);
+    vec3 borderCol = mix(vec3(0.58, 0.77, 0.92), vec3(0.12, 0.89, 0.81), max(uHover, uFocus));
+    col = mix(col, borderCol, border * (0.45 + 0.55 * max(uHover, uFocus)));
 
     float finalAlpha = uAlpha * mix(1.0, 0.38, uRecede);
     if (finalAlpha < 0.01) discard;

@@ -157,7 +157,7 @@ export function initHomeSpherePortal({ section, canvasWrap, canvas, fallbackEl, 
 
   const isSoftwareGl = detectSoftwareGl(gl);
   const isCompact = window.matchMedia('(max-width: 767px)').matches;
-  const maxDpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2);
+  const maxDpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
   renderer.setPixelRatio(maxDpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
@@ -269,18 +269,12 @@ export function initHomeSpherePortal({ section, canvasWrap, canvas, fallbackEl, 
     img.src = work.src;
   });
 
-  // Update palette subtlety on Day/Night switch
-  const syncThemeColors = () => {
-    const isDay = document.documentElement.classList.contains('theme-day');
-    coreMat.color.setHex(isDay ? 0x0284c7 : 0x38bdf8);
-    coreMat.opacity = isDay ? 0.18 : 0.12;
-    ringMat.color.setHex(isDay ? 0x06141b : 0xe0f2fe);
-    ringMat.opacity = isDay ? 0.2 : 0.24;
-    pMat.color.setHex(isDay ? 0x0284c7 : 0x38bdf8);
-    pMat.opacity = isDay ? 0.35 : 0.42;
-  };
-  syncThemeColors();
-  window.addEventListener('fv:themechange', syncThemeColors);
+  coreMat.color.setHex(0x38bdf8);
+  coreMat.opacity = 0.12;
+  ringMat.color.setHex(0xe0f2fe);
+  ringMat.opacity = 0.24;
+  pMat.color.setHex(0x38bdf8);
+  pMat.opacity = 0.42;
 
   // Resize handling
   const updateSize = () => {
@@ -482,7 +476,7 @@ export function initHomeSpherePortal({ section, canvasWrap, canvas, fallbackEl, 
           { rootMargin: '240px 0px', threshold: 0.01 }
         )
       : null;
-  io?.observe(section);
+  io?.observe(canvas);
 
   const onVisChange = () => {
     isTabVisible = !document.hidden;
@@ -512,7 +506,6 @@ export function initHomeSpherePortal({ section, canvasWrap, canvas, fallbackEl, 
     io?.disconnect();
     resizeObs?.disconnect();
     document.removeEventListener('visibilitychange', onVisChange);
-    window.removeEventListener('fv:themechange', syncThemeColors);
     canvas.removeEventListener('pointerdown', onPointerDown);
     window.removeEventListener('pointermove', onPointerMove);
     window.removeEventListener('pointerup', onPointerUp);

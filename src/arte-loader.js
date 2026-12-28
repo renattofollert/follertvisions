@@ -28,12 +28,24 @@ function ensureStyles() {
       color: var(--fv-sea-ink);
       overflow: hidden;
       transform: translate3d(0, 0%, 0);
-      transition: transform 0.8s cubic-bezier(0.76, 0, 0.24, 1);
+      transition: transform 0.38s cubic-bezier(0.76, 0, 0.24, 1);
       will-change: transform;
     }
     .fv-arte-loader.is-leaving {
       transform: translate3d(0, -100%, 0);
       pointer-events: none;
+    }
+    .fv-arte-loader.is-done {
+      pointer-events: none !important;
+      visibility: hidden !important;
+      display: none !important;
+    }
+    .fv-arte-loader-display {
+      font-size: clamp(2rem, 5.5vw, 4.5rem);
+      max-width: 90vw;
+      padding-inline: 5vw;
+      box-sizing: border-box;
+      line-height: 0.96;
     }
     .fv-arte-wave-a {
       animation: fv-tide-drift-a 11s ease-in-out infinite;
@@ -122,7 +134,7 @@ export function openArteLoader(options = {}) {
 
     <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 my-auto flex flex-col gap-5 md:gap-7">
       <div class="flex flex-col gap-3">
-        <h2 class="font-display font-extrabold uppercase tracking-[-0.04em] text-[clamp(2.4rem,8.5vw,7rem)] leading-[0.96] max-w-full break-words text-[var(--fv-sea-ink)]">
+        <h2 class="fv-arte-loader-display font-display font-extrabold uppercase tracking-[-0.04em] break-words text-[var(--fv-sea-ink)]">
           TAMBIÉN SOY ARTE
         </h2>
         <p class="max-w-[54ch] font-sans font-light text-sm sm:text-base md:text-lg leading-[1.6] text-[var(--fv-sea-ink)] opacity-80">
@@ -133,7 +145,7 @@ export function openArteLoader(options = {}) {
       <div class="flex flex-col gap-3 pt-2">
         <div class="flex items-baseline justify-between gap-4">
           <span class="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--fv-sea-accent)]">Nivel de marea</span>
-          <span class="font-display font-extrabold tabular-nums text-[clamp(2.4rem,8.5vw,7rem)] leading-[0.94] tracking-[-0.04em] text-[var(--fv-sea-ink)]">
+          <span class="fv-arte-loader-display font-display font-extrabold tabular-nums tracking-[-0.04em] text-[var(--fv-sea-ink)]">
             <span id="fv-arte-loader-pct">00</span><span class="text-[var(--fv-sea-accent)]">%</span>
           </span>
         </div>
@@ -172,10 +184,12 @@ export function openArteLoader(options = {}) {
 
   let readyToEnter = false;
   let entered = false;
+  let hardSafetyTimer = 0;
 
   const enter = () => {
     if (!readyToEnter || entered) return;
     entered = true;
+    window.clearTimeout(hardSafetyTimer);
     window.removeEventListener('keydown', onKeyDown);
 
     if (mode === 'navigate') {
@@ -184,19 +198,25 @@ export function openArteLoader(options = {}) {
       } catch {
         // ignore
       }
+      loader.style.pointerEvents = 'none';
       loader.classList.add('is-leaving');
       window.setTimeout(() => {
+        loader.classList.add('is-done');
+        loader.style.visibility = 'hidden';
         window.location.href = targetUrl;
-      }, 420);
+      }, 380);
       return;
     }
 
+    loader.style.pointerEvents = 'none';
     loader.classList.add('is-leaving');
     document.body.style.overflow = prevOverflow;
     options.onEnter?.();
     window.setTimeout(() => {
+      loader.classList.add('is-done');
+      loader.style.visibility = 'hidden';
       loader.remove();
-    }, 820);
+    }, 380);
   };
 
   /** @param {KeyboardEvent} e */
@@ -210,7 +230,11 @@ export function openArteLoader(options = {}) {
   enterBtn?.addEventListener('click', enter);
   window.addEventListener('keydown', onKeyDown);
 
-  const DURATION = 1300;
+  const DURATION = 520;
+  hardSafetyTimer = window.setTimeout(() => {
+    readyToEnter = true;
+    if (mode === 'reveal') enter();
+  }, 620);
   /** @type {number | null} */
   let startTs = null;
   let lastPct = -1;
@@ -247,6 +271,10 @@ export function openArteLoader(options = {}) {
       enterBtn.setAttribute('aria-disabled', 'false');
       enterBtn.classList.remove('pointer-events-none');
       enterBtn.classList.add('pointer-events-auto');
+    }
+
+    if (mode === 'reveal') {
+      enter();
     }
   };
 

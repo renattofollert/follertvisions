@@ -1,5 +1,4 @@
 import {
-  PALETTE,
   skyVert,
   skyFrag,
   oceanVert,
@@ -211,21 +210,6 @@ export function initPortalSphere(options = {}) {
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.04;
 
-  const DAY_COLORS = {
-    skyZenith: hexToVec3(PALETTE.skyZenith),
-    skyMid: hexToVec3(PALETTE.skyMid),
-    skyHorizon: hexToVec3(PALETTE.skyHorizon),
-    sunColor: hexToVec3(PALETTE.sunColor),
-    cloudLit: hexToVec3(PALETTE.cloudLit),
-    cloudShadow: hexToVec3(PALETTE.cloudShadow),
-    oceanDeep: hexToVec3(PALETTE.oceanDeep),
-    oceanMid: hexToVec3(PALETTE.oceanMid),
-    oceanScatter: hexToVec3(PALETTE.oceanScatter),
-    foam: hexToVec3(PALETTE.foam),
-    sunDir: new Vector3(0.48, 0.24, -0.84).normalize(),
-    clearHex: PALETTE.skyHorizon,
-  };
-
   const NIGHT_COLORS = {
     skyZenith: hexToVec3(NIGHT_PALETTE.skyZenith),
     skyMid: hexToVec3(NIGHT_PALETTE.skyMid),
@@ -241,32 +225,23 @@ export function initPortalSphere(options = {}) {
     clearHex: NIGHT_PALETTE.skyHorizon,
   };
 
-  const isDayInitial = document.documentElement.classList.contains('theme-day');
-  let targetThemeBlend = isDayInitial ? 1.0 : 0.0;
-  let currentThemeBlend = targetThemeBlend;
-
-  /** @param {boolean} isDay */
-  const syncPortalThemeState = (isDay) => {
-    targetThemeBlend = isDay ? 1.0 : 0.0;
-    stage.setAttribute('data-portal-theme', isDay ? 'day' : 'night');
-  };
-  syncPortalThemeState(isDayInitial);
+  stage.setAttribute('data-portal-theme', 'night');
 
   const CUR_COLORS = {
-    skyZenith: NIGHT_COLORS.skyZenith.clone().lerp(DAY_COLORS.skyZenith, currentThemeBlend),
-    skyMid: NIGHT_COLORS.skyMid.clone().lerp(DAY_COLORS.skyMid, currentThemeBlend),
-    skyHorizon: NIGHT_COLORS.skyHorizon.clone().lerp(DAY_COLORS.skyHorizon, currentThemeBlend),
-    sunColor: NIGHT_COLORS.sunColor.clone().lerp(DAY_COLORS.sunColor, currentThemeBlend),
-    cloudLit: NIGHT_COLORS.cloudLit.clone().lerp(DAY_COLORS.cloudLit, currentThemeBlend),
-    cloudShadow: NIGHT_COLORS.cloudShadow.clone().lerp(DAY_COLORS.cloudShadow, currentThemeBlend),
-    oceanDeep: NIGHT_COLORS.oceanDeep.clone().lerp(DAY_COLORS.oceanDeep, currentThemeBlend),
-    oceanMid: NIGHT_COLORS.oceanMid.clone().lerp(DAY_COLORS.oceanMid, currentThemeBlend),
-    oceanScatter: NIGHT_COLORS.oceanScatter.clone().lerp(DAY_COLORS.oceanScatter, currentThemeBlend),
-    foam: NIGHT_COLORS.foam.clone().lerp(DAY_COLORS.foam, currentThemeBlend),
-    sunDir: NIGHT_COLORS.sunDir.clone().lerp(DAY_COLORS.sunDir, currentThemeBlend).normalize(),
+    skyZenith: NIGHT_COLORS.skyZenith.clone(),
+    skyMid: NIGHT_COLORS.skyMid.clone(),
+    skyHorizon: NIGHT_COLORS.skyHorizon.clone(),
+    sunColor: NIGHT_COLORS.sunColor.clone(),
+    cloudLit: NIGHT_COLORS.cloudLit.clone(),
+    cloudShadow: NIGHT_COLORS.cloudShadow.clone(),
+    oceanDeep: NIGHT_COLORS.oceanDeep.clone(),
+    oceanMid: NIGHT_COLORS.oceanMid.clone(),
+    oceanScatter: NIGHT_COLORS.oceanScatter.clone(),
+    foam: NIGHT_COLORS.foam.clone(),
+    sunDir: NIGHT_COLORS.sunDir.clone().normalize(),
   };
 
-  renderer.setClearColor(isDayInitial ? DAY_COLORS.clearHex : NIGHT_COLORS.clearHex, 1);
+  renderer.setClearColor(NIGHT_COLORS.clearHex, 1);
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(42, 1, 0.1, 320);
@@ -276,10 +251,10 @@ export function initPortalSphere(options = {}) {
   scene.environment = envTex;
   pmremGenerator.dispose();
 
-  const hemiLight = new HemisphereLight(0xb9d6ec, 0x0a1c2e, isDayInitial ? 1.35 : 0.72);
-  const keyLight = new DirectionalLight(0xfff1dc, isDayInitial ? 2.2 : 1.15);
+  const hemiLight = new HemisphereLight(0xb9d6ec, 0x0a1c2e, 0.72);
+  const keyLight = new DirectionalLight(0xfff1dc, 1.15);
   keyLight.position.set(12, 8, -16);
-  const fillLight = new DirectionalLight(0xa3c6e2, isDayInitial ? 0.85 : 0.55);
+  const fillLight = new DirectionalLight(0xa3c6e2, 0.55);
   fillLight.position.set(-10, 5, 14);
   scene.add(hemiLight, keyLight, fillLight);
 
@@ -534,16 +509,16 @@ export function initPortalSphere(options = {}) {
   };
 
   /* ---- Sizing ---- */
-  const isSmallScreen = Math.min(window.innerWidth, window.innerHeight) < 700;
   let W = 1;
   let H = 1;
-  let dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isSmallScreen ? 1.5 : 1.85);
+  let dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
   let initializedCam = false;
+  const allowParallax = () => finePointer && !reduceMotion && window.innerWidth >= 768;
 
   function applySize() {
     W = Math.max(1, stage.clientWidth);
     H = Math.max(1, stage.clientHeight);
-    renderer?.setPixelRatio(dpr);
+    renderer?.setPixelRatio(Math.min(dpr, 1.5));
     renderer?.setSize(W, H, false);
     camera.aspect = W / H;
 
@@ -641,9 +616,12 @@ export function initPortalSphere(options = {}) {
 
   /** @param {PointerEvent} e */
   const onPointerMove = (e) => {
-    if (finePointer) {
+    if (allowParallax()) {
       S.targetParallaxX = (e.clientX / Math.max(1, W) - 0.5) * 0.5;
       S.targetParallaxY = (e.clientY / Math.max(1, H) - 0.5) * 0.34;
+    } else {
+      S.targetParallaxX = 0;
+      S.targetParallaxY = 0;
     }
 
     if (S.drag && S.drag.id === e.pointerId) {
@@ -712,12 +690,6 @@ export function initPortalSphere(options = {}) {
     if (!S.drag) setHover(null);
   });
 
-  /* ---- Theme Change Sync (Day <-> Night) ---- */
-  const onThemeChange = () => {
-    syncPortalThemeState(document.documentElement.classList.contains('theme-day'));
-  };
-  window.addEventListener('fv:themechange', onThemeChange);
-
   /* ---- Visibility Pause/Resume (Zero background GPU drain while browsing Home) ---- */
   let inViewport = true;
   let running = true;
@@ -756,9 +728,9 @@ export function initPortalSphere(options = {}) {
           }
         });
       },
-      { threshold: 0.03 }
+      { threshold: 0.01 }
     );
-    io.observe(stage);
+    io.observe(canvas);
   }
 
   const onVisibilityChange = () => {
@@ -858,32 +830,20 @@ export function initPortalSphere(options = {}) {
 
     const tSec = reduceMotion ? 0 : ms * 0.001;
 
-    /* 1. Day/Night Atmosphere Blending */
-    if (Math.abs(currentThemeBlend - targetThemeBlend) > 0.001) {
-      currentThemeBlend = MathUtils.damp(currentThemeBlend, targetThemeBlend, 4.5, dt);
-      CUR_COLORS.skyZenith.copy(NIGHT_COLORS.skyZenith).lerp(DAY_COLORS.skyZenith, currentThemeBlend);
-      CUR_COLORS.skyMid.copy(NIGHT_COLORS.skyMid).lerp(DAY_COLORS.skyMid, currentThemeBlend);
-      CUR_COLORS.skyHorizon.copy(NIGHT_COLORS.skyHorizon).lerp(DAY_COLORS.skyHorizon, currentThemeBlend);
-      CUR_COLORS.sunColor.copy(NIGHT_COLORS.sunColor).lerp(DAY_COLORS.sunColor, currentThemeBlend);
-      CUR_COLORS.cloudLit.copy(NIGHT_COLORS.cloudLit).lerp(DAY_COLORS.cloudLit, currentThemeBlend);
-      CUR_COLORS.cloudShadow.copy(NIGHT_COLORS.cloudShadow).lerp(DAY_COLORS.cloudShadow, currentThemeBlend);
-      CUR_COLORS.oceanDeep.copy(NIGHT_COLORS.oceanDeep).lerp(DAY_COLORS.oceanDeep, currentThemeBlend);
-      CUR_COLORS.oceanMid.copy(NIGHT_COLORS.oceanMid).lerp(DAY_COLORS.oceanMid, currentThemeBlend);
-      CUR_COLORS.oceanScatter.copy(NIGHT_COLORS.oceanScatter).lerp(DAY_COLORS.oceanScatter, currentThemeBlend);
-      CUR_COLORS.foam.copy(NIGHT_COLORS.foam).lerp(DAY_COLORS.foam, currentThemeBlend);
-      CUR_COLORS.sunDir.copy(NIGHT_COLORS.sunDir).lerp(DAY_COLORS.sunDir, currentThemeBlend).normalize();
-      hemiLight.intensity = MathUtils.lerp(0.72, 1.35, currentThemeBlend);
-      keyLight.intensity = MathUtils.lerp(1.15, 2.2, currentThemeBlend);
-      fillLight.intensity = MathUtils.lerp(0.55, 0.85, currentThemeBlend);
-    }
-
     skyUniforms.uTime.value = tSec;
     oceanUniforms.uTime.value = tSec;
     oceanUniforms.uArchiveGlow.value = focusedItem ? 0.95 : 0.65;
 
     /* 2. Camera */
-    S.parallaxX = MathUtils.damp(S.parallaxX, S.targetParallaxX, 4.5, dt);
-    S.parallaxY = MathUtils.damp(S.parallaxY, S.targetParallaxY, 4.5, dt);
+    if (!allowParallax()) {
+      S.targetParallaxX = 0;
+      S.targetParallaxY = 0;
+      S.parallaxX = 0;
+      S.parallaxY = 0;
+    } else {
+      S.parallaxX = MathUtils.damp(S.parallaxX, S.targetParallaxX, 4.5, dt);
+      S.parallaxY = MathUtils.damp(S.parallaxY, S.targetParallaxY, 4.5, dt);
+    }
     S.camDist = MathUtils.damp(S.camDist, S.targetCamDist, 6.2, dt);
 
     camera.position.set(
@@ -988,7 +948,6 @@ export function initPortalSphere(options = {}) {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerup', onPointerEnd);
       window.removeEventListener('pointercancel', onPointerEnd);
-      window.removeEventListener('fv:themechange', onThemeChange);
       document.removeEventListener('visibilitychange', onVisibilityChange);
       canvas.removeEventListener('webglcontextlost', onContextLost);
       canvas.removeEventListener('webglcontextrestored', onContextRestored);

@@ -1,8 +1,7 @@
 /* ============================================================================
-   FOLLERTVISIONS® — Global Creative Studio Custom Cursor (GPU transform & opacity)
+   FOLLERTVISIONS® — Minimal Magnetic Cursor (Permanent Dark Cinema)
    - Fine pointer only (@media (hover: hover) and (pointer: fine))
-   - Minimal reticle aligned with Ocean × Metropolis palette
-   - Renders above native <dialog> Top Layer via dynamic re-parenting in cursor.js
+   - #060A10 Void, #F4F7FA Ink, #1EE3CF Cyan accent (Zero neon glow)
    ============================================================================ */
 
 .fv-cursor {
@@ -30,7 +29,7 @@
   margin-left: -2.5px;
   margin-top: -2.5px;
   border-radius: 9999px;
-  background-color: var(--accent-red, #E3443E);
+  background-color: var(--accent-cyan, #1EE3CF);
   pointer-events: none;
   will-change: transform, opacity;
   transition: opacity 160ms ease, background-color 180ms ease;
@@ -45,7 +44,7 @@
   margin-left: -15px;
   margin-top: -15px;
   border-radius: 9999px;
-  border: 1px solid rgba(232, 232, 226, 0.56);
+  border: 1px solid rgba(244, 247, 250, 0.5);
   background-color: transparent;
   pointer-events: none;
   will-change: transform, opacity;
@@ -61,9 +60,9 @@
   left: 0;
   padding: 5px 10px;
   border-radius: 9999px;
-  background-color: var(--bg-main, #090A0D);
-  border: 1px solid var(--border-strong, rgba(92, 157, 165, 0.42));
-  color: var(--text-main, #E8E8E2);
+  background-color: var(--bg-void, #060A10);
+  border: 1px solid var(--border-strong, rgba(148, 197, 235, 0.34));
+  color: var(--text-primary, #F4F7FA);
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   font-size: 10px;
   font-weight: 500;
@@ -95,30 +94,14 @@
   transform: translate3d(0, 0%, 0);
 }
 
-/* Polarity inversion over Coastal Mist light sections */
-.fv-cursor.is-on-light .fv-cursor__ring {
-  border-color: rgba(7, 28, 44, 0.48);
-}
-
-.fv-cursor.is-on-light .fv-cursor__label {
-  background-color: #E8ECE9;
-  border-color: rgba(7, 28, 44, 0.3);
-  color: #071C2C;
-}
-
 .fv-cursor.is-interactive .fv-cursor__ring {
-  border-color: var(--accent-red, #E3443E);
-  background-color: rgba(227, 68, 62, 0.08);
+  border-color: var(--accent-cyan, #1EE3CF);
+  background-color: rgba(30, 227, 207, 0.08);
 }
 
 .fv-cursor.is-media .fv-cursor__ring {
-  border-color: #E8E8E2;
-  background-color: rgba(9, 10, 13, 0.18);
-}
-
-.fv-cursor.is-on-light.is-media .fv-cursor__ring {
-  border-color: #071C2C;
-  background-color: rgba(232, 236, 233, 0.22);
+  border-color: #F4F7FA;
+  background-color: rgba(6, 10, 16, 0.18);
 }
 
 .fv-cursor.is-text-input .fv-cursor__ring,
@@ -159,11 +142,8 @@
   html.fv-cursor-active .stage,
   html.fv-cursor-active .project-space,
   html.fv-cursor-active .plate-frame,
-  html.fv-cursor-active .work-row,
-  html.fv-cursor-active .work-card,
-  html.fv-cursor-active .mosaic-card,
-  html.fv-cursor-active .pf-work,
-  html.fv-cursor-active .pf-mosaic-item {
+  html.fv-cursor-active .fv-work-card,
+  html.fv-cursor-active .fv-archive-item {
     cursor: none !important;
   }
 

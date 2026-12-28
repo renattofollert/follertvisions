@@ -8,7 +8,7 @@
       name="description"
       content="Portafolio de FOLLERTVISIONS® (Renato Follert Pérez). Dirección audiovisual, concepto publicitario, campañas y archivo fotográfico por series en Santiago y Litoral Central, Chile."
     />
-    <meta name="theme-color" content="#090A0D" />
+    <meta name="theme-color" content="#060A10" />
     <link rel="canonical" href="https://follertvisions.cl/" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -79,11 +79,9 @@
         try {
           var root = document.documentElement;
           root.classList.add('dark');
-          root.classList.remove('theme-day');
           root.dataset.theme = 'dark';
-          localStorage.setItem('fv_theme', 'dark');
           var metaTheme = document.querySelector('meta[name="theme-color"]');
-          if (metaTheme) metaTheme.setAttribute('content', '#090A0D');
+          if (metaTheme) metaTheme.setAttribute('content', '#060A10');
         } catch (e) {}
 
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -107,7 +105,7 @@
       })();
     </script>
   </head>
-  <body class="fv-body selection:bg-[color:var(--fv-accent-world-a)] selection:text-white">
+  <body class="fv-body selection:bg-[color:var(--fv-accent-world-a)] selection:text-[#060A10]">
     <!-- 35mm Film Grain Overlay -->
     <div id="fv-film-grain" aria-hidden="true"></div>
 
@@ -124,7 +122,7 @@
             <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--fv-accent-world-a)]">Archivo vivo</span>
             <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--fv-ink-muted)]">Dirección audiovisual &amp; fotografía</span>
           </div>
-          <div class="font-display font-extrabold text-[clamp(2.4rem,8.5vw,7rem)] leading-[0.94] tracking-[-0.04em] tabular-nums text-[var(--fv-ink-primary)]">
+          <div class="font-display font-extrabold leading-[0.94] tracking-[-0.04em] tabular-nums text-[var(--fv-ink-primary)]">
             <span id="fv-home-loader-pct">00</span><span class="text-[var(--fv-accent-world-a)]">%</span>
           </div>
         </div>
@@ -157,7 +155,7 @@
 
     <a
       href="#contenido"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[color:var(--fv-accent-world-a)] focus:text-white focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[color:var(--fv-accent-world-a)] focus:text-[#060A10] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase"
     >
       Saltar al contenido
     </a>
@@ -287,7 +285,7 @@
           <div class="pt-3 pb-1">
             <a
               href="/#contacto"
-              class="mobile-nav-link rounded-full w-full min-h-[48px] flex items-center justify-between px-5 bg-[color:var(--accent-red)] text-white font-mono text-xs uppercase tracking-[0.1em] font-semibold"
+              class="mobile-nav-link rounded-full w-full min-h-[48px] flex items-center justify-between px-5 bg-[color:var(--accent-red)] text-[#060A10] font-mono text-xs uppercase tracking-[0.1em] font-semibold"
             >
               <span>Hablemos</span>
               <span aria-hidden="true">↗</span>
@@ -317,11 +315,11 @@
         <!-- Encabezado minimalista de Etapa 02 -->
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pt-5 sm:pt-7 flex items-center justify-between gap-4">
           <div class="flex items-center gap-3 min-w-0">
-            <span class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#E8E8E2] font-medium truncate">
+            <span class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#F4F7FA] font-medium truncate">
               FOLLERTVISIONS® · ARCHIVO VIVO
             </span>
           </div>
-          <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#7A9298] shrink-0">
+          <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8FA3B8] shrink-0">
             Santiago · Litoral Central
           </span>
         </div>
@@ -335,16 +333,16 @@
               class="text-left group inline-flex flex-col gap-1 cursor-pointer focus-visible:outline-none"
               aria-label="Explorar obra seleccionada en sala completa"
             >
-              <div class="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#E8E8E2]/75">
+              <div class="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F4F7FA]/75">
                 <span id="portal-hud-counter" class="tabular-nums text-[color:var(--fv-accent-world-a)]">01 / 14</span>
                 <span aria-hidden="true">·</span>
                 <span id="portal-hud-discipline" class="truncate">FOLLERT CREATIONS · UNIVERSO PERSONAL</span>
               </div>
               <div class="flex items-baseline gap-2.5">
-                <h2 id="portal-hud-title" class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-none tracking-[-0.03em] text-[#E8E8E2] group-hover:text-[color:var(--fv-accent-world-a)] transition-colors">
+                <h2 id="portal-hud-title" class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-none tracking-[-0.03em] text-[#F4F7FA] group-hover:text-[color:var(--fv-accent-world-a)] transition-colors">
                   Mi universo de bolsillo
                 </h2>
-                <span class="font-mono text-xs text-[#E8E8E2]/70 group-hover:text-[color:var(--fv-accent-world-a)] transition-colors" aria-hidden="true">↗</span>
+                <span class="font-mono text-xs text-[#F4F7FA]/70 group-hover:text-[color:var(--fv-accent-world-a)] transition-colors" aria-hidden="true">↗</span>
               </div>
             </button>
           </div>
@@ -370,9 +368,9 @@
       </section>
 
       <!-- ETAPA 03 · HERO COMERCIAL: Clean Protagonist Imagery & Wordmark -->
-      <section id="hero" data-header-theme="dark" class="hero-section fv-curtain-sheet z-[10] relative flex flex-col justify-between overflow-hidden bg-[#090A0D]">
+      <section id="hero" data-header-theme="dark" class="hero-section fv-curtain-sheet z-[10] relative flex flex-col justify-between overflow-hidden bg-[#060A10]">
         <!-- Fullscreen Reel Video + High-Priority Backdrop -->
-        <div class="absolute inset-0 z-0 overflow-hidden bg-[#090A0D]" aria-hidden="true">
+        <div class="absolute inset-0 z-0 overflow-hidden bg-[#060A10]" aria-hidden="true">
           <img
             id="hero-backdrop-img"
             src="/assets/aistudio/IMG_0984_a27c49e6.jpg"
@@ -400,7 +398,7 @@
         </div>
 
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pt-24 md:pt-28">
-          <p class="hero-meta-reveal fv-meta-tag text-[#E8E8E2]/75">
+          <p class="hero-meta-reveal fv-meta-tag text-[#F4F7FA]/75">
             FOLLERTVISIONS® · DIRECCIÓN &amp; FOTOGRAFÍA
           </p>
         </div>
@@ -425,7 +423,7 @@
               </picture>
             </div>
 
-            <p class="hero-caption-reveal mt-4 md:mt-5 fv-meta-tag text-[#E8E8E2]/80">
+            <p class="hero-caption-reveal mt-4 md:mt-5 fv-meta-tag text-[#F4F7FA]/80">
               Dirección audiovisual &amp; fotografía
             </p>
           </div>
@@ -435,27 +433,27 @@
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pb-7 md:pb-9 flex flex-wrap items-center justify-between gap-4">
           <a
             href="/#audiovisual"
-            class="hero-meta-reveal group inline-flex items-center gap-2.5 fv-meta-tag text-[#E8E8E2]/85 hover:text-[color:var(--accent-red)] transition-colors"
+            class="hero-meta-reveal group inline-flex items-center gap-2.5 fv-meta-tag text-[#F4F7FA]/85 hover:text-[color:var(--accent-red)] transition-colors"
             aria-label="Explorar dirección y proyectos"
           >
             <span>Explorar dirección y proyectos</span>
             <span class="inline-block transition-transform duration-300 group-hover:translate-y-1 text-[color:var(--accent-red)]" aria-hidden="true">↓</span>
           </a>
-          <span class="hero-meta-reveal fv-meta-tag text-[#7A9298]">
+          <span class="hero-meta-reveal fv-meta-tag text-[#8FA3B8]">
             SANTIAGO · ALGARROBO · DISPONIBLE · 2026
           </span>
         </div>
       </section>
 
-      <!-- 02. STATEMENT (Deep Abyss #071C2C Ocean × Metropolis Manifesto Curtain) -->
+      <!-- 02. STATEMENT (Metrópolis Húmeda #0D1520 Ocean × Metropolis Manifesto Curtain) -->
       <section
         id="statement"
         data-header-theme="dark"
-        style="--sweep-color: rgba(92, 157, 165, 0.28);"
-        class="section-border-sweep fv-curtain-sheet z-[20] relative overflow-hidden flex flex-col justify-between pt-[92px] md:pt-[108px] pb-10 md:pb-14 bg-[#071C2C] text-[#E8E8E2]"
+        style="--sweep-color: rgba(148, 197, 235, 0.14);"
+        class="section-border-sweep fv-curtain-sheet z-[20] relative overflow-hidden flex flex-col justify-between pt-[92px] md:pt-[108px] pb-10 md:pb-14 bg-[#0D1520] text-[#F4F7FA]"
       >
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto flex flex-col justify-between gap-8 md:gap-12">
-          <div class="reveal-item flex items-center justify-between gap-4 pb-4 border-b border-[rgba(92,157,165,0.22)] fv-meta-tag text-[#7A9298]">
+          <div class="reveal-item flex items-center justify-between gap-4 pb-4 border-b border-[rgba(148,197,235,0.14)] fv-meta-tag text-[#8FA3B8]">
             <span class="inline-flex items-center gap-2">
               <span class="w-1.5 h-1.5 rounded-full bg-[color:var(--accent-red)]" aria-hidden="true"></span>
               <span>Manifiesto · Dirección &amp; Estrategia</span>
@@ -466,19 +464,19 @@
           <h2
             data-split-lines
             data-statement-scrub
-            class="heading-balance fv-display-giant text-[#E8E8E2]"
+            class="heading-balance fv-display-giant text-[#F4F7FA]"
           >
-            Ver lo invisible.<br />Construir el <span class="text-[color:var(--accent-red)]">presente</span>.
+            Ver lo invisible. <br />Construir el <span class="text-[color:var(--accent-red)]">presente</span>.
           </h2>
 
-          <div class="reveal-item pt-6 border-t border-[rgba(92,157,165,0.22)] grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
-            <p class="md:col-span-7 font-sans font-light text-sm md:text-base text-[#E8E8E2]/82 max-w-[56ch] leading-[1.68]">
+          <div class="reveal-item pt-6 border-t border-[rgba(148,197,235,0.14)] grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
+            <p class="md:col-span-7 font-sans font-light text-sm md:text-base text-[#F4F7FA]/82 max-w-[56ch] leading-[1.68]">
               Piezas audiovisuales, campañas y archivo documental desarrollados desde el cruce entre estrategia publicitaria y realización en terreno.
             </p>
             <div class="md:col-span-5 flex md:justify-end">
               <a
                 href="/#audiovisual"
-                class="link-arrow-hover fv-meta-tag text-[#E8E8E2] hover:text-[color:var(--accent-red)] transition-colors py-1"
+                class="link-arrow-hover fv-meta-tag text-[#F4F7FA] hover:text-[color:var(--accent-red)] transition-colors py-1"
               >
                 <span>Ir a dirección y campañas</span>
                 <span class="arrow-glyph" aria-hidden="true">↓</span>
@@ -563,12 +561,12 @@
         </div>
       </section>
 
-      <!-- 04A. ARCHIVO FOTO — SERIES EDITORIALES (Dark Obsidian Gallery Sheet) -->
+      <!-- 04A. ARCHIVO FOTO — SERIES EDITORIALES (Abismo Nocturno #060A10 Gallery Sheet) -->
       <section
         id="fotografia"
         data-header-theme="dark"
-        style="--sweep-color: rgba(92, 157, 165, 0.22);"
-        class="section-border-sweep fv-curtain-sheet z-[40] relative overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[96px] pb-8 md:pb-12 bg-[#0B0E14] text-[#E8E8E2]"
+        style="--sweep-color: rgba(148, 197, 235, 0.14);"
+        class="section-border-sweep fv-curtain-sheet z-[40] relative overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[96px] pb-8 md:pb-12 bg-[#060A10] text-[#F4F7FA]"
       >
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto flex flex-col gap-6 md:gap-8">
           <!-- Section Heading -->
@@ -639,13 +637,13 @@
         </div>
       </section>
 
-      <!-- 04B. ARCHIVO FOTO — SERIES 04–06 (Deep Abyss #071C2C Curtain) -->
+      <!-- 04B. ARCHIVO FOTO — SERIES 04–06 (Metrópolis Húmeda #0D1520 Curtain) -->
       <section
         id="fotografia-catalogo"
         data-header-theme="dark"
         data-spy-id="fotografia"
-        style="--sweep-color: rgba(92, 157, 165, 0.24);"
-        class="section-border-sweep fv-curtain-sheet z-[50] relative overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[96px] pb-8 md:pb-12 bg-[#071C2C] text-[#E8E8E2]"
+        style="--sweep-color: rgba(148, 197, 235, 0.14);"
+        class="section-border-sweep fv-curtain-sheet z-[50] relative overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[96px] pb-8 md:pb-12 bg-[#0D1520] text-[#F4F7FA]"
       >
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto flex flex-col gap-6 md:gap-8">
           <div class="reveal-item flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b fv-border-line">
@@ -734,7 +732,7 @@
                   data-split-lines
                   class="heading-balance font-display font-extrabold uppercase text-[clamp(2rem,4.6vw,4.8rem)] leading-[0.92] tracking-[-0.04em] fv-ink-text"
                 >
-                  Ver lo que no está ahí.<br />Volverlo realidad.
+                  Ver lo que no está ahí. <br />Volverlo realidad.
                 </h2>
 
                 <p class="mt-4 md:mt-6 font-sans font-light text-sm md:text-lg leading-[1.68] fv-ink-text opacity-85 max-w-[52ch]">
@@ -762,7 +760,7 @@
             <div class="lg:col-span-5 flex lg:justify-end">
               <div class="perfil-stagger-item w-full max-w-[230px] sm:max-w-[280px] lg:max-w-[330px]">
                 <figure class="profile-arch-frame transition-colors duration-300">
-                  <div class="media-clip-reveal rounded-[18px] relative aspect-[3/4] max-h-[34svh] lg:max-h-[48svh] overflow-hidden bg-[#071C2C]">
+                  <div class="media-clip-reveal rounded-[18px] relative aspect-[3/4] max-h-[34svh] lg:max-h-[48svh] overflow-hidden bg-[#0D1520]">
                     <img
                       src="/optimized/images/IMG_7611_e96eb861-960w.webp"
                       srcset="/optimized/images/IMG_7611_e96eb861-960w.webp 960w, /optimized/images/IMG_7611_e96eb861-1600w.webp 1302w"
@@ -912,20 +910,20 @@
       <section
         id="contacto"
         data-header-theme="dark"
-        style="--sweep-color: rgba(92, 157, 165, 0.25);"
-        class="section-border-sweep fv-curtain-sheet z-[80] footer-reveal relative bg-[#090A0D] text-[#E8E8E2] overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[104px] pb-0"
+        style="--sweep-color: rgba(148, 197, 235, 0.14);"
+        class="section-border-sweep fv-curtain-sheet z-[80] footer-reveal relative bg-[#060A10] text-[#F4F7FA] overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[104px] pb-0"
       >
         <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto py-6 md:py-10 flex flex-col justify-between gap-8 md:gap-12">
-          <div class="fv-meta-tag text-[#7A9298]">
+          <div class="fv-meta-tag text-[#8FA3B8]">
             <span>Contacto</span>
           </div>
 
           <div>
             <h2
               data-split-lines
-              class="fv-display-giant text-[#E8E8E2]"
+              class="fv-display-giant text-[#F4F7FA]"
             >
-              Hagamos<br />que pase.
+              Hagamos <br />que pase.
             </h2>
 
             <div class="footer-actions mt-8 md:mt-10 flex flex-col gap-6 md:gap-8">
@@ -937,15 +935,15 @@
                   <span class="contact-email-base whitespace-nowrap">renatofollert2@gmail.com</span>
                   <span class="contact-email-fill whitespace-nowrap" aria-hidden="true">renatofollert2@gmail.com</span>
                 </span>
-                <span class="arrow-glyph inline-block shrink-0 text-[#E8E8E2] group-hover:text-[color:var(--accent-red)] transition-colors" aria-hidden="true">↗</span>
+                <span class="arrow-glyph inline-block shrink-0 text-[#F4F7FA] group-hover:text-[color:var(--accent-red)] transition-colors" aria-hidden="true">↗</span>
               </a>
 
-              <div class="flex flex-wrap items-center justify-between gap-4 md:gap-6 pt-6 border-t border-[rgba(92,157,165,0.22)]">
+              <div class="flex flex-wrap items-center justify-between gap-4 md:gap-6 pt-6 border-t border-[rgba(148,197,235,0.14)]">
                 <div class="flex flex-wrap items-center gap-3 md:gap-4">
                   <button
                     type="button"
                     id="copy-email-btn"
-                    class="rounded-full inline-flex items-center justify-center px-6 py-3 bg-[#E8E8E2] hover:bg-[color:var(--accent-red)] text-[#090A0D] hover:text-white font-mono text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-200 min-h-[44px] cursor-pointer"
+                    class="rounded-full inline-flex items-center justify-center px-6 py-3 bg-[#F4F7FA] hover:bg-[color:var(--accent-red)] text-[#060A10] hover:text-[#060A10] font-mono text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-200 min-h-[44px] cursor-pointer"
                   >
                     Copiar correo
                   </button>
@@ -953,7 +951,7 @@
                   <button
                     type="button"
                     onclick="triggerExport(this)"
-                    class="rounded-full inline-flex items-center justify-center px-6 py-3 bg-transparent hover:bg-[#10485A]/45 text-[#E8E8E2] hover:text-white border border-[rgba(92,157,165,0.34)] hover:border-[color:var(--accent-red)] font-mono text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-200 min-h-[44px] cursor-pointer"
+                    class="rounded-full inline-flex items-center justify-center px-6 py-3 bg-transparent hover:bg-[#0D1520] text-[#F4F7FA] hover:text-[#F4F7FA] border border-[rgba(148,197,235,0.28)] hover:border-[color:var(--accent-red)] font-mono text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-200 min-h-[44px] cursor-pointer"
                   >
                     Exportar Portafolio
                   </button>
@@ -962,15 +960,16 @@
                     href="https://instagram.com/follertvisions"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="link-arrow-hover social-link-underline inline-flex items-center justify-center gap-2 px-2 py-3 fv-meta-tag font-medium text-[#E8E8E2] hover:text-[color:var(--accent-red)] min-h-[44px]"
+                    class="link-arrow-hover social-link-underline inline-flex items-center justify-center gap-2 px-2 py-3 fv-meta-tag font-medium text-[#F4F7FA] hover:text-[color:var(--accent-red)] min-h-[44px]"
                   >
                     <span>Instagram · @follertvisions</span>
                     <span class="arrow-glyph" aria-hidden="true">↗</span>
                   </a>
                 </div>
 
-                <span class="fv-meta-tag text-[#7A9298]">
-                  Disponible para proyectos · CL
+                <span class="inline-flex items-center gap-2 fv-meta-tag text-[#8FA3B8]">
+                  <span class="w-2 h-2 rounded-full bg-[#FF3B30] shrink-0" aria-hidden="true"></span>
+                  <span>Disponible para proyectos · CL</span>
                 </span>
               </div>
             </div>
@@ -1017,7 +1016,7 @@
       aria-hidden="true"
       class="floating-work-preview fv-floating-preview hidden lg:block pointer-events-none fixed left-0 top-0 z-[92] w-[320px] overflow-hidden opacity-0"
     >
-      <div id="floating-preview-frame" class="relative aspect-video w-full overflow-hidden bg-[#090A0D]">
+      <div id="floating-preview-frame" class="relative aspect-video w-full overflow-hidden bg-[#060A10]">
         <img
           id="floating-preview-img"
           src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"

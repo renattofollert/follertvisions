@@ -1,17 +1,16 @@
 // @ts-check
 /**
- * Transiciones editoriales entre páginas con cortina de color suave (wipe vertical)
- * + progreso hacia View Transitions API donde esté disponible.
+ * Transiciones editoriales entre páginas con cortina vertical (#060A10).
  * Respeta prefers-reduced-motion y reinicia limpio con bfcache (pageshow).
  */
 
 const TRANSITION_KEY = 'fv_curtain_transition';
 
 const ROUTE_VEIL_COLORS = {
-  '/arte': '#071C2C',
-  '/archivo': '#090A0D',
-  '/portafolio': '#090A0D',
-  '/': '#090A0D',
+  '/arte': '#040914',
+  '/archivo': '#060A10',
+  '/portafolio': '#060A10',
+  '/': '#060A10',
 };
 
 let stylesInjected = false;
@@ -31,13 +30,13 @@ function injectCurtainStyles() {
       position: fixed !important;
       inset: 0 !important;
       z-index: 99990 !important;
-      background-color: var(--transition-veil, #090A0D) !important;
+      background-color: var(--transition-veil, #060A10) !important;
       pointer-events: none;
       opacity: 1 !important;
       visibility: hidden;
       transform: scaleY(0) translateZ(0);
       transform-origin: bottom center;
-      transition: transform 340ms cubic-bezier(0.76, 0, 0.24, 1), visibility 0ms linear 340ms;
+      transition: transform 320ms cubic-bezier(0.76, 0, 0.24, 1), visibility 0ms linear 320ms;
       will-change: transform;
     }
 
@@ -47,7 +46,7 @@ function injectCurtainStyles() {
       pointer-events: auto;
       transform: scaleY(1) translateZ(0);
       transform-origin: bottom center;
-      transition: transform 340ms cubic-bezier(0.76, 0, 0.24, 1), visibility 0ms;
+      transition: transform 320ms cubic-bezier(0.76, 0, 0.24, 1), visibility 0ms;
     }
 
     .fv-curtain.is-entering,
@@ -63,7 +62,7 @@ function injectCurtainStyles() {
       visibility: hidden;
       transform: scaleY(0) translateZ(0);
       transform-origin: top center;
-      transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 360ms;
+      transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0ms linear 340ms;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -102,9 +101,6 @@ function resolveVeilForRoute(pathname) {
   return ROUTE_VEIL_COLORS['/'];
 }
 
-/**
- * Inicializa la cortina de transición entre rutas (`/`, `/archivo`, `/arte`, `/portafolio`).
- */
 export function initEditorialTransitions() {
   if (typeof window === 'undefined') return;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -125,7 +121,6 @@ export function initEditorialTransitions() {
     return;
   }
 
-  // Reveal gently if arriving from an internal route wipe
   try {
     const incomingColor = sessionStorage.getItem(TRANSITION_KEY);
     sessionStorage.removeItem(TRANSITION_KEY);
@@ -140,7 +135,7 @@ export function initEditorialTransitions() {
           curtain.classList.add('is-revealed');
         });
       });
-      window.setTimeout(clearCurtain, 420);
+      window.setTimeout(clearCurtain, 380);
     } else {
       clearCurtain();
     }
@@ -204,6 +199,6 @@ export function initEditorialTransitions() {
 
     window.setTimeout(() => {
       window.location.href = url.href;
-    }, 340);
+    }, 320);
   });
 }

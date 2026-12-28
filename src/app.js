@@ -1,5 +1,4 @@
 // @ts-check
-import { initThemeToggle } from './theme.js';
 import { initSharedNav, renderMediaBlockHtml, escapeHtml } from './components/ui.js';
 import {
   initMotionSystem,
@@ -23,7 +22,6 @@ import { resolveDetailVideo } from './data/arte-projects.js';
 import { openArteLoader } from './arte-loader.js';
 import { initPortalSphere } from './portal-sphere.js';
 
-initThemeToggle();
 initSharedNav();
 initMotionSystem();
 initCustomCursor();
@@ -48,6 +46,9 @@ bindFooterSocial();
 
   if (reduced || seen || root.classList.contains('fv-loader-skip')) {
     root.classList.add('fv-loader-skip');
+    loader.classList.add('is-done');
+    loader.style.pointerEvents = 'none';
+    loader.style.visibility = 'hidden';
     loader.setAttribute('hidden', '');
     loader.setAttribute('aria-hidden', 'true');
     loader.style.display = 'none';
@@ -68,11 +69,23 @@ bindFooterSocial();
   const readyToEnter = true;
   let leaving = false;
   let autoDismissTimer = 0;
+  let hardDismissTimer = 0;
+
+  const finalizeLoaderHidden = () => {
+    root.classList.add('fv-loader-skip');
+    loader.classList.add('is-done');
+    loader.style.pointerEvents = 'none';
+    loader.style.visibility = 'hidden';
+    loader.setAttribute('hidden', '');
+    loader.setAttribute('aria-hidden', 'true');
+    loader.style.display = 'none';
+  };
 
   const dismissLoader = () => {
     if (!readyToEnter || leaving) return;
     leaving = true;
     window.clearTimeout(autoDismissTimer);
+    window.clearTimeout(hardDismissTimer);
     window.removeEventListener('keydown', handleKeydown);
 
     try {
@@ -81,15 +94,11 @@ bindFooterSocial();
       // ignore
     }
 
+    loader.style.pointerEvents = 'none';
     loader.classList.add('is-leaving');
     document.body.style.overflow = prevOverflow;
 
-    window.setTimeout(() => {
-      root.classList.add('fv-loader-skip');
-      loader.setAttribute('hidden', '');
-      loader.setAttribute('aria-hidden', 'true');
-      loader.style.display = 'none';
-    }, 820);
+    window.setTimeout(finalizeLoaderHidden, 380);
   };
 
   /** @param {KeyboardEvent} e */
@@ -120,7 +129,8 @@ bindFooterSocial();
     enterBtn.classList.add('pointer-events-auto');
   }
 
-  const DURATION = 1800;
+  const DURATION = 520;
+  hardDismissTimer = window.setTimeout(dismissLoader, 640);
   /** @type {number | null} */
   let startTs = null;
   let lastPct = -1;
@@ -147,7 +157,7 @@ bindFooterSocial();
 
     if (pctEl) pctEl.textContent = '100';
     if (barEl) barEl.style.transform = 'scaleX(1)';
-    autoDismissTimer = window.setTimeout(dismissLoader, 160);
+    autoDismissTimer = window.setTimeout(dismissLoader, 0);
   };
 
   requestAnimationFrame(tick);
@@ -331,9 +341,9 @@ function renderWorksIndex() {
     const leadMedia = renderMediaBlockHtml({
       rawSrc: leadWork.cover,
       alt: `${leadTitle} — ${leadWork.hook}`,
-      sizes: '(max-width: 1023px) 94vw, 62vw',
+      sizes: '(max-width: 1023px) 94vw, 92vw',
       preferHi: true,
-      frameClass: 'media-frame media-clip-reveal aspect-video w-full rounded-[16px] overflow-hidden bg-[#13161C]',
+      frameClass: 'media-frame media-clip-reveal aspect-video max-h-[68svh] w-full rounded-[16px] overflow-hidden',
       imgClass: 'media-img media-zoom-target',
       fallbackLabel: leadTitle,
     });
@@ -343,7 +353,7 @@ function renderWorksIndex() {
       alt: `${secondTitle} — ${secondWork.hook}`,
       sizes: '(max-width: 1023px) 94vw, 54vw',
       preferHi: true,
-      frameClass: 'media-frame media-clip-reveal aspect-[16/10] w-full rounded-[16px] overflow-hidden bg-[#13161C]',
+      frameClass: 'media-frame media-clip-reveal aspect-[16/10] w-full rounded-[16px] overflow-hidden',
       imgClass: 'media-img media-zoom-target',
       fallbackLabel: secondTitle,
     });
@@ -353,7 +363,7 @@ function renderWorksIndex() {
       alt: `${thirdTitle} — ${thirdWork.hook}`,
       sizes: '(max-width: 1023px) 94vw, 38vw',
       preferHi: true,
-      frameClass: 'media-frame media-clip-reveal aspect-[4/3] w-full rounded-[16px] overflow-hidden bg-[#13161C]',
+      frameClass: 'media-frame media-clip-reveal aspect-[4/3] w-full rounded-[16px] overflow-hidden',
       imgClass: 'media-img media-zoom-target',
       fallbackLabel: thirdTitle,
     });
@@ -370,7 +380,7 @@ function renderWorksIndex() {
                 alt: `${title} — ${work.hook}`,
                 sizes: '(max-width: 767px) 92vw, 30vw',
                 preferHi: true,
-                frameClass: 'media-frame media-clip-reveal aspect-video w-full rounded-[14px] overflow-hidden bg-[#13161C]',
+                frameClass: 'media-frame media-clip-reveal aspect-video w-full rounded-[14px] overflow-hidden',
                 imgClass: `media-img media-zoom-target ${isVertical ? 'object-[50%_20%]' : ''}`.trim(),
                 fallbackLabel: title,
               });
@@ -405,62 +415,28 @@ function renderWorksIndex() {
       : '';
 
     worksIndexEl.innerHTML = `
-      <article
-        class="lg:col-span-12 pb-10 border-b fv-border-line"
+      <button
+        type="button"
+        data-open-director="${escapeHtml(leadWork.id)}"
         data-work-id="${escapeHtml(leadWork.id)}"
         data-preview-work-id="${escapeHtml(leadWork.id)}"
+        data-cursor="Explorar"
+        class="work-card group lg:col-span-12 pb-6 border-b fv-border-line w-full text-left cursor-pointer focus-visible:outline-none"
+        aria-label="Abrir ficha audiovisual de ${escapeHtml(leadTitle)}"
       >
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-end">
-          <div class="lg:col-span-8">
-            <button
-              type="button"
-              data-open-director="${escapeHtml(leadWork.id)}"
-              data-cursor="Explorar"
-              class="work-card group block w-full text-left cursor-pointer focus-visible:outline-none"
-              aria-label="Abrir ficha audiovisual de ${escapeHtml(leadTitle)}"
-            >
-              ${leadMedia}
-            </button>
+        ${leadMedia}
+        <div class="pt-4 flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <h3 class="font-display font-extrabold uppercase text-2xl sm:text-3xl md:text-4xl leading-[0.98] tracking-[-0.03em] fv-ink-text group-hover:text-[color:var(--accent-red)] transition-colors">
+              ${escapeHtml(leadTitle)}
+            </h3>
+            <p class="mt-1.5 font-mono text-[11px] uppercase tracking-[0.08em] fv-muted-text">
+              ${escapeHtml(leadWork.client)} · ${escapeHtml(leadWork.year)}
+            </p>
           </div>
-          <div class="lg:col-span-4 flex flex-col justify-between gap-5">
-            <div>
-              <p class="font-mono text-[11px] uppercase tracking-[0.08em] fv-muted-text tabular-nums">
-                01 · ${escapeHtml(leadWork.client)} · ${escapeHtml(leadWork.year)}
-              </p>
-              <button
-                type="button"
-                data-open-director="${escapeHtml(leadWork.id)}"
-                class="block w-full text-left cursor-pointer focus-visible:outline-none group"
-              >
-                <h3 class="mt-2 font-display font-extrabold uppercase text-2xl sm:text-3xl md:text-4xl leading-[0.96] tracking-[-0.03em] fv-ink-text group-hover:text-[color:var(--accent-red)] transition-colors">
-                  ${escapeHtml(leadTitle)}
-                </h3>
-              </button>
-              <p class="mt-3 font-sans font-light text-sm md:text-[15px] leading-[1.62] fv-muted-text">
-                ${escapeHtml(leadWork.hook)}
-              </p>
-            </div>
-            <div class="pt-4 border-t fv-border-line flex flex-wrap items-center gap-5">
-              <button
-                type="button"
-                data-open-director="${escapeHtml(leadWork.id)}"
-                class="link-arrow-hover fv-meta-tag fv-ink-text hover:text-[color:var(--accent-red)] transition-colors cursor-pointer py-1"
-              >
-                <span>Ver ficha audiovisual</span>
-                <span class="arrow-glyph" aria-hidden="true">↗</span>
-              </button>
-              <button
-                type="button"
-                data-open-gallery="${escapeHtml(leadWork.id)}"
-                class="link-arrow-hover fv-meta-tag fv-muted-text hover:text-[color:var(--accent-red)] transition-colors cursor-pointer py-1"
-              >
-                <span>Galería</span>
-                <span class="arrow-glyph" aria-hidden="true">↗</span>
-              </button>
-            </div>
-          </div>
+          <span class="font-mono text-base fv-muted-text group-hover:text-[color:var(--accent-red)] transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5 shrink-0" aria-hidden="true">↗</span>
         </div>
-      </article>
+      </button>
 
       <button
         type="button"
@@ -478,7 +454,7 @@ function renderWorksIndex() {
               ${escapeHtml(secondTitle)}
             </h3>
             <p class="mt-1.5 font-mono text-[11px] uppercase tracking-[0.08em] fv-muted-text">
-              02 · ${escapeHtml(secondWork.client)} · ${escapeHtml(secondWork.year)}
+              ${escapeHtml(secondWork.client)} · ${escapeHtml(secondWork.year)}
             </p>
           </div>
           <span class="font-mono text-base fv-muted-text group-hover:text-[color:var(--accent-red)] transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5 shrink-0" aria-hidden="true">↗</span>
@@ -501,7 +477,7 @@ function renderWorksIndex() {
               ${escapeHtml(thirdTitle)}
             </h3>
             <p class="mt-1.5 font-mono text-[11px] uppercase tracking-[0.08em] fv-muted-text">
-              03 · ${escapeHtml(thirdWork.client)} · ${escapeHtml(thirdWork.year)}
+              ${escapeHtml(thirdWork.client)} · ${escapeHtml(thirdWork.year)}
             </p>
           </div>
           <span class="font-mono text-base fv-muted-text group-hover:text-[color:var(--accent-red)] transition-all duration-300 group-hover:translate-x-1 group-hover:-translate-y-0.5 shrink-0" aria-hidden="true">↗</span>
@@ -520,7 +496,7 @@ function renderWorksIndex() {
           alt: `${title} — ${work.hook}`,
           sizes: '(max-width: 767px) 92vw, 46vw',
           preferHi: true,
-          frameClass: `media-frame media-clip-reveal ${isVertical ? 'aspect-[4/5] max-h-[54svh]' : 'aspect-video'} w-full rounded-[14px] overflow-hidden bg-[#13161C]`,
+          frameClass: `media-frame media-clip-reveal ${isVertical ? 'aspect-[4/5] max-h-[54svh]' : 'aspect-video'} w-full rounded-[14px] overflow-hidden`,
           imgClass: `media-img media-zoom-target ${isVertical ? 'object-[50%_18%]' : ''}`.trim(),
           fallbackLabel: title,
         });
@@ -793,7 +769,7 @@ function resetDirectorModalState() {
  */
 function renderModalPlayerFallback(shell, posterSrc, titleText, badgeText) {
   shell.innerHTML = `
-    <div class="relative block w-full h-full bg-[#090A0D]">
+    <div class="relative block w-full h-full bg-[#060A10]">
       <img
         src="${escapeHtml(posterSrc)}"
         alt="${escapeHtml(titleText)}"
@@ -801,8 +777,8 @@ function renderModalPlayerFallback(shell, posterSrc, titleText, badgeText) {
         onerror="this.style.opacity='0';"
         class="w-full h-full object-cover opacity-60"
       />
-      <span class="absolute inset-0 bg-gradient-to-t from-[#090A0D]/85 via-[#090A0D]/35 to-transparent pointer-events-none"></span>
-      <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-white/25 bg-[#090A0D]/90 font-mono text-[11px] uppercase tracking-[0.08em] text-[#E8E8E2]/90">
+      <span class="absolute inset-0 bg-gradient-to-t from-[#060A10]/85 via-[#060A10]/35 to-transparent pointer-events-none"></span>
+      <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-[rgba(148,197,235,0.22)] bg-[#060A10]/90 font-mono text-[11px] uppercase tracking-[0.08em] text-[#F4F7FA]/90">
         <span>${escapeHtml(badgeText)}</span>
       </span>
     </div>
@@ -897,8 +873,8 @@ function renderDirectorModal() {
             onerror="this.style.opacity='0';"
             class="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-[1.02] transition-all duration-500"
           />
-          <span class="absolute inset-0 bg-gradient-to-t from-[#090A0D]/70 via-transparent to-transparent pointer-events-none"></span>
-          <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-2.5 px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-white/50 bg-[#090A0D]/88 group-hover:bg-[color:var(--accent-red)] group-hover:border-[color:var(--accent-red)] group-hover:text-white font-mono text-[11px] uppercase tracking-[0.08em] text-[#E8E8E2] transition-colors">
+          <span class="absolute inset-0 bg-gradient-to-t from-[#060A10]/70 via-transparent to-transparent pointer-events-none"></span>
+          <span class="rounded-full absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 inline-flex items-center justify-center gap-2.5 px-4 sm:px-5 py-3 max-w-[calc(100%-1.5rem)] text-center border border-[rgba(148,197,235,0.34)] bg-[#060A10]/88 group-hover:bg-[color:var(--accent-red)] group-hover:border-[color:var(--accent-red)] group-hover:text-[#060A10] font-mono text-[11px] uppercase tracking-[0.08em] text-[#F4F7FA] transition-colors">
             <span>▶ Reproducir · ${escapeHtml(resolved.platform)}</span>
           </span>
         </button>
@@ -1326,7 +1302,7 @@ function triggerExport(btn) {
   const targetUrl = '/portafolio?print=1';
 
   if (curtain && !reduced) {
-    curtain.style.setProperty('--transition-veil', '#090A0D');
+    curtain.style.setProperty('--transition-veil', '#060A10');
     curtain.classList.remove('is-entering', 'is-revealed');
     curtain.classList.add('is-active');
     window.setTimeout(() => {

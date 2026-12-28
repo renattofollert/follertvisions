@@ -38,53 +38,10 @@ function cleanRoutesPlugin(): Plugin {
       order: 'pre',
       handler(html: string, ctx: {filename: string}) {
         let output = html;
-        if (ctx.filename.endsWith('index.html') && !output.includes('/src/preloader.js')) {
-          output = output.replace(
-            '</body>',
-            '    <script type="module" src="/src/preloader.js"></script>\n  </body>'
-          );
-        }
-        if (ctx.filename.endsWith('index.html') && !output.includes('/src/arte-bubble.js')) {
-          output = output.replace(
-            '</body>',
-            '    <script type="module" src="/src/arte-bubble.js"></script>\n  </body>'
-          );
-        }
-        if (ctx.filename.endsWith('index.html') && !output.includes('/src/section-indicator.js')) {
-          output = output.replace(
-            '</body>',
-            '    <script type="module" src="/src/section-indicator.js"></script>\n  </body>'
-          );
-        }
-        if (ctx.filename.endsWith('index.html') && !output.includes('/src/selected-work.js')) {
-          output = output.replace(
-            '</body>',
-            '    <script type="module" src="/src/selected-work.js"></script>\n  </body>'
-          );
-        }
-        if (ctx.filename.endsWith('index.html') && !output.includes('/src/authority-strip.js')) {
-          output = output.replace(
-            '</body>',
-            '    <script type="module" src="/src/authority-strip.js"></script>\n  </body>'
-          );
-        }
-        if (ctx.filename.endsWith('index.html') && !output.includes('/src/statement-refine.js')) {
-          output = output.replace(
-            '</body>',
-            '    <script type="module" src="/src/statement-refine.js"></script>\n  </body>'
-          );
-        }
-        if (ctx.filename.endsWith('index.html') && !output.includes('/src/sheet-motion.js')) {
-          output = output.replace(
-            '</body>',
-            '    <script type="module" src="/src/sheet-motion.js"></script>\n  </body>'
-          );
-        }
         if (
           ctx.filename.endsWith('index.html') ||
           ctx.filename.endsWith('arte.html') ||
-          ctx.filename.endsWith('archivo.html') ||
-          ctx.filename.endsWith('portfolio.html')
+          ctx.filename.endsWith('archivo.html')
         ) {
           if (!output.includes('/src/perf.js')) {
             output = output.replace(

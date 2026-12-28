@@ -5,8 +5,8 @@ let initialized = false;
 
 /**
  * Global custom studio cursor: minimal square dot + lagging hairline frame + clean micro-labels.
- * - Works consistently across /, /archivo, /arte, /portafolio, and inside native <dialog> top-layers.
- * - Automatically adapts polarity over Void Obsidian (#090A0D) dark and Coastal Mist (#E8ECE9) light surfaces.
+ * - Works consistently across /, /archivo, /arte, and inside modals/editorial viewers.
+ * - Calibrated for dark cinema (#060A10) with #1EE3CF cyan focus accents.
  * - Strictly disabled on touch/coarse pointers and prefers-reduced-motion.
  */
 export function initCustomCursor() {
@@ -140,7 +140,7 @@ export function initCustomCursor() {
     if (customEl) {
       const raw = (customEl.getAttribute('data-cursor') || '').trim();
       const isMedia = Boolean(
-        customEl.closest('.plate-frame, .mosaic-card, .media-frame, .video-poster-trigger, .work-row, .work-card, .pf-work')
+        customEl.closest('.plate-frame, .fv-work-card, .fv-archive-item, .fv-sheet-plate__media, .video-poster-trigger')
       );
       return {
         interactive: true,
@@ -152,17 +152,17 @@ export function initCustomCursor() {
       };
     }
 
-    if (target.closest('.video-poster-trigger, [data-open-video]')) {
+    if (target.closest('.video-poster-trigger, #showreel-trigger, [data-open-video]')) {
       return { interactive: true, media: true, textInput: false, overFrame: false, label: 'Ver', scale: 1.5 };
     }
 
-    if (target.closest('.plate-frame, .mosaic-card, [data-lightbox-index], #pInspectHero, #viewer-img, #lightbox-image, #loupeImg')) {
+    if (target.closest('.plate-frame, .fv-sheet-plate__media, [data-lightbox-index], #pInspectHero, #loupeImg')) {
       return { interactive: true, media: true, textInput: false, overFrame: false, label: 'Ampliar', scale: 1.55 };
     }
 
     if (
       target.closest(
-        '.work-row, .work-card, [data-open-director], [data-open-gallery], .archive-tile, .chapter-card, #hudExplore, #hudBottomExplore, .hero-nav-card, .pf-work'
+        '.fv-work-card, .fv-archive-item__trigger, .archive-tile, .chapter-card, #hudExplore, #hudBottomExplore, #esfera-open-arte-btn'
       )
     ) {
       return { interactive: true, media: true, textInput: false, overFrame: false, label: 'Explorar', scale: 1.55 };

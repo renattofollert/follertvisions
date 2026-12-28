@@ -172,8 +172,8 @@ export function createProjectGalleryComponent({
     const rect = canvasEl.getBoundingClientRect();
     viewW = Math.max(1, Math.round(rect.width || window.innerWidth));
     viewH = Math.max(1, Math.round(rect.height || window.innerHeight));
-    dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isCompact ? 1.5 : 2);
-    glRenderer.setPixelRatio(dpr);
+    dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+    glRenderer.setPixelRatio(Math.min(dpr, 1.5));
     glRenderer.setSize(viewW, viewH, false);
 
     const fovRad = MathUtils.degToRad(32);
@@ -316,12 +316,13 @@ export function createProjectGalleryComponent({
       const cx = rect.left + rect.width * 0.5 - (canvasRect.left + canvasRect.width * 0.5);
       const cy = canvasRect.top + canvasRect.height * 0.5 - (rect.top + rect.height * 0.5);
 
-      const liftScale = 1 + rec.hover * 0.016;
-      mesh.position.set(cx, cy, rec.hover * 14);
+      const parallaxEnabled = !reduceMotion && finePointer && window.innerWidth >= 768 && viewW >= 768;
+      const liftScale = parallaxEnabled ? 1 + rec.hover * 0.016 : 1;
+      mesh.position.set(cx, cy, parallaxEnabled ? rec.hover * 14 : 0);
       mesh.scale.set(rect.width * liftScale, rect.height * liftScale, 1);
 
-      const tiltY = (rec.mouse.x - 0.5) * 0.14 * rec.hover;
-      const tiltX = (0.5 - rec.mouse.y) * 0.11 * rec.hover;
+      const tiltY = parallaxEnabled ? (rec.mouse.x - 0.5) * 0.14 * rec.hover : 0;
+      const tiltX = parallaxEnabled ? (0.5 - rec.mouse.y) * 0.11 * rec.hover : 0;
       mesh.rotation.set(tiltX, tiltY, 0);
 
       const boxAspect = rect.width / Math.max(1, rect.height);
@@ -331,10 +332,10 @@ export function createProjectGalleryComponent({
         imgAspect > boxAspect ? 1 : imgAspect / boxAspect
       );
 
-      u.uTime.value = tSec;
-      u.uHover.value = rec.hover;
+      u.uTime.value = parallaxEnabled ? tSec : 0;
+      u.uHover.value = parallaxEnabled ? rec.hover : 0;
       u.uMouse.value.copy(rec.mouse);
-      u.uVelocity.value = scrollVelocity;
+      u.uVelocity.value = parallaxEnabled ? scrollVelocity : 0;
       u.uLoaded.value = rec.loadBlend;
     }
 
@@ -608,11 +609,17 @@ export function createProjectGalleryComponent({
   const intersectionObserver = new IntersectionObserver(
     (entries) => {
       inViewport = entries.some((entry) => entry.isIntersecting);
-      if (inViewport) wakeupLoop();
+      if (inViewport) {
+        wakeupLoop();
+      } else if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+        lastMs = 0;
+      }
     },
-    { root: scrollContainer || null, rootMargin: '140px 0px' }
+    { root: scrollContainer || null, rootMargin: '140px 0px', threshold: 0.01 }
   );
-  if (sectionEl) intersectionObserver.observe(sectionEl);
+  if (canvasEl || sectionEl) intersectionObserver.observe(canvasEl || sectionEl);
 
   const resizeObserver = new ResizeObserver(() => {
     syncCanvasSize();
