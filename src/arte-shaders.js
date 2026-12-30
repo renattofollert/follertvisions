@@ -1,19 +1,19 @@
 /* ==========================================================================
    FOLLERTVISIONS — The Floating Archive Shaders
-   Coastal Ocean Atmosphere aligned with Palette (#101D31 / #F6F0DF / #193FB8)
+   Después del ocaso · luz residual sobre el mar
    ========================================================================== */
 
 export const PALETTE = {
-  skyZenith: 0x040914,
-  skyMid: 0x091728,
-  skyHorizon: 0x10273e,
-  sunColor: 0xd9f2f7,
-  cloudLit: 0x3b6380,
-  cloudShadow: 0x091522,
+  skyZenith: 0x081427,
+  skyMid: 0x20334e,
+  skyHorizon: 0xa25b58,
+  sunColor: 0xff946e,
+  cloudLit: 0x926064,
+  cloudShadow: 0x152034,
   oceanDeep: 0x02070d,
   oceanMid: 0x061423,
-  oceanScatter: 0x10465e,
-  foam: 0x8ad6e0,
+  oceanScatter: 0x17435a,
+  foam: 0xecb298,
   accent: 0x193fb8,
 };
 

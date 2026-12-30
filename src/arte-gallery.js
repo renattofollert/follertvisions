@@ -433,6 +433,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     parallaxY: 0,
     targetParallaxX: 0,
     targetParallaxY: 0,
+    homeDistance: 7.85,
     camDist: 7.85,
     targetCamDist: 7.85,
     minCamDist: 5.0,
@@ -633,6 +634,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
   function renderFrameRail(it) {
     if (!pFrameRail) return;
+    pFrameRail.hidden = it.media.length < 2;
     pFrameRail.textContent = '';
     it.media.forEach((m, idx) => {
       const btn = doc.createElement('button');
@@ -723,13 +725,26 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     selectProjectHeroMedia(0);
   }
 
+  const compactArt = window.matchMedia('(max-width: 960px)');
+  function syncArtLayout() {
+    const flat = compactArt.matches || body.classList.contains('no-webgl');
+    body.classList.toggle('flat-detail', flat);
+    if (pFallbackHero) pFallbackHero.hidden = !flat;
+  }
+  compactArt.addEventListener('change', syncArtLayout);
+  let returnFocus;
   function openProjectUniverse(rawIt, { pushHistory = true } = {}) {
     const it = rawIt?.isSecondary ? rawIt.parentItem : rawIt;
     const target = it || activeDisplay || defaultPreview;
     if (!target) return;
 
     window.clearTimeout(closeTimer);
+    if (!currentProject) returnFocus = doc.activeElement === hudRelease ? hudExplore : doc.activeElement;
     currentProject = target;
+    $('#orbs').inert = true;
+    stage.tabIndex = -1;
+    $('.editorial-ui').inert = true;
+    projectSpace.inert = false;
     focusedItem = target;
     flyToItem(target);
     updateHud(target);
@@ -737,7 +752,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     S.detailTarget = 1;
     S.detailScroll = 0;
     S.detailHover = null;
-    if (pFallbackHero) pFallbackHero.hidden = !body.classList.contains('no-webgl');
+    syncArtLayout();
 
     renderProjectDetails(target);
 
@@ -835,7 +850,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     focusedItem = null;
     S.goal = null;
     updateHud(activeDisplay);
-    stage.focus({ preventScroll: true });
+    $('#orbs').inert = false;
+    stage.tabIndex = 0;
+    $('.editorial-ui').inert = false;
+    projectSpace.inert = true;
+    const origin = returnFocus?.isConnected && returnFocus !== body && returnFocus.getClientRects().length
+      ? returnFocus : stage;
+    origin.focus({ preventScroll: true });
   }
 
   function stepProjectChapter(dir) {
@@ -850,6 +871,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   pStepNext?.addEventListener('click', () => stepProjectChapter(1));
   pChapterPrev?.addEventListener('click', () => stepProjectChapter(-1));
   pChapterNext?.addEventListener('click', () => stepProjectChapter(1));
+  $('#showFacts')?.addEventListener('click', () => {
+    const facts = $('#pFacts');
+    facts.focus({ preventScroll: true });
+    facts.scrollIntoView({ behavior: reduceMotion ? 'instant' : 'smooth', block: 'start' });
+  });
   pInspectHero?.addEventListener('click', () => openLoupe(currentHeroMediaIdx));
 
   projectSpace.addEventListener(
@@ -866,14 +892,21 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   const retryArt = $('#retry-art');
   items.forEach((it,i) => {
     const button = doc.createElement('button');
-    button.textContent = String(i+1).padStart(2,'0') + '  /  ' + it.title;
+    const number = doc.createElement('span');
+    number.textContent = String(i+1).padStart(2,'0');
+    button.append(number, it.title);
+    it.listButton = button;
     button.onclick = () => {
       artList.close();
       openProjectUniverse(it);
     };
     artList.querySelector('div').append(button);
   });
-  hudBottomExplore?.addEventListener('click', () => artList.showModal());
+  hudBottomExplore?.addEventListener('click', () => {
+    for (const item of items) item.listButton.setAttribute('aria-current', String(item === activeDisplay));
+    artList.showModal();
+    activeDisplay.listButton?.scrollIntoView({ block: 'nearest' });
+  });
   retryArt.onclick = () => window.location.reload();
   hudRelease?.addEventListener('click', () => releaseFocus());
   items.forEach((it) => it.el.addEventListener('click', () => openProjectUniverse(it)));
@@ -915,7 +948,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     if (currentProject) exitProjectUniverse({ pushHistory: true });
     focusedItem = null;
     layoutSphere(false);
-    S.targetCamDist = 7.85;
+    S.targetCamDist = S.homeDistance;
     S.goal = goalAnglesForItem(defaultPreview);
     updateHud(defaultPreview);
   });
@@ -931,10 +964,12 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 
   /* ---------- WebGL Initialization & Software-Renderer Detection ---------- */
+  let webglAvailable = false;
   const isSoftwareGl = (() => {
     try {
       const probe = doc.createElement('canvas').getContext('webgl2');
       if (!probe) return true;
+      webglAvailable = true;
       const ext = probe.getExtension('WEBGL_debug_renderer_info');
       const param = ext ? ext.UNMASKED_RENDERER_WEBGL : probe.RENDERER;
       const gpu = String(probe.getParameter(param) || '');
@@ -961,6 +996,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
   let renderer = null;
   try {
+    if (!webglAvailable) throw new Error('WebGL unavailable');
     renderer = new WebGLRenderer({
       canvas,
       antialias: !isSoftwareGl,
@@ -976,8 +1012,15 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     resolveHeroTexReady();
     resolveFirstFrameReady();
     body.classList.add('no-webgl');
+    window.addEventListener('keydown', (event) => {
+      if (currentProject && !loupe?.open && event.key === 'Escape') exitProjectUniverse();
+    });
     items.forEach((it) => {
       const im = doc.createElement('img');
+      im.addEventListener('error', () => {
+        im.hidden = true;
+        retryArt.hidden = false;
+      }, { once: true });
       im.src = it.image;
       im.alt = '';
       im.loading = 'lazy';
@@ -1022,7 +1065,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(42, 1, 0.1, 320);
-  const sunDir = new Vector3(0.48, 0.24, -0.84).normalize();
+  const sunDir = new Vector3(0.43, 0.012, -1.0).normalize();
 
   /* ---- Procedural Studio Environment Reflection (for Chrome Armillary Rings) ---- */
   const pmremGenerator = new PMREMGenerator(renderer);
@@ -1375,15 +1418,18 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     renderer.setSize(W, H, false);
     camera.aspect = W / H;
 
-    const portraitFactor = camera.aspect < 0.85 ? 1.24 : 1.0;
+    // Keep the framing relative to the short edge, including after rotation.
+    const relativeZoom = S.targetCamDist / S.homeDistance;
+    const portraitFactor = clamp(0.92 / camera.aspect, 1, 2.45);
+    S.homeDistance = 8.9 * portraitFactor;
     S.minCamDist = 5.0 * portraitFactor;
     S.maxCamDist = 12.8 * portraitFactor;
     if (!initializedCam) {
       initializedCam = true;
-      S.targetCamDist = 7.85 * portraitFactor;
+      S.targetCamDist = S.homeDistance;
       S.camDist = S.targetCamDist;
     } else {
-      S.targetCamDist = clamp(S.targetCamDist, S.minCamDist, S.maxCamDist);
+      S.targetCamDist = clamp(relativeZoom * S.homeDistance, S.minCamDist, S.maxCamDist);
     }
 
     camera.updateProjectionMatrix();
