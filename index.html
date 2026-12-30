@@ -88,8 +88,37 @@
         }, 1600);
       })();
     </script>
+    <link rel="stylesheet" href="/src/espera.css">
   </head>
   <body class="fv-body fv-home" data-surface="paper">
+    <div id="espera" hidden role="status">
+      <img src="/logo-blanco.png" alt="Follert Visions" width="5480" height="1760" class="fv-original">
+      <span>Cargando la portada</span>
+      <button type="button">Continuar</button>
+    </div>
+    <script>
+      (() => {
+        const panel = document.getElementById('espera');
+        const show = setTimeout(() => {
+          if (window.scrollY === 0 && document.activeElement === document.body) panel.hidden = false;
+        }, 360);
+        function finish() {
+          clearTimeout(show);
+          clearTimeout(limit);
+          document.body.classList.add('arte-ready');
+          if (panel.hidden) return;
+          panel.classList.add('out');
+          setTimeout(() => { panel.hidden = true; }, 280);
+        }
+        const limit = setTimeout(finish, 7500);
+        panel.querySelector('button').onclick = finish;
+        window.addEventListener('fv-ready',finish,{once:true});
+        window.addEventListener('keydown',finish,{once:true});
+        window.addEventListener('scroll',finish,{once:true,passive:true});
+        window.addEventListener('pagehide',finish,{once:true});
+      })();
+    </script>
+
     <div id="page-transition-curtain" class="fv-curtain" aria-hidden="true"></div>
     <a
       href="#contenido"
@@ -106,8 +135,15 @@
            ══════════════════════════════════════════════════════════════════ -->
       <section id="hero" aria-label="Portada">
         <div class="negative"><!--FV_COVER--></div>
+        <script>
+          const firstShot = document.querySelector('.negative img');
+          const ready = () => window.dispatchEvent(new Event('fv-ready'));
+          if (firstShot?.decode) firstShot.decode().then(ready, ready);
+          else if (!firstShot || firstShot.complete) ready();
+          else { firstShot.onload = ready; firstShot.onerror = ready; }
+        </script>
         <div class="hero-type">
-          <h1 aria-label="Follert Visions"><span>Follert</span><span>Visions<sup>®</sup></span></h1>
+          <h1 aria-label="Follert Visions"><img src="/logo-blanco.png" alt="Follert Visions" width="5480" height="1760" class="fv-original"></h1>
           <p>Realización audiovisual, fotografía<br> y dirección de arte.</p>
         </div>
         <div class="deck-controls">
@@ -125,6 +161,25 @@
            Includes optional on-demand Showreel player (preload="none").
            ══════════════════════════════════════════════════════════════════ -->
       <section id="audiovisual" class="fv-section-band fv-section-band--border">
+        <div class="tide-scene" aria-hidden="true">
+          <svg class="coast" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 720" fill="none">
+           <defs>
+            <linearGradient id="ocaso" x2=".2" y2="1">
+             <stop stop-color="#ff643e"/><stop offset=".73" stop-color="#ffad7d"/><stop offset="1" stop-color="#ffdbc0" stop-opacity=".18"/>
+            </linearGradient>
+            <linearGradient id="agua" x2="1" y2=".3">
+             <stop stop-color="#4695ac" stop-opacity="0"/><stop offset="1" stop-color="#6dacbf" stop-opacity=".64"/>
+            </linearGradient>
+            <linearGradient id="fade" x2="0" y2="1"><stop offset=".6" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+            <mask id="horizon"><rect width="900" height="720" fill="url(#fade)"/></mask>
+           </defs>
+           <g mask="url(#horizon)">
+           <circle class="sun" cx="673" cy="230" r="171" fill="url(#ocaso)"/>
+           <path class="swell" d="M-100 490Q268 364 522 438T1020 396V720H-100Z" fill="url(#agua)"/>
+           <path class="shore" d="M-100 590Q312 690 518 505T1020 480V720H-100Z" fill="url(#agua)"/>
+           </g>
+          </svg>
+        </div>
         <div class="editorial-container">
           <div data-reveal class="fv-chapter-head">
             <div>

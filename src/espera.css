@@ -1,0 +1,23 @@
+#espera:not([hidden]){
+  position:fixed;inset:0;z-index:9999;display:grid;place-content:center;justify-items:center;
+  background:url('./sal.svg'),linear-gradient(168deg,#081b2f 15%,#28536d 72%,#d06c51);
+  color:#fff;font:500 14px/1.4 Inter,system-ui;transition:opacity .26s;
+}
+#espera.out{opacity:0;pointer-events:none}
+#espera img{width:min(56vw,330px);height:auto}
+#espera span{margin:2rem auto 0}
+#espera span:before{content:'';display:block;height:2px;background:#ff9475;margin-bottom:1rem;animation:tide 1.6s ease-in-out infinite alternate}
+#espera button{margin-top:1rem;background:none;border:0;color:inherit;text-decoration:underline;text-underline-offset:.28em;cursor:pointer;min-height:44px}
+@keyframes tide{from{clip-path:inset(0 68% 0 0)}to{clip-path:inset(0 0 0 68%)}}
+@media(prefers-reduced-motion:reduce){#espera span:before{animation:none}#espera:not([hidden]){transition:none}}
+.arte-page .brand-mark .fv-original{height:clamp(24px,2.4vw,38px);width:auto}
+.arte-page .brand-mark .fv-original{aspect-ratio:5480/1760}
+#art-list{margin:auto;padding:clamp(16px,4vw,48px);width:min(94vw,720px);max-height:85svh;background:#f6f0df;color:#101d31;overflow:auto;border:0;overscroll-behavior:contain}
+#art-list::backdrop{background:#051828bb}
+#art-list h2{font:400 3rem Anton,sans-serif;margin-bottom:1rem}
+#art-list form{float:right}
+#art-list button{color:inherit;min-height:44px;cursor:pointer}
+#art-list div button{border-top:1px solid #101d3144;font:500 1rem/1.2 Inter,sans-serif;text-align:left;width:100%}
+#art-list div button:is(:focus-visible,:hover){background:#f9b296}
+#retry-art[hidden]{display:none}
+.arte-page .bottom-left{flex-wrap:wrap;gap:5px}

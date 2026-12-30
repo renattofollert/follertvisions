@@ -34,40 +34,45 @@
         try {
           var root = document.documentElement;
           root.dataset.surface = 'ink';
-          root.classList.add('arte-loader-skip');
+
           var metaTheme = document.querySelector('meta[name="theme-color"]');
           if (metaTheme) metaTheme.setAttribute('content', '#101D31');
         } catch (e) {}
       })();
     </script>
+    <link rel="stylesheet" href="/src/espera.css">
   </head>
 
   <body class="arte-page">
-    <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
-    <div id="arteLoader" class="arte-loader" role="presentation" aria-hidden="true">
-      <div class="arte-loader__inner">
-        <div class="arte-loader__top">
-          <span class="arte-loader__tag">FOLLERTVISIONS</span>
-          <span class="arte-loader__tag">ARCHIVO ESFÉRICO 3D</span>
-        </div>
-        <div class="arte-loader__center">
-          <p class="arte-loader__eyebrow">SANTIAGO / LITORAL CENTRAL · 2020 — 2026</p>
-          <p class="arte-loader__title">
-            <span class="arte-loader__line"><span>FOLLERT</span></span>
-            <span class="arte-loader__line"><span>VISIONS</span></span>
-          </p>
-        </div>
-        <div class="arte-loader__bottom">
-          <div class="arte-loader__track">
-            <div class="arte-loader__bar" id="arteLoaderBar"></div>
-          </div>
-          <div class="arte-loader__meta">
-            <span id="arteLoaderStatus">INICIALIZANDO ESCENA OCEÁNICA</span>
-            <span id="arteLoaderCount" class="tabular-nums">00 — 100</span>
-          </div>
-        </div>
-      </div>
+    <div id="espera" hidden role="status">
+      <img src="/logo-blanco.png" alt="Follert Visions" width="5480" height="1760" class="fv-original">
+      <span>Abriendo la sala de arte</span>
+      <button type="button">Continuar</button>
     </div>
+    <script>
+      (() => {
+        const panel = document.getElementById('espera');
+        const show = setTimeout(() => {
+          if (window.scrollY === 0 && document.activeElement === document.body) panel.hidden = false;
+        }, 360);
+        function finish() {
+          clearTimeout(show);
+          clearTimeout(limit);
+          document.body.classList.add('arte-ready');
+          if (panel.hidden) return;
+          panel.classList.add('out');
+          setTimeout(() => { panel.hidden = true; }, 280);
+        }
+        const limit = setTimeout(finish, 7500);
+        panel.querySelector('button').onclick = finish;
+        window.addEventListener('fv-ready',finish,{once:true});
+        window.addEventListener('keydown',finish,{once:true});
+        window.addEventListener('scroll',finish,{once:true,passive:true});
+        window.addEventListener('pagehide',finish,{once:true});
+      })();
+    </script>
+
+    <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
     <a class="skip-link" href="#stage">Saltar al archivo</a>
 
     <div class="loader-line" id="loaderLine" aria-hidden="true">
@@ -380,7 +385,7 @@
       <header class="editorial-top">
         <div class="brand-row">
           <a class="brand-mark" href="/" aria-label="FOLLERTVISIONS® — inicio">
-            <span class="arte-sign">FOLLERTVISIONS®</span>
+            <img src="/logo-blanco.png" alt="Follert Visions" width="5480" height="1760" class="fv-original">
           </a>
           <nav class="site-nav" aria-label="Navegación principal">
             <a href="/">Inicio</a>
@@ -433,9 +438,9 @@
               <ellipse cx="12" cy="12" rx="4.4" ry="9.5" stroke="currentColor" stroke-width="1.1" />
               <path d="M2.5 12H21.5M12 2.5V21.5" stroke="currentColor" stroke-width="1.1" />
             </svg>
-            <span>Explorar</span>
+            <span>Índice de obras</span>
           </button>
-          <p class="interaction-guide" aria-hidden="true" hidden></p>
+          <button id="retry-art" class="explore-trigger" hidden>Reintentar imágenes</button>
         </div>
 
         <nav class="piece-index" id="pieceIndex" aria-label="Índice numerado de obras" hidden></nav>
@@ -444,6 +449,11 @@
       </footer>
     </div>
 
+    <dialog id="art-list" aria-labelledby="art-list-title">
+      <form method="dialog"><button autofocus>Cerrar</button></form>
+      <h2 id="art-list-title">Obras</h2>
+      <div></div>
+    </dialog>
     <!-- ===== TEXTURA FÍLMICA SUTIL ===== -->
     <div class="film-grain" aria-hidden="true"></div>
 
@@ -452,7 +462,7 @@
       <header class="project-topbar">
         <div class="project-topbar__left">
           <a class="brand-mark" href="/" aria-label="FOLLERTVISIONS® — inicio">
-            <span class="arte-sign">FOLLERTVISIONS®</span>
+            <img src="/logo-blanco.png" alt="Follert Visions" width="5480" height="1760" class="fv-original">
           </a>
           <button class="back-archive" id="pBackTop" type="button">
             <span aria-hidden="true">←</span>

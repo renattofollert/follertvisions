@@ -1,3 +1,5 @@
+import { PHOTO_SERIES } from '../src/data/photos.js';
+import { responsiveImage } from '../src/components/ui.js';
 import { EDICION } from '../src/data/edicion.js';
 import { getPublishedArticles } from '../src/data/blog.js';
 
@@ -36,10 +38,14 @@ function proof(){
   </section>`;
 }
 export function journal(posts=getPublishedArticles()){
-  if(!posts.length) return proof();
-  const [head,...rest]=posts;
-  const categories=[...new Set(rest.map(n=>n.category))];
-  return `<a class="spread feature ${head.cover?'':'type-only'}" href="#nota/${head.slug}">
+  const [head]=posts;
+  const stories = PHOTO_SERIES.map(series=>({
+    slug:'serie-'+series.seriesCode, title:series.project, category:series.theme,
+    excerpt:series.summary, year:series.year, frames:series.frames
+  }));
+  const archive = [...posts.map(n=>({...n,year:n.date.slice(0,4)})),...stories];
+  const categories=[...new Set(archive.map(n=>n.category))];
+  const front = !head ? proof() : `<a class="spread feature ${head.cover?'':'type-only'}" href="#nota/${head.slug}">
     ${head.cover?`<div class="proof">${cover(head)}</div>`:''}
     <div class="lead-copy">
       <div class="credits">${meta(head)}</div>
@@ -47,11 +53,38 @@ export function journal(posts=getPublishedArticles()){
       <span class="read-link">Leer la nota <span aria-hidden="true">→</span></span>
     </div>
   </a>
-  ${rest.length?`<section class="backlist" aria-labelledby="more-notes">
-    <div class="index-head"><h2 id="more-notes">Más notas</h2>
-    ${categories.length>1?`<div id="topics" role="group" aria-label="Filtrar notas" hidden><button aria-pressed="true" data-topic="">Todas</button>${categories.map(c=>`<button aria-pressed="false" data-topic="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}</div>
-    ${rest.map(n=>`<a class="entry" href="#nota/${n.slug}" data-category="${esc(n.category)}"><span class="folio">${esc(n.category)}</span><h3>${esc(n.title)}</h3><time datetime="${esc(n.date)}">${dateFormat.format(new Date(n.date))}</time><span aria-hidden="true">→</span></a>`).join('')}
-  </section>`:''}
+  `;
+  function photo(src,alt,size){
+    if(!src)return '';
+    const info=responsiveImage(src);
+    return `<picture>${info.avifSrcset?`<source type="image/avif" srcset="${esc(info.avifSrcset)}" sizes="${size}">`:''}
+      <img src="${esc(info.src)}" ${info.srcset?`srcset="${esc(info.srcset)}" sizes="${size}"`:''} alt="${esc(alt)}" decoding="async" loading="lazy"></picture>`;
+  }
+  return `${front}
+  <section class="backlist" aria-labelledby="more-notes">
+    <div class="index-head"><h2 id="more-notes">Notas y series</h2>
+      <input type="search" id="find-note" placeholder="Buscar en el cuaderno" aria-label="Buscar en el cuaderno" hidden>
+    </div>
+    <div id="topics" role="group" aria-label="Filtrar por tema" hidden>
+      <button aria-pressed="true" data-topic="">Todo</button>
+      ${categories.map(c=>`<button aria-pressed="false" data-topic="${esc(c)}">${esc(c)}</button>`).join('')}
+    </div>
+    <p id="found" role="status"></p>
+    <div class="stories">
+    ${archive.map(n=>`<a class="story" href="#nota/${n.slug}" data-category="${esc(n.category)}">
+        ${photo(n.frames?.[0]?.src||n.cover,n.coverAlt||'', '(max-width:760px) 92vw, 32vw')}
+        <div class="folio">${esc(n.category)} · ${esc(n.year)}</div>
+        <h3>${esc(n.title)}</h3>
+        <p>${esc(n.excerpt)}</p>
+      </a>`).join('')}
+    </div>
+  </section>
+  ${stories.map((story,i)=>`<template id="nota-${story.slug}"><article>
+    <div class="folio">${esc(story.category)} · ${story.year}</div>
+    <h2 id="note-title">${esc(story.title)}</h2><p class="deck">${esc(story.excerpt)}</p>
+    ${story.frames.map(f=>`<figure>${photo(f.src,f.caption,'90vw')}<figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}
+    <a class="read-link" href="#nota/${stories[(i+1)%stories.length].slug}">Siguiente serie · ${esc(stories[(i+1)%stories.length].title)}</a>
+  </article></template>`).join('')}
   ${posts.map((n,i)=>`<template id="nota-${n.slug}">
     <article>
       <div class="credits">${meta(n)}</div>

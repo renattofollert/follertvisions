@@ -69,3 +69,8 @@ if (strip && frame && live) {
     buttons[(idx-Math.sign(dx)+buttons.length)%buttons.length]?.click();
   });
 }
+
+// La navegación funciona también sin el módulo de movimiento.
+if (document.querySelector('.coast') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  import('./horizonte.js').catch(() => { /* Mantener la composición estática. */ });
+}

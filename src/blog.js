@@ -19,15 +19,30 @@ if (proof instanceof HTMLElement) {
   });
 }
 const topics = document.getElementById('topics');
-if (topics) {
-  topics.hidden=false;
-  const controls=topics.querySelectorAll('button');
+const search = document.getElementById('find-note');
+const found = document.getElementById('found');
+if (topics && search instanceof HTMLInputElement && found) {
+  topics.hidden = search.hidden = false;
+  const controls = topics.querySelectorAll('button');
+  const rows = Array.from(document.querySelectorAll('[data-category]'));
+  let topic = '';
+  const normalize = (/** @type {string} */ s)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  const updateList = () => {
+    let count = 0;
+    const query = normalize(search.value.trim());
+    for(const row of rows){
+      const show = (!topic || row.getAttribute('data-category')===topic) && normalize(row.textContent||'').includes(query);
+      row.toggleAttribute('hidden', !show);
+      if(show) count++;
+    }
+    found.textContent = !count ? 'Sin resultados. Prueba otro tema o cambia la búsqueda.' : query || topic ? count + (count===1?' resultado':' resultados') : '';
+  }
   controls.forEach(button=>button.onclick=()=>{
+    topic = button.dataset.topic || '';
     controls.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-    document.querySelectorAll('[data-category]').forEach(row=>{
-      row.toggleAttribute('hidden',Boolean(button.dataset.topic && row.getAttribute('data-category')!==button.dataset.topic));
-    });
+    updateList();
   });
+  search.oninput=updateList;
 }
 
 const reader = /** @type {HTMLDialogElement} */ (document.querySelector('#note-reader'));

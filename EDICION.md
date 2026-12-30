@@ -8,12 +8,12 @@ Usa una copia local de esta rama con Node 24 y las dependencias instaladas. Ejec
 4. Elige **Guardar en el proyecto** y selecciona la carpeta que contiene package.json. El editor escribe en public/fotos y contenido/fotos.json. Si cierras sin guardar, se descartan las ediciones de esa sesión. Los originales quedan intactos.
 5. Revisa el resultado en Inicio, /archivo y /arte. Ejecuta `npm run verify`. Sube los archivos modificados y las copias WebP en uso mediante GitHub. Guardar no publica. Evita subir descartes o material privado al repositorio público.
 
-Para añadir series nuevas, trabaja en src/data/photos.js. El editor reemplaza imágenes existentes. La aprobación de videos sigue en src/data/edicion.js. Las entradas del blog se gestionan en src/data/blog.js.
+Para añadir series nuevas, trabaja en src/data/photos.js. El editor reemplaza imágenes existentes. La aprobación de videos sigue en src/data/edicion.js. El enlace a Notas.html abre la edición del blog.
 
 ## Fuera de cuadro
 
-La ruta /blog muestra el ensayo de Inicio mientras no haya publicaciones. Con una nota publicada, esa nota ocupa la portada. Siempre aparece Blog en el menú compartido. Las categorías filtran la sección Más notas cuando hay más de una categoría en esa lista.
+La ruta /blog muestra el ensayo de Inicio mientras no haya publicaciones. Con una nota publicada, esa nota ocupa la portada. Siempre aparece Blog en el menú compartido. Notas y series reúne las cinco series fotográficas y las notas publicadas. Puedes buscar por texto y filtrar por tema.
 
-Edita BLOG_POSTS en src/data/blog.js. Incluye id, slug único en minúsculas con guiones, title, excerpt, category, date (AAAA-MM-DD), readingTime, content y published. Separa los párrafos del texto con una línea en blanco. Si usas cover, añade coverAlt. Puedes usar una imagen de public/fotos con la ruta /fotos/nombre.webp. Reinicia Vite tras editar y ejecuta npm run verify.
+Abre http://localhost:3000/Notas.html desde Chrome o Edge en tu computador. Completa la ficha, elige una portada del archivo si quieres y revisa la vista previa. Hay un solo borrador automático por navegador, que se reemplaza al escribir. Guarda en la carpeta raíz del proyecto. El editor actualiza contenido/notas.json. Reinicia Vite, revisa /blog, ejecuta npm run verify y sube el JSON cuando quieras publicar. El editor queda fuera de dist. Mantén el servidor de desarrollo en localhost.
 
 El lector permite copiar un enlace como /blog#nota/mi-slug. Conserva los slugs al actualizar títulos. Solo published en true se incluye en el sitio compilado. El repositorio es público, así que conserva los borradores privados fuera de Git.

@@ -137,10 +137,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   const loupePrev = $('#loupePrev');
   const loupeNext = $('#loupeNext');
 
-  const arteLoader = $('#arteLoader');
-  const arteLoaderBar = $('#arteLoaderBar');
-  const arteLoaderCount = $('#arteLoaderCount');
-  const arteLoaderStatus = $('#arteLoaderStatus');
+
 
   if (!stage || !canvas || !orbEls.length || !projectSpace) return;
 
@@ -148,117 +145,14 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   initEditorialTransitions();
   bindFooterSocial();
 
-  /* ---------- Editorial Session Loader (/arte) ---------- */
-  const ARTE_LOADER_KEY = 'fv_loader_arte';
-  let loaderSkip = reduceMotion || doc.documentElement.classList.contains('arte-loader-skip');
-  try {
-    if (!loaderSkip && sessionStorage.getItem(ARTE_LOADER_KEY) === '1') {
-      loaderSkip = true;
-    }
-  } catch (_) {
-    /* ignore */
-  }
-
-  let loaderFinished = false;
-  let resolveHeroTexReady = () => {};
-  let resolveFirstFrameReady = () => {};
-  const heroTexReadyPromise = new Promise((r) => {
-    resolveHeroTexReady = r;
-  });
-  const firstFrameReadyPromise = new Promise((r) => {
-    resolveFirstFrameReady = r;
-  });
-
-  function finishArteLoaderImmediate() {
-    loaderFinished = true;
-    if (arteLoader) {
-      arteLoader.classList.add('is-done');
-      arteLoader.style.pointerEvents = 'none';
-      arteLoader.style.visibility = 'hidden';
-      arteLoader.hidden = true;
-    }
-    body.classList.add('arte-ready');
-    try {
-      sessionStorage.setItem(ARTE_LOADER_KEY, '1');
-    } catch (_) {
-      /* ignore */
-    }
-  }
-
-  if (loaderSkip || !arteLoader) {
-    finishArteLoaderImmediate();
-  } else {
-    const startTs = performance.now();
-    const MIN_DURATION = 480;
-    let progressVal = 0;
-    let assetsReady = false;
-    let hardDismissTimer = 0;
-
-    const setLoaderProgress = (pct, statusText) => {
-      const clamped = clamp(Math.round(pct), 0, 100);
-      progressVal = clamped;
-      if (arteLoaderBar) {
-        arteLoaderBar.style.transform = `scaleX(${(clamped / 100).toFixed(3)})`;
-      }
-      if (arteLoaderCount) {
-        arteLoaderCount.textContent = `[ ${String(clamped).padStart(2, '0')} — 100 ]`;
-      }
-      if (statusText && arteLoaderStatus) {
-        arteLoaderStatus.textContent = statusText;
-      }
-    };
-
-    const leaveLoader = () => {
-      if (loaderFinished) return;
-      loaderFinished = true;
-      window.clearTimeout(hardDismissTimer);
-      setLoaderProgress(100, '[ ESCENA OCEÁNICA LISTA ]');
-      try {
-        sessionStorage.setItem(ARTE_LOADER_KEY, '1');
-      } catch (_) {
-        /* ignore */
-      }
-      arteLoader.style.pointerEvents = 'none';
-      arteLoader.classList.add('is-leaving');
-      body.classList.add('arte-ready');
-      window.setTimeout(() => {
-        arteLoader.classList.add('is-done');
-        arteLoader.style.pointerEvents = 'none';
-        arteLoader.style.visibility = 'hidden';
-        arteLoader.hidden = true;
-      }, 380);
-    };
-
-    const fontsReady = doc.fonts?.ready ? doc.fonts.ready.catch(() => {}) : Promise.resolve();
-    const safetyTimeout = new Promise((r) => window.setTimeout(r, 540));
-
-    Promise.race([
-      Promise.all([firstFrameReadyPromise, heroTexReadyPromise, fontsReady]),
-      safetyTimeout,
-    ]).then(() => {
-      assetsReady = true;
-    });
-
-    hardDismissTimer = window.setTimeout(leaveLoader, 650);
-
-    const stepLoader = (now) => {
-      if (loaderFinished) return;
-      const elapsed = now - startTs;
-      const timeRatio = clamp(elapsed / MIN_DURATION, 0, 1);
-      const targetPct = assetsReady ? Math.round(timeRatio * 100) : Math.min(88, Math.round(timeRatio * 88));
-      const nextPct = Math.max(progressVal, targetPct);
-      setLoaderProgress(
-        assetsReady && timeRatio >= 1 ? 100 : nextPct,
-        assetsReady ? '[ ESCENA OCEÁNICA LISTA ]' : '[ COMPILANDO ESCENA 3D ]'
-      );
-
-      if ((assetsReady && elapsed >= MIN_DURATION) || elapsed >= 620) {
-        leaveLoader();
-        return;
-      }
-      window.requestAnimationFrame(stepLoader);
-    };
-    window.requestAnimationFrame(stepLoader);
+  // Espera al primer dibujo de la escena con la textura principal disponible.
+  let coverResolved = false;
+  let announced = false;
+  function resolveHeroTexReady() { coverResolved = true; }
+  function resolveFirstFrameReady() {
+    if (announced || !coverResolved) return;
+    announced = true;
+    requestAnimationFrame(() => window.dispatchEvent(new Event('fv-ready')));
   }
 
   /* ---------- Obras de la esfera ---------- */
@@ -968,7 +862,19 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   );
 
   hudExplore?.addEventListener('click', () => openProjectUniverse(focusedItem || activeDisplay));
-  hudBottomExplore?.addEventListener('click', () => openProjectUniverse(focusedItem || activeDisplay));
+  const artList = $('#art-list');
+  const retryArt = $('#retry-art');
+  items.forEach((it,i) => {
+    const button = doc.createElement('button');
+    button.textContent = String(i+1).padStart(2,'0') + '  /  ' + it.title;
+    button.onclick = () => {
+      artList.close();
+      openProjectUniverse(it);
+    };
+    artList.querySelector('div').append(button);
+  });
+  hudBottomExplore?.addEventListener('click', () => artList.showModal());
+  retryArt.onclick = () => window.location.reload();
   hudRelease?.addEventListener('click', () => releaseFocus());
   items.forEach((it) => it.el.addEventListener('click', () => openProjectUniverse(it)));
 
@@ -1067,8 +973,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   }
 
   if (!renderer) {
-    resolveFirstFrameReady();
     resolveHeroTexReady();
+    resolveFirstFrameReady();
     body.classList.add('no-webgl');
     items.forEach((it) => {
       const im = doc.createElement('img');
@@ -1419,6 +1325,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
   function startProgressiveLoads() {
     if (loaderLine) loaderLine.classList.add('is-active');
+    setTimeout(() => { if (loadedCount < items.length) retryArt.hidden = false; }, 12000);
     const prioritized = [
       defaultPreview,
       ...allFragments.filter((entry) => entry !== defaultPreview),
@@ -1432,6 +1339,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         const tex = await loadTexture(it.image);
         if (!it.isSecondary) updateLoaderProgress();
         if (!tex || !tex.image) {
+          if (!it.isSecondary) retryArt.hidden = false;
           if (it === defaultPreview) resolveHeroTexReady();
           continue;
         }
@@ -1444,6 +1352,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
         );
         u.uMap.value = tex;
         it.loaded = true;
+        if (items.every(item=>item.loaded)) retryArt.hidden = true;
         it.loadedAt = performance.now();
         if (it === defaultPreview) resolveHeroTexReady();
       }
@@ -1535,7 +1444,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   const activePointers = new Map();
 
   const onPointerDown = (e) => {
-    if (loupe?.open) return;
+    if (loupe?.open || artList?.open) return;
     if (currentProject) {
       if (isOpenDetailCanvasTarget(e.target)) {
         S.detailDown = { x: e.clientX, y: e.clientY };
@@ -1565,7 +1474,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   };
 
   const onPointerMove = (e) => {
-    if (loupe?.open) return;
+    if (loupe?.open || artList?.open) return;
 
     if (allowParallax()) {
       const factorX = currentProject ? 0.65 : 0.55;
@@ -1669,7 +1578,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   };
 
   const onKeyDown = (e) => {
-    if (loupe?.open) return;
+    if (loupe?.open || artList?.open) return;
     if (currentProject) {
       if (e.key === 'Escape') {
         e.preventDefault();

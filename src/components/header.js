@@ -13,7 +13,7 @@ import {
  * Uses the authentic FOLLERTVISIONS PNG/WebP wordmark (2032×556).
  */
 export const LOGO_WEBP = '/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp';
-export const LOGO_PNG = '/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png';
+export const LOGO_PNG = '/logo-blanco.png';
 
 export const NAV_ITEMS = [
   { label: 'Trabajo', href: '/#audiovisual', route: 'trabajo' },
@@ -88,8 +88,8 @@ export function initSharedHeader(options = {}) {
   header.innerHTML = `
     <div class="fv-header__inner">
       <a href="/" class="fv-header__brand" aria-label="FOLLERTVISIONS — inicio">
-        <svg viewBox="0 0 64 40" width="52" height="36" fill="currentColor" aria-hidden="true"><path d="M10 2H34L31 10H17L15 16H27L24 24H13L9 38H0Z M34 2H44L42 25L54 2H64L43 38H31Z"/></svg>
-        <span class="author-name">Renato Follert</span>
+        <img src="${LOGO_PNG}" alt="Follert Visions" width="5480" height="1760" class="fv-original">
+        ${activeRoute==='home'?'<span class="home-author">Renato Follert</span>':''}
       </a>
       <nav class="fv-header__nav" aria-label="Navegación principal">${desktopLinksHtml}</nav>
       <div class="fv-header__actions">

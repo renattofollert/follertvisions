@@ -1,4 +1,5 @@
 // @ts-check
+import notes from '../../contenido/notas.json' with { type: 'json' };
 
 /**
  * Structured blog data source for FOLLERTVISIONS® (/blog).
@@ -20,7 +21,7 @@
  */
 
 /** @type {BlogArticle[]} */
-export const BLOG_POSTS = [];
+export const BLOG_POSTS = [...notes];
 
 /**
  * Return only explicitly published articles, sorted newest first.
@@ -35,7 +36,7 @@ export function getPublishedArticles() {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(article.date) || new Date(article.date).toISOString().slice(0,10)!==article.date) throw Error('Fecha inválida en ' + article.id);
     if (article.cover && (!article.coverAlt?.trim() || !/^\/(?!\/)|^https:\/\//.test(article.cover))) throw Error('Revisa portada y descripción de ' + article.id);
     const slug = (article.slug || '').trim().toLowerCase();
-    if (slug !== article.slug || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || seen.has(slug)) throw Error('Slug inválido o duplicado en '+article.id);
+    if (/^serie-\d+$/.test(slug) || slug !== article.slug || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || seen.has(slug)) throw Error('Slug inválido o duplicado en '+article.id);
     seen.add(slug);
     return true;
   }).sort((a, b) => b.date.localeCompare(a.date));

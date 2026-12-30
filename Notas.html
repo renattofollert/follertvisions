@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fuera de cuadro · Edición local</title>
+<style>
+*{box-sizing:border-box}
+body{max-width:1300px;margin:auto;padding:3vw 5vw;color:#101d31;background:#f6f0df;font:16px/1.5 system-ui}
+header,nav{display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between}
+h1,h2{font:400 clamp(36px,5vw,72px)/1 Georgia;letter-spacing:-.05em}
+a{color:inherit}
+main{display:grid;grid-template-columns:1fr 1fr;gap:6vw;margin-top:2rem}
+form,article{min-width:0;border-top:1px solid;padding-top:1rem}
+input,textarea,select,button{font:inherit;color:inherit;padding:.6rem;background:none;border:1px solid #101d3155}
+input,textarea,select{width:100%;display:block}
+select{max-width:400px}
+label{display:block;font-size:.94rem;margin-bottom:1rem}
+button{cursor:pointer}button[type=submit]{background:#101d31;color:white}
+article{overflow-wrap:anywhere}article p{white-space:pre-line;font:20px/1.55 Georgia}
+article img{width:100%;max-height:45vh;object-fit:contain}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+</style>
+<header><strong>Follert Visions / Editor local</strong><a href="/Editor.html">Editar fotos</a><a href="/blog" target="_blank">Ver blog</a></header>
+<h1>Fuera de cuadro</h1>
+<nav><select id="existing" aria-label="Seleccionar nota"><option value="">Nueva nota</option></select><button id="restore" hidden>Recuperar borrador local</button></nav>
+<p>El borrador se guarda en este navegador. Guarda en el proyecto solo el texto que quieras publicar en la próxima actualización de GitHub.</p>
+<main>
+<form>
+<label>Título<input name="title" required maxlength="150"></label>
+<label>Enlace de la nota · /blog#nota/<input name="slug" required pattern="[a-z0-9]+(\-[a-z0-9]+)*"></label>
+<label>Tema<input name="category" required maxlength="48"></label>
+<label>Fecha<input name="date" type="date" required></label>
+<label>Portada<select name="cover"><option value="">Solo texto</option></select></label>
+<label>Bajada<textarea name="excerpt" required rows="3"></textarea></label>
+<label>Texto · separa los párrafos con una línea en blanco<textarea name="content" required rows="12"></textarea></label>
+<button type="submit">Guardar en el proyecto</button>
+<p role="status" id="feedback"></p>
+</form>
+<article><small>VISTA PREVIA</small><h2></h2><strong></strong><p></p><img hidden alt=""><p></p></article>
+</main>
+<script type="module" src="/notas.js"></script>
+</html>
