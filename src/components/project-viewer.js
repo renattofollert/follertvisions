@@ -1,4 +1,5 @@
 // @ts-check
+import './sala.css';
 import { WORKS, getProjectGallery } from '../data/works.js';
 import { isVideoApproved } from '../data/edicion.js';
 import { resolveOptimizedImage } from '../data/image-meta.js';
@@ -72,6 +73,20 @@ let activeSlides = [];
 let inspectorImages = [];
 let swipeStartX = 0;
 let swipeActive = false;
+let swipeStartY = 0;
+let suppressTapUntil = 0;
+let changeDirection = 1;
+
+/** @param {HTMLElement} el @param {number} dx @param {number} dy */
+function reveal(el, dx, dy) {
+  if (prefersReducedMotion() || !el.animate) return;
+  el.getAnimations().forEach(animation => animation.cancel());
+  el.animate([
+    {opacity: 0, transform: `translate3d(${dx}px,${dy}px,0)`},
+    {opacity: 1, transform: 'translate3d(0,0,0)'}
+  ], {duration: 350, easing: 'cubic-bezier(.2,.7,.18,1)'});
+}
+
 
 /** @returns {HTMLElement[]} */
 function getPageBackgroundNodes() {
@@ -121,30 +136,36 @@ function ensureDom() {
     <div class="fv-viewer__backdrop" data-viewer-backdrop="true"></div>
     <div class="fv-viewer__panel" data-surface="paper" role="document">
       <div class="fv-viewer__topbar">
+        <span class="case-author">Renato Follert</span>
+        <span id="case-position" aria-live="polite" class="fv-meta-tag"></span>
         <button type="button" data-viewer-close class="fv-viewer__close" aria-label="Cerrar proyecto">
           <span>Cerrar</span>
-          <span aria-hidden="true">✕</span>
+          <span aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5 5 19"/></svg></span>
         </button>
       </div>
 
       <div class="fv-viewer__body">
         <div class="fv-viewer__media-col">
           <div id="fv-viewer-stage" class="fv-viewer__stage">
-            <button type="button" id="fv-viewer-media-prev" class="fv-viewer__stage-nav fv-viewer__stage-nav--prev" aria-label="Lámina anterior">←</button>
             <div id="fv-viewer-stage-viewport" class="fv-viewer__stage-viewport"></div>
-            <button type="button" id="fv-viewer-media-next" class="fv-viewer__stage-nav fv-viewer__stage-nav--next" aria-label="Lámina siguiente">→</button>
+          </div>
+          <div class="case-controls">
+            <div class="case-steps">
+            <button type="button" id="fv-viewer-media-prev" class="fv-viewer__stage-nav fv-viewer__stage-nav--prev" aria-label="Lámina anterior"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+              <span id="fv-viewer-media-count" aria-live="polite" class="fv-meta-tag tabular-nums"></span>
+            <button type="button" id="fv-viewer-media-next" class="fv-viewer__stage-nav fv-viewer__stage-nav--next" aria-label="Lámina siguiente"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+            </div>
             <button type="button" id="fv-viewer-expand" class="fv-viewer__expand" aria-label="Ampliar imagen">
               <span>Ampliar</span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
             </button>
           </div>
-
           <div class="fv-viewer__stage-footer">
             <p id="fv-viewer-caption" class="fv-viewer__caption"></p>
-            <span id="fv-viewer-media-count" class="fv-meta-tag tabular-nums shrink-0"></span>
+
           </div>
 
-          <div id="fv-viewer-thumbs" class="fv-viewer__thumbs" role="tablist" aria-label="Secuencia del proyecto"></div>
+          <div id="fv-viewer-thumbs" class="fv-viewer__thumbs" role="group" aria-label="Secuencia del proyecto"></div>
         </div>
 
         <aside id="fv-viewer-meta" class="fv-viewer__meta-col"></aside>
@@ -152,12 +173,12 @@ function ensureDom() {
 
       <nav class="fv-viewer__project-nav" aria-label="Navegar entre proyectos">
         <button type="button" data-viewer-prev-project class="fv-viewer__nav-btn" aria-label="Proyecto anterior">
-          <span aria-hidden="true">←</span>
+          <span aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12H4m7-7-7 7 7 7"/></svg></span>
           <span>Proyecto anterior</span>
         </button>
         <button type="button" data-viewer-next-project class="fv-viewer__nav-btn fv-viewer__nav-btn--primary" aria-label="Siguiente proyecto">
           <span>Siguiente proyecto</span>
-          <span aria-hidden="true">→</span>
+          <span aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
         </button>
       </nav>
     </div>
@@ -189,11 +210,21 @@ function ensureDom() {
     setActiveSlide(Number(btn.getAttribute('data-slide-index') || '0'), true);
   });
 
+  stageViewportEl?.addEventListener('pointercancel', () => { swipeActive = false; });
+  stageViewportEl?.addEventListener('click', e => {
+    if (e.detail && performance.now() < suppressTapUntil) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+    }
+  }, true);
   stageViewportEl?.addEventListener(
     'pointerdown',
     (e) => {
-      if (e.pointerType === 'mouse') return;
-      if (e.target instanceof Element && e.target.closest('video, iframe, button')) return;
+      swipeActive = false;
+      suppressTapUntil = 0;
+      if (!e.isPrimary || e.pointerType === 'mouse') return;
+      if (!(e.target instanceof Element) || !e.target.closest('#fv-viewer-stage-img-btn')) return;
+      swipeStartY = e.clientY;
       swipeStartX = e.clientX;
       swipeActive = true;
     },
@@ -205,7 +236,8 @@ function ensureDom() {
       if (!swipeActive) return;
       swipeActive = false;
       const dx = e.clientX - swipeStartX;
-      if (Math.abs(dx) > 44 && activeSlides.length > 1) {
+      if (Math.abs(dx) > Math.max(44, Math.abs(e.clientY - swipeStartY)*1.3) && activeSlides.length > 1) {
+        suppressTapUntil = performance.now() + 400;
         stepSlide(dx < 0 ? 1 : -1);
       }
     },
@@ -234,6 +266,9 @@ function openActiveImageInInspector() {
 function setActiveSlide(idx, animate = false) {
   if (!stageViewportEl || !activeSlides.length) return;
   const safe = ((idx % activeSlides.length) + activeSlides.length) % activeSlides.length;
+  const direction = idx < activeSlideIndex ? -1 : 1;
+  const keepFocus = stageViewportEl.contains(document.activeElement);
+  const old = stageViewportEl.querySelector('img');
   activeSlideIndex = safe;
   const slide = activeSlides[safe];
 
@@ -265,7 +300,7 @@ function setActiveSlide(idx, animate = false) {
         >
           <img src="${escapeHtml(slide.posterSrc || slide.thumbSrc)}" alt="${escapeHtml(slide.alt)}" class="w-full h-full object-cover" />
           <span class="video-play-badge">
-            <span aria-hidden="true">▶</span>
+            <span aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16l14-8Z"/></svg></span>
             <span>Reproducir (${escapeHtml(slide.platform || 'Video')})</span>
           </span>
         </button>
@@ -292,16 +327,50 @@ function setActiveSlide(idx, animate = false) {
     document.getElementById('fv-viewer-stage-img-btn')?.addEventListener('click', openActiveImageInInspector);
   }
 
-  if (animate && !prefersReducedMotion() && typeof stageViewportEl.animate === 'function') {
-    stageViewportEl.animate(
-      [
-        { opacity: 0.42, transform: 'translate3d(0, 4px, 0)' },
-        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-      ],
-      { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-    );
+  const image = stageViewportEl.querySelector('img');
+  if (keepFocus) (stageViewportEl.querySelector('button') || stageViewportEl.querySelector('video'))?.focus({preventScroll:true});
+  if (image && slide.kind === 'image') {
+    const viewport = stageViewportEl;
+    const trigger = lastFocusedEl?.querySelector('img');
+    const preview = animate ? old : trigger;
+    const from = preview?.getBoundingClientRect();
+    if (preview?.naturalWidth && !image.complete) {
+      const still = new Image();
+      still.src = preview.currentSrc || preview.src;
+      still.alt = '';
+      still.className = 'case-still';
+      viewport.append(still);
+    }
+    const ready = () => {
+      if (image.parentElement?.parentElement !== viewport) return;
+      viewport.querySelector('.case-still')?.remove();
+      if (!image.naturalWidth) {
+        const note = document.createElement('p');
+        note.textContent = 'No se pudo cargar esta imagen.';
+        viewport.replaceChildren(note);
+        if (expandBtn) expandBtn.hidden = true;
+        return;
+      }
+      if (prefersReducedMotion() || !image.animate) return;
+      const box = image.getBoundingClientRect();
+      if (!animate && from?.width && from.bottom > 0 && from.top < innerHeight) {
+        const x = from.left + from.width/2 - box.left - box.width/2;
+        const y = from.top + from.height/2 - box.top - box.height/2;
+        const scale = Math.max(.45, Math.min(1, from.width / Math.max(1,box.width)));
+        image.animate([
+          {opacity:.5, transform:`translate3d(${x}px,${y}px,0) scale(${scale})`},
+          {opacity:1, transform:'translate3d(0,0,0) scale(1)'}
+        ], {duration:440,easing:'cubic-bezier(.2,.78,.2,1)'});
+      } else {
+        reveal(image, animate ? direction * 32 : 0, animate ? 0 : 10);
+      }
+    };
+    if (image.complete) ready();
+    else {
+      image.addEventListener('load', ready, {once:true});
+      image.addEventListener('error', ready, {once:true});
+    }
   }
-
   if (expandBtn) expandBtn.hidden = slide.kind !== 'image';
   if (captionEl) captionEl.textContent = slide.caption || slide.alt || '';
   if (mediaCountEl) {
@@ -318,21 +387,15 @@ function setActiveSlide(idx, animate = false) {
     thumbsEl.querySelectorAll('[data-slide-index]').forEach((btn, i) => {
       const current = i === safe;
       btn.classList.toggle('is-active', current);
-      btn.setAttribute('aria-selected', String(current));
+      btn.setAttribute('aria-pressed', String(current));
       if (current && btn instanceof HTMLElement) {
-        btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        const rail = btn.parentElement;
+        if (rail) rail.scrollLeft = btn.offsetLeft - (rail.clientWidth - btn.offsetWidth)/2;
       }
     });
   }
 
-  if (activeSlides.length > 1) {
-    [activeSlides[(safe + 1) % activeSlides.length], activeSlides[(safe - 1 + activeSlides.length) % activeSlides.length]].forEach((n) => {
-      if (n && n.kind === 'image' && n.src) {
-        const pre = new Image();
-        pre.src = n.src;
-      }
-    });
-  }
+
 }
 
 /** @param {number} dir */
@@ -344,6 +407,7 @@ function stepSlide(dir) {
 /** @param {number} dir */
 function stepWork(dir) {
   if (sequence.length < 2) return;
+  changeDirection = dir;
   const base = sequence.indexOf(activeWorkIndex);
   openProjectByIndex(sequence[(base + dir + sequence.length) % sequence.length], 0);
 }
@@ -406,6 +470,16 @@ function openProjectByIndex(idx, initialSlide = 0, triggerEl = null) {
   const wasHidden = rootEl.hidden;
 
   activeWorkIndex = safeIdx;
+  const position = sequence.indexOf(safeIdx);
+  const counter = rootEl.querySelector('#case-position');
+  if (counter) counter.textContent = sequence.length > 1 ? `Proyecto ${position+1} de ${sequence.length}` : '';
+  const next = WORKS[sequence[(position+1)%sequence.length]];
+  const nextLabel = rootEl.querySelector('[data-viewer-next-project] span:first-child');
+  if (nextLabel && next) nextLabel.textContent = next.displayTitle || next.title;
+  rootEl.querySelector('[data-viewer-next-project]')?.setAttribute('aria-label', 'Siguiente proyecto, ' + nextLabel?.textContent);
+  const body = rootEl.querySelector('.fv-viewer__body');
+  if (body) body.scrollTop = 0;
+  metaRailEl.scrollTop = 0;
   rootEl.querySelectorAll('[data-viewer-next-project],[data-viewer-prev-project]').forEach(btn=>{
     if (btn instanceof HTMLButtonElement) btn.disabled = sequence.length < 2;
   });
@@ -426,14 +500,14 @@ function openProjectByIndex(idx, initialSlide = 0, triggerEl = null) {
       return `
         <button
           type="button"
-          role="tab"
+
           data-slide-index="${i}"
-          aria-selected="${String(i === initialSlide)}"
+          aria-pressed="${String(i === initialSlide)}"
           aria-label="${isVideo ? `Video: ${escapeHtml(slide.alt)}` : `Lámina ${i + 1}: ${escapeHtml(slide.caption)}`}"
           class="fv-viewer__thumb ${i === initialSlide ? 'is-active' : ''}"
         >
           <img src="${escapeHtml(slide.thumbSrc)}" alt="" loading="lazy" decoding="async" />
-          ${isVideo ? '<span class="fv-viewer__thumb-play" aria-hidden="true">▶</span>' : ''}
+          ${isVideo ? '<span class="fv-viewer__thumb-play" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16l14-8Z"/></svg></span>' : ''}
         </button>
       `;
     })
@@ -493,7 +567,11 @@ function openProjectByIndex(idx, initialSlide = 0, triggerEl = null) {
     </div>
   `;
 
-  setActiveSlide(initialSlide, !wasHidden);
+  if (!wasHidden) {
+    reveal(metaRailEl, 20 * changeDirection, 0);
+    if (!rootEl.contains(document.activeElement)) rootEl.querySelector('button')?.focus({preventScroll:true});
+  }
+  if (!wasHidden) setActiveSlide(initialSlide, true);
 
   if (wasHidden) {
     isClosing = false;
@@ -508,19 +586,9 @@ function openProjectByIndex(idx, initialSlide = 0, triggerEl = null) {
     rootEl.setAttribute('aria-hidden', 'false');
     rootEl.removeAttribute('inert');
 
-    if (!prefersReducedMotion() && typeof panelEl.animate === 'function') {
-      rootEl.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 210,
-        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-      });
-      panelEl.animate(
-        [
-          { opacity: 0, transform: 'translate3d(0, 14px, 0)' },
-          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
-        ],
-        { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-      );
-    }
+    setActiveSlide(initialSlide);
+    reveal(rootEl, 0, 0);
+    reveal(metaRailEl, 0, 16);
     const closeBtn = /** @type {HTMLElement | null} */ (rootEl.querySelector('[data-viewer-close]'));
     closeBtn?.focus();
   }
@@ -529,7 +597,7 @@ function openProjectByIndex(idx, initialSlide = 0, triggerEl = null) {
 /**
  * Open a project in the Paper editorial overlay panel by `id` or `projectId`.
  * @param {string} idOrProjectId
- * @param {{ initialSlide?: number; projectIds?: string[]; triggerEl?: HTMLElement | null }} [options]
+ * @param {{ initialSlide?: number; frameSrc?: string; projectIds?: string[]; triggerEl?: HTMLElement | null }} [options]
  */
 export function openProjectViewer(idOrProjectId, options = {}) {
   initProjectViewer();
@@ -539,7 +607,10 @@ export function openProjectViewer(idOrProjectId, options = {}) {
     ? [...new Set(options.projectIds.map(id => WORKS.findIndex(w=>w.projectId===id || w.id===id)).filter(i=>i>=0))]
     : WORKS.map((_,i)=>i);
   if (!sequence.includes(idx)) sequence.push(idx);
-  openProjectByIndex(idx, options.initialSlide || 0, options.triggerEl || null);
+  const slides = options.frameSrc ? buildSlides(WORKS[idx]) : [];
+  const frame = options.frameSrc ? resolveOptimizedImage(options.frameSrc,true).src : '';
+  const selected = slides.findIndex(item => item.kind === 'image' && item.src === frame);
+  openProjectByIndex(idx, selected >= 0 ? selected : options.initialSlide || 0, options.triggerEl || null);
 }
 
 export function closeProjectViewer() {
@@ -573,7 +644,7 @@ export function closeProjectViewer() {
       window.scrollTo(0, savedScrollY);
     }
     isClosing = false;
-    lastFocusedEl?.focus?.();
+    lastFocusedEl?.focus({preventScroll:true});
     lastFocusedEl = null;
   };
 

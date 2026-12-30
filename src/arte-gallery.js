@@ -589,7 +589,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
       const badge = doc.createElement('span');
       badge.className = 'video-play-badge';
-      badge.textContent = `▶ REPRODUCIR OBRA · ${resolved.platform}`;
+      badge.textContent = `REPRODUCIR OBRA · ${resolved.platform}`;
 
       trigger.append(poster, badge);
       trigger.addEventListener('click', () => {
@@ -613,7 +613,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     extLink.href = it.videoUrl;
     extLink.target = '_blank';
     extLink.rel = 'noopener noreferrer';
-    extLink.textContent = 'VER FUENTE ORIGINAL ↗';
+    extLink.textContent = 'VER FUENTE ORIGINAL';
     bar.append(metaLabel, extLink);
 
     card.append(stageWrap, bar);

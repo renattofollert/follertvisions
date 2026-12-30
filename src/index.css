@@ -1416,79 +1416,6 @@
   transform: scale(1.028);
 }
 
-.archive-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-flow: dense;
-  gap: 0.75rem;
-}
-
-@media (min-width: 768px) {
-  .archive-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.1rem;
-  }
-}
-
-@media (min-width: 1120px) {
-  .archive-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.25rem;
-  }
-}
-
-.archive-tile {
-  position: relative;
-  border-radius: var(--radius-frame);
-  overflow: hidden;
-  border: 0;
-  padding: 0;
-  background: transparent;
-  cursor: pointer;
-}
-
-.archive-tile--wide {
-  grid-column: span 2 / span 2;
-}
-
-.archive-tile-label {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  padding: 2rem 0.75rem 0.65rem;
-  background: linear-gradient(180deg, transparent 0%, var(--fv-ink-84) 100%);
-  color: var(--fv-paper);
-  font-family: var(--font-sans);
-  font-size: 0.66rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  pointer-events: none;
-  opacity: 0;
-  transform: translate3d(0, 4px, 0);
-  transition: opacity var(--duration-hover) ease, transform var(--duration-media) var(--ease-editorial);
-}
-
-.archive-tile-label > span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.archive-tile:hover .archive-tile-label,
-.archive-tile:focus-visible .archive-tile-label {
-  opacity: 1;
-  transform: translate3d(0, 0, 0);
-}
-
-@media (hover: none) {
-  .archive-tile-label {
-    opacity: 0.92;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
 .archive-grouped {
   display: flex;
   flex-direction: column;
@@ -1531,26 +1458,6 @@
   font-weight: 500;
   font-size: clamp(1.25rem, 2.2vw, 1.85rem);
   letter-spacing: -0.025em;
-}
-
-.archive-group__grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-@media (min-width: 768px) {
-  .archive-group__grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1rem;
-  }
-}
-
-@media (min-width: 1120px) {
-  .archive-group__grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.2rem;
-  }
 }
 
 /* ============================================================================

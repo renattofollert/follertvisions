@@ -33,7 +33,7 @@ function proof(){
       <span class="folio">${esc(essay.eyebrow)}</span>
       <h2 id="essay-title">${esc(essay.title)}</h2>
       <p>${esc(essay.text)}</p>
-      <a class="read-link" href="/archivo?tipo=photo">Ver archivo fotográfico <span aria-hidden="true">→</span></a>
+      <a class="read-link" href="/archivo?tipo=photo">Ver archivo fotográfico <span aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span></a>
     </div>
   </section>`;
 }
@@ -50,7 +50,7 @@ export function journal(posts=getPublishedArticles()){
     <div class="lead-copy">
       <div class="credits">${meta(head)}</div>
       <h2>${esc(head.title)}</h2><p>${esc(head.excerpt)}</p>
-      <span class="read-link">Leer la nota <span aria-hidden="true">→</span></span>
+      <span class="read-link">Leer la nota <span aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span></span>
     </div>
   </a>
   `;
@@ -92,7 +92,7 @@ export function journal(posts=getPublishedArticles()){
       <p class="deck">${esc(n.excerpt)}</p>
       ${n.cover?`<figure>${cover(n)}</figure>`:''}
       <div class="copy">${n.content.split(/\r?\n\s*\r?\n/).filter(p=>p.trim()).map(p=>`<p>${esc(p.trim())}</p>`).join('')}</div>
-      ${posts[i+1]?`<a class="read-link" href="#nota/${posts[i+1].slug}">Siguiente · ${esc(posts[i+1].title)} →</a>`:''}
+      ${posts[i+1]?`<a class="read-link" href="#nota/${posts[i+1].slug}">Siguiente · ${esc(posts[i+1].title)} <svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>`:''}
     </article>
   </template>`).join('')}`;
 }

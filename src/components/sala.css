@@ -1,0 +1,70 @@
+@import "@fontsource/inter/latin-700.css";
+
+/* La ficha comparte la pantalla con una sala oscura para la obra. */
+.fv-viewer .fv-viewer__panel {border:0;border-radius:0}
+.fv-viewer .fv-viewer__topbar {gap:1.25rem;height:56px}
+.case-author {margin-right:auto;font:700 1.1rem/1 var(--font-sans);letter-spacing:-.05em}
+#case-position {color:var(--fv-ink-72);font-size:.7rem}
+.fv-viewer .fv-viewer__close,.fv-viewer .fv-viewer__nav-btn {
+  font:500 .89rem/1.15 var(--font-sans);letter-spacing:-.02em;text-transform:none;
+  border:0;min-height:44px;border-radius:0;
+}
+.fv-viewer .fv-viewer__close {padding-inline:.5rem}
+.fv-viewer .fv-viewer__media-col {
+  flex:none;background:var(--fv-ink);color:var(--fv-paper);gap:0;padding:0;border:0;
+}
+.fv-viewer .fv-viewer__stage {background:transparent;border-radius:0}
+.fv-viewer .fv-viewer__stage-viewport {position:relative;overflow:hidden}
+.fv-viewer .fv-viewer__stage-img-btn {touch-action:pan-y pinch-zoom}
+.fv-viewer .fv-viewer__stage-img {max-height:100%}
+.case-still {position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.case-controls,.case-steps {display:flex;align-items:center;gap:6px}
+.case-controls {justify-content:space-between;padding:4px 14px}
+.case-controls :is(.fv-viewer__stage-nav,.fv-viewer__expand) {
+  position:static;transform:none;border:0;background:none;min-height:44px;color:inherit
+}
+.case-controls :is(.fv-viewer__stage-nav,.fv-viewer__expand):is(:hover,:focus-visible) {color:var(--coral)}
+.case-controls .fv-viewer__stage-nav {font-size:1.4rem}
+.case-controls .fv-viewer__expand {font-size:.8rem;letter-spacing:0;text-transform:none}
+#fv-viewer-media-count {color:inherit;letter-spacing:.04em}
+.fv-viewer .fv-viewer__stage-footer {padding:0 1.5rem .85rem}
+#fv-viewer-caption {white-space:normal;color:var(--fv-paper-84);font:400 .84rem/1.45 var(--font-sans);overflow-wrap:anywhere}
+#fv-viewer-thumbs {position:relative;padding:0 1.5rem 1.25rem;gap:6px}
+#fv-viewer-thumbs button {border:0;border-radius:0;flex-basis:76px}
+#fv-viewer-thumbs .is-active {box-shadow:0 3px var(--coral)}
+.fv-viewer__media-col button:focus-visible {outline:2px solid var(--coral);outline-offset:-3px}
+.fv-viewer .fv-viewer__meta-col {flex:none;padding:clamp(1.35rem,2.5vw,3rem)}
+.fv-viewer .fv-viewer__title {font:700 clamp(2rem,3vw,3.75rem)/1 var(--font-sans);letter-spacing:-.064em;overflow-wrap:anywhere}
+.fv-viewer .fv-viewer__case-fields {gap:1.1rem;padding-top:1.15rem}
+.fv-viewer .fv-viewer__case-fields dd {font:400 .96rem/1.48 var(--font-sans)}
+.fv-viewer .fv-viewer__case-fields dt {font-weight:700;letter-spacing:.06em}
+.fv-viewer .fv-viewer__project-nav {padding:0 0 env(safe-area-inset-bottom,0px);gap:0}
+.fv-viewer .fv-viewer__nav-btn {padding:.85rem 1.3rem;min-height:56px}
+.fv-viewer .fv-viewer__nav-btn--primary {background:var(--coral);color:var(--fv-ink);min-width:0;gap:1.25rem}
+.fv-viewer__nav-btn--primary span:first-child {overflow:hidden;text-overflow:ellipsis}
+.fv-viewer__nav-btn--primary span:last-child {flex:none}
+.fv-viewer .fv-viewer__nav-btn--primary:is(:hover,:focus-visible){background:var(--fv-ink);color:var(--fv-paper)}
+.fv-viewer__project-nav:has(button:disabled) {display:none}
+@media (min-width:1024px) {
+  .fv-viewer .fv-viewer__body {grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,2fr) minmax(320px,1fr)}
+  .fv-viewer .fv-viewer__panel {width:min(94vw,1600px);height:min(93dvh,980px);max-height:93dvh}
+}
+@media (max-width:1023px) {
+  .fv-viewer .fv-viewer__stage {flex:none;height:clamp(215px,60vw,54svh);min-height:0}
+  .fv-viewer .fv-viewer__stage:has(.fv-viewer__video--vertical) {height:56svh}
+  #fv-viewer-thumbs {padding:0 1rem 1rem}
+  .case-controls {padding:0 .45rem}
+  .fv-viewer .fv-viewer__stage-footer {padding:0 1rem .7rem}
+  .fv-viewer .fv-viewer__nav-btn {padding:.65rem .9rem;gap:8px}
+  .fv-viewer .fv-viewer__topbar {gap:.5rem}
+}
+@media(max-width:600px){
+  .fv-viewer__nav-btn:first-child span:last-child {display:none}
+  .fv-viewer .fv-viewer__nav-btn--primary {flex:1;justify-content:space-between}
+  .case-author {font-size:.96rem}
+  #case-position {font-size:.65rem;letter-spacing:0;text-transform:none}
+}
+@media(max-height:560px) and (min-width:1024px){
+  .fv-viewer .fv-viewer__media-col {overflow-y:auto}
+  .fv-viewer .fv-viewer__stage {flex:none;min-height:210px}
+}

@@ -113,58 +113,63 @@ function getImageUrl(entry, hiRes = false) {
   return resolveOptimizedImage(entry.src, hiRes).src;
 }
 
-/** @param {string} orientation */
-function getAspectClass(orientation) {
-  if (orientation === '16:9') return 'aspect-video';
-  if (orientation === '4:3') return 'aspect-[4/3]';
-  if (orientation === '1:1') return 'aspect-square';
-  return 'aspect-[4/5]';
+/** @param {ArchiveEntry} entry */
+function aspect(entry) {
+  const info = entry.coverBase ? resolveVerifiedImage(entry.coverBase) : resolveOptimizedImage(entry.src);
+  if (info.width && info.height) return info.width / info.height;
+  const [w, h] = entry.orientation.split(':').map(Number);
+  return w > 0 && h > 0 ? w / h : 1;
 }
 
 /**
- * Render an archive tile with responsive srcset/AVIF/dimensions and minimal loading impact.
- * @param {ArchiveEntry} entry
- * @param {number} idx
- * @param {boolean} isWide
- * @param {boolean} eager
+ * Keep DOM, keyboard and inspector order identical. Each batch has its own
+ * spreads so adding photos never reshuffles the previous page.
+ * @param {Array<{entry: ArchiveEntry, index: number}>} items
+ * @param {boolean} [firstGroup]
  */
-function renderTileHtml(entry, idx, isWide, eager) {
-  const aspectClass = getAspectClass(entry.orientation);
-  const sizes = isWide ? '(max-width: 767px) 94vw, (max-width: 1119px) 64vw, 48vw' : '(max-width: 767px) 48vw, (max-width: 1119px) 32vw, 24vw';
-  const loading = eager ? 'eager' : 'lazy';
-
-  const mediaHtml =
-    entry.isCatalogStem && entry.coverBase
-      ? `<div class="media-frame ${aspectClass} w-full">${buildPictureHTML(entry.coverBase, entry.alt, {
-          sizes,
-          className: 'media-img',
-          loading,
-        })}</div>`
-      : renderMediaBlockHtml({
-          rawSrc: entry.src,
-          alt: entry.alt,
-          sizes,
-          frameClass: `media-frame ${aspectClass} w-full`,
-          imgClass: 'media-img',
-          loading,
-        });
-
-  const spanClass = viewMode === 'grid' && isWide ? 'archive-tile--wide' : '';
-
-  return `
-    <button
-      type="button"
-      data-viewer-index="${idx}"
-      data-cursor="Ampliar"
-      class="archive-tile ${spanClass} block w-full text-left focus-visible:outline-none"
-      aria-label="Ampliar ${escapeHtml(entry.title)} · ${escapeHtml(entry.year)}"
-    >
-      ${mediaHtml}
-      <span class="archive-tile-label" aria-hidden="true">
-        <span>${escapeHtml(entry.title)} · ${escapeHtml(entry.year)}</span>
-      </span>
-    </button>
-  `;
+function spreads(items, firstGroup = true) {
+  const values = items.map(item => ({...item, ratio:aspect(item.entry)}));
+  let html = '';
+  for (let start = 0; start < values.length;) {
+    const first = values[start];
+    const second = values[start+1];
+    const third = values[start+2];
+    const pair = second && first.ratio + second.ratio;
+    let length = 1;
+    if (second) {
+      if (third && pair < 1.95 && pair + third.ratio < 3.25) length = 3;
+      else if (third && first.ratio > 1.45 && start > 0 && start % 5 === 0) length = 1;
+      else length = 2;
+    }
+    const row = values.slice(start, start+length);
+    const total = row.reduce((sum, v) => sum + v.ratio, 0);
+    const layout = length === 1 ? (first.ratio < 1 ? 'portrait' : 'panorama') :
+      length === 3 ? 'triptych' : pair < 1.8 ? 'pair' : 'spread-wide';
+    html += `<div class="spread ${layout}">`;
+    const pairStart = row.findIndex((v,i) => v.ratio < 1.1 && row[i+1]?.ratio < 1.1);
+    row.forEach(({entry, index, ratio}, position) => {
+      const paired = pairStart >= 0 && (position === pairStart || position === pairStart + 1);
+      const sizes = `(max-width: 640px) ${paired ? 44 : 92}vw, ${Math.ceil(92 * ratio / total)}vw`;
+      const eager = firstGroup && start === 0 && position === 0;
+      const loading = eager ? 'eager' : 'lazy';
+      const fetchPriority = eager ? 'high' : undefined;
+      const media = entry.coverBase
+        ? buildPictureHTML(entry.coverBase,entry.alt,{sizes,loading,fetchPriority,className:'media-img'})
+        : renderMediaBlockHtml({rawSrc:entry.src, alt:entry.alt, sizes, loading, fetchPriority, frameClass:'media-frame', imgClass:'media-img'});
+      const frame = entry.coverBase ? `<span class="media-frame">${media}</span>` : media;
+      const action = entry.filterKey === 'VIDEO' ? 'Abrir proyecto' : 'Ampliar';
+      const title = escapeHtml(entry.title);
+      const detail = escapeHtml(entry.caption || entry.year);
+      const link = entry.filterKey === 'VIDEO' ? '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 14 14 2M3 2h11v11"/></svg>' : '';
+      html += `<button type="button" data-viewer-index="${index}" class="archive-tile${paired ? ' paired' : ''}" style="--ratio:${ratio.toFixed(5)}" aria-label="${action} ${title} · ${detail}">
+        ${frame}
+        <span class="plate-caption" aria-hidden="true"><span>${viewMode === 'grouped' ? detail : title}</span>${link}${viewMode === 'grid' ? '<small>'+escapeHtml(entry.year)+'</small>' : ''}</span>
+      </button>`;
+    });
+    html += '</div>';
+    start += length;
+  }
+  return html;
 }
 
 function renderFilters() {
@@ -190,7 +195,7 @@ function syncViewModeButtons() {
   });
 }
 
-function renderGrid() {
+function renderGrid(append = false) {
   if (!gridHost) return;
   currentFiltered =
     activeFilter === 'TODO'
@@ -198,6 +203,14 @@ function renderGrid() {
       : activeFilter === 'VIDEO' || activeFilter === 'PHOTO' || activeFilter === 'ARTE'
       ? ALL_ENTRIES.filter((entry) => entry.filterKey === activeFilter)
       : ALL_ENTRIES.filter((entry) => entry.category.toLowerCase() === activeFilter.toLowerCase());
+
+  if (!currentFiltered.length) {
+    gridHost.className = 'archive-grid';
+    gridHost.innerHTML = '<p class="empty-book">Aún no hay obras en esta selección.</p>';
+    if (countEl) countEl.textContent = 'Sin obras';
+    moreBtn?.classList.add('hidden');
+    return;
+  }
 
   if (viewMode === 'grouped') {
     /** @type {Map<string, { projectKey: string; title: string; client: string; year: string; category: string; filterKey: string; items: Array<{ entry: ArchiveEntry; index: number }> }>} */
@@ -225,19 +238,12 @@ function renderGrid() {
 
     const knownWorkKeys = new Set(WORKS.map((w) => w.projectId || w.id));
     gridHost.className = 'archive-grouped';
-    let globalCounter = 0;
     gridHost.innerHTML = Array.from(groups.values())
-      .map((group) => {
-        const tilesHtml = group.items
-          .map(({ entry, index }) => {
-            const eager = globalCounter < 2;
-            globalCounter += 1;
-            return renderTileHtml(entry, index, false, eager);
-          })
-          .join('');
+      .map((group, i) => {
+        const tilesHtml = spreads(group.items, i === 0);
         const canOpenProject = knownWorkKeys.has(group.projectKey);
         const titleHtml = canOpenProject
-          ? `<button type="button" data-open-project="${escapeHtml(group.projectKey)}" data-open-kind="${group.filterKey === 'VIDEO' ? 'VIDEO' : 'SERIES'}" class="archive-group__title-btn" aria-label="Abrir proyecto ${escapeHtml(group.title)}"><h2 class="archive-group__title">${escapeHtml(group.title)} <span class="fv-accent-text" aria-hidden="true">↗</span></h2></button>`
+          ? `<h2 class="archive-group__title"><button type="button" data-open-project="${escapeHtml(group.projectKey)}" data-open-kind="${group.filterKey === 'VIDEO' ? 'VIDEO' : 'SERIES'}" class="archive-group__title-btn" aria-label="Abrir proyecto ${escapeHtml(group.title)}">${escapeHtml(group.title)} <span class="fv-accent-text" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span></button></h2>`
           : `<h2 class="archive-group__title">${escapeHtml(group.title)}</h2>`;
         return `
           <section class="archive-group">
@@ -264,12 +270,14 @@ function renderGrid() {
   }
 
   gridHost.className = 'archive-grid';
-  gridHost.innerHTML = visible
-    .map((entry, idx) => {
-      const isWide = entry.orientation === '16:9' || entry.orientation === '4:3';
-      return renderTileHtml(entry, idx, isWide, idx < 2);
-    })
-    .join('');
+  const offset = append ? visibleLimit - PAGE_SIZE : 0;
+  if (!append) gridHost.replaceChildren();
+  const items = visible.slice(offset).map((entry, i) => ({entry,index:i+offset}));
+  gridHost.insertAdjacentHTML('beforeend', spreads(items, !append));
+  if (append) {
+    const next = gridHost.querySelector(`[data-viewer-index="${offset}"]`);
+    if (next instanceof HTMLElement) next.focus();
+  }
 
   if (moreBtn) {
     moreBtn.classList.toggle('hidden', visible.length >= currentFiltered.length);
@@ -319,6 +327,7 @@ function bootArchivo() {
       const next = btn.getAttribute('data-view-mode') === 'grouped' ? 'grouped' : 'grid';
       if (next === viewMode) return;
       viewMode = next;
+      visibleLimit = PAGE_SIZE;
       try {
         const url = new URL(window.location.href);
         if (viewMode === 'grouped') url.searchParams.set('vista', 'proyectos');
@@ -356,7 +365,7 @@ function bootArchivo() {
       const matchedWork = WORKS.find((w) => w.projectId === entry.projectKey || w.id === entry.projectKey);
       if (matchedWork) {
         openMedia(
-          { kind: 'VIDEO', projectId: matchedWork.projectId || matchedWork.id },
+          { kind: 'VIDEO', projectId: matchedWork.projectId || matchedWork.id, frameSrc: entry.src },
           { sourcePage: 'archivo', projectIds, activeFilter, index: idx, triggerEl: btn }
         );
         return;
@@ -377,7 +386,7 @@ function bootArchivo() {
 
   moreBtn?.addEventListener('click', () => {
     visibleLimit += PAGE_SIZE;
-    renderGrid();
+    renderGrid(true);
   });
 }
 

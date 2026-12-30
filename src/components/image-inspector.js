@@ -62,16 +62,16 @@ function ensureDom() {
       <span id="fv-inspector-count" class="fv-meta-tag tabular-nums">01 / 01</span>
       <button type="button" id="fv-inspector-close" class="fv-inspector__close" aria-label="Cerrar inspector">
         <span>Cerrar</span>
-        <span aria-hidden="true">✕</span>
+        <span aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5 5 19"/></svg></span>
       </button>
     </div>
 
     <div class="fv-inspector__stage" id="fv-inspector-stage">
-      <button type="button" id="fv-inspector-prev" class="fv-inspector__nav fv-inspector__nav--prev" aria-label="Imagen anterior">←</button>
+      <button type="button" id="fv-inspector-prev" class="fv-inspector__nav fv-inspector__nav--prev" aria-label="Imagen anterior"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
       <figure class="fv-inspector__figure">
         <img id="fv-inspector-img" alt="" decoding="async" />
       </figure>
-      <button type="button" id="fv-inspector-next" class="fv-inspector__nav fv-inspector__nav--next" aria-label="Imagen siguiente">→</button>
+      <button type="button" id="fv-inspector-next" class="fv-inspector__nav fv-inspector__nav--next" aria-label="Imagen siguiente"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
     </div>
   `;
 

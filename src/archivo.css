@@ -1,0 +1,72 @@
+@import "@fontsource/inter/latin-700.css";
+.book-heading,.book-tools,.book-switch,.book-switch button,#filters,.plate-caption {display:flex;align-items:center}
+.book-heading,.book-tools {justify-content:space-between;border-bottom:1px solid var(--border-hairline)}
+.book-heading {align-items:end;gap:1rem;padding:1.2vw 0 2vw}
+.book-heading h1 {margin:0;font:700 clamp(3.25rem,8.9vw,10rem)/.99 var(--font-sans);letter-spacing:-.085em}
+.book-heading h1 span {color:var(--coral)}
+.book-heading div {text-align:right;font:500 clamp(1rem,1.55vw,1.45rem)/1.3 var(--font-sans);letter-spacing:-.04em}
+#count {font-size:.85rem;letter-spacing:0;color:var(--fv-ink-72);font-variant-numeric:tabular-nums}
+.book .book-tools {align-items:center;gap:1rem;padding:.65rem 0}
+.book #filters {gap:0 clamp(.8rem,1.7vw,2.5rem)}
+.book-tools button {font:500 .92rem/1 var(--font-sans);text-transform:none;letter-spacing:-.02em;cursor:pointer}
+.book-tools .filter-tab:after {background:var(--coral);height:3px}
+.book-switch {flex:none;gap:1rem}
+.book-switch button {gap:.5rem;color:var(--fv-ink-72)}
+.book-switch button[aria-pressed=true] {color:var(--fv-ink);font-weight:700}
+.book-switch button[aria-pressed=true] svg {color:var(--coral)}
+.book-tools button:focus-visible,.book #grid button:focus-visible {outline:2px solid var(--fv-ink);outline-offset:3px}
+.archive-grid,.archive-group__grid {display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(52px,7vw,120px)}
+.archive-group__grid {gap:clamp(32px,4vw,70px)}
+.book .archive-grouped {gap:clamp(56px,7vw,112px)}
+.book .archive-group__title {font:700 clamp(1.7rem,3.4vw,4rem)/1.08 var(--font-sans);letter-spacing:-.06em;overflow-wrap:anywhere}
+.archive-group__title svg {width:.67em;height:.67em;vertical-align:baseline!important}
+.archive-group__header>div {max-width:100%}
+.spread {display:flex;align-items:flex-start;gap:clamp(12px,1.65vw,36px)}
+.archive-tile {display:block;flex:var(--ratio) 1 0%;min-width:0;cursor:zoom-in;text-align:left}
+.spread .media-frame {display:block;width:100%;aspect-ratio:var(--ratio)}
+.spread .media-img {object-fit:contain;object-position:center}
+.plate-caption {padding-top:.7rem;gap:.5rem;align-items:baseline;font:500 clamp(.89rem,1.22vw,1.25rem)/1.25 var(--font-sans);letter-spacing:-.035em}
+.plate-caption>span {overflow-wrap:anywhere}
+.plate-caption svg {flex:none;align-self:center;transition:transform .28s ease}
+.plate-caption small {margin-left:auto;color:var(--fv-ink-72);font-size:.8rem;letter-spacing:0}
+.archive-grouped .plate-caption {font-weight:400;font-size:.9rem;letter-spacing:-.01em}
+.archive-tile:has(svg) {cursor:pointer}
+.archive-tile:is(:hover,:focus-visible) svg {transform:translate(2px,-2px)}
+.spread.portrait {width:min(52%,500px);margin:auto}
+.spread.panorama {width:90%;margin:auto}
+@media(min-width:641px){
+ .spread-wide {gap:5vw}
+ .spread-wide:nth-child(odd) .archive-tile:last-child {margin-top:5vw}
+ .spread-wide:nth-child(even) .archive-tile:first-child {margin-top:4vw}
+ .spread.pair {width:82%;margin-inline:auto;gap:4vw}
+ .spread.pair .archive-tile:last-child {margin-top:6vw}
+ .triptych .archive-tile:nth-child(2) {margin-top:3.75vw}
+}
+@media(max-width:1050px){
+ .book .book-tools {align-items:flex-start;flex-direction:column;gap:0;padding:.3rem 0}
+ .book #filters {gap:0 1rem}
+}
+@media(max-width:640px){
+ .book-heading {align-items:stretch;flex-direction:column;gap:.75rem;padding-bottom:1.2rem}
+ .book-heading h1 {font-size:13.4vw}
+ .book-heading div {display:flex;justify-content:space-between;align-items:baseline}
+ .book #filters {gap:0 14px}
+ .book-tools button {font-size:.875rem}
+ .book-switch {margin-top:.3rem}
+ .archive-grid,.archive-group__grid {gap:2.5rem}
+ .spread {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.8rem 12px}
+ .archive-tile:not(.paired) {grid-column:1/-1}
+ .paired+.paired {margin-top:7vw}
+ .spread.portrait,.spread.panorama {width:100%}
+ .plate-caption {flex-wrap:wrap;gap:4px;letter-spacing:-.02em}
+ .paired .plate-caption small {width:100%}
+ .paired .plate-caption svg {display:none}
+ .book .archive-group__header {gap:.4rem}
+}
+@media(prefers-reduced-motion:reduce){
+ #grid .archive-tile:is(:hover,:focus-visible) :is(img,svg) {transform:none}
+}
+@media (prefers-reduced-motion:no-preference) {
+  .spread {animation:book-open .36s cubic-bezier(.22,1,.36,1)}
+  @keyframes book-open {from {opacity:.4;transform:translateY(9px)}}
+}

@@ -5,7 +5,6 @@
 [aria-label="Controles de galería"]{align-items:flex-start;flex-wrap:wrap}
 #grid button:focus-visible,#cuts button:focus-visible{outline:3px solid var(--fv-ink);outline-offset:3px}
 #grid .archive-tile{border-radius:0}
-#grid .archive-tile-label{pointer-events:none}
 #grid .media-frame{border-radius:0}
 .fv-viewer__nav-btn:disabled{display:none}
 
@@ -51,13 +50,13 @@
 #audiovisual-showcase{scroll-margin-top:calc(var(--header-height) + 1rem)}
 .extras{margin-top:4rem}
 .extras button{width:100%;display:grid;grid-template-columns:12% 1fr auto auto;gap:2vw;align-items:center;text-align:left;padding:1rem 0;border-top:1px solid var(--border-strong);font:500 3.4vw/1 var(--font-sans);letter-spacing:-.055em;cursor:pointer}
-.extras button:after{content:"↗"}
+
 .extras img{width:100%;aspect-ratio:1.55;object-fit:cover;transition:transform .45s}
 .extras button:is(:hover,:focus-visible) img{transform:rotate(-5deg) scale(1.18)}
 #contacto{background:var(--fv-ink);overflow:hidden}
 .fv-contact-ocean__body{position:relative}
-.fv-contact-ocean__title{font:500 min(9.5vw,150px)/.95 var(--font-sans);letter-spacing:-.075em}
-.fv-contact-ocean__title em{font-family:var(--font-serif);font-weight:400}
+.fv-contact-ocean__title{font:700 min(9.15vw,150px)/.95 var(--font-sans);letter-spacing:-.075em}
+
 .postcards{position:absolute;right:2%;top:8%;width:33%;display:flex}
 .postcards img{width:59%;aspect-ratio:4/5;object-fit:cover;transform:rotate(-9deg);transition:transform .6s var(--ease-editorial)}
 .postcards img+img{margin:12% 0 0 -18%;transform:rotate(10deg)}
@@ -92,7 +91,7 @@
 }
 #next-frame:hover,.is-over-dark .fv-header__cta:hover{background:var(--fv-paper)}
 .fv-work-title,.fv-chapter-title{font-family:var(--font-sans);letter-spacing:-.055em;font-weight:500}
-.fv-chapter-title em{font-family:var(--font-serif);font-weight:400}
+
 .fv-chapter-aside{font:400 clamp(16px,1.28vw,22px)/1.35 var(--font-sans);letter-spacing:-.025em}
 .fv-mobile-overlay{
  background:url('./sal.svg'),url('./marea.svg') right top / auto min(55vw,620px) no-repeat,
@@ -151,3 +150,26 @@
 .coast{position:absolute;width:clamp(520px,66vw,820px);height:auto;right:0;top:0}
 .coast .sun,.coast .swell,.coast .shore{transform-box:fill-box;transform-origin:center}
 @media(max-width:720px){.coast{right:-85px;top:4px;width:470px}.tide-scene{height:560px}}
+
+
+/* El mismo ocaso, detrás de cada capítulo del inicio. */
+.solar-story > section { position:relative; isolation:isolate }
+.solar-story .coast .sun { visibility:hidden }
+.solar-sky {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  z-index:-1; user-select:none;
+}
+.solar-sky > div {
+  width:200px; height:200px; border-radius:50%;
+  background:linear-gradient(168deg,#ff643e,#ffad7d 73%,#ffdbc04d);
+}
+#contacto .solar-sky { bottom:var(--horizon) }
+#contacto .solar-sky:after {
+  content:""; position:absolute; bottom:0; right:0;
+  height:1px; width:65%; background:linear-gradient(90deg,transparent,#ffad7d);
+}
+@media print, (prefers-reduced-motion:reduce) {
+  .solar-sky {display:none}
+  .solar-story .coast .sun {visibility:visible}
+}
+@media screen { #contenido > #contacto > .editorial-container { padding-bottom:clamp(95px,12vw,200px) } }
