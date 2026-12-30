@@ -19,7 +19,8 @@ export const NAV_ITEMS = [
   { label: 'Trabajo', href: '/#audiovisual', route: 'trabajo' },
   { label: 'Galería', href: '/archivo', route: 'archivo' },
   { label: 'Arte', href: '/arte', route: 'arte' },
-  ...(import.meta.env.FV_BLOG ? [{label:'Blog',href:'/blog',route:'blog'}] : []),
+  { label: 'Blog', href: '/blog', route: 'blog' },
+  { label: 'Perfil', href: '/#perfil', route: 'perfil' },
   { label: 'Portafolio', href: '/portafolio', route: 'portfolio' },
   { label: 'Contacto', href: '/#contacto', route: 'contacto' },
 ];
@@ -87,11 +88,12 @@ export function initSharedHeader(options = {}) {
   header.innerHTML = `
     <div class="fv-header__inner">
       <a href="/" class="fv-header__brand" aria-label="FOLLERTVISIONS — inicio">
-        <span class="fv-sign">FOLLERTVISIONS<sup>®</sup></span>
+        <svg viewBox="0 0 64 40" width="52" height="36" fill="currentColor" aria-hidden="true"><path d="M10 2H34L31 10H17L15 16H27L24 24H13L9 38H0Z M34 2H44L42 25L54 2H64L43 38H31Z"/></svg>
+        <span class="author-name">Renato Follert</span>
       </a>
       <nav class="fv-header__nav" aria-label="Navegación principal">${desktopLinksHtml}</nav>
       <div class="fv-header__actions">
-        <a href="/#contacto" class="fv-header__cta">Contacto</a>
+        <a href="/#contacto" class="fv-header__cta">Contacto <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.6" fill="none"><path d="M2 14 14 2M3 2h11v11"/></svg></a>
         <button
           type="button"
           id="fv-mobile-menu-toggle"
@@ -117,11 +119,11 @@ export function initSharedHeader(options = {}) {
 
   overlay.innerHTML = `
     <nav class="flex flex-col" aria-label="Menú principal móvil">
-      <a href="/" class="fv-mobile-overlay__link${activeRoute === 'home' ? ' is-active' : ''}"${activeRoute === 'home' ? ' aria-current="page"' : ''}><span>Inicio</span><span aria-hidden="true">↗</span></a>
+      <a href="/" class="fv-mobile-overlay__link${activeRoute === 'home' ? ' is-active' : ''}"${activeRoute === 'home' ? ' aria-current="page"' : ''}><span>Inicio</span><svg aria-hidden="true" width="21" height="21" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M2 14 14 2M3 2h11v11"/></svg></a>
       ${NAV_ITEMS.map((item) => {
         const isActive = activeRoute === item.route;
         const aria = isActive ? ' aria-current="page"' : '';
-        return `<a href="${item.href}" class="fv-mobile-overlay__link${isActive ? ' is-active' : ''}"${aria}><span>${item.label}</span><span aria-hidden="true">↗</span></a>`;
+        return `<a href="${item.href}" class="fv-mobile-overlay__link${isActive ? ' is-active' : ''}"${aria}><span>${item.label}</span><svg aria-hidden="true" width="21" height="21" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.4" fill="none"><path d="M2 14 14 2M3 2h11v11"/></svg></a>`;
       }).join('')}
     </nav>
     <div class="mt-10 pt-6 border-t border-[color:var(--border-hairline)] flex items-center justify-between gap-4 fv-meta-tag fv-muted-text">
@@ -130,6 +132,7 @@ export function initSharedHeader(options = {}) {
     </div>
   `;
 
+  overlay.inert = true;
   const menuBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('fv-mobile-menu-toggle'));
   const mainEl = document.querySelector('main');
   let ticking = false;
@@ -139,12 +142,14 @@ export function initSharedHeader(options = {}) {
     if (isMenuOpenState === open) return;
     isMenuOpenState = open;
     header.classList.toggle('is-menu-open', open);
+    if (overlay) overlay.inert = !open;
     overlay?.classList.toggle('is-open', open);
     overlay?.setAttribute('aria-hidden', String(!open));
     menuBtn?.setAttribute('aria-expanded', String(open));
     if (menuBtn) menuBtn.textContent = open ? 'Cerrar' : 'Menú';
     setElementInert(mainEl instanceof HTMLElement ? mainEl : null, open);
 
+    syncScroll();
     if (open) {
       registerOverlay('mobile-menu');
       lockBodyScroll();
@@ -172,9 +177,12 @@ export function initSharedHeader(options = {}) {
     const y = window.scrollY || 0;
     header.classList.toggle('is-solid', y > 24);
 
+    const hero = document.getElementById('hero');
+    const overHero = Boolean(hero && hero.getBoundingClientRect().bottom > header.offsetHeight);
+    header.classList.toggle('over-hero',overHero);
     // Subtle surface awareness when crossing an Ink or Ocean band (zero mix-blend-mode)
     const headerMid = 32;
-    let onInk = false;
+    let onInk = overHero;
     const inkSections = document.querySelectorAll('[data-surface="ink"], [data-surface="ocean"]');
     for (const section of inkSections) {
       const rect = section.getBoundingClientRect();

@@ -1,9 +1,9 @@
 // @ts-check
 import { initSharedHeader } from './components/header.js';
-import { escapeHtml } from './components/ui.js';
+import { escapeHtml, renderMediaBlockHtml } from './components/ui.js';
 import { initEditorialTransitions } from './transitions.js';
 import { VIDEO_WORKS, PHOTO_SERIES } from './data/works.js';
-import { resolveOptimizedImage } from './data/image-meta.js';
+
 import { SOCIAL_CONFIG } from './config/social.js';
 
 function renderPortfolio() {
@@ -22,14 +22,14 @@ function renderPortfolio() {
 
   if (videosHost) {
     videosHost.innerHTML = VIDEO_WORKS.map((work, idx) => {
-      const opt = resolveOptimizedImage(work.cover, false);
-      const dims = typeof opt.width === 'number' && typeof opt.height === 'number' ? `width="${opt.width}" height="${opt.height}"` : '';
       return `
         <article class="grid grid-cols-1 md:grid-cols-12 gap-6 pb-8 border-b border-[color:var(--border-hairline)] print-avoid-break">
           <div class="md:col-span-5">
-            <div class="media-frame aspect-video w-full">
-              <img src="${escapeHtml(opt.src)}" alt="${escapeHtml(work.displayTitle || work.title)}" ${dims} loading="${idx < 2 ? 'eager' : 'lazy'}" decoding="async" class="w-full h-full object-cover" />
-            </div>
+            ${renderMediaBlockHtml({
+              rawSrc: work.cover, alt: work.displayTitle || work.title, loading: idx < 2 ? 'eager' : 'lazy',
+              sizes:'(max-width: 767px) 94vw, 40vw',
+              frameClass:'media-frame aspect-video w-full', imgClass:'w-full h-full object-cover'
+            })}
           </div>
           <div class="md:col-span-7 flex flex-col justify-between gap-3">
             <div>
@@ -47,13 +47,13 @@ function renderPortfolio() {
   if (photosHost) {
     photosHost.innerHTML = PHOTO_SERIES.map((series) => {
       const coverSrc = series.frames[0]?.src || '';
-      const opt = resolveOptimizedImage(coverSrc, false);
-      const dims = typeof opt.width === 'number' && typeof opt.height === 'number' ? `width="${opt.width}" height="${opt.height}"` : '';
       return `
         <article class="flex flex-col gap-3 pb-6 border-b border-[color:var(--border-hairline)] print-avoid-break">
-          <div class="media-frame aspect-[4/3] w-full">
-            <img src="${escapeHtml(opt.src)}" alt="${escapeHtml(series.project)}" ${dims} loading="lazy" decoding="async" class="w-full h-full object-cover" />
-          </div>
+          ${renderMediaBlockHtml({
+              rawSrc: coverSrc, alt: series.project, loading: 'lazy',
+              sizes:'(max-width: 767px) 94vw, 40vw',
+              frameClass:'media-frame aspect-[4/3] w-full', imgClass:'w-full h-full object-cover'
+            })}
           <p class="fv-meta-tag fv-accent-text tabular-nums">${escapeHtml(series.seriesCode)} · ${escapeHtml(series.year)}</p>
           <h3 class="font-display font-bold text-lg tracking-[-0.02em]">${escapeHtml(series.project)}</h3>
           <p class="fv-meta-tag fv-muted-text">${escapeHtml(series.client)} · ${escapeHtml(series.camera || '')}</p>

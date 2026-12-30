@@ -1,0 +1,63 @@
+// @ts-check
+/** @type {import('./catalog.js').CatalogItem[]} */
+export const ADDITIONAL_WORKS = [
+  {
+    id: 'birthday-timetravel',
+    title: 'Birthday Timetravel',
+    client: 'Laboratorio Personal',
+    year: '2026',
+    discipline: 'audiovisual',
+    disciplineLabel: 'Audiovisual',
+    featuredHome: false,
+    featuredSeries: false,
+    aspectRatio: '16/9',
+    colorTemp: 'cold',
+    role: 'Dirección Escénica & Prompting',
+    tools: 'Dirección de Escena · IA Generativa',
+    briefShort: 'Cruce entre interpretación real de escena y herramientas generativas mediante pauta visual estricta.',
+    executionShort: 'Continuidad narrativa y temporal controlada cuadro a cuadro desde dirección actoral.',
+    coverBase: 'hero-poster',
+    videoUrl: 'https://vimeo.com/1251090940',
+    alt: 'Cuadro cinematográfico experimental de Birthday Timetravel',
+    galleryImages: [
+      {
+        base: 'hero-poster',
+        caption: 'Cuadro principal de laboratorio audiovisual e interpretación escénica.',
+        aspectRatio: '16/9',
+        alt: 'Birthday Timetravel — Cuadro principal',
+      },
+    ],
+  },
+  {
+    id: 'estudio-aura-minima',
+    title: 'Estudio Aura Mínima',
+    client: 'FOLLERTVISIONS®',
+    year: '2026',
+    discipline: 'fotografia',
+    disciplineLabel: 'Fotografía',
+    featuredHome: false,
+    featuredSeries: false,
+    aspectRatio: '16/9',
+    colorTemp: 'warm',
+    role: 'Dirección de Arte & Iluminación',
+    tools: 'Óptica Cine · Tungsteno',
+    briefShort: 'Prueba de iluminación cálida, contraste lateral y textura atmosférica en set de estudio.',
+    executionShort: 'Recorte tonal sobre superficie oscura manteniendo calidez natural en piel y bordes.',
+    coverBase: 'hero_minimal_aura_1795717556132',
+    alt: 'Prueba de iluminación cálida y contraste lateral en estudio',
+    galleryImages: [
+      {
+        base: 'hero_minimal_aura_1795717556132',
+        caption: 'Contraste cálido y volumen atmosférico en estudio.',
+        aspectRatio: '16/9',
+        alt: 'Estudio Aura Mínima — Atmósfera cálida',
+      },
+      {
+        base: 'foto_retrato_estudio_1795717215359',
+        caption: 'Control tonal y recorte de luz sobre fondo oscuro.',
+        aspectRatio: '4/5',
+        alt: 'Estudio Aura Mínima — Recorte tonal',
+      },
+    ],
+  },
+];

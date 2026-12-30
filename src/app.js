@@ -1,9 +1,10 @@
 // @ts-check
 import { initSharedHeader } from './components/header.js';
-import { escapeHtml, renderMediaBlockHtml } from './components/ui.js';
+import { escapeHtml, renderMediaBlockHtml, responsiveImage } from './components/ui.js';
 import { openMedia } from './components/media-controller.js';
 import { initEditorialTransitions } from './transitions.js';
 import { bindFooterSocial, SOCIAL_CONFIG } from './config/social.js';
+import { ADDITIONAL_WORKS } from './data/additional.js';
 import { VIDEO_WORKS } from './data/videos.js';
 import { EDICION, isVideoApproved } from './data/edicion.js';
 import { resolveOptimizedImage } from './data/image-meta.js';
@@ -375,13 +376,56 @@ function initContactCopy() {
   });
 }
 
+function initWorkIndex() {
+  const index = document.getElementById('work-index');
+  const sequence = document.getElementById('work-sequence');
+  if (!index || !sequence) return;
+  const projects = [...VIDEO_WORKS, ...ADDITIONAL_WORKS.map(c=>({
+    projectId:c.id,title:c.title,displayTitle:c.title,year:c.year,
+    cover:c.coverBase==='hero-poster'?'/media/hero-poster-640w.webp':'/optimized/images/'+c.coverBase+'-640w.webp'
+  }))];
+  index.innerHTML = projects.map((work,i)=>{
+    const cover = responsiveImage(work.cover);
+    return `<button data-case="${escapeHtml(work.projectId)}">
+      <small>${String(i+1).padStart(2,'0')}</small>
+      <picture>
+        <source type="image/avif" srcset="${escapeHtml(cover.avifSrcset)}" sizes="(max-width: 900px) 90vw, 44vw">
+        <img alt="" loading="lazy" decoding="async" src="${escapeHtml(cover.src)}" srcset="${escapeHtml(cover.srcset)}" sizes="(max-width: 900px) 90vw, 44vw">
+      </picture>
+      <span>${escapeHtml(work.displayTitle || work.title)}</span>
+      <small>${escapeHtml(work.year)}</small>
+      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.2" fill="none"><path d="M2 14 14 2M3 2h11v11"/></svg>
+    </button>`;
+  }).join('');
+  const rows = index.querySelectorAll("button");
+  rows.forEach((row,i)=>{
+    const select = () => rows.forEach(item=>item.classList.toggle("preview",item===row));
+    if (!i) select();
+    row.addEventListener("pointerenter", select);
+    row.addEventListener("focus", select);
+  });
+  const controls = document.querySelectorAll('.work-switch button');
+  controls.forEach(button=>button.addEventListener('click',()=>{
+    index.hidden = button.getAttribute('aria-controls') !== index.id;
+    sequence.hidden = !index.hidden;
+    controls.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    if (sequence.hidden) sequence.querySelector('video')?.pause();
+  }));
+}
+
 function bootHome() {
   initSharedHeader({ activeRoute: 'home' });
   initEditorialTransitions();
   bindFooterSocial();
+  initWorkIndex();
   initShowreel();
   renderAudiovisualShowcase();
   renderPhotographyMosaic();
+  document.querySelectorAll('[data-case]').forEach(button=>{
+    if (button instanceof HTMLButtonElement) button.onclick=()=>openMedia(
+      {kind:'PROJECT',projectId:button.dataset.case},{sourcePage:'home',triggerEl:button}
+    );
+  });
   initContactCopy();
   initReveals();
   initSubtleParallax();
