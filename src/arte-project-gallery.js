@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FOLLERT CREATIONS — Responsive Project Asset Gallery Component
+   FOLLERTVISIONS — Responsive Project Asset Gallery Component
    - Adaptive editorial layouts (horizon, atelier, architectural, vertical-strip, kinetic)
    - Single sticky viewport-locked Three.js WebGL stage syncing 1:1 with DOM plates
    - Custom GLSL hover wave undulation, pointer parallax lift & subtle optical sheen

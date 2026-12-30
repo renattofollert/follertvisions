@@ -498,7 +498,7 @@ export { resolveDetailVideo } from '../utils/video-url.js';
  */
 
 /**
- * Piezas curadas para el Portal 3D ligero de Inicio (09 · Follert Creations / También soy arte),
+ * Piezas curadas para el Portal 3D ligero de Inicio (09 · Follert Visions / También soy arte),
  * sincronizadas con las obras reales del archivo canónico /arte.
  * @type {HomeArteWork[]}
  */

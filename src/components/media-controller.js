@@ -15,7 +15,7 @@
  * @typedef {{
  *   sourcePage: 'home' | 'archivo' | 'arte' | 'blog' | 'portfolio';
  *   activeFilter?: string;
- *   collection?: string;
+ *   projectIds?: string[];
  *   index?: number;
  *   triggerEl?: HTMLElement | null;
  *   scrollY?: number;
@@ -47,7 +47,8 @@ export async function openMedia(item, context) {
   if (!targetId) return;
   const { openProjectViewer } = await import('./project-viewer.js');
   openProjectViewer(targetId, {
-    initialSlide: item.kind === 'VIDEO' ? 0 : item.slideIndex ?? 0,
+    initialSlide: item.slideIndex ?? 0,
+    projectIds: context.projectIds,
     triggerEl,
   });
 }

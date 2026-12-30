@@ -1,5 +1,6 @@
+import seleccion from '../contenido/fotos.json';
 /* ==========================================================================
-   FOLLERT CREATIONS — The Floating Archive & Immersive Project Worlds (/arte)
+   FOLLERTVISIONS — The Floating Archive & Immersive Project Worlds (/arte)
    Continuous Three.js 3D museum installation:
    - Procedural coastal sky & 3D volumetric moving cumulus clouds
    - Deep dark animated ocean with Gerstner waves, Fresnel reflections & sun path
@@ -23,7 +24,7 @@ import {
 import { ARTE_PROJECT_META, resolveDetailVideo } from './data/arte-projects.js';
 import { createOceanDisplacementTexture, getOceanPerformanceProfile, getSkyPerformanceProfile } from './arte-bubble.js';
 import { createProjectGalleryComponent } from './arte-project-gallery.js';
-import { initCustomCursor } from './cursor.js';
+
 import { initEditorialTransitions } from './transitions.js';
 import { bindFooterSocial } from './config/social.js';
 import gsap from 'gsap';
@@ -143,7 +144,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
   if (!stage || !canvas || !orbEls.length || !projectSpace) return;
 
-  initCustomCursor();
+
   initEditorialTransitions();
   bindFooterSocial();
 
@@ -260,8 +261,16 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     window.requestAnimationFrame(stepLoader);
   }
 
-  /* ---------- Portfolio Items (25 Real Works) ---------- */
+  /* ---------- Obras de la esfera ---------- */
   const items = orbEls.map((el, i) => {
+    const replacement = seleccion.arte[el.dataset.slug];
+    if (replacement) {
+      el.dataset.image = el.dataset.imageHd = replacement.src;
+      el.dataset.title = replacement.titulo;
+      el.dataset.desc = replacement.alt;
+      if (replacement.aspect) el.dataset.aspect = String(replacement.aspect);
+      el.querySelector('.orb__name').textContent = replacement.titulo;
+    }
     const aspect = clamp(parseFloat(el.dataset.aspect || '1.0') || 1.0, 0.62, 1.65);
     const isHeroFeature = el.dataset.slug === 'arte-grafica';
     const height = isHeroFeature ? 1.34 : 1.08;
@@ -304,7 +313,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
       videoUrl: meta?.videoUrl || '',
       media: fallbackMedia,
       coords: el.dataset.coords || '33.0472° S / 71.6127° O',
-      desc: el.dataset.desc || 'Pieza del archivo creativo Follert Creations.',
+      desc: el.dataset.desc || 'Pieza del archivo creativo Follert Visions.',
       image: el.dataset.image || '',
       hd: el.dataset.imageHd || '',
       aspect,
@@ -419,7 +428,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
       btn.setAttribute('aria-label', `Seleccionar pieza ${idx + 1}: ${it.title}`);
       btn.dataset.slug = it.slug;
       btn.addEventListener('click', () => {
-        if (!it.visible) applyFilter('all');
         focusPiece(it, { enterOnSecondClick: true });
       });
       pieceIndexEl.appendChild(btn);
@@ -431,7 +439,6 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   const defaultPreview = items.find((it) => it.slug === 'arte-grafica') || items[0];
   let activeDisplay = defaultPreview;
   let focusedItem = null;
-  let activeFilter = 'all';
   let currentProject = null;
   let currentHeroMediaIdx = 0;
   let loupeIdx = 0;
@@ -1001,45 +1008,21 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   resetViewBtn?.addEventListener('click', () => {
     if (currentProject) exitProjectUniverse({ pushHistory: true });
     focusedItem = null;
-    applyFilter('all');
+    layoutSphere(false);
     S.targetCamDist = 7.85;
     S.goal = goalAnglesForItem(defaultPreview);
     updateHud(defaultPreview);
   });
 
-  /* ---------- Discipline Filtering ---------- */
-  const filterBtns = $$('[data-filter]');
-  function applyFilter(filterKey) {
-    activeFilter = filterKey || 'all';
-    filterBtns.forEach((b) => {
-      const on = b.dataset.filter === activeFilter;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
-
-    items.forEach((it) => {
-      it.visible = activeFilter === 'all' || it.category === activeFilter;
-    });
-    shards.forEach((sh) => {
-      sh.visible = activeFilter === 'all' || sh.parentItem.visible;
-    });
-    layoutSphere(false);
-
-    if (focusedItem && !focusedItem.visible) {
-      focusedItem = null;
-    }
-    const nextTarget =
-      (focusedItem && focusedItem.visible && focusedItem) ||
-      (activeDisplay && activeDisplay.visible && activeDisplay) ||
-      items.find((it) => it.visible) ||
-      defaultPreview;
-    updateHud(nextTarget);
-    if (nextTarget) flyToItem(nextTarget);
+  /* ---------- Keyboard and button navigation ---------- */
+  function turnPiece(direction) {
+    const list = visibleItems();
+    if (!list.length) return;
+    const index = list.indexOf(activeDisplay);
+    focusPiece(list[(index + direction + list.length) % list.length], { enterOnSecondClick: false });
   }
+  $$('[data-turn]').forEach(button => button.addEventListener('click', () => turnPiece(Number(button.dataset.turn))));
 
-  filterBtns.forEach((btn) => {
-    btn.addEventListener('click', () => applyFilter(btn.dataset.filter || 'all'));
-  });
 
   /* ---------- WebGL Initialization & Software-Renderer Detection ---------- */
   const isSoftwareGl = (() => {
@@ -1704,13 +1687,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     if (e.key === 'Escape' && focusedItem) {
       releaseFocus();
     } else if (e.key === 'ArrowRight') {
-      const list = visibleItems();
-      const idx = list.indexOf(activeDisplay);
-      focusPiece(list[(idx + 1 + list.length) % list.length], { enterOnSecondClick: false });
+      turnPiece(+1);
     } else if (e.key === 'ArrowLeft') {
-      const list = visibleItems();
-      const idx = list.indexOf(activeDisplay);
-      focusPiece(list[(idx - 1 + list.length) % list.length], { enterOnSecondClick: false });
+      turnPiece(-1);
     }
   };
 

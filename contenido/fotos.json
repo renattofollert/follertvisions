@@ -1,0 +1,11 @@
+{
+  "portada": [
+    {"src":"/optimized/images/IMG_0900_55f0a756-1600w.webp","titulo":"Litoral","alt":"Una persona sobre la roca frente al mar","x":65,"y":64},
+    {"src":"/optimized/images/IMG_0984_a27c49e6-1600w.webp","titulo":"Roca","alt":"Escalada en granito sobre el océano","x":52,"y":53},
+    {"src":"/optimized/images/IMG_2237_739ce7c7-1600w.webp","titulo":"Muro","alt":"Escalador en el muro iluminado","x":55,"y":43},
+    {"src":"/optimized/images/IMG_7611_e96eb861-1600w.webp","titulo":"Renato","alt":"Retrato de Renato Follert junto a una ventana","x":48,"y":38}
+  ],
+  "archivo": {},
+  "arte": {},
+  "inicio": {}
+}

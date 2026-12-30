@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
+    "verify": "npm run lint && npm run build && node scripts/verificar.mjs",
     "lint": "tsc --noEmit",
     "generate:voronoi": "node scripts/generate-voronoi.mjs"
   },

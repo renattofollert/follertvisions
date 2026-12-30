@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Follert Visions · Edición local</title>
+<style>
+*{box-sizing:border-box}body{background:#F6F0DF;color:#101D31;max-width:1100px;margin:auto;padding:4vw;font:16px/1.5 system-ui}
+button,input{font:inherit;color:inherit}button{padding:.6rem 1rem;border:1px solid;cursor:pointer;background:none}button:disabled{opacity:.35}
+h1{font:normal clamp(2rem,6vw,5rem)/1 Georgia;letter-spacing:-.05em;margin:.6em 0}
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.7rem}
+#save,[aria-pressed=true]{background:#193FB8;color:#F6F0DF}section{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:2rem}
+article{min-width:0}img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:#101D31}
+label{display:block;margin:.5rem 0;font-size:.89rem}input{display:block;width:100%;font-size:1rem;background:transparent;border:0;border-bottom:1px solid;padding:.4rem 0;accent-color:#193FB8}
+nav{display:flex;flex-wrap:wrap;gap:.5rem;margin-block:1rem 2rem}#notice{color:#193FB8;min-height:1.5em}small{display:block;margin:.5rem 0}
+</style>
+<header><strong>FOLLERTVISIONS® / EDICIÓN LOCAL</strong><button id="save">Guardar en el proyecto</button></header>
+<h1>Elige tus fotos.</h1>
+<p>La primera toma abre la portada. Usa las flechas para ordenar las tomas. El recorte final depende del tamaño de pantalla. Guarda en la carpeta del proyecto y revisa el resultado en Inicio antes de publicar.</p>
+<p id="notice" role="status">Los cambios quedan en este navegador hasta que guardes. Solo elige fotos aptas para compartir.</p>
+<nav></nav><section></section>
+<script type="module" src="/editor.js"></script>
+</html>

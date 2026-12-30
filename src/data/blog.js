@@ -12,8 +12,8 @@
  *   content: string;
  *   category: string;
  *   date: string;
- *   cover: string;
- *   coverAlt: string;
+ *   cover?: string;
+ *   coverAlt?: string;
  *   readingTime: string;
  *   published: boolean;
  * }} BlogArticle
@@ -30,9 +30,12 @@ export function getPublishedArticles() {
   /** @type {Set<string>} */
   const seen = new Set();
   return BLOG_POSTS.filter((article) => {
-    if (!article.published) return false;
+    if (article.published !== true) return false;
+    if (![article.title,article.content,article.category,article.excerpt,article.readingTime].every(t=>t?.trim())) throw Error('Faltan campos en la nota ' + article.id);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(article.date) || new Date(article.date).toISOString().slice(0,10)!==article.date) throw Error('Fecha inválida en ' + article.id);
+    if (article.cover && (!article.coverAlt?.trim() || !/^\/(?!\/)|^https:\/\//.test(article.cover))) throw Error('Revisa portada y descripción de ' + article.id);
     const slug = (article.slug || '').trim().toLowerCase();
-    if (!slug || seen.has(slug)) return false;
+    if (slug !== article.slug || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug) || seen.has(slug)) throw Error('Slug inválido o duplicado en '+article.id);
     seen.add(slug);
     return true;
   }).sort((a, b) => b.date.localeCompare(a.date));

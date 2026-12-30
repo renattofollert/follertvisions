@@ -70,12 +70,12 @@ for (const file of fs.readdirSync(IMAGES_DIR).sort()) {
   });
 }
 
-const portraitRaw = path.join(ROOT, 'public', 'assets', 'aistudio', 'IMG_7611_e96eb861.JPEG');
-if (fs.existsSync(portraitRaw)) {
+const originals = path.join(ROOT, 'public', 'assets', 'aistudio');
+for (const file of fs.readdirSync(originals).filter(f=>/^IMG_(7611|0900|0984|2237)_.*\.jpe?g$/i.test(f))) {
   sourceEntries.push({
-    publicKey: '/assets/aistudio/IMG_7611_e96eb861.JPEG',
-    absPath: portraitRaw,
-    baseName: 'IMG_7611_e96eb861',
+    publicKey: '/assets/aistudio/' + file,
+    absPath: path.join(originals,file),
+    baseName: path.parse(file).name,
   });
 }
 
