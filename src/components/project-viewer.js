@@ -64,6 +64,7 @@ let isClosing = false;
 let savedScrollY = 0;
 
 let activeWorkIndex = -1;
+let sequence = WORKS.map((_,i)=>i);
 let activeSlideIndex = 0;
 /** @type {ViewerMediaSlide[]} */
 let activeSlides = [];
@@ -342,9 +343,9 @@ function stepSlide(dir) {
 
 /** @param {number} dir */
 function stepWork(dir) {
-  if (!WORKS.length) return;
-  const base = activeWorkIndex >= 0 ? activeWorkIndex : 0;
-  openProjectByIndex((base + dir + WORKS.length) % WORKS.length, 0);
+  if (sequence.length < 2) return;
+  const base = sequence.indexOf(activeWorkIndex);
+  openProjectByIndex(sequence[(base + dir + sequence.length) % sequence.length], 0);
 }
 
 /**
@@ -405,6 +406,9 @@ function openProjectByIndex(idx, initialSlide = 0, triggerEl = null) {
   const wasHidden = rootEl.hidden;
 
   activeWorkIndex = safeIdx;
+  rootEl.querySelectorAll('[data-viewer-next-project],[data-viewer-prev-project]').forEach(btn=>{
+    if (btn instanceof HTMLButtonElement) btn.disabled = sequence.length < 2;
+  });
   if (wasHidden) {
     savedScrollY = window.scrollY || 0;
     lastFocusedEl = triggerEl || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
@@ -467,7 +471,7 @@ function openProjectByIndex(idx, initialSlide = 0, triggerEl = null) {
 
       ${
         hasPendingVideo
-          ? `<p class="fv-viewer__note">Registro audiovisual pendiente de confirmación final de enlace.</p>`
+          ? `<p class="fv-viewer__note">Selección de fotogramas.</p>`
           : ''
       }
 
@@ -525,12 +529,17 @@ function openProjectByIndex(idx, initialSlide = 0, triggerEl = null) {
 /**
  * Open a project in the Paper editorial overlay panel by `id` or `projectId`.
  * @param {string} idOrProjectId
- * @param {{ initialSlide?: number; triggerEl?: HTMLElement | null }} [options]
+ * @param {{ initialSlide?: number; projectIds?: string[]; triggerEl?: HTMLElement | null }} [options]
  */
 export function openProjectViewer(idOrProjectId, options = {}) {
   initProjectViewer();
   const idx = WORKS.findIndex((w) => w.id === idOrProjectId || w.projectId === idOrProjectId);
-  openProjectByIndex(idx >= 0 ? idx : 0, options.initialSlide || 0, options.triggerEl || null);
+  if (idx < 0) return;
+  sequence = options.projectIds
+    ? [...new Set(options.projectIds.map(id => WORKS.findIndex(w=>w.projectId===id || w.id===id)).filter(i=>i>=0))]
+    : WORKS.map((_,i)=>i);
+  if (!sequence.includes(idx)) sequence.push(idx);
+  openProjectByIndex(idx, options.initialSlide || 0, options.triggerEl || null);
 }
 
 export function closeProjectViewer() {

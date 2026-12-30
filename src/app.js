@@ -8,7 +8,12 @@ import { VIDEO_WORKS } from './data/videos.js';
 import { EDICION, isVideoApproved } from './data/edicion.js';
 import { resolveOptimizedImage } from './data/image-meta.js';
 
-const PHOTO_CURATION = EDICION.fotosInicio;
+import seleccion from '../contenido/fotos.json';
+import './portada.js';
+const PHOTO_CURATION = EDICION.fotosInicio.map((slot,i) => {
+  const edit = /** @type {Record<string,{src:string,alt:string,titulo:string}>} */ (seleccion.inicio)[i];
+  return edit ? {...slot,src:edit.src,caption:edit.alt,title:edit.titulo,year:''} : slot;
+});
 
 function initReveals() {
   /** @type {any} */ (window).__fvMotionReady = true;

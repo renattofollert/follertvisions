@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FOLLERT CREATIONS — The Floating Archive (/arte)
+   FOLLERTVISIONS — The Floating Archive (/arte)
    Editorial asymmetric typography over full-bleed Three.js Sky & Ocean stage.
    Mineral Paper (#F6F0DF) editorial ink over Petroleum Ink (#101D31) coastal atmosphere & Ocean Green (#193FB8) active controls.
    Zero glassmorphism, zero backdrop-filter over WebGL, zero neon effects.
@@ -2394,3 +2394,7 @@ html.arte-page {
   object-position: center 25%;
 }
 
+
+.arte-sign {font: 700 1rem/1 sans-serif; letter-spacing:-.045em; color:inherit}
+.discipline-nav [data-turn] {min-height:44px; cursor:pointer; color:inherit; opacity:1}
+.discipline-nav [data-turn]:focus-visible {outline:2px solid currentColor}

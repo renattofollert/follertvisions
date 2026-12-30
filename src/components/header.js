@@ -10,7 +10,7 @@ import {
 
 /**
  * Single authoritative V7.1 shared navigation configuration.
- * Uses the authentic FOLLERTVISION PNG/WebP wordmark (2032×556).
+ * Uses the authentic FOLLERTVISIONS PNG/WebP wordmark (2032×556).
  */
 export const LOGO_WEBP = '/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp';
 export const LOGO_PNG = '/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png';
@@ -19,7 +19,6 @@ export const NAV_ITEMS = [
   { label: 'Trabajo', href: '/#audiovisual', route: 'trabajo' },
   { label: 'Galería', href: '/archivo', route: 'archivo' },
   { label: 'Arte', href: '/arte', route: 'arte' },
-  { label: 'Blog', href: '/blog', route: 'blog' },
   { label: 'Portafolio', href: '/portafolio', route: 'portfolio' },
   { label: 'Contacto', href: '/#contacto', route: 'contacto' },
 ];
@@ -34,13 +33,13 @@ let activeMenuBtn = null;
 let isMenuOpenState = false;
 
 /**
- * Render the authentic FOLLERTVISION wordmark preserving exact 2032:556 proportion.
+ * Render the authentic FOLLERTVISIONS wordmark preserving exact 2032:556 proportion.
  * Uses CSS mask so it adapts cleanly to Paper/Ink/Ocean surfaces without distortion or inversion.
  * Includes an accessible <img> fallback hidden when mask-image is supported.
  * @param {string} [className]
  * @param {string} [alt]
  */
-export function renderBrandLogoHtml(className = '', alt = 'FOLLERTVISION') {
+export function renderBrandLogoHtml(className = '', alt = 'FOLLERTVISIONS') {
   return `
     <span class="fv-wordmark ${className}" role="img" aria-label="${alt}">
       <span class="fv-wordmark__mask" aria-hidden="true"></span>
@@ -86,8 +85,8 @@ export function initSharedHeader(options = {}) {
 
   header.innerHTML = `
     <div class="fv-header__inner">
-      <a href="/" class="fv-header__brand" aria-label="FOLLERTVISION — inicio">
-        ${renderBrandLogoHtml('fv-wordmark--header', 'FOLLERTVISION')}
+      <a href="/" class="fv-header__brand" aria-label="FOLLERTVISIONS — inicio">
+        <span class="fv-sign">FOLLERTVISIONS<sup>®</sup></span>
       </a>
       <nav class="fv-header__nav" aria-label="Navegación principal">${desktopLinksHtml}</nav>
       <div class="fv-header__actions">

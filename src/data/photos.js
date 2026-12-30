@@ -234,7 +234,7 @@ export const PHOTO_SERIES = [
       {
         id: 'CV-01',
         src: '/assets/aistudio/IMG_0984_a27c49e6.jpg',
-        caption: 'Apunte visual I — Luz baja y tránsito atmosférico.',
+        caption: 'Escalada en granito junto al mar.',
         category: 'Serie personal',
         orientation: '3:4',
         order: 16,
@@ -242,7 +242,7 @@ export const PHOTO_SERIES = [
       {
         id: 'CV-02',
         src: '/assets/aistudio/IMG_0900_55f0a756.jpg',
-        caption: 'Apunte visual II — Registro de encuadre y temperatura natural.',
+        caption: 'Una pausa sobre la roca frente al mar.',
         category: 'Paisaje',
         orientation: '4:3',
         order: 17,
@@ -250,7 +250,7 @@ export const PHOTO_SERIES = [
       {
         id: 'CV-03',
         src: '/assets/aistudio/IMG_2237_739ce7c7.JPG',
-        caption: 'Apunte visual III — Backstage y textura en terreno.',
+        caption: 'Escalada bajo las luces del muro.',
         category: 'Documental',
         orientation: '4:3',
         order: 18,
@@ -258,6 +258,17 @@ export const PHOTO_SERIES = [
     ],
   },
 ];
+
+import seleccion from '../../contenido/fotos.json' with { type: 'json' };
+for (const serie of PHOTO_SERIES) {
+  for (const frame of serie.frames) {
+    const cambio = /** @type {Record<string, {src:string,alt:string}>} */ (seleccion.archivo)[frame.id];
+    if (cambio) {
+      frame.src = cambio.src;
+      frame.caption = cambio.alt;
+    }
+  }
+}
 
 /**
  * Arreglo plano de todas las fotografías editoriales independientes,

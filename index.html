@@ -75,21 +75,8 @@
     <!-- Local WOFF2 font preloads: Inter 400/500 (48K) + Source Serif 4 400 (20K) -->
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link
-      rel="preload"
-      as="image"
-      href="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp"
-      type="image/webp"
-    />
-    <link
-      rel="preload"
-      as="image"
-      href="/optimized/images/IMG_7611_e96eb861-960w.webp"
-      imagesrcset="/optimized/images/IMG_7611_e96eb861-960w.webp 960w, /optimized/images/IMG_7611_e96eb861-1600w.webp 1302w"
-      imagesizes="(max-width: 1023px) 92vw, 40vw"
-      fetchpriority="high"
-    />
     <link rel="stylesheet" href="/src/index.css" />
+    <link rel="stylesheet" href="/src/portada.css" />
     <script>
       (function () {
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -119,68 +106,18 @@
            ══════════════════════════════════════════════════════════════════ -->
       <section id="hero" class="fv-hero-authorial">
         <div class="editorial-container">
-          <div class="fv-hero-authorial__top">
-            <span class="fv-meta-tag fv-muted-text">Renato Follert Pérez</span>
-            <span class="fv-meta-tag fv-muted-text">Santiago y Litoral Central, Chile</span>
-          </div>
-
-          <div class="fv-hero-authorial__grid">
-            <div class="fv-hero-authorial__copy">
-              <!-- Authentic FOLLERTVISION wordmark — large authorial presence -->
-              <div class="fv-hero-authorial__logo-wrap">
-                <span class="fv-wordmark fv-wordmark--hero" role="img" aria-label="FOLLERTVISION">
-                  <span class="fv-wordmark__mask" aria-hidden="true"></span>
-                  <img
-                    src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp"
-                    alt="FOLLERTVISION"
-                    width="2032"
-                    height="556"
-                    decoding="async"
-                    class="fv-wordmark__fallback"
-                  />
-                </span>
-              </div>
-
-              <div class="fv-hero-authorial__statement">
-                <h1 class="fv-hero-authorial__h1 heading-balance">
-                  Me gusta estar detrás de una cámara.
-                </h1>
-                <p class="fv-hero-authorial__lead">
-                  Soy Renato Follert. Trabajo entre la fotografía, la realización audiovisual y la dirección de arte.
-                </p>
-                <div class="fv-hero-authorial__actions">
-                  <a href="#audiovisual" class="fv-btn-primary">
-                    <span>Ver trabajos</span>
-                    <span aria-hidden="true">↓</span>
-                  </a>
-                  <a href="/archivo" class="fv-editorial-link">
-                    <span>Ver archivo</span>
-                    <span class="arrow-glyph" aria-hidden="true">↗</span>
-                  </a>
-                </div>
-              </div>
+          <div class="byline"><span>Renato Follert Pérez</span><span>Santiago / Litoral Central</span></div>
+          <div class="cut">
+            <div class="cut-copy">
+              <h1>Me gusta estar<br> detrás de una<br> <em>cámara.</em></h1>
+              <p>Soy Renato Follert. Hago fotografía, dirección de arte y realización audiovisual entre Santiago y el litoral.</p>
+              <div class="cut-actions"><a href="#audiovisual-showcase">Ver trabajos ↓</a><a href="/archivo">Galería</a></div>
             </div>
-
-            <div class="fv-hero-authorial__visual">
-              <div class="fv-hero-accent-bar" aria-hidden="true"></div>
-              <figure class="fv-hero-portrait" data-parallax="18">
-                <img
-                  src="/optimized/images/IMG_7611_e96eb861-960w.webp"
-                  srcset="/optimized/images/IMG_7611_e96eb861-960w.webp 960w, /optimized/images/IMG_7611_e96eb861-1600w.webp 1302w"
-                  sizes="(max-width: 1023px) 92vw, 40vw"
-                  width="960"
-                  height="1420"
-                  alt="Retrato monocromático de Renato Follert Pérez detrás del vidrio"
-                  decoding="sync"
-                  fetchpriority="high"
-                  class="fv-hero-portrait__img"
-                />
-                <figcaption class="fv-hero-portrait__cap fv-meta-tag fv-muted-text">
-                  <span>Una mirada propia</span>
-                  <span>2020 — 2026</span>
-                </figcaption>
-              </figure>
-            </div>
+            <figure class="contact-sheet">
+              <div class="negative"><!--FV_COVER--></div>
+              <figcaption><div id="cuts" role="group" aria-label="Elegir toma de portada"></div>
+              <span class="cut-live" aria-live="polite"></span></figcaption>
+            </figure>
           </div>
         </div>
       </section>
@@ -194,7 +131,7 @@
           <div data-reveal class="fv-chapter-head">
             <div>
               <p class="fv-meta-tag fv-accent-text mb-3">Audiovisual · Trabajo seleccionado</p>
-              <h2 class="fv-chapter-title">Movimiento, ritmo y carácter.</h2>
+              <h2 class="fv-chapter-title">En movimiento.</h2>
             </div>
             <p class="fv-chapter-aside">
               Piezas comerciales, documental deportivo y dirección de arte registradas en terreno y estudio.
@@ -208,7 +145,7 @@
                 type="button"
                 id="fv-showreel-play"
                 class="fv-showreel__poster"
-                aria-label="Reproducir reel audiovisual FOLLERTVISION"
+                aria-label="Reproducir reel audiovisual FOLLERTVISIONS"
               >
                 <picture class="block w-full h-full">
                   <source
@@ -240,7 +177,7 @@
             </div>
             <div class="fv-showreel__meta fv-meta-tag fv-muted-text">
               <span>Selección en movimiento</span>
-              <span>Carga bajo demanda · 720p</span>
+              <span>Renato Follert</span>
             </div>
           </div>
 
@@ -258,7 +195,7 @@
           <div data-reveal class="fv-chapter-head">
             <div>
               <p class="fv-meta-tag fv-accent-text mb-3">Fotografía · Archivo de miradas</p>
-              <h2 class="fv-chapter-title">Quietud entre rodajes.</h2>
+              <h2 class="fv-chapter-title">Entre tomas.</h2>
             </div>
             <div class="flex flex-col items-start lg:items-end gap-3">
               <p class="fv-chapter-aside lg:text-right">
@@ -284,12 +221,12 @@
         <div class="editorial-container">
           <div class="fv-arte-band__grid">
             <div data-reveal class="fv-arte-band__copy">
-              <p class="fv-meta-tag fv-arte-band__eyebrow">Follert Creations · Sala interactiva</p>
+              <p class="fv-meta-tag fv-arte-band__eyebrow">Follert Visions · Sala interactiva</p>
               <h2 class="fv-arte-band__title">
                 Mi universo<br />de bolsillo
               </h2>
               <p class="fv-arte-band__lead">
-                Pintura en relieve, intervención de objetos y estudios atmosféricos reunidos en un espacio expositivo independiente.
+                Cuando dejo la cámara, pinto, intervengo objetos y pruebo qué puedo hacer con las manos. Gira la esfera para recorrer esas piezas.
               </p>
               <div class="mt-9 flex flex-wrap items-center gap-6">
                 <a href="/arte" class="fv-btn-paper">
@@ -301,7 +238,7 @@
             </div>
 
             <div class="fv-arte-band__visual" data-parallax="16">
-              <a href="/arte" class="fv-arte-plate" aria-label="Entrar a la sala experimental Follert Creations">
+              <a href="/arte" class="fv-arte-plate" aria-label="Entrar a la sala experimental Follert Visions">
                 <img
                   src="/optimized/images/reel_elquisco_vertical_1795717213334-960w.webp"
                   width="768"
@@ -314,7 +251,7 @@
               </a>
               <p class="fv-meta-tag fv-muted-text mt-3 flex items-center justify-between gap-4">
                 <span>Litoral Central, Chile</span>
-                <span>Follert Creations</span>
+                <span>Follert Visions</span>
               </p>
             </div>
           </div>
@@ -335,13 +272,13 @@
           <div class="fv-perfil-grid">
             <div data-reveal class="fv-perfil-quote-col">
               <blockquote class="fv-author-quote">
-                “Ver lo que no está ahí. Volverlo realidad.”
+                “Me gusta la escalada. También me gusta ver qué pasa si llevo la cámara.”
               </blockquote>
             </div>
 
             <div data-reveal class="fv-perfil-bio-col">
               <p class="fv-perfil-bio">
-                Cuando una idea me atrapa, no descanso hasta sacarla de la cabeza y darle forma física: crear mundos, construir experiencias y poner una mirada distinta donde otros ven lo mismo de siempre. Soy estudiante de Publicidad en la Universidad Finis Terrae (tercer año finalizado). Busco práctica creativa o audiovisual en Santiago mientras desarrollo proyectos independientes en <strong class="font-medium text-[color:var(--fv-ink)]">FOLLERTVISIONS®</strong> entre Santiago y el Litoral Central.
+                Estudio Publicidad en la Universidad Finis Terrae. Acabo de terminar tercer año y busco práctica creativa o audiovisual en Santiago. Entre semana trabajo en la ciudad. Los fines de semana vuelvo al litoral, y la cámara viene conmigo.
               </p>
 
               <dl class="fv-perfil-meta">
@@ -455,25 +392,13 @@
 
         <footer class="fv-footer fv-footer--ocean">
           <div class="editorial-container fv-footer__inner">
-            <a href="#hero" class="fv-footer__logo-link" aria-label="FOLLERTVISION — volver arriba">
-              <span class="fv-wordmark fv-wordmark--footer" role="img" aria-label="FOLLERTVISION">
-                <span class="fv-wordmark__mask" aria-hidden="true"></span>
-                <img
-                  src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp"
-                  alt="FOLLERTVISION"
-                  width="2032"
-                  height="556"
-                  loading="lazy"
-                  decoding="async"
-                  class="fv-wordmark__fallback"
-                />
-              </span>
+            <a href="#hero" class="fv-footer__logo-link" aria-label="FOLLERTVISIONS — volver arriba">
+              <span class="fv-sign">FOLLERTVISIONS<sup>®</sup></span>
             </a>
 
             <div class="flex flex-wrap items-center gap-x-6 gap-y-2 fv-meta-tag">
               <a href="/archivo" class="hover:opacity-75 transition-opacity">Galería</a>
               <a href="/arte" class="hover:opacity-75 transition-opacity">Arte</a>
-              <a href="/blog" class="hover:opacity-75 transition-opacity">Blog</a>
               <a href="/portafolio" class="hover:opacity-75 transition-opacity">Portafolio</a>
               <a href="#hero" class="hover:opacity-75 transition-opacity">Arriba ↑</a>
             </div>

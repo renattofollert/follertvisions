@@ -61,9 +61,9 @@ export const VERIFIED_IMAGE_STEMS = {
   reel_santiago_vertical_1795717212040: { w: 768, h: 1376, avif: true, w640: true },
   serie_boulder_chalk_grip_1795740797542: { w: 896, h: 1200, avif: true, w640: true },
   IMG_7611_e96eb861: { w: 1302, h: 1926, avif: true, w640: true },
-  serie_gastronomia_mut_1795740799151: { w: 896, h: 1200, avif: false, w640: false },
-  serie_litoral_rocas_mar_1795740797908: { w: 1200, h: 896, avif: false, w640: false },
-  serie_retrato_calle_santiago_1795740798081: { w: 896, h: 1200, avif: false, w640: false },
+  serie_gastronomia_mut_1795740799151: { w: 896, h: 1200, avif: true, w640: true },
+  serie_litoral_rocas_mar_1795740797908: { w: 1200, h: 896, avif: true, w640: true },
+  serie_retrato_calle_santiago_1795740798081: { w: 896, h: 1200, avif: true, w640: true },
   'hero-poster': { w: 1600, h: 900, avif: true, w640: true, folder: 'media' },
 };
 
@@ -523,7 +523,7 @@ export const CATALOG_ITEMS = [
   {
     id: 'arte-grafica',
     title: 'Mi universo de bolsillo',
-    client: 'Follert Creations',
+    client: 'Follert Visions',
     year: '2026',
     discipline: 'arte',
     disciplineLabel: 'Arte',
@@ -555,7 +555,7 @@ export const CATALOG_ITEMS = [
   {
     id: 'arte-costa-pacifico',
     title: 'Marea & Granito',
-    client: 'Follert Creations',
+    client: 'Follert Visions',
     year: '2026',
     discipline: 'arte',
     disciplineLabel: 'Arte',
@@ -581,7 +581,7 @@ export const CATALOG_ITEMS = [
   {
     id: 'arte-relieve-boulder',
     title: 'Relieve & Magnesio',
-    client: 'Follert Creations',
+    client: 'Follert Visions',
     year: '2026',
     discipline: 'arte',
     disciplineLabel: 'Arte',
@@ -607,7 +607,7 @@ export const CATALOG_ITEMS = [
   {
     id: 'arte-pulso-cuadrilatero',
     title: 'Pulso de Cuadrilátero',
-    client: 'Follert Creations',
+    client: 'Follert Visions',
     year: '2026',
     discipline: 'arte',
     disciplineLabel: 'Arte',

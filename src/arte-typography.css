@@ -24,3 +24,25 @@
   line-height: 0.96;
   text-transform: uppercase;
 }
+
+
+@font-face {
+  font-family: Anton;
+  font-display: swap;
+  src: url('/fonts/anton-latin-400-normal.woff2') format('woff2');
+}
+.archive-title,.piece-title,.project-title,.arte-sign {
+  font-family: Anton, sans-serif;
+  font-weight: 400;
+  letter-spacing: -.015em;
+}
+.archive-title {
+  font-size: clamp(2rem,5.7vw,6.5rem);
+  line-height: 1;
+  overflow-wrap: normal;
+}
+.arte-sign {font-size:1.45rem; transform:skew(-8deg)}
+@media(max-width:640px){
+  .archive-title{font-size:clamp(1.5rem,7vw,2.5rem)}
+  .arte-sign{font-size:1.15rem}
+}

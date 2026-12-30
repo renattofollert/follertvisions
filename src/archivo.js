@@ -130,7 +130,7 @@ function getAspectClass(orientation) {
  */
 function renderTileHtml(entry, idx, isWide, eager) {
   const aspectClass = getAspectClass(entry.orientation);
-  const sizes = isWide ? '(max-width: 767px) 94vw, 48vw' : '(max-width: 767px) 48vw, 24vw';
+  const sizes = isWide ? '(max-width: 767px) 94vw, (max-width: 1119px) 64vw, 48vw' : '(max-width: 767px) 48vw, (max-width: 1119px) 32vw, 24vw';
   const loading = eager ? 'eager' : 'lazy';
 
   const mediaHtml =
@@ -309,6 +309,8 @@ function bootArchivo() {
     }
 
     renderFilters();
+    const selected = filtersHost?.querySelector('button[aria-pressed=true]');
+    if (selected instanceof HTMLElement) selected.focus({preventScroll:true});
     renderGrid();
   });
 
@@ -331,13 +333,14 @@ function bootArchivo() {
   });
 
   gridHost?.addEventListener('click', (event) => {
+    const projectIds = currentFiltered.map(item => item.projectKey);
     const projectBtn = event.target instanceof Element ? event.target.closest('[data-open-project]') : null;
     if (projectBtn instanceof HTMLElement) {
       const projectId = projectBtn.getAttribute('data-open-project') || '';
       const kind = projectBtn.getAttribute('data-open-kind') === 'VIDEO' ? 'VIDEO' : 'SERIES';
       openMedia(
         { kind, projectId },
-        { sourcePage: 'archivo', activeFilter, triggerEl: projectBtn }
+        { sourcePage: 'archivo', projectIds, activeFilter, triggerEl: projectBtn }
       );
       return;
     }
@@ -349,25 +352,26 @@ function bootArchivo() {
     if (!entry) return;
 
     // Audiovisual entries matched in WORKS open in Project Viewer; individual photos open in Image Inspector.
-    if (entry.filterKey === 'VIDEO' && viewMode === 'grid') {
+    if (entry.filterKey === 'VIDEO') {
       const matchedWork = WORKS.find((w) => w.projectId === entry.projectKey || w.id === entry.projectKey);
       if (matchedWork) {
         openMedia(
           { kind: 'VIDEO', projectId: matchedWork.projectId || matchedWork.id },
-          { sourcePage: 'archivo', activeFilter, index: idx, triggerEl: btn }
+          { sourcePage: 'archivo', projectIds, activeFilter, index: idx, triggerEl: btn }
         );
         return;
       }
     }
 
-    const items = currentFiltered.map((item) => ({
+    const stills = currentFiltered.filter(item => item.filterKey !== 'VIDEO' || item === entry);
+    const items = stills.map((item) => ({
       src: getImageUrl(item, true),
       alt: item.alt,
       caption: item.caption && item.caption !== item.title ? `${item.title} — ${item.caption}` : `${item.title} · ${item.year}`,
     }));
     openMedia(
-      { kind: 'SINGLE_PHOTO', images: items, imageIndex: idx },
-      { sourcePage: 'archivo', activeFilter, index: idx, triggerEl: btn }
+      { kind: 'SINGLE_PHOTO', images: items, imageIndex: stills.indexOf(entry) },
+      { sourcePage: 'archivo', projectIds, activeFilter, index: idx, triggerEl: btn }
     );
   });
 

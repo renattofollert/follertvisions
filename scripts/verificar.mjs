@@ -1,0 +1,31 @@
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import { getAllPhotos } from '../src/data/works.js';
+import { resolveOptimizedImage } from '../src/data/image-meta.js';
+
+const files = readdirSync('dist',{recursive:true});
+const banned = files.filter(f=>/Editor\.html|editor\.js|^src\/assets|\.aistudio|Gemini-Helium|assets\/aistudio\/IMG_|Esfera_de_Im|hero_taller|proyecto_(celosia|cocina|libreria|mesa)/i.test(f));
+assert.deepEqual(banned,[]);
+assert(existsSync('dist/_redirects'));
+for (const photo of getAllPhotos()) {
+  for(const hi of [false,true]){
+    const img=resolveOptimizedImage(photo.src,hi);
+    for(const url of [img.src,...[img.srcset,img.avifSrcset].flatMap(set=>set.split(',').map(s=>s.trim().split(' ')[0]))].filter(Boolean)){
+      if(url.startsWith('/'))assert(existsSync('dist'+url),url);
+    }
+  }
+}
+for(const page of ['index','archivo','arte','blog','portfolio']){
+  const html=readFileSync('dist/'+page+'.html','utf8');
+  assert(/<title>.+<\/title>/.test(html));
+  const seen=new Set();
+  function visit(file){
+    if(seen.has(file))return;
+    seen.add(file);
+    const js=readFileSync('dist/assets/'+file,'utf8');
+    if(page!=='arte') assert(!/WebGLRenderer|THREE\.WebGL|ShaderMaterial/.test(js),file);
+    for(const [,child] of js.matchAll(/(?:from\s*|import\s*)["']\.\/([^"']+\.js)["']/g))visit(child);
+  }
+  for(const [,file] of html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g))visit(file);
+  console.log(page,Array.from(seen).reduce((n,f)=>n+statSync('dist/assets/'+f).size,0),'bytes JS');
+}

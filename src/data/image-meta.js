@@ -165,29 +165,38 @@ export const IMAGE_META = {
   "/src/assets/images/serie_gastronomia_mut_1795740799151.jpg": {
     "src": "/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp",
     "srcHi": "/optimized/images/serie_gastronomia_mut_1795740799151-1600w.webp",
-    "srcset": "/optimized/images/serie_gastronomia_mut_1795740799151-960w.webp 896w, /optimized/images/serie_gastronomia_mut_1795740799151-1600w.webp 896w",
+    "w960": 896,
+    "h960": 1200,
     "w": 896,
     "h": 1200,
-    "w960": 896,
-    "h960": 1200
+    "srcset": "/optimized/images/serie_gastronomia_mut_1795740799151-640w.webp 640w, /optimized/images/serie_gastronomia_mut_1795740799151-960w.webp 896w",
+    "avifSrcset": "/optimized/images/serie_gastronomia_mut_1795740799151-640w.avif 640w, /optimized/images/serie_gastronomia_mut_1795740799151-960w.avif 896w",
+    "avifSrc": "/optimized/images/serie_gastronomia_mut_1795740799151-960w.avif",
+    "avifSrcHi": "/optimized/images/serie_gastronomia_mut_1795740799151-1600w.avif"
   },
   "/src/assets/images/serie_litoral_rocas_mar_1795740797908.jpg": {
     "src": "/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp",
     "srcHi": "/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp",
-    "srcset": "/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp 960w, /optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp 1200w",
+    "w960": 960,
+    "h960": 717,
     "w": 1200,
     "h": 896,
-    "w960": 960,
-    "h960": 716
+    "srcset": "/optimized/images/serie_litoral_rocas_mar_1795740797908-640w.webp 640w, /optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp 960w, /optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp 1200w",
+    "avifSrcset": "/optimized/images/serie_litoral_rocas_mar_1795740797908-640w.avif 640w, /optimized/images/serie_litoral_rocas_mar_1795740797908-960w.avif 960w, /optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.avif 1200w",
+    "avifSrc": "/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.avif",
+    "avifSrcHi": "/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.avif"
   },
   "/src/assets/images/serie_retrato_calle_santiago_1795740798081.jpg": {
     "src": "/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp",
     "srcHi": "/optimized/images/serie_retrato_calle_santiago_1795740798081-1600w.webp",
-    "srcset": "/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp 896w, /optimized/images/serie_retrato_calle_santiago_1795740798081-1600w.webp 896w",
+    "w960": 896,
+    "h960": 1200,
     "w": 896,
     "h": 1200,
-    "w960": 896,
-    "h960": 1200
+    "srcset": "/optimized/images/serie_retrato_calle_santiago_1795740798081-640w.webp 640w, /optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp 896w",
+    "avifSrcset": "/optimized/images/serie_retrato_calle_santiago_1795740798081-640w.avif 640w, /optimized/images/serie_retrato_calle_santiago_1795740798081-960w.avif 896w",
+    "avifSrc": "/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.avif",
+    "avifSrcHi": "/optimized/images/serie_retrato_calle_santiago_1795740798081-1600w.avif"
   },
   "/assets/aistudio/IMG_7611_e96eb861.JPEG": {
     "src": "/optimized/images/IMG_7611_e96eb861-960w.webp",
@@ -197,6 +206,42 @@ export const IMAGE_META = {
     "h": 1926,
     "w960": 960,
     "h960": 1420
+  },
+  "/assets/aistudio/IMG_0900_55f0a756.jpg": {
+    "src": "/optimized/images/IMG_0900_55f0a756-960w.webp",
+    "srcHi": "/optimized/images/IMG_0900_55f0a756-1600w.webp",
+    "w960": 960,
+    "h960": 640,
+    "w": 1600,
+    "h": 1067,
+    "srcset": "/optimized/images/IMG_0900_55f0a756-640w.webp 640w, /optimized/images/IMG_0900_55f0a756-960w.webp 960w, /optimized/images/IMG_0900_55f0a756-1600w.webp 1600w",
+    "avifSrcset": "/optimized/images/IMG_0900_55f0a756-640w.avif 640w, /optimized/images/IMG_0900_55f0a756-960w.avif 960w, /optimized/images/IMG_0900_55f0a756-1600w.avif 1600w",
+    "avifSrc": "/optimized/images/IMG_0900_55f0a756-960w.avif",
+    "avifSrcHi": "/optimized/images/IMG_0900_55f0a756-1600w.avif"
+  },
+  "/assets/aistudio/IMG_0984_a27c49e6.jpg": {
+    "src": "/optimized/images/IMG_0984_a27c49e6-960w.webp",
+    "srcHi": "/optimized/images/IMG_0984_a27c49e6-1600w.webp",
+    "w960": 960,
+    "h960": 1440,
+    "w": 1600,
+    "h": 2400,
+    "srcset": "/optimized/images/IMG_0984_a27c49e6-640w.webp 640w, /optimized/images/IMG_0984_a27c49e6-960w.webp 960w, /optimized/images/IMG_0984_a27c49e6-1600w.webp 1600w",
+    "avifSrcset": "/optimized/images/IMG_0984_a27c49e6-640w.avif 640w, /optimized/images/IMG_0984_a27c49e6-960w.avif 960w, /optimized/images/IMG_0984_a27c49e6-1600w.avif 1600w",
+    "avifSrc": "/optimized/images/IMG_0984_a27c49e6-960w.avif",
+    "avifSrcHi": "/optimized/images/IMG_0984_a27c49e6-1600w.avif"
+  },
+  "/assets/aistudio/IMG_2237_739ce7c7.JPG": {
+    "src": "/optimized/images/IMG_2237_739ce7c7-960w.webp",
+    "srcHi": "/optimized/images/IMG_2237_739ce7c7-1600w.webp",
+    "w960": 960,
+    "h960": 640,
+    "w": 1600,
+    "h": 1067,
+    "srcset": "/optimized/images/IMG_2237_739ce7c7-640w.webp 640w, /optimized/images/IMG_2237_739ce7c7-960w.webp 960w, /optimized/images/IMG_2237_739ce7c7-1600w.webp 1600w",
+    "avifSrcset": "/optimized/images/IMG_2237_739ce7c7-640w.avif 640w, /optimized/images/IMG_2237_739ce7c7-960w.avif 960w, /optimized/images/IMG_2237_739ce7c7-1600w.avif 1600w",
+    "avifSrc": "/optimized/images/IMG_2237_739ce7c7-960w.avif",
+    "avifSrcHi": "/optimized/images/IMG_2237_739ce7c7-1600w.avif"
   }
 };
 

@@ -1,5 +1,5 @@
 /* ==========================================================================
-   FOLLERT CREATIONS — The Floating Archive Shaders
+   FOLLERTVISIONS — The Floating Archive Shaders
    Coastal Ocean Atmosphere aligned with Palette (#101D31 / #F6F0DF / #193FB8)
    ========================================================================== */
 
