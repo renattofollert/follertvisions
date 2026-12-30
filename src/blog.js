@@ -1,159 +1,73 @@
 // @ts-check
 import { initSharedHeader } from './components/header.js';
-import { escapeHtml } from './components/ui.js';
 import { initEditorialTransitions } from './transitions.js';
 import { bindFooterSocial } from './config/social.js';
-import { getPublishedArticles } from './data/blog.js';
-import {
-  lockBodyScroll,
-  unlockBodyScroll,
-  trapTabFocus,
-  registerOverlay,
-  unregisterOverlay,
-  isTopOverlay,
-} from './components/overlay-utils.js';
+import { lockBodyScroll, unlockBodyScroll } from './components/overlay-utils.js';
 
-const OVERLAY_ID = 'blog-reader';
-const articles = getPublishedArticles();
-const gridEl = document.getElementById('blog-grid');
-const emptyEl = document.getElementById('blog-empty');
-const countEl = document.getElementById('blog-count');
+initSharedHeader({activeRoute:'blog'});
+initEditorialTransitions();
+bindFooterSocial();
 
-const dialog = /** @type {HTMLDialogElement | null} */ (document.getElementById('blog-reader-dialog'));
-const closeBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('blog-reader-close'));
-const titleEl = document.getElementById('blog-reader-title');
-const metaEl = document.getElementById('blog-reader-meta');
-const coverEl = /** @type {HTMLImageElement | null} */ (document.getElementById('blog-reader-cover'));
-const bodyEl = document.getElementById('blog-reader-body');
-
-/** @type {HTMLElement | null} */
-let lastTrigger = null;
-let dialogLocked = false;
-
-/** @param {import('./data/blog.js').BlogArticle} article */
-function openArticle(article) {
-  if (!dialog) return;
-  lastTrigger = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-  if (titleEl) titleEl.textContent = article.title;
-  if (metaEl) metaEl.textContent = `${article.category} · ${article.date} · ${article.readingTime}`;
-
-  if (coverEl) {
-    if (article.cover) {
-      coverEl.src = article.cover;
-      coverEl.alt = article.coverAlt || article.title;
-      coverEl.classList.remove('hidden');
-    } else {
-      coverEl.removeAttribute('src');
-      coverEl.classList.add('hidden');
-    }
-  }
-
-  if (bodyEl) {
-    const paragraphs = article.content
-      .split(/\n{2,}/)
-      .map((p) => p.trim())
-      .filter(Boolean);
-    bodyEl.replaceChildren(
-      ...paragraphs.map((text) => {
-        const p = document.createElement('p');
-        p.textContent = text;
-        return p;
-      })
-    );
-  }
-
-  registerOverlay(OVERLAY_ID);
-  if (!dialogLocked) {
-    lockBodyScroll();
-    dialogLocked = true;
-  }
-  dialog.showModal();
-  closeBtn?.focus();
+const proof = document.querySelector('.proof figcaption');
+if (proof instanceof HTMLElement) {
+  proof.hidden=false;
+  const frames=document.querySelectorAll('picture[data-shot]');
+  const buttons=proof.querySelectorAll('button');
+  buttons.forEach((button,index)=>button.onclick=()=>{
+    buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+    frames.forEach((frame,i)=>frame.toggleAttribute('hidden',i!==index));
+  });
 }
-
-function closeArticle() {
-  dialog?.close();
-}
-
-function renderList() {
-  if (countEl) {
-    countEl.textContent = `${String(articles.length).padStart(2, '0')} ${articles.length === 1 ? 'publicación' : 'publicaciones'}`;
-  }
-
-  if (!articles.length) {
-    if (gridEl) gridEl.innerHTML = '';
-    if (emptyEl) emptyEl.hidden = false;
-    return;
-  }
-
-  if (emptyEl) emptyEl.hidden = true;
-  if (!gridEl) return;
-
-  gridEl.innerHTML = articles
-    .map(
-      (article) => `
-        <article class="flex flex-col border-b border-[color:var(--border-hairline)] pb-6">
-          <button
-            type="button"
-            data-article-slug="${escapeHtml(article.slug)}"
-            class="group text-left bg-transparent border-0 p-0 cursor-pointer flex flex-col gap-3"
-          >
-            ${
-              article.cover
-                ? `<div class="media-frame aspect-[4/3] w-full"><img src="${escapeHtml(article.cover)}" alt="${escapeHtml(article.coverAlt || article.title)}" loading="lazy" decoding="async" class="media-img" /></div>`
-                : ''
-            }
-            <p class="fv-meta-tag fv-muted-text">${escapeHtml(article.category)} · ${escapeHtml(article.date)} · ${escapeHtml(article.readingTime)}</p>
-            <h2 class="font-display font-bold text-xl md:text-2xl tracking-[-0.025em] group-hover:text-[color:var(--fv-accent)] transition-colors">
-              ${escapeHtml(article.title)}
-            </h2>
-            <p class="text-sm leading-relaxed text-[color:var(--ink-secondary)]">${escapeHtml(article.excerpt)}</p>
-          </button>
-        </article>
-      `
-    )
-    .join('');
-
-  gridEl.querySelectorAll('[data-article-slug]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const slug = btn.getAttribute('data-article-slug');
-      const match = articles.find((a) => a.slug === slug);
-      if (match) openArticle(match);
+const topics = document.getElementById('topics');
+if (topics) {
+  topics.hidden=false;
+  const controls=topics.querySelectorAll('button');
+  controls.forEach(button=>button.onclick=()=>{
+    controls.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
+    document.querySelectorAll('[data-category]').forEach(row=>{
+      row.toggleAttribute('hidden',Boolean(button.dataset.topic && row.getAttribute('data-category')!==button.dataset.topic));
     });
   });
 }
 
-function bootBlog() {
-  initSharedHeader({ activeRoute: 'blog' });
-  initEditorialTransitions();
-  bindFooterSocial();
-  renderList();
-
-  closeBtn?.addEventListener('click', closeArticle);
-  dialog?.addEventListener('click', (event) => {
-    if (event.target === dialog) closeArticle();
-  });
-  dialog?.addEventListener('keydown', (event) => {
-    if (!dialog.open || !isTopOverlay(OVERLAY_ID)) return;
-    if (event.key === 'Tab') {
-      trapTabFocus(dialog, event);
-    }
-  });
-  dialog?.addEventListener('close', () => {
-    unregisterOverlay(OVERLAY_ID);
-    if (dialogLocked) {
-      unlockBodyScroll();
-      dialogLocked = false;
-    }
-    if (coverEl) coverEl.removeAttribute('src');
-    lastTrigger?.focus?.();
-    lastTrigger = null;
-  });
+const reader = /** @type {HTMLDialogElement} */ (document.querySelector('#note-reader'));
+const page = /** @type {HTMLElement} */ (document.querySelector('#reading'));
+const back = /** @type {HTMLButtonElement} */ (document.querySelector('#back'));
+const share = /** @type {HTMLButtonElement} */ (document.querySelector('#share'));
+const meter = /** @type {HTMLElement} */ (reader.querySelector('.meter'));
+const title=document.title;
+function progress(){
+  const length=reader.scrollHeight-reader.clientHeight;
+  meter.style.transform='scaleX('+(length>0?Math.min(1,reader.scrollTop/length):1)+')';
 }
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bootBlog, { once: true });
-} else {
-  bootBlog();
+function route(){
+  const template = location.hash.startsWith('#nota/') && document.getElementById('nota-'+location.hash.slice(6));
+  if (!(template instanceof HTMLTemplateElement)) {
+    if (reader.open) reader.close();
+    return;
+  }
+  page.replaceChildren(template.content.cloneNode(true));
+  share.textContent='Copiar enlace';
+  document.title=page.querySelector('h2')?.textContent+' — Fuera de cuadro';
+  if(!reader.open){reader.showModal();lockBodyScroll()}
+  reader.scrollTop=0;
+  back.focus({preventScroll:true});
+  progress();
 }
+reader.addEventListener('scroll',progress,{passive:true});
+new ResizeObserver(progress).observe(page);
+reader.addEventListener('close',()=>{
+  unlockBodyScroll();
+  page.replaceChildren();
+  document.title=title;
+  if(location.hash.startsWith('#nota/'))history.replaceState(null,'',location.pathname+location.search);
+});
+back.onclick=()=>reader.close();
+share.onclick=async()=>{
+  try{await navigator.clipboard.writeText(location.href);share.textContent='Enlace copiado'}
+  catch{share.textContent='Copia la URL del navegador'}
+  const status=reader.querySelector('[role=status]');
+  if(status)status.textContent=share.textContent;
+};
+window.addEventListener('hashchange',route);
+route();

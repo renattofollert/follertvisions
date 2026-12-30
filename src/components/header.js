@@ -19,6 +19,7 @@ export const NAV_ITEMS = [
   { label: 'Trabajo', href: '/#audiovisual', route: 'trabajo' },
   { label: 'Galería', href: '/archivo', route: 'archivo' },
   { label: 'Arte', href: '/arte', route: 'arte' },
+  ...(import.meta.env.FV_BLOG ? [{label:'Blog',href:'/blog',route:'blog'}] : []),
   { label: 'Portafolio', href: '/portafolio', route: 'portfolio' },
   { label: 'Contacto', href: '/#contacto', route: 'contacto' },
 ];

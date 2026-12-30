@@ -1,3 +1,5 @@
+import { journal } from './scripts/cuaderno.mjs';
+import { getPublishedArticles } from './src/data/blog.js';
 import tailwindcss from '@tailwindcss/vite';
 import fs from 'fs';
 import path from 'path';
@@ -43,6 +45,7 @@ function cleanRoutesPlugin(): Plugin {
 
 export default defineConfig(() => {
   return {
+    define: { 'import.meta.env.FV_BLOG': JSON.stringify(getPublishedArticles().length >= 2) },
     plugins: [
       tailwindcss(),
       cleanRoutesPlugin(),
@@ -51,6 +54,7 @@ export default defineConfig(() => {
         transformIndexHtml: {
           order: 'pre',
           handler(html) {
+            if (html.includes('<!--FV_JOURNAL-->')) return html.replace('<!--FV_JOURNAL-->', () => journal());
             if (!html.includes('<!--FV_COVER-->')) return html;
             const {portada} = JSON.parse(fs.readFileSync(path.join(ROOT_DIR,'contenido/fotos.json'),'utf8'));
             if (!portada.length) return html.replace('<!--FV_COVER-->','');
@@ -75,7 +79,7 @@ export default defineConfig(() => {
           if (error) return;
           const distDir = path.resolve(ROOT_DIR, 'dist');
           const fotos = path.join(distDir, 'fotos');
-          const selected = fs.readFileSync(path.join(ROOT_DIR,'contenido/fotos.json'),'utf8');
+          const selected = fs.readFileSync(path.join(ROOT_DIR,'contenido/fotos.json'),'utf8') + JSON.stringify(getPublishedArticles().map(n => n.cover));
           if (fs.existsSync(fotos)) {
             for (const file of fs.readdirSync(fotos)) {
               if (!file.endsWith('.webp') || !selected.includes('/fotos/'+file+'"')) fs.rmSync(path.join(fotos,file),{recursive:true});
