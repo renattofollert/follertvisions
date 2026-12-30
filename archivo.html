@@ -3,18 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Galería — FOLLERTVISIONS®</title>
+    <title>Archivo visual — Renato Follert · Follert Visions</title>
     <meta name="description" content="Archivo visual y galería de proyectos de FOLLERTVISIONS®: fotografía, audiovisual y arte. Filtra por disciplina." />
     <meta name="theme-color" content="#F6F0DF" />
     <link rel="canonical" href="https://follertvisions.cl/archivo" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/index.css" />
     <link rel="stylesheet" href="/src/portada.css" />
+    <link rel="stylesheet" href="/src/archivo.css" />
   </head>
-  <body class="fv-body" data-surface="paper">
+  <body class="fv-body book" data-surface="paper">
     <div id="page-transition-curtain" class="fv-curtain" aria-hidden="true"></div>
     <a
       href="#contenido"
@@ -24,27 +24,24 @@
     <header id="site-header" class="fv-header no-print"></header>
 
     <main id="contenido" class="editorial-container pt-[calc(var(--header-height)+2rem)] pb-24">
-      <section class="pb-6 border-b border-[color:var(--border-hairline)]">
-        <div class="flex flex-wrap items-center justify-between gap-4 fv-meta-tag fv-muted-text">
-          <p><a href="/" class="hover:text-[color:var(--fv-accent)] transition-colors">Inicio</a> / Galería</p>
-          <span>Santiago · Algarrobo</span>
-        </div>
-        <div class="mt-4 flex flex-wrap items-end justify-between gap-6">
-          <h1 class="fv-display-giant fv-ink-text">Galería</h1>
-          <p id="count" class="fv-meta-tag fv-muted-text tabular-nums shrink-0" aria-live="polite"></p>
-        </div>
-      </section>
-
-      <section aria-label="Controles de galería" class="py-3 border-b border-[color:var(--border-hairline)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div id="filters" class="flex items-center gap-6 overflow-x-auto [scrollbar-width:none]"></div>
-        <div role="group" aria-label="Modo de visualización" class="flex items-center gap-4 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-[color:var(--border-hairline)]">
-          <button type="button" data-view-mode="grid" aria-pressed="true" class="filter-tab is-active">Láminas</button>
-          <button type="button" data-view-mode="grouped" aria-pressed="false" class="filter-tab">Proyectos</button>
+      <header class="book-heading">
+        <h1>Archivo visual<span>.</span></h1>
+        <div><p>Renato Follert</p><p id="count" aria-live="polite"></p></div>
+      </header>
+      <section aria-label="Controles de galería" class="book-tools">
+        <div id="filters" role="group" aria-label="Filtrar obras"></div>
+        <div class="book-switch" role="group" aria-label="Modo de visualización">
+          <button type="button" data-view-mode="grid" aria-pressed="true">
+            <svg width="18" height="16" viewBox="0 0 18 16" fill="currentColor" aria-hidden="true"><path d="M0 1h10v10H0zM12 4h6v11h-6z"/></svg>Fotolibro
+          </button>
+          <button type="button" data-view-mode="grouped" aria-pressed="false">
+            <svg width="18" height="16" viewBox="0 0 18 16" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M0 3h18M0 8h18M0 13h18"/></svg>Proyectos
+          </button>
         </div>
       </section>
 
       <section class="mt-7 md:mt-10">
-        <div id="grid" class="archive-grid" aria-live="polite"></div>
+        <div id="grid" class="archive-grid"></div>
         <div class="mt-12 md:mt-16 text-center">
           <button type="button" id="more" class="hidden fv-btn-contrast">Cargar más</button>
         </div>

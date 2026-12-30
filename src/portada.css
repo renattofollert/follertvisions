@@ -5,7 +5,6 @@
 [aria-label="Controles de galería"]{align-items:flex-start;flex-wrap:wrap}
 #grid button:focus-visible,#cuts button:focus-visible{outline:3px solid var(--fv-ink);outline-offset:3px}
 #grid .archive-tile{border-radius:0}
-#grid .archive-tile-label{pointer-events:none}
 #grid .media-frame{border-radius:0}
 .fv-viewer__nav-btn:disabled{display:none}
 
