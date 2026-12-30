@@ -71,6 +71,7 @@ if (strip && frame && live) {
 }
 
 // La navegación funciona también sin el módulo de movimiento.
-if (document.querySelector('.coast') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+if (document.querySelector('.coast')) {
   import('./horizonte.js').catch(() => { /* Mantener la composición estática. */ });
 }
+
