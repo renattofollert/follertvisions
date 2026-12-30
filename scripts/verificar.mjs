@@ -4,7 +4,7 @@ import { getAllPhotos } from '../src/data/works.js';
 import { resolveOptimizedImage } from '../src/data/image-meta.js';
 
 const files = readdirSync('dist',{recursive:true});
-const banned = files.filter(f=>/Editor\.html|editor\.js|^src\/assets|\.aistudio|Gemini-Helium|assets\/aistudio\/IMG_|Esfera_de_Im|hero_taller|proyecto_(celosia|cocina|libreria|mesa)/i.test(f));
+const banned = files.filter(f=>/Editor\.html|Notas\.html|notas\.js|editor\.js|^src\/assets|\.aistudio|Gemini-Helium|assets\/aistudio\/IMG_|Esfera_de_Im|hero_taller|proyecto_(celosia|cocina|libreria|mesa)/i.test(f));
 assert.deepEqual(banned,[]);
 const rules = readFileSync('dist/_redirects','utf8').split(/\r?\n/)
   .map(line=>line.trim()).filter(line=>line && !line.startsWith('#'));
