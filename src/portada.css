@@ -151,3 +151,26 @@
 .coast{position:absolute;width:clamp(520px,66vw,820px);height:auto;right:0;top:0}
 .coast .sun,.coast .swell,.coast .shore{transform-box:fill-box;transform-origin:center}
 @media(max-width:720px){.coast{right:-85px;top:4px;width:470px}.tide-scene{height:560px}}
+
+
+/* El mismo ocaso, detrás de cada capítulo del inicio. */
+.solar-story > section { position:relative; isolation:isolate }
+.solar-story .coast .sun { visibility:hidden }
+.solar-sky {
+  position:absolute; inset:0; overflow:hidden; pointer-events:none;
+  z-index:-1; user-select:none;
+}
+.solar-sky > div {
+  width:200px; height:200px; border-radius:50%;
+  background:linear-gradient(168deg,#ff643e,#ffad7d 73%,#ffdbc04d);
+}
+#contacto .solar-sky { bottom:var(--horizon) }
+#contacto .solar-sky:after {
+  content:""; position:absolute; bottom:0; right:0;
+  height:1px; width:65%; background:linear-gradient(90deg,transparent,#ffad7d);
+}
+@media print, (prefers-reduced-motion:reduce) {
+  .solar-sky {display:none}
+  .solar-story .coast .sun {visibility:visible}
+}
+@media screen { #contenido > #contacto > .editorial-container { padding-bottom:clamp(95px,12vw,200px) } }
