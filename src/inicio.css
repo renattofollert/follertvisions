@@ -1,0 +1,63 @@
+/* Solo Inicio. El cuaderno conserva su tipografía de lectura. */
+@import "@fontsource/inter/latin-700.css";
+.fv-home {
+  --font-display:var(--font-sans);
+  --font-serif:var(--font-sans);
+}
+.fv-home :is(.fv-chapter-title,.fv-work-title,.fv-author-quote,.fv-discipline-title,.fv-contact-ocean__title) {
+  font-family:var(--font-sans);
+  font-weight:700;
+  letter-spacing:-.065em;
+  line-height:1;
+}
+.fv-home :is(.fv-chapter-title,.fv-contact-ocean__title) em {font:inherit}
+.fv-home .fv-chapter-title {text-wrap:balance}
+.fv-home .fv-author-quote {line-height:1.06}
+.fv-home .fv-author-quote,.fv-home .fv-arte-band__lead {font-style:normal}
+.fv-home #work-index button {font-weight:700;letter-spacing:-.045em}
+.fv-home #work-index small {font-weight:500;letter-spacing:.02em}
+.fv-home .fv-contact-ocean__title {letter-spacing:-.075em;line-height:.93}
+.fv-home #contacto .postcards {top:0;width:min(26%,420px)}
+.mail-line {
+  display:flex;align-items:center;gap:clamp(18px,3vw,50px);
+  margin-top:clamp(40px,7vw,112px);padding:clamp(18px,2vw,32px) 0;
+  border-block:1px solid var(--fv-paper-32);
+}
+.fv-home .contact-email-link {
+  display:flex;align-items:center;gap:.4em;min-height:44px;
+  padding:0;border:0;font:700 min(5.5vw,100px)/1.1 var(--font-sans);
+  letter-spacing:-.067em;word-break:normal;user-select:text;
+}
+.mail-address {overflow-wrap:anywhere}
+.mail-address span {color:var(--coral);margin-inline:.018em}
+.contact-email-link svg {
+  flex:none;width:.74em;height:.74em;color:var(--coral);
+  transition:transform 250ms ease;
+}
+#copy-email-btn {
+  margin-left:auto;display:inline-flex;align-items:center;justify-content:center;
+  min-width:150px;gap:9px;min-height:48px;border:1px solid var(--fv-paper-60);
+  border-radius:30px;font:500 14px/1 var(--font-sans);cursor:pointer;
+}
+#copy-email-btn svg {width:19px;height:19px}
+.copy-done,[data-state=copied] .copy-sheets {display:none}
+[data-state=copied] .copy-done {display:block}
+#copy-email-btn[data-state=copied] {background:var(--coral);color:var(--fv-ink);border-color:transparent}
+.mail-line :focus-visible {outline:3px solid var(--fv-paper);outline-offset:5px}
+.fv-home .fv-contact-ocean__actions {border:0;margin:0;padding-top:1.5rem}
+@media (hover:hover) {
+  #copy-email-btn:hover {background:var(--fv-paper);color:var(--fv-ink)}
+  .contact-email-link:hover svg {transform:translate(10%,-10%)}
+}
+@media(max-width:900px){
+  .mail-line {flex-direction:column;align-items:flex-start;gap:10px}
+  #copy-email-btn {margin-left:0}
+  .fv-home .contact-email-link {font-size:6.65vw}
+}
+@media(max-width:720px){
+  .fv-home #contacto .postcards {width:48%}
+  .fv-home .fv-contact-ocean__title {font-size:14.6vw}
+  .mail-line {margin-top:28px}
+  .fv-home .contact-email-link {font-size:7.15vw}
+  .fv-home .fv-contact-ocean__actions {gap:14px}
+}

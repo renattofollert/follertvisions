@@ -237,7 +237,7 @@ function renderGrid() {
           .join('');
         const canOpenProject = knownWorkKeys.has(group.projectKey);
         const titleHtml = canOpenProject
-          ? `<button type="button" data-open-project="${escapeHtml(group.projectKey)}" data-open-kind="${group.filterKey === 'VIDEO' ? 'VIDEO' : 'SERIES'}" class="archive-group__title-btn" aria-label="Abrir proyecto ${escapeHtml(group.title)}"><h2 class="archive-group__title">${escapeHtml(group.title)} <span class="fv-accent-text" aria-hidden="true">↗</span></h2></button>`
+          ? `<button type="button" data-open-project="${escapeHtml(group.projectKey)}" data-open-kind="${group.filterKey === 'VIDEO' ? 'VIDEO' : 'SERIES'}" class="archive-group__title-btn" aria-label="Abrir proyecto ${escapeHtml(group.title)}"><h2 class="archive-group__title">${escapeHtml(group.title)} <span class="fv-accent-text" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span></h2></button>`
           : `<h2 class="archive-group__title">${escapeHtml(group.title)}</h2>`;
         return `
           <section class="archive-group">

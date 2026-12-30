@@ -120,7 +120,7 @@ function initShowreel() {
 }
 
 /**
- * Render asymmetric wide → detail → next audiovisual sequence from verified VIDEO_WORKS.
+ * Render asymmetric wide - detail - next audiovisual sequence from verified VIDEO_WORKS.
  */
 function renderAudiovisualShowcase() {
   const host = document.getElementById('audiovisual-showcase');
@@ -159,7 +159,7 @@ function renderAudiovisualShowcase() {
             <h3 class="fv-work-title fv-work-title--large">${escapeHtml(titanes.displayTitle)}</h3>
             <p class="fv-meta-tag fv-muted-text mt-1">${escapeHtml(titanes.projectType)} · ${escapeHtml(titanes.location)} · ${escapeHtml(titanes.year)}</p>
           </div>
-          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true">↗</span>
+          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
         </div>
       </button>
     </div>
@@ -175,7 +175,7 @@ function renderAudiovisualShowcase() {
       </div>
     </article>
 
-    <!-- 3. Featured Wide → Detail pair (Zona Boulder — Casa Rengo) -->
+    <!-- 3. Featured Wide - Detail pair (Zona Boulder — Casa Rengo) -->
     <div data-reveal class="fv-av-pair">
       <button
         type="button"
@@ -196,7 +196,7 @@ function renderAudiovisualShowcase() {
             <h3 class="fv-work-title">${escapeHtml(zona.displayTitle)}</h3>
             <p class="fv-meta-tag fv-muted-text mt-1">${escapeHtml(zona.projectType)} · ${escapeHtml(zona.year)}</p>
           </div>
-          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true">↗</span>
+          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
         </div>
       </button>
 
@@ -240,7 +240,7 @@ function renderAudiovisualShowcase() {
             <h3 class="fv-work-title">${escapeHtml(brotherhood.displayTitle)}</h3>
             <p class="fv-meta-tag fv-muted-text mt-1">${escapeHtml(brotherhood.projectType)} · ${escapeHtml(brotherhood.year)}</p>
           </div>
-          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true">↗</span>
+          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
         </div>
       </button>
 
@@ -263,7 +263,7 @@ function renderAudiovisualShowcase() {
             <h3 class="fv-work-title">${escapeHtml(escudo.displayTitle)}</h3>
             <p class="fv-meta-tag fv-muted-text mt-1">${escapeHtml(escudo.projectType)} · ${escapeHtml(escudo.year)}</p>
           </div>
-          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true">↗</span>
+          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
         </div>
       </button>
 
@@ -286,7 +286,7 @@ function renderAudiovisualShowcase() {
             <h3 class="fv-work-title">${escapeHtml(kem.displayTitle)}</h3>
             <p class="fv-meta-tag fv-muted-text mt-1">${escapeHtml(kem.projectType)} · ${escapeHtml(kem.year)}</p>
           </div>
-          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true">↗</span>
+          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
         </div>
       </button>
     </div>
@@ -356,23 +356,39 @@ function renderPhotographyMosaic() {
 
 function initContactCopy() {
   const btn = document.getElementById('copy-email-btn');
+  const label = btn?.querySelector('span');
   const status = document.getElementById('copy-email-status');
-  if (!btn) return;
-  const label = btn.textContent || 'Copiar correo';
-
+  const link = document.querySelector('.contact-email-link');
+  const address = link?.querySelector('.mail-address');
+  if (!btn || !label || !status || !link || !address) return;
+  const email = SOCIAL_CONFIG.email;
+  link.setAttribute('href', 'mailto:' + email);
+  const at = document.createElement('span');
+  at.textContent = '@';
+  const [user, domain] = email.split('@');
+  address.replaceChildren(user, at, domain);
+  let timer = 0;
   btn.addEventListener('click', async () => {
+    clearTimeout(timer);
     try {
-      await navigator.clipboard.writeText(SOCIAL_CONFIG.email);
-      btn.textContent = 'Correo copiado';
-      if (status) status.textContent = `Correo copiado al portapapeles: ${SOCIAL_CONFIG.email}`;
-      window.setTimeout(() => {
-        btn.textContent = label;
-        if (status) status.textContent = '';
-      }, 2200);
+      await navigator.clipboard.writeText(email);
+      btn.dataset.state = 'copied';
+      label.textContent = 'Copiado';
+      status.textContent = 'Correo copiado al portapapeles.';
     } catch {
-      btn.textContent = SOCIAL_CONFIG.email;
-      if (status) status.textContent = `Dirección de correo: ${SOCIAL_CONFIG.email}`;
+      const range = document.createRange();
+      range.selectNodeContents(address);
+      const selection = window.getSelection();
+      selection?.removeAllRanges();
+      selection?.addRange(range);
+      label.textContent = 'Copia manual';
+      status.textContent = 'Copia la dirección seleccionada con el menú del dispositivo.';
     }
+    timer = window.setTimeout(() => {
+      delete btn.dataset.state;
+      label.textContent = 'Copiar correo';
+      status.textContent = '';
+    }, 2500);
   });
 }
 

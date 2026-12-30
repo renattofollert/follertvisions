@@ -123,19 +123,19 @@ function ensureDom() {
       <div class="fv-viewer__topbar">
         <button type="button" data-viewer-close class="fv-viewer__close" aria-label="Cerrar proyecto">
           <span>Cerrar</span>
-          <span aria-hidden="true">✕</span>
+          <span aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 5l14 14M19 5 5 19"/></svg></span>
         </button>
       </div>
 
       <div class="fv-viewer__body">
         <div class="fv-viewer__media-col">
           <div id="fv-viewer-stage" class="fv-viewer__stage">
-            <button type="button" id="fv-viewer-media-prev" class="fv-viewer__stage-nav fv-viewer__stage-nav--prev" aria-label="Lámina anterior">←</button>
+            <button type="button" id="fv-viewer-media-prev" class="fv-viewer__stage-nav fv-viewer__stage-nav--prev" aria-label="Lámina anterior"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
             <div id="fv-viewer-stage-viewport" class="fv-viewer__stage-viewport"></div>
-            <button type="button" id="fv-viewer-media-next" class="fv-viewer__stage-nav fv-viewer__stage-nav--next" aria-label="Lámina siguiente">→</button>
+            <button type="button" id="fv-viewer-media-next" class="fv-viewer__stage-nav fv-viewer__stage-nav--next" aria-label="Lámina siguiente"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
             <button type="button" id="fv-viewer-expand" class="fv-viewer__expand" aria-label="Ampliar imagen">
               <span>Ampliar</span>
-              <span aria-hidden="true">↗</span>
+              <span aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
             </button>
           </div>
 
@@ -152,12 +152,12 @@ function ensureDom() {
 
       <nav class="fv-viewer__project-nav" aria-label="Navegar entre proyectos">
         <button type="button" data-viewer-prev-project class="fv-viewer__nav-btn" aria-label="Proyecto anterior">
-          <span aria-hidden="true">←</span>
+          <span aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 12H4m7-7-7 7 7 7"/></svg></span>
           <span>Proyecto anterior</span>
         </button>
         <button type="button" data-viewer-next-project class="fv-viewer__nav-btn fv-viewer__nav-btn--primary" aria-label="Siguiente proyecto">
           <span>Siguiente proyecto</span>
-          <span aria-hidden="true">→</span>
+          <span aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></span>
         </button>
       </nav>
     </div>
@@ -265,7 +265,7 @@ function setActiveSlide(idx, animate = false) {
         >
           <img src="${escapeHtml(slide.posterSrc || slide.thumbSrc)}" alt="${escapeHtml(slide.alt)}" class="w-full h-full object-cover" />
           <span class="video-play-badge">
-            <span aria-hidden="true">▶</span>
+            <span aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16l14-8Z"/></svg></span>
             <span>Reproducir (${escapeHtml(slide.platform || 'Video')})</span>
           </span>
         </button>
@@ -433,7 +433,7 @@ function openProjectByIndex(idx, initialSlide = 0, triggerEl = null) {
           class="fv-viewer__thumb ${i === initialSlide ? 'is-active' : ''}"
         >
           <img src="${escapeHtml(slide.thumbSrc)}" alt="" loading="lazy" decoding="async" />
-          ${isVideo ? '<span class="fv-viewer__thumb-play" aria-hidden="true">▶</span>' : ''}
+          ${isVideo ? '<span class="fv-viewer__thumb-play" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16l14-8Z"/></svg></span>' : ''}
         </button>
       `;
     })

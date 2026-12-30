@@ -77,6 +77,7 @@
     <link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/index.css" />
     <link rel="stylesheet" href="/src/portada.css" />
+    <link rel="stylesheet" href="/src/inicio.css" />
     <script>
       (function () {
         if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -157,7 +158,7 @@
       </section>
 
       <!-- ══════════════════════════════════════════════════════════════════
-           B. AUDIOVISUAL — TRABAJO SELECCIONADO (Wide → Detail → Next)
+           B. AUDIOVISUAL — TRABAJO SELECCIONADO (Wide - Detail - Next)
            Includes optional on-demand Showreel player (preload="none").
            ══════════════════════════════════════════════════════════════════ -->
       <section id="audiovisual" class="fv-section-band fv-section-band--border">
@@ -229,7 +230,7 @@
                 </picture>
                 <span class="fv-showreel__scrim" aria-hidden="true"></span>
                 <span class="fv-showreel__control">
-                  <span class="fv-showreel__play-dot" aria-hidden="true">▶</span>
+                  <span class="fv-showreel__play-dot" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16l14-8Z"/></svg></span>
                   <span class="fv-meta-tag">Reproducir reel</span>
                 </span>
               </button>
@@ -267,7 +268,7 @@
               </p>
               <a href="/archivo" class="fv-editorial-link">
                 <span>Abrir galería completa</span>
-                <span class="arrow-glyph" aria-hidden="true">↗</span>
+                <span class="arrow-glyph" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
               </a>
             </div>
           </div>
@@ -295,7 +296,7 @@
               <div class="mt-9 flex flex-wrap items-center gap-6">
                 <a href="/arte" class="fv-btn-paper">
                   <span>Entrar a Arte</span>
-                  <span class="arrow-glyph" aria-hidden="true">↗</span>
+                  <span class="arrow-glyph" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
                 </a>
                 <span class="fv-meta-tag fv-muted-text">Galería independiente</span>
               </div>
@@ -412,20 +413,23 @@
             </div>
             <h2 class="fv-contact-ocean__title">¿Qué tienes<br><em>en mente?</em></h2>
 
-            <div class="mt-7 md:mt-10">
-              <a
-                href="mailto:renatofollert2@gmail.com"
-                class="contact-email-link"
-              >
-                <span>renatofollert2@gmail.com</span>
-                <span class="arrow-glyph" aria-hidden="true">↗</span>
+            <div class="mail-line">
+              <a href="mailto:renatofollert2@gmail.com" class="contact-email-link">
+                <span class="mail-address">renatofollert2<span>@</span>gmail.com</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20 20 4M5 4h15v15"/></svg>
               </a>
+              <button type="button" id="copy-email-btn">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+                  <g class="copy-sheets"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H3V3h12v2"/></g>
+                  <path class="copy-done" d="m3 12 6 6L21 5"/>
+                </svg>
+                <span>Copiar correo</span>
+              </button>
+              <span id="copy-email-status" role="status" class="sr-only"></span>
             </div>
 
             <div class="fv-contact-ocean__actions">
               <div class="flex flex-wrap items-center gap-3">
-                <button type="button" id="copy-email-btn" class="fv-btn-paper">Copiar correo</button>
-                <span id="copy-email-status" class="sr-only" aria-live="polite"></span>
                 <a href="/portafolio" class="fv-btn-outline-paper">Ver portafolio</a>
                 <a href="/portafolio?print=1" data-portfolio-pdf class="fv-btn-outline-paper">Guardar como PDF</a>
               </div>
@@ -438,7 +442,7 @@
                   class="link-arrow-hover text-[color:var(--fv-paper)] hover:opacity-80 py-2"
                 >
                   <span>Instagram</span>
-                  <span class="arrow-glyph" aria-hidden="true">↗</span>
+                  <span class="arrow-glyph" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
                 </a>
                 <a
                   data-social="linkedin"
@@ -468,7 +472,7 @@
               <a href="/archivo" class="hover:opacity-75 transition-opacity">Galería</a>
               <a href="/arte" class="hover:opacity-75 transition-opacity">Arte</a>
               <a href="/portafolio" class="hover:opacity-75 transition-opacity">Portafolio</a>
-              <a href="#hero" class="hover:opacity-75 transition-opacity">Arriba ↑</a>
+              <a href="#hero" class="hover:opacity-75 transition-opacity">Arriba <svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a>
             </div>
           </div>
         </footer>
