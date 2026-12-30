@@ -156,8 +156,8 @@ function renderTileHtml(entry, idx, isWide, eager) {
       type="button"
       data-viewer-index="${idx}"
       data-cursor="Ampliar"
-      class="archive-tile ${spanClass} block w-full text-left focus-visible:outline-none"
-      aria-label="Ampliar ${escapeHtml(entry.title)} · ${escapeHtml(entry.year)}"
+      class="archive-tile ${entry.filterKey === 'VIDEO' ? 'case-tile' : ''} ${spanClass} block w-full text-left focus-visible:outline-none"
+      aria-label="${entry.filterKey === 'VIDEO' ? 'Abrir proyecto' : 'Ampliar'} ${escapeHtml(entry.title)} · ${escapeHtml(entry.caption || entry.year)}"
     >
       ${mediaHtml}
       <span class="archive-tile-label" aria-hidden="true">
@@ -356,7 +356,7 @@ function bootArchivo() {
       const matchedWork = WORKS.find((w) => w.projectId === entry.projectKey || w.id === entry.projectKey);
       if (matchedWork) {
         openMedia(
-          { kind: 'VIDEO', projectId: matchedWork.projectId || matchedWork.id },
+          { kind: 'VIDEO', projectId: matchedWork.projectId || matchedWork.id, frameSrc: entry.src },
           { sourcePage: 'archivo', projectIds, activeFilter, index: idx, triggerEl: btn }
         );
         return;

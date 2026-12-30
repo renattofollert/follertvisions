@@ -8,6 +8,7 @@
  *   id?: string;
  *   projectId?: string;
  *   slideIndex?: number;
+ *   frameSrc?: string;
  *   images?: Array<{ src: string; alt: string; caption?: string }>;
  *   imageIndex?: number;
  * }} MediaOpenItem
@@ -47,6 +48,7 @@ export async function openMedia(item, context) {
   if (!targetId) return;
   const { openProjectViewer } = await import('./project-viewer.js');
   openProjectViewer(targetId, {
+    frameSrc: item.frameSrc,
     initialSlide: item.slideIndex ?? 0,
     projectIds: context.projectIds,
     triggerEl,

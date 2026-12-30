@@ -292,6 +292,7 @@ function renderAudiovisualShowcase() {
     </div>
   `;
 
+  const projectIds = Array.from(host.querySelectorAll('[data-open-video]'), el => el.getAttribute('data-open-video') || '');
   host.querySelectorAll('[data-open-video]').forEach((btn) => {
     if (!(btn instanceof HTMLElement)) return;
     btn.addEventListener('click', () => {
@@ -299,7 +300,7 @@ function renderAudiovisualShowcase() {
       const slide = Number(btn.getAttribute('data-slide') || '0');
       openMedia(
         { kind: slide > 0 ? 'PROJECT' : 'VIDEO', projectId, slideIndex: slide },
-        { sourcePage: 'home', triggerEl: btn }
+        { sourcePage: 'home', projectIds, triggerEl: btn }
       );
     });
   });
@@ -437,9 +438,10 @@ function bootHome() {
   initShowreel();
   renderAudiovisualShowcase();
   renderPhotographyMosaic();
+  const projectIds = Array.from(document.querySelectorAll('[data-case]'), el => el.getAttribute('data-case') || '');
   document.querySelectorAll('[data-case]').forEach(button=>{
     if (button instanceof HTMLButtonElement) button.onclick=()=>openMedia(
-      {kind:'PROJECT',projectId:button.dataset.case},{sourcePage:'home',triggerEl:button}
+      {kind:'PROJECT',projectId:button.dataset.case},{sourcePage:'home',projectIds,triggerEl:button}
     );
   });
   initContactCopy();

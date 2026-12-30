@@ -2315,3 +2315,18 @@ html.js-motion [data-reveal].is-revealed {
     page-break-before: always;
   }
 }
+
+
+/* Archivo: el pie de las piezas audiovisuales permanece fuera del encuadre. */
+#grid .case-tile {align-self:start}
+#grid .case-tile .archive-tile-label {
+  position:static;display:flex;align-items:center;gap:.6rem;padding:.7rem 0 1rem;
+  background:none;opacity:1;transform:none;color:var(--fv-ink);letter-spacing:-.025em;
+  text-transform:none;font:500 clamp(.92rem,1.2vw,1.15rem)/1.2 var(--font-sans);
+}
+#grid .case-tile .archive-tile-label>span {white-space:normal;overflow-wrap:anywhere}
+#grid .case-tile .archive-tile-label:before {
+  content:"";display:block;flex:none;width:9px;height:9px;background:var(--coral);
+  border-radius:50%;transition:transform .25s ease;
+}
+#grid .case-tile:is(:hover,:focus-visible) .archive-tile-label:before {transform:scale(1.45)}
