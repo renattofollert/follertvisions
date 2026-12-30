@@ -1,15 +1,17 @@
 // @ts-check
 /**
- * Configuración centralizada de enlaces de contacto y redes sociales.
- * Pega tu URL real de LinkedIn en LINKEDIN_URL cuando esté lista
- * (ej. 'https://www.linkedin.com/in/renato-follert/').
+ * Configuración centralizada de contacto y perfiles profesionales verificados.
+ * Campos opcionales (behance, portfolioPdfUrl) se ocultan en UI hasta ser configurados.
  */
 export const SOCIAL_CONFIG = {
   email: 'renatofollert2@gmail.com',
   instagram: 'https://instagram.com/follertvisions',
   instagramHandle: '@follertvisions',
-  /** Pega aquí tu perfil real de LinkedIn. */
   linkedin: 'https://www.linkedin.com/in/renato-follert-393b74266',
+  /** URL opcional verificada de Behance. Dejar vacío para ocultar el enlace. */
+  behance: '',
+  /** Ruta opcional verificada a un PDF estático. Dejar vacío para usar "Guardar como PDF". */
+  portfolioPdfUrl: '',
   siteUrl: 'https://follertvisions.cl',
 };
 
@@ -22,41 +24,54 @@ const LINKEDIN_SVG = `
 `;
 
 /**
- * Conecta todos los enlaces [data-social="linkedin"] únicamente en los footers.
- * Si SOCIAL_CONFIG.linkedin está vacío, no inventa ninguna URL: mantiene un botón
- * accesible marcado como pendiente de enlace sin romper la navegación.
+ * Conecta enlaces [data-social="linkedin"] y opcionales [data-social="behance"] / [data-portfolio-pdf].
+ * Nunca fabrica URLs ni rutas de archivo inexistentes.
  * @param {ParentNode} [root]
  */
 export function bindFooterSocial(root = document) {
-  const url = (SOCIAL_CONFIG.linkedin || '').trim();
-  const hasUrl = /^https?:\/\//i.test(url);
+  const linkedinUrl = (SOCIAL_CONFIG.linkedin || '').trim();
+  const hasLinkedin = /^https?:\/\//i.test(linkedinUrl);
 
   root.querySelectorAll('[data-social="linkedin"]').forEach((el) => {
     if (el.getAttribute('data-social-bound') === '1') return;
     el.setAttribute('data-social-bound', '1');
-
     if (!el.querySelector('svg')) {
       el.insertAdjacentHTML('afterbegin', LINKEDIN_SVG);
     }
-
-    if (hasUrl) {
-      el.setAttribute('href', url);
+    if (hasLinkedin) {
+      el.setAttribute('href', linkedinUrl);
       el.setAttribute('target', '_blank');
       el.setAttribute('rel', 'noopener noreferrer');
       el.setAttribute('aria-label', 'LinkedIn de Renato Follert (abre en nueva pestaña)');
-      el.removeAttribute('aria-disabled');
-      el.removeAttribute('title');
-      el.setAttribute('data-cursor', 'Abrir');
     } else {
+      el.remove();
+    }
+  });
+
+  const behanceUrl = (SOCIAL_CONFIG.behance || '').trim();
+  const hasBehance = /^https?:\/\//i.test(behanceUrl);
+  root.querySelectorAll('[data-social="behance"]').forEach((el) => {
+    if (hasBehance) {
+      el.setAttribute('href', behanceUrl);
+      el.setAttribute('target', '_blank');
+      el.setAttribute('rel', 'noopener noreferrer');
+      el.removeAttribute('hidden');
+    } else {
+      el.setAttribute('hidden', '');
       el.removeAttribute('href');
-      el.setAttribute('role', 'link');
-      el.setAttribute('aria-disabled', 'true');
-      el.setAttribute('tabindex', '0');
-      el.setAttribute('aria-label', 'LinkedIn de Renato Follert (perfil por enlazar en src/config/social.js)');
-      el.setAttribute('title', 'Agrega tu URL de LinkedIn en src/config/social.js');
-      el.addEventListener('click', (event) => {
-        event.preventDefault();
-      });
+    }
+  });
+
+  const pdfUrl = (SOCIAL_CONFIG.portfolioPdfUrl || '').trim();
+  root.querySelectorAll('[data-portfolio-pdf]').forEach((el) => {
+    if (pdfUrl) {
+      el.setAttribute('href', pdfUrl);
+      el.setAttribute('download', '');
+      el.textContent = 'Descargar portafolio (PDF)';
+    } else {
+      el.setAttribute('href', '/portafolio?print=1');
+      el.removeAttribute('download');
+      el.textContent = 'Guardar como PDF';
     }
   });
 }

@@ -1,89 +1,163 @@
 /* ============================================================================
-   FOLLERTVISIONS® — Global Design System Tokens (Permanent Dark Cinema)
-   Single Obsidian Ocean Universe: #060A10 Void × #0D1520 Surface × #1EE3CF Cyan
+   FOLLERTVISIONS® — Authorial Three-Color Design System
+   60% Papel (#F6F0DF)  ·  30% Tinta (#101D31)  ·  10% Cobalto (#193FB8)
+   No theme switching. Opacity/mix derivations only.
    ============================================================================ */
 
-:root,
-html,
-html[data-theme="dark"],
-html.dark {
-  color-scheme: dark;
+:root {
+  color-scheme: light;
 
-  /* Core Design Tokens */
-  --bg-void: #060A10;
-  --bg-surface: #0D1520;
-  --bg-glass: rgba(6, 10, 16, 0.86);
-  --border-hairline: rgba(148, 197, 235, 0.14);
-  --border-strong: rgba(148, 197, 235, 0.34);
-  --text-primary: #F4F7FA;
-  --text-muted: #8FA3B8;
-  --accent-cyan: #1EE3CF;
-  --accent-rec: #FF3B30;
+  /* ── FOUNDATIONAL THREE-COLOR SYSTEM ──────────────────────────────────── */
+  --fv-paper: #F6F0DF;   /* 60% Papel — predominant editorial surface */
+  --fv-ink: #101D31;     /* 30% Tinta — contrast, text, cinematic & Arte blocks */
+  --fv-accent: #193FB8;  /* 10% Cobalto — actions, graphic details, bold compositional moments */
 
-  /* Semantic Palette Bridges */
-  --bg-main: var(--bg-void);
-  --bg-abyss: var(--bg-surface);
-  --surface-paper: var(--bg-surface);
-  --surface-petrol: #0F2338;
-  --surface-graphite: var(--bg-surface);
-  --text-main: var(--text-primary);
-  --text-on-accent: #060A10;
-  --text-soft: rgba(244, 247, 250, 0.82);
-  --accent-primary: var(--accent-cyan);
-  --accent-primary-hover: #4CF0DF;
-  --accent-red: var(--accent-cyan);
-  --accent-red-hover: var(--accent-primary-hover);
-  --accent-ink: #060A10;
-  --accent-text: var(--accent-cyan);
-  --border-line: var(--border-hairline);
-  --header-bg: var(--bg-glass);
-  --overlay-bg: rgba(4, 8, 14, 0.94);
-  --surface-hover: rgba(30, 227, 207, 0.08);
-  --focus-ring: var(--accent-cyan);
-  --transition-veil: var(--bg-void);
+  /* Opacity-only derivations */
+  --fv-paper-96: color-mix(in srgb, var(--fv-paper) 96%, transparent);
+  --fv-paper-94: color-mix(in srgb, var(--fv-paper) 94%, transparent);
+  --fv-paper-88: color-mix(in srgb, var(--fv-paper) 88%, transparent);
+  --fv-paper-76: color-mix(in srgb, var(--fv-paper) 76%, transparent);
+  --fv-paper-60: color-mix(in srgb, var(--fv-paper) 60%, transparent);
+  --fv-paper-32: color-mix(in srgb, var(--fv-paper) 32%, transparent);
+  --fv-paper-20: color-mix(in srgb, var(--fv-paper) 20%, transparent);
+  --fv-paper-18: color-mix(in srgb, var(--fv-paper) 18%, transparent);
+  --fv-paper-10: color-mix(in srgb, var(--fv-paper) 10%, transparent);
 
-  /* Legacy Alias Bridges (zero split-brain tokens) */
-  --act-dark-bg: var(--bg-void);
-  --act-dark-surface: var(--bg-surface);
-  --act-dark-ink: var(--text-primary);
-  --act-dark-muted: var(--text-muted);
-  --act-dark-line: var(--border-hairline);
-  --surface-canvas: var(--bg-void);
-  --surface-elevated: var(--bg-surface);
-  --surface-dialog: var(--bg-surface);
-  --surface-contrast: var(--text-primary);
-  --ink-primary: var(--text-primary);
-  --ink-secondary: var(--text-soft);
-  --ink-muted: var(--text-muted);
-  --ink-inverse: var(--bg-void);
-  --line-hairline: var(--border-hairline);
-  --line-strong: var(--border-strong);
-  --surface-scrim: var(--bg-glass);
-  --backdrop-veil: var(--overlay-bg);
-  --ambient-tint: transparent;
+  --fv-ink-94: color-mix(in srgb, var(--fv-ink) 94%, transparent);
+  --fv-ink-84: color-mix(in srgb, var(--fv-ink) 84%, transparent);
+  --fv-ink-72: color-mix(in srgb, var(--fv-ink) 72%, transparent);
+  --fv-ink-60: color-mix(in srgb, var(--fv-ink) 60%, transparent);
+  --fv-ink-34: color-mix(in srgb, var(--fv-ink) 34%, transparent);
+  --fv-ink-20: color-mix(in srgb, var(--fv-ink) 20%, transparent);
+  --fv-ink-12: color-mix(in srgb, var(--fv-ink) 12%, transparent);
+  --fv-ink-06: color-mix(in srgb, var(--fv-ink) 6%, transparent);
+  --fv-ink-04: color-mix(in srgb, var(--fv-ink) 4%, transparent);
 
-  /* Typography — Strict 3-Tier Local Hierarchy */
-  --font-display: "Syne", "Anton", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-poster: "Anton", "Syne", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --fv-accent-88: color-mix(in srgb, var(--fv-accent) 88%, transparent);
+  --fv-accent-20: color-mix(in srgb, var(--fv-accent) 20%, transparent);
+  --fv-accent-12: color-mix(in srgb, var(--fv-accent) 12%, transparent);
+
+  /* Subtle tactile editorial paper texture (CSS only, zero canvas/SVG filter) */
+  --fv-paper-grain: radial-gradient(color-mix(in srgb, var(--fv-ink) 4.5%, transparent) 0.55px, transparent 0.65px);
+
+  /* ── DEFAULT SEMANTIC SURFACE (Coastal Paper) ──────────────────────────── */
+  --surface-canvas: var(--fv-paper);
+  --surface-elevated: var(--fv-ink-06);
+  --surface-panel: var(--fv-paper);
+  --surface-scrim: var(--fv-paper-94);
+  --backdrop-veil: var(--fv-ink-84);
+  --header-bg: var(--fv-paper-96);
+  --transition-veil: var(--fv-paper);
+
+  --ink-primary: var(--fv-ink);
+  --ink-secondary: var(--fv-ink-84);
+  --ink-muted: var(--fv-ink-72);
+  --ink-inverse: var(--fv-paper);
+
+  --border-hairline: var(--fv-ink-20);
+  --border-strong: var(--fv-ink-34);
+
+  --accent-bg: var(--fv-accent);
+  --accent-text: var(--fv-accent); /* 7.5:1 on #F6F0DF */
+  --accent-fg: var(--fv-paper);    /* 7.5:1 on #193FB8 */
+  --focus-ring: var(--fv-accent);
+
+  /* ── TYPOGRAPHY (Self-hosted local WOFF2 only — Source Serif 4 + Anton + Inter) ── */
+  --font-display: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
+  --font-condensed: "Anton", "Impact", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-serif: "Source Serif 4", Georgia, Cambria, "Times New Roman", serif;
+  --font-mono: "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  /* Spacing & Rhythm */
-  --header-height: 44px;
-  --container-max: 1440px;
-  --gutter-x: clamp(1.25rem, 3.5vw, 3rem);
-  --act-space-y: clamp(4.5rem, 8.5vw, 8rem);
+  /* Fluid authorial scale */
+  --text-meta: 0.72rem;
+  --text-caption: 0.8125rem;
+  --text-body: clamp(0.95rem, 1vw, 1.05rem);
+  --text-lead: clamp(1.0625rem, 1.4vw, 1.35rem);
+  --text-section: clamp(2rem, 4.4vw, 4rem);
+  --text-hero: clamp(2.15rem, 4.5vw, 4.2rem);
+  --text-expressive: clamp(2.8rem, 7.6vw, 7.2rem);
 
-  /* Architectural Radii & Zero Drop-Shadow Discipline */
-  --radius-frame: 14px;
-  --radius-control: 9999px;
-  --radius-dialog: 16px;
-  --elevation-dialog: none;
+  /* ── LAYOUT & FLUID SPACING ────────────────────────────────────────────── */
+  --header-height: 64px;
+  --container-max: 1600px;
+  --gutter-x: clamp(1.1rem, 3.8vw, 3.5rem);
+  --section-space-y: clamp(4rem, 8.5vw, 8rem);
 
-  /* Studio Motion Tokens */
-  --ease-editorial: cubic-bezier(0.76, 0, 0.24, 1);
-  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
-  --duration-reveal: 760ms;
-  --duration-transition: 620ms;
-  --duration-hover: 180ms;
+  /* ── ARCHITECTURAL RADII (Restrained, editorial) ───────────────────────── */
+  --radius-frame: 2px;
+  --radius-control: 2px;
+  --radius-panel: 2px;
+
+  /* ── MOTION TIMINGS (V7.1 §07 — 3 Levels) ──────────────────────────────── */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-hover: 190ms;
+  --duration-media: 240ms;
+  --duration-reveal: 480ms;
+  --duration-panel-open: 280ms;
+  --duration-panel-close: 190ms;
+}
+
+/* ── DEEP INK SURFACE CONTEXT (Arte, Inspector) ──────────────────────────── */
+[data-surface="ink"],
+html[data-surface="ink"] {
+  color-scheme: dark;
+  --surface-canvas: var(--fv-ink);
+  --surface-elevated: var(--fv-paper-10);
+  --surface-panel: var(--fv-ink);
+  --surface-scrim: var(--fv-ink-94);
+  --header-bg: var(--fv-ink-94);
+  --transition-veil: var(--fv-ink);
+
+  --ink-primary: var(--fv-paper);
+  --ink-secondary: var(--fv-paper-88);
+  --ink-muted: var(--fv-paper-76);
+  --ink-inverse: var(--fv-ink);
+
+  --border-hairline: var(--fv-paper-18);
+  --border-strong: var(--fv-paper-32);
+
+  /* WCAG: Cobalt text on Ink fails (~1.98:1); always keep Paper text on Ink */
+  --accent-bg: var(--fv-accent);
+  --accent-text: var(--fv-paper);
+  --accent-fg: var(--fv-paper);
+  --focus-ring: var(--fv-paper);
+}
+
+/* ── OCEAN SURFACE CONTEXT (Bold compositional accent moment, e.g. Contact) ─ */
+[data-surface="ocean"] {
+  color-scheme: dark;
+  --surface-canvas: var(--fv-accent);
+  --surface-elevated: var(--fv-paper-10);
+  --surface-panel: var(--fv-accent);
+  --surface-scrim: var(--fv-accent-88);
+
+  --ink-primary: var(--fv-paper);
+  --ink-secondary: var(--fv-paper-88);
+  --ink-muted: var(--fv-paper-76);
+  --ink-inverse: var(--fv-accent);
+
+  --border-hairline: var(--fv-paper-20);
+  --border-strong: var(--fv-paper-32);
+
+  --accent-bg: var(--fv-paper);
+  --accent-text: var(--fv-paper);
+  --accent-fg: var(--fv-ink);
+  --focus-ring: var(--fv-paper);
+}
+
+/* Explicit Paper context inside Ink pages (Project Viewer panel) */
+[data-surface="paper"] {
+  color-scheme: light;
+  --surface-canvas: var(--fv-paper);
+  --surface-elevated: var(--fv-ink-06);
+  --surface-panel: var(--fv-paper);
+  --ink-primary: var(--fv-ink);
+  --ink-secondary: var(--fv-ink-84);
+  --ink-muted: var(--fv-ink-72);
+  --ink-inverse: var(--fv-paper);
+  --border-hairline: var(--fv-ink-20);
+  --border-strong: var(--fv-ink-34);
+  --accent-text: var(--fv-accent);
+  --focus-ring: var(--fv-accent);
 }

@@ -1,14 +1,65 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-surface="paper">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="refresh" content="0;url=/archivo.html" />
-    <script>
-      window.location.replace('/archivo.html');
-    </script>
-    <title>Redirigiendo a Archivo — FOLLERTVISIONS®</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Portafolio (Edición imprimible) — FOLLERTVISIONS®</title>
+    <meta name="description" content="Edición editorial imprimible del portafolio de Renato Follert Pérez (FOLLERTVISIONS®): dirección audiovisual, campañas y series fotográficas." />
+    <meta name="theme-color" content="#F6F0DF" />
+    <link rel="canonical" href="https://follertvisions.cl/portafolio" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/index.css" />
   </head>
-  <body>
-    <p>Redirigiendo a <a href="/archivo.html">archivo visual</a>...</p>
+  <body class="fv-body" data-surface="paper">
+    <div id="page-transition-curtain" class="fv-curtain no-print" aria-hidden="true"></div>
+    <header id="site-header" class="fv-header no-print"></header>
+
+    <main id="contenido" class="print-page-sheet pt-[calc(var(--header-height)+2.5rem)] pb-24">
+      <section class="pb-10 border-b border-[color:var(--border-hairline)] print-avoid-break">
+        <div class="flex flex-wrap items-center justify-between gap-4 fv-meta-tag fv-muted-text">
+          <span>FOLLERTVISIONS® · Edición de portafolio</span>
+          <span>Santiago · Algarrobo · 2020 — 2026</span>
+        </div>
+
+        <div class="mt-8 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div>
+            <h1 class="fv-display-giant fv-ink-text">Renato Follert<br />Pérez</h1>
+            <p class="mt-4 max-w-[54ch] text-[length:var(--text-lead)] leading-relaxed text-[color:var(--ink-secondary)]">
+              Estudiante de Publicidad de la Universidad Finis Terrae (tercer año finalizado). Busco práctica creativa o audiovisual en Santiago y desarrollo proyectos independientes entre fotografía, realización y dirección de arte.
+            </p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-3 shrink-0">
+            <button type="button" id="print-portfolio-btn" class="fv-btn-primary">Guardar como PDF</button>
+            <a href="/" class="fv-btn-outline">← Volver al inicio</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="py-12 border-b border-[color:var(--border-hairline)]">
+        <div class="flex items-baseline justify-between gap-4 mb-8">
+          <h2 class="font-display font-extrabold text-2xl md:text-3xl tracking-[-0.03em]">Obras audiovisuales</h2>
+          <span id="portfolio-video-count" class="fv-meta-tag fv-muted-text tabular-nums"></span>
+        </div>
+        <div id="portfolio-videos" class="space-y-10"></div>
+      </section>
+
+      <section class="py-12 border-b border-[color:var(--border-hairline)] print-page-break">
+        <div class="flex items-baseline justify-between gap-4 mb-8">
+          <h2 class="font-display font-extrabold text-2xl md:text-3xl tracking-[-0.03em]">Series fotográficas</h2>
+          <span id="portfolio-photo-count" class="fv-meta-tag fv-muted-text tabular-nums"></span>
+        </div>
+        <div id="portfolio-photos" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
+      </section>
+
+      <section class="py-12 print-avoid-break">
+        <h2 class="font-display font-extrabold text-2xl md:text-3xl tracking-[-0.03em] mb-6">Contacto</h2>
+        <div id="portfolio-contact" class="grid grid-cols-1 sm:grid-cols-3 gap-6 fv-meta-tag"></div>
+      </section>
+    </main>
+
+    <script type="module" src="/src/portfolio.js"></script>
   </body>
 </html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="es" data-surface="paper">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Blog — FOLLERTVISIONS®</title>
+    <meta name="description" content="Publicación editorial independiente de FOLLERTVISIONS®: notas de rodaje, dirección de arte y procesos visuales." />
+    <meta name="theme-color" content="#F6F0DF" />
+    <link rel="canonical" href="https://follertvisions.cl/blog" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/index.css" />
+  </head>
+  <body class="fv-body flex flex-col min-h-[100svh]" data-surface="paper">
+    <div id="page-transition-curtain" class="fv-curtain" aria-hidden="true"></div>
+    <a
+      href="#contenido"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[250] focus:bg-[color:var(--fv-accent)] focus:text-[color:var(--fv-paper)] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase"
+    >Saltar al contenido</a>
+
+    <header id="site-header" class="fv-header no-print"></header>
+
+    <main id="contenido" class="flex-1 editorial-container w-full pt-[calc(var(--header-height)+2.5rem)] pb-24">
+      <section class="pb-10 border-b border-[color:var(--border-hairline)]">
+        <div class="flex flex-wrap items-center justify-between gap-4 fv-meta-tag fv-muted-text">
+          <p><a href="/" class="hover:text-[color:var(--fv-accent)] transition-colors">Inicio</a> / Blog</p>
+          <span>Publicación editorial</span>
+        </div>
+        <div class="mt-5 flex flex-wrap items-end justify-between gap-6">
+          <h1 class="fv-display-giant fv-ink-text">Blog</h1>
+          <p id="blog-count" class="fv-meta-tag fv-muted-text tabular-nums shrink-0" aria-live="polite"></p>
+        </div>
+        <p class="mt-5 max-w-[54ch] text-[length:var(--text-lead)] leading-relaxed text-[color:var(--ink-secondary)]">
+          Ensayos visuales, notas de rodaje y apuntes de dirección creativa.
+        </p>
+      </section>
+
+      <section id="blog-list-section" class="mt-12" aria-live="polite">
+        <div id="blog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12"></div>
+
+        <!-- Clean empty state rendered when no verified published articles exist -->
+        <div id="blog-empty" hidden class="py-16 md:py-24 border-b border-[color:var(--border-hairline)] max-w-2xl">
+          <p class="fv-meta-tag fv-accent-text mb-3">Archivo en preparación</p>
+          <h2 class="font-display font-extrabold text-2xl md:text-4xl tracking-[-0.03em] text-[color:var(--fv-ink)]">
+            Aún no hay publicaciones disponibles.
+          </h2>
+          <p class="mt-4 text-[15px] leading-relaxed text-[color:var(--ink-secondary)]">
+            Este espacio recibirá únicamente textos verificados sobre dirección audiovisual, fotografía y procesos de taller. Mientras tanto, puedes recorrer la galería visual o los proyectos seleccionados.
+          </p>
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <a href="/archivo" class="fv-btn-primary">Explorar galería ↗</a>
+            <a href="/" class="fv-btn-outline">Volver al inicio</a>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Accessible Reading Dialog -->
+    <dialog
+      id="blog-reader-dialog"
+      class="fv-dialog"
+      aria-labelledby="blog-reader-title"
+      aria-describedby="blog-reader-meta"
+    >
+      <div class="flex items-center justify-between gap-4 px-6 py-4 border-b border-[color:var(--border-hairline)]">
+        <span id="blog-reader-meta" class="fv-meta-tag fv-muted-text truncate"></span>
+        <button
+          type="button"
+          id="blog-reader-close"
+          class="fv-btn-outline !min-h-[38px] !px-3.5 shrink-0"
+          aria-label="Cerrar artículo"
+        >Cerrar ✕</button>
+      </div>
+      <div class="p-6 md:p-10 max-h-[76svh] overflow-y-auto overscroll-contain">
+        <img id="blog-reader-cover" src="" alt="" class="hidden w-full aspect-video object-cover rounded mb-8" />
+        <h2 id="blog-reader-title" class="font-display font-extrabold text-2xl md:text-4xl tracking-[-0.03em] heading-balance"></h2>
+        <div id="blog-reader-body" class="mt-6 text-[16px] leading-[1.72] max-w-[65ch] space-y-4"></div>
+      </div>
+    </dialog>
+
+    <footer class="fv-footer py-8">
+      <div class="editorial-container flex flex-wrap items-center justify-between gap-4 fv-meta-tag fv-muted-text">
+        <span>FOLLERTVISIONS® · Blog editorial</span>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <a data-social="linkedin" class="inline-flex items-center gap-1.5 hover:text-[color:var(--fv-accent)] transition-colors"><span>LinkedIn</span></a>
+          <a href="/archivo" class="hover:text-[color:var(--fv-accent)] transition-colors">Galería</a>
+          <a href="/arte" class="hover:text-[color:var(--fv-accent)] transition-colors">Arte</a>
+          <a href="/" class="hover:text-[color:var(--fv-ink)] transition-colors">Inicio ↑</a>
+        </div>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/blog.js"></script>
+  </body>
+</html>

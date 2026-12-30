@@ -1,7 +1,9 @@
 import tailwindcss from '@tailwindcss/vite';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig, type Plugin} from 'vite';
+import { defineConfig, type Plugin } from 'vite';
+
+const ROOT_DIR = import.meta.dirname;
 
 function cleanRoutesPlugin(): Plugin {
   const rewriteMap: Record<string, string> = {
@@ -9,19 +11,21 @@ function cleanRoutesPlugin(): Plugin {
     '/arte': '/arte.html',
     '/portafolio': '/portfolio.html',
     '/portfolio': '/portfolio.html',
+    '/blog': '/blog.html',
   };
 
   const applyRewrite = (reqUrl: string | undefined): string | undefined => {
     if (!reqUrl) return reqUrl;
     const [pathname, search] = reqUrl.split('?');
-    const normalized = pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
+    const normalized =
+      pathname.length > 1 && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname;
     const mapped = rewriteMap[normalized];
     if (!mapped) return reqUrl;
     return search ? `${mapped}?${search}` : mapped;
   };
 
   return {
-    name: 'clean-routes-and-injections',
+    name: 'clean-routes-plugin',
     configureServer(server) {
       server.middlewares.use((req, _res, next) => {
         req.url = applyRewrite(req.url);
@@ -33,25 +37,6 @@ function cleanRoutesPlugin(): Plugin {
         req.url = applyRewrite(req.url);
         next();
       });
-    },
-    transformIndexHtml: {
-      order: 'pre',
-      handler(html: string, ctx: {filename: string}) {
-        let output = html;
-        if (
-          ctx.filename.endsWith('index.html') ||
-          ctx.filename.endsWith('arte.html') ||
-          ctx.filename.endsWith('archivo.html')
-        ) {
-          if (!output.includes('/src/perf.js')) {
-            output = output.replace(
-              '</body>',
-              '    <script type="module" src="/src/perf.js"></script>\n  </body>'
-            );
-          }
-        }
-        return output;
-      },
     },
   };
 }
@@ -65,30 +50,33 @@ export default defineConfig(() => {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
         closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+          if (error) return;
+          const distDir = path.resolve(ROOT_DIR, 'dist');
+          const srcAssets = path.resolve(ROOT_DIR, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+            fs.cpSync(srcAssets, distAssets, { recursive: true, force: true });
+          }
+          const rootRedirects = path.resolve(ROOT_DIR, '_redirects');
+          if (fs.existsSync(distDir) && fs.existsSync(rootRedirects)) {
+            fs.copyFileSync(rootRedirects, path.resolve(distDir, '_redirects'));
           }
         },
       },
     ],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(ROOT_DIR, '.'),
       },
     },
     build: {
       rollupOptions: {
         input: {
-          main: path.resolve(__dirname, 'index.html'),
-          archivo: path.resolve(__dirname, 'archivo.html'),
-          arte: path.resolve(__dirname, 'arte.html'),
-          portfolio: path.resolve(__dirname, 'portfolio.html'),
+          main: path.resolve(ROOT_DIR, 'index.html'),
+          archivo: path.resolve(ROOT_DIR, 'archivo.html'),
+          arte: path.resolve(ROOT_DIR, 'arte.html'),
+          portfolio: path.resolve(ROOT_DIR, 'portfolio.html'),
+          blog: path.resolve(ROOT_DIR, 'blog.html'),
         },
       },
     },

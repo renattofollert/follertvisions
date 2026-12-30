@@ -1,122 +1,54 @@
-/* ==========================================================================
-   FOLLERTVISIONS® — Disciplines & Services Deck (#perfil-disciplinas)
-   Ocean × Metropolis Dark Surfaces: Graphite, Deep Abyss, Petrol Teal & Slate
-   ========================================================================== */
+/* ============================================================================
+   FOLLERTVISIONS® — Disciplines List (#perfil-disciplinas)
+   Minimal hairline index on Coastal Paper using the strict 3-color system.
+   Zero SaaS cards. Pure typographic hierarchy.
+   ============================================================================ */
 
-#perfil-disciplinas .cmyk-sheets-deck > li {
-  min-width: 0;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid var(--border-line);
-  transition:
-    flex 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.25s ease,
-    background-color 0.3s ease,
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: flex, transform;
+.fv-disciplines-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  border-top: 1px solid var(--border-hairline);
 }
 
-#perfil-disciplinas .cmyk-sheets-deck > li > span {
-  display: inline-block;
-  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-#perfil-disciplinas .cmyk-sheets-deck > li h4 {
-  font-size: clamp(1.05rem, 1.35vw, 1.45rem);
-  line-height: 1.08;
-  margin-top: clamp(0.85rem, 1.5vw, 1.5rem);
-  overflow-wrap: break-word;
-  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-#perfil-disciplinas .cmyk-sheets-deck > li p {
-  margin-top: 0.65rem;
-  line-height: 1.6;
-  transition:
-    opacity 0.35s ease,
-    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-@media (hover: hover) and (pointer: fine) and (min-width: 768px) and (prefers-reduced-motion: no-preference) {
-  #perfil-disciplinas .cmyk-sheets-deck > li:is(:hover, :focus-within) {
-    border-color: var(--accent-cyan);
-    transform: translate3d(0, -3px, 0);
-  }
-
-  #perfil-disciplinas .cmyk-sheets-deck > li:is(:hover, :focus-within) > span {
-    transform: translate3d(4px, 0, 0);
-  }
-
-  #perfil-disciplinas .cmyk-sheets-deck > li:is(:hover, :focus-within) h4 {
-    transform: translate3d(calc(var(--fv-hover-x, 0px) * 0.22), -3px, 0);
-  }
-
-  #perfil-disciplinas .cmyk-sheets-deck > li:is(:hover, :focus-within) p {
-    transform: translate3d(calc(var(--fv-hover-x, 0px) * 0.14), -2px, 0);
+@media (min-width: 768px) {
+  .fv-disciplines-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
-  #perfil-disciplinas .cmyk-sheets-deck > li {
-    flex: 1 1 0%;
-  }
-
-  #perfil-disciplinas .cmyk-sheets-deck:hover > li {
-    flex: 0.88 1 0%;
-  }
-
-  #perfil-disciplinas .cmyk-sheets-deck > li:hover {
-    flex: 1.65 1 0%;
-  }
+.fv-discipline-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: clamp(1.5rem, 3vw, 2.5rem) clamp(0rem, 1.5vw, 2rem);
+  border-bottom: 1px solid var(--border-hairline);
+  transition: background-color var(--duration-hover) ease;
 }
 
-@media (max-width: 767px), (prefers-reduced-motion: reduce) {
-  #perfil-disciplinas .cmyk-sheets-deck > li,
-  #perfil-disciplinas .cmyk-sheets-deck > li > span,
-  #perfil-disciplinas .cmyk-sheets-deck > li h4,
-  #perfil-disciplinas .cmyk-sheets-deck > li p {
-    transition: none !important;
-    transform: none !important;
+@media (min-width: 768px) {
+  .fv-discipline-item:nth-child(odd) {
+    border-right: 1px solid var(--border-hairline);
+    padding-left: 0;
+  }
+
+  .fv-discipline-item:nth-child(even) {
+    padding-right: 0;
   }
 }
 
-/* Unified Dark Ocean × Metropolis Alternating Sheet Surfaces */
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(1) {
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
+.fv-discipline-title {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
 }
 
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(2) {
-  background-color: var(--bg-void);
-  color: var(--text-primary);
-}
-
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3) {
-  background-color: var(--surface-petrol);
-  color: var(--text-primary);
-  border-color: rgba(148, 197, 235, 0.22);
-}
-
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4) {
-  background-color: var(--bg-surface);
-  color: var(--text-primary);
-  border-color: var(--border-line);
-}
-
-#perfil-disciplinas .cmyk-sheets-deck > li > span {
-  color: var(--accent-cyan);
-}
-
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3) > span {
-  color: var(--accent-cyan);
-}
-
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(1) p,
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(2) p,
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(4) p {
-  color: var(--text-soft);
-}
-
-#perfil-disciplinas .cmyk-sheets-deck > li:nth-child(3) p {
-  color: rgba(244, 247, 250, 0.88);
+.fv-discipline-copy {
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  line-height: 1.66;
+  color: var(--ink-muted);
+  max-width: 46ch;
 }

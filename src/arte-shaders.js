@@ -1,6 +1,6 @@
 /* ==========================================================================
    FOLLERT CREATIONS — The Floating Archive Shaders
-   Permanent Dark Ocean × Metropolis Atmosphere (#060A10 / #0D1520 / #1EE3CF)
+   Coastal Ocean Atmosphere aligned with Palette (#101D31 / #F6F0DF / #193FB8)
    ========================================================================== */
 
 export const PALETTE = {
@@ -14,7 +14,7 @@ export const PALETTE = {
   oceanMid: 0x061423,
   oceanScatter: 0x10465e,
   foam: 0x8ad6e0,
-  accent: 0x1ee3cf,
+  accent: 0x193fb8,
 };
 
 export { SKY_LAYERED_VERT as skyVert, SKY_LAYERED_FRAG as skyFrag } from './arte-bubble.js';

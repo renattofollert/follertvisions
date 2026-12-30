@@ -1,14 +1,14 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-surface="paper">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>FOLLERTVISIONS® — Dirección Audiovisual &amp; Archivo Fotográfico | Renato Follert</title>
+    <title>FOLLERTVISIONS® — Una mirada propia | Renato Follert Pérez</title>
     <meta
       name="description"
-      content="Portafolio de FOLLERTVISIONS® (Renato Follert Pérez). Dirección audiovisual, concepto publicitario, campañas y archivo fotográfico por series en Santiago y Litoral Central, Chile."
+      content="Portafolio de autor de Renato Follert Pérez (FOLLERTVISIONS®). Fotografía editorial, realización audiovisual, publicidad y dirección de arte desde Santiago y Litoral Central, Chile."
     />
-    <meta name="theme-color" content="#060A10" />
+    <meta name="theme-color" content="#F6F0DF" />
     <link rel="canonical" href="https://follertvisions.cl/" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -18,19 +18,19 @@
     <meta property="og:locale" content="es_CL" />
     <meta property="og:site_name" content="FOLLERTVISIONS®" />
     <meta property="og:url" content="https://follertvisions.cl/" />
-    <meta property="og:title" content="FOLLERTVISIONS® — Dirección Audiovisual &amp; Archivo Fotográfico" />
+    <meta property="og:title" content="FOLLERTVISIONS® — Una mirada propia" />
     <meta
       property="og:description"
-      content="Piezas audiovisuales, campañas publicitarias y series fotográficas catalogadas por fecha, tema y proyecto. Santiago / Litoral Central, Chile."
+      content="Fotografía, realización audiovisual, publicidad y dirección de arte por Renato Follert Pérez. Santiago y Litoral Central, Chile."
     />
     <meta property="og:image" content="/media/hero-poster-1600w.webp" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="FOLLERTVISIONS® — Dirección Audiovisual &amp; Archivo Fotográfico" />
+    <meta name="twitter:title" content="FOLLERTVISIONS® — Una mirada propia" />
     <meta
       name="twitter:description"
-      content="Dirección audiovisual, concepto publicitario y fotografía editorial por Renato Follert Pérez."
+      content="Fotografía editorial, realización audiovisual y dirección de arte por Renato Follert Pérez."
     />
     <meta name="twitter:image" content="/media/hero-poster-1600w.webp" />
 
@@ -43,14 +43,17 @@
             "@type": "Person",
             "name": "Renato Follert Pérez",
             "alternateName": "FOLLERTVISIONS®",
-            "jobTitle": "Realización Audiovisual & Publicidad",
+            "jobTitle": "Fotografía, Realización Audiovisual & Dirección de Arte",
             "alumniOf": {
               "@type": "CollegeOrUniversity",
               "name": "Universidad Finis Terrae"
             },
             "email": "mailto:renatofollert2@gmail.com",
             "url": "https://follertvisions.cl/",
-            "sameAs": ["https://instagram.com/follertvisions"],
+            "sameAs": [
+              "https://instagram.com/follertvisions",
+              "https://www.linkedin.com/in/renato-follert-393b74266"
+            ],
             "address": {
               "@type": "PostalAddress",
               "addressLocality": "Santiago / Litoral Central",
@@ -60,7 +63,7 @@
           {
             "@type": "ProfessionalService",
             "founder": "Renato Follert Pérez",
-            "description": "Dirección audiovisual, concepto publicitario, dirección de arte y fotografía editorial en Santiago y Litoral Central, Chile.",
+            "description": "Fotografía editorial, realización audiovisual, publicidad y dirección de arte en Santiago y Litoral Central, Chile.",
             "email": "mailto:renatofollert2@gmail.com",
             "areaServed": "Chile",
             "url": "https://follertvisions.cl/"
@@ -69,1241 +72,415 @@
       }
     </script>
 
-    <!-- Self-hosted WOFF2 Critical Font Preloads -->
-    <link rel="preload" href="/fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <!-- Local WOFF2 font preloads: Inter 400/500 (48K) + Source Serif 4 400 (20K) -->
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" as="image" type="image/webp" fetchpriority="high" />
+    <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link
+      rel="preload"
+      as="image"
+      href="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp"
+      type="image/webp"
+    />
+    <link
+      rel="preload"
+      as="image"
+      href="/optimized/images/IMG_7611_e96eb861-960w.webp"
+      imagesrcset="/optimized/images/IMG_7611_e96eb861-960w.webp 960w, /optimized/images/IMG_7611_e96eb861-1600w.webp 1302w"
+      imagesizes="(max-width: 1023px) 92vw, 40vw"
+      fetchpriority="high"
+    />
     <link rel="stylesheet" href="/src/index.css" />
     <script>
       (function () {
-        try {
-          var root = document.documentElement;
-          root.classList.add('dark');
-          root.dataset.theme = 'dark';
-          var metaTheme = document.querySelector('meta[name="theme-color"]');
-          if (metaTheme) metaTheme.setAttribute('content', '#060A10');
-        } catch (e) {}
-
-        var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        var r = document.documentElement;
-        if (reduced) {
-          r.classList.add('fv-loader-skip');
-          return;
-        }
-        r.classList.add('js-motion');
-        try {
-          if (sessionStorage.getItem('fv_loader_home') === '1') {
-            r.classList.add('fv-loader-skip');
-          }
-        } catch (e) {}
-        setTimeout(function () {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        document.documentElement.classList.add('js-motion');
+        window.setTimeout(function () {
           if (!window.__fvMotionReady) {
-            r.classList.remove('js-motion');
-            r.classList.add('fv-loader-skip');
+            document.documentElement.classList.remove('js-motion');
           }
-        }, 2800);
+        }, 1600);
       })();
     </script>
   </head>
-  <body class="fv-body selection:bg-[color:var(--fv-accent-world-a)] selection:text-[#060A10]">
-    <!-- 35mm Film Grain Overlay -->
-    <div id="fv-film-grain" aria-hidden="true"></div>
-
-    <!-- Interactive Projection Room Loader -->
-    <div id="fv-home-loader" class="fv-home-loader" role="dialog" aria-modal="true" aria-label="Sala de proyección FOLLERTVISIONS®">
-      <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 pt-5 sm:pt-7 md:pt-9 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--fv-ink-primary)]/75">
-        <span>FOLLERTVISIONS®</span>
-        <span>Santiago · Algarrobo</span>
-      </div>
-
-      <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 my-auto flex flex-col gap-5 sm:gap-6">
-        <div class="flex items-baseline justify-between gap-4 flex-wrap">
-          <div class="flex flex-col gap-1.5">
-            <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--fv-accent-world-a)]">Archivo vivo</span>
-            <span class="font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--fv-ink-muted)]">Dirección audiovisual &amp; fotografía</span>
-          </div>
-          <div class="font-display font-extrabold leading-[0.94] tracking-[-0.04em] tabular-nums text-[var(--fv-ink-primary)]">
-            <span id="fv-home-loader-pct">00</span><span class="text-[var(--fv-accent-world-a)]">%</span>
-          </div>
-        </div>
-
-        <div class="fv-home-loader-bar-track">
-          <div id="fv-home-loader-bar" class="fv-home-loader-bar-fill"></div>
-        </div>
-
-        <div id="fv-home-enter-wrap" class="pt-3 opacity-0 translate-y-4 pointer-events-none transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]">
-          <button
-            type="button"
-            id="fv-home-enter-btn"
-            disabled
-            aria-disabled="true"
-            class="fv-home-enter-btn pointer-events-none w-full sm:w-auto rounded-full font-mono text-xs uppercase tracking-[0.12em] px-6 sm:px-8 py-4 font-semibold transition-all duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fv-ink-primary)] min-h-[48px]"
-          >
-            Entrar al portafolio ↗
-          </button>
-        </div>
-      </div>
-
-      <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 sm:px-10 pb-5 sm:pb-7 md:pb-9 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--fv-ink-muted)]">
-        <span>Renato Follert Pérez</span>
-        <span>2020 — 2026</span>
-      </div>
-    </div>
-
-    <!-- Cross-Page Transition Curtain Fallback -->
-    <div id="page-transition-curtain" class="page-transition-curtain" aria-hidden="true"></div>
-
+  <body class="fv-body fv-paper-texture" data-surface="paper">
+    <div id="page-transition-curtain" class="fv-curtain" aria-hidden="true"></div>
     <a
       href="#contenido"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:bg-[color:var(--fv-accent-world-a)] focus:text-[#060A10] focus:px-4 focus:py-2 focus:font-mono focus:text-xs focus:uppercase"
-    >
-      Saltar al contenido
-    </a>
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[250] focus:bg-[color:var(--fv-accent)] focus:text-[color:var(--fv-paper)] focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:tracking-widest"
+    >Saltar al contenido</a>
 
-    <!-- 3-Zone Minimal Sticky Top Bar -->
-    <header id="site-header" class="fixed top-0 inset-x-0 z-[100] border-b nav-header is-hero-over is-in-portal">
-      <div class="max-w-[1400px] mx-auto px-4 sm:px-5 md:px-10 h-[64px] md:h-[72px] flex items-center justify-between gap-2.5 sm:gap-4 md:gap-5 lg:gap-8">
-        <!-- Zone 1: Brand Wordmark -->
-        <a
-          href="#"
-          class="shrink-0 inline-flex items-center whitespace-nowrap hover:opacity-80 transition-opacity"
-          aria-label="FOLLERTVISIONS® — inicio"
-        >
-          <picture>
-            <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
-            <img
-              src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png"
-              alt="FOLLERTVISIONS®"
-              width="2032"
-              height="556"
-              fetchpriority="high"
-              decoding="async"
-              class="header-logo-img h-8 md:h-9 lg:h-10 w-auto"
-            />
-          </picture>
-        </a>
-
-        <!-- Zone 2: Minimal Navigation Links (5 direct routes, zero nested menus) -->
-        <nav
-          aria-label="Navegación principal"
-          class="hidden md:flex items-center gap-4 lg:gap-7 font-mono text-[11px] uppercase tracking-[0.1em] lg:tracking-[0.14em] text-current"
-        >
-          <a
-            href="/#audiovisual"
-            data-nav-target="audiovisual"
-            class="nav-link nav-spy-link py-2 opacity-80 hover:opacity-100 hover:text-[color:var(--accent-red)] transition-colors duration-200 whitespace-nowrap shrink-0"
-          >
-            Trabajo
-          </a>
-          <a
-            href="/#fotografia"
-            data-nav-target="fotografia"
-            class="nav-link nav-spy-link py-2 opacity-80 hover:opacity-100 hover:text-[color:var(--accent-red)] transition-colors duration-200 whitespace-nowrap shrink-0"
-          >
-            Fotografía
-          </a>
-          <a
-            href="/arte"
-            class="nav-link py-2 opacity-80 hover:opacity-100 hover:text-[color:var(--accent-red)] transition-colors duration-200 whitespace-nowrap shrink-0"
-          >
-            Arte / 3D
-          </a>
-          <a
-            href="/#perfil"
-            data-nav-target="perfil"
-            class="nav-link nav-spy-link py-2 opacity-80 hover:opacity-100 hover:text-[color:var(--accent-red)] transition-colors duration-200 whitespace-nowrap shrink-0"
-          >
-            Perfil
-          </a>
-          <a
-            href="/#contacto"
-            data-nav-target="contacto"
-            class="nav-link nav-spy-link py-2 opacity-80 hover:opacity-100 hover:text-[color:var(--accent-red)] transition-colors duration-200 whitespace-nowrap shrink-0"
-          >
-            Contacto
-          </a>
-        </nav>
-
-        <!-- Zone 3: Primary Contrast CTA + Mobile Menu -->
-        <div class="flex items-center gap-2 sm:gap-2.5 lg:gap-3 shrink-0">
-          <a
-            href="/#contacto"
-            class="header-cta-pill hidden sm:inline-flex items-center justify-center px-3.5 md:px-4 lg:px-6 py-2.5 border font-mono text-[11px] font-medium uppercase tracking-[0.08em] transition-all duration-200 whitespace-nowrap shrink-0 min-h-[42px] md:min-h-[44px]"
-          >
-            Hablemos
-          </a>
-
-          <button
-            type="button"
-            id="mobile-menu-toggle"
-            aria-expanded="false"
-            aria-controls="mobile-menu-panel"
-            aria-label="Abrir menú de navegación"
-            class="fv-mobile-trigger md:hidden inline-flex items-center justify-center w-11 h-11 border transition-colors duration-200 shrink-0"
-          >
-            <svg id="menu-icon-open" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8h16M4 16h16" />
-            </svg>
-            <svg id="menu-icon-close" class="w-4 h-4 hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6l-12 12" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Scroll Progress Hairline -->
-      <div id="scroll-progress" class="scroll-progress-bar" aria-hidden="true"></div>
-
-      <!-- Adaptive Mobile Navigation Drawer -->
-      <nav
-        id="mobile-menu-panel"
-        aria-label="Navegación móvil"
-        class="hidden md:hidden mobile-menu-panel fv-drawer fv-border-line is-closed border-t px-5 py-4"
-      >
-        <div class="flex flex-col divide-y fv-divide-line font-sans text-sm">
-          <a href="/#audiovisual" class="mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[color:var(--accent-red)]">
-            <span>Trabajo</span>
-            <span class="font-mono text-xs fv-accent-text" aria-hidden="true">↗</span>
-          </a>
-          <a href="/#fotografia" class="mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[color:var(--accent-red)]">
-            <span>Fotografía</span>
-            <span class="font-mono text-xs fv-accent-text" aria-hidden="true">↗</span>
-          </a>
-          <a href="/arte" class="mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[color:var(--accent-red)]">
-            <span>Arte / 3D</span>
-            <span class="font-mono text-xs fv-accent-text" aria-hidden="true">↗</span>
-          </a>
-          <a href="/#perfil" class="mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[color:var(--accent-red)]">
-            <span>Perfil</span>
-            <span class="font-mono text-xs fv-accent-text" aria-hidden="true">↗</span>
-          </a>
-          <a href="/#contacto" class="mobile-nav-link min-h-[46px] flex items-center justify-between fv-ink-text hover:text-[color:var(--accent-red)]">
-            <span>Contacto</span>
-            <span class="font-mono text-xs fv-accent-text" aria-hidden="true">↗</span>
-          </a>
-
-          <div class="pt-3 pb-1">
-            <a
-              href="/#contacto"
-              class="mobile-nav-link rounded-full w-full min-h-[48px] flex items-center justify-between px-5 bg-[color:var(--accent-red)] text-[#060A10] font-mono text-xs uppercase tracking-[0.1em] font-semibold"
-            >
-              <span>Hablemos</span>
-              <span aria-hidden="true">↗</span>
-            </a>
-          </div>
-        </div>
-      </nav>
-    </header>
+    <!-- Shared lightweight header mounted by src/components/header.js -->
+    <header id="site-header" class="fv-header no-print"></header>
 
     <main id="contenido">
-      <!-- ETAPA 02 · PORTAL 3D INICIAL: FOLLERT CREATIONS (ESFERA INTERACTIVA & ATMÓSFERA MARINA) -->
-      <section
-        id="portal-arte-inicio"
-        data-header-theme="dark"
-        aria-label="Portal 3D inicial — Follert Creations Archivo Vivo"
-        class="portal-arte-section relative min-h-[100svh] w-full overflow-hidden flex flex-col justify-between select-none"
-      >
-        <canvas
-          id="portal-arte-canvas"
-          class="portal-arte-canvas absolute inset-0 w-full h-full block"
-          aria-label="Esfera 3D interactiva con obras del archivo creativo FOLLERTVISIONS"
-        ></canvas>
-
-        <div class="portal-arte-scrim-top pointer-events-none absolute inset-x-0 top-0 h-32 z-[1]" aria-hidden="true"></div>
-        <div class="portal-arte-scrim-bottom pointer-events-none absolute inset-x-0 bottom-0 h-56 z-[1]" aria-hidden="true"></div>
-
-        <!-- Encabezado minimalista de Etapa 02 -->
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pt-5 sm:pt-7 flex items-center justify-between gap-4">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="font-mono text-[11px] sm:text-xs uppercase tracking-[0.14em] text-[#F4F7FA] font-medium truncate">
-              FOLLERTVISIONS® · ARCHIVO VIVO
-            </span>
+      <!-- ══════════════════════════════════════════════════════════════════
+           A. HERO — IDENTIDAD (Coastal Paper, Authentic PNG Logo + Portrait)
+           Visible from frame 0. Zero canvas, zero sphere, zero autoplay video.
+           ══════════════════════════════════════════════════════════════════ -->
+      <section id="hero" class="fv-hero-authorial">
+        <div class="editorial-container">
+          <div class="fv-hero-authorial__top">
+            <span class="fv-meta-tag fv-muted-text">Renato Follert Pérez</span>
+            <span class="fv-meta-tag fv-muted-text">Santiago y Litoral Central, Chile</span>
           </div>
-          <span class="font-mono text-[10px] uppercase tracking-[0.14em] text-[#8FA3B8] shrink-0">
-            Santiago · Litoral Central
-          </span>
-        </div>
 
-        <!-- Pie de Etapa 02: Pieza activa + CTAs de recorrido -->
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pb-6 sm:pb-9 flex flex-col lg:flex-row lg:items-end justify-between gap-5">
-          <div class="flex flex-col gap-1.5 max-w-md pointer-events-auto">
-            <button
-              type="button"
-              id="portal-hud-piece-btn"
-              class="text-left group inline-flex flex-col gap-1 cursor-pointer focus-visible:outline-none"
-              aria-label="Explorar obra seleccionada en sala completa"
-            >
-              <div class="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.16em] text-[#F4F7FA]/75">
-                <span id="portal-hud-counter" class="tabular-nums text-[color:var(--fv-accent-world-a)]">01 / 14</span>
-                <span aria-hidden="true">·</span>
-                <span id="portal-hud-discipline" class="truncate">FOLLERT CREATIONS · UNIVERSO PERSONAL</span>
+          <div class="fv-hero-authorial__grid">
+            <div class="fv-hero-authorial__copy">
+              <!-- Authentic FOLLERTVISION wordmark — large authorial presence -->
+              <div class="fv-hero-authorial__logo-wrap">
+                <span class="fv-wordmark fv-wordmark--hero" role="img" aria-label="FOLLERTVISION">
+                  <span class="fv-wordmark__mask" aria-hidden="true"></span>
+                  <img
+                    src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp"
+                    alt="FOLLERTVISION"
+                    width="2032"
+                    height="556"
+                    decoding="async"
+                    class="fv-wordmark__fallback"
+                  />
+                </span>
               </div>
-              <div class="flex items-baseline gap-2.5">
-                <h2 id="portal-hud-title" class="font-display font-extrabold uppercase text-xl sm:text-2xl leading-none tracking-[-0.03em] text-[#F4F7FA] group-hover:text-[color:var(--fv-accent-world-a)] transition-colors">
-                  Mi universo de bolsillo
-                </h2>
-                <span class="font-mono text-xs text-[#F4F7FA]/70 group-hover:text-[color:var(--fv-accent-world-a)] transition-colors" aria-hidden="true">↗</span>
+
+              <div class="fv-hero-authorial__statement">
+                <h1 class="fv-hero-authorial__h1 heading-balance">
+                  Me gusta estar detrás de una cámara.
+                </h1>
+                <p class="fv-hero-authorial__lead">
+                  Soy Renato Follert. Trabajo entre la fotografía, la realización audiovisual y la dirección de arte.
+                </p>
+                <div class="fv-hero-authorial__actions">
+                  <a href="#audiovisual" class="fv-btn-primary">
+                    <span>Ver trabajos</span>
+                    <span aria-hidden="true">↓</span>
+                  </a>
+                  <a href="/archivo" class="fv-editorial-link">
+                    <span>Ver archivo</span>
+                    <span class="arrow-glyph" aria-hidden="true">↗</span>
+                  </a>
+                </div>
               </div>
-            </button>
-          </div>
+            </div>
 
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pointer-events-auto">
-            <button
-              type="button"
-              id="portal-open-arte-btn"
-              class="portal-secondary-cta rounded-full inline-flex items-center justify-center gap-2 px-5 py-3.5 font-mono text-[11px] uppercase tracking-[0.12em] font-medium transition-colors duration-200 cursor-pointer min-h-[46px]"
-            >
-              <span>Abrir sala completa (/arte)</span>
-              <span aria-hidden="true">↗</span>
-            </button>
-            <button
-              type="button"
-              id="portal-enter-home-btn"
-              class="portal-enter-cta rounded-full inline-flex items-center justify-center gap-2.5 px-6 sm:px-7 py-3.5 font-mono text-xs uppercase tracking-[0.12em] font-semibold transition-colors duration-200 cursor-pointer min-h-[48px]"
-            >
-              <span>Entrar a Dirección &amp; Campañas ↓</span>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- ETAPA 03 · HERO COMERCIAL: Clean Protagonist Imagery & Wordmark -->
-      <section id="hero" data-header-theme="dark" class="hero-section fv-curtain-sheet z-[10] relative flex flex-col justify-between overflow-hidden bg-[#060A10]">
-        <!-- Fullscreen Reel Video + High-Priority Backdrop -->
-        <div class="absolute inset-0 z-0 overflow-hidden bg-[#060A10]" aria-hidden="true">
-          <img
-            id="hero-backdrop-img"
-            src="/assets/aistudio/IMG_0984_a27c49e6.jpg"
-            alt="FOLLERTVISIONS® — Dirección audiovisual y fotografía"
-            width="3456"
-            height="5184"
-            decoding="async"
-            fetchpriority="high"
-            class="hero-bg-media w-full h-full object-cover object-[50%_38%] opacity-90"
-          />
-          <video
-            id="hero-ambient-video"
-            muted
-            loop
-            playsinline
-            preload="metadata"
-            poster="/assets/aistudio/IMG_0984_a27c49e6.jpg"
-            class="hero-bg-media hidden absolute inset-0 w-full h-full object-cover opacity-90 pointer-events-none"
-          >
-            <source src="/media/hero-reel-720p.webm" type="video/webm" />
-            <source src="/media/hero-reel-720p.mp4" type="video/mp4" />
-          </video>
-          <div class="absolute inset-0 hero-gradient-left pointer-events-none"></div>
-          <div class="absolute inset-0 hero-gradient-bottom pointer-events-none"></div>
-        </div>
-
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pt-24 md:pt-28">
-          <p class="hero-meta-reveal fv-meta-tag text-[#F4F7FA]/75">
-            FOLLERTVISIONS® · DIRECCIÓN &amp; FOTOGRAFÍA
-          </p>
-        </div>
-
-        <!-- Centerpiece: Difference Brand Logo + Subtitle -->
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto">
-          <h1 class="sr-only">FOLLERTVISIONS®</h1>
-
-          <div class="relative z-10 flex flex-col items-start">
-            <div class="hero-logo-reveal w-[85vw] md:w-[clamp(320px,52vw,860px)] max-w-[860px]">
-              <picture>
-                <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
+            <div class="fv-hero-authorial__visual">
+              <div class="fv-hero-accent-bar" aria-hidden="true"></div>
+              <figure class="fv-hero-portrait" data-parallax="18">
                 <img
-                  src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png"
-                  alt="FOLLERTVISIONS®"
-                  width="2032"
-                  height="556"
+                  src="/optimized/images/IMG_7611_e96eb861-960w.webp"
+                  srcset="/optimized/images/IMG_7611_e96eb861-960w.webp 960w, /optimized/images/IMG_7611_e96eb861-1600w.webp 1302w"
+                  sizes="(max-width: 1023px) 92vw, 40vw"
+                  width="960"
+                  height="1420"
+                  alt="Retrato monocromático de Renato Follert Pérez detrás del vidrio"
+                  decoding="sync"
                   fetchpriority="high"
-                  decoding="async"
-                  class="w-full h-auto select-none pointer-events-none"
+                  class="fv-hero-portrait__img"
                 />
-              </picture>
-            </div>
-
-            <p class="hero-caption-reveal mt-4 md:mt-5 fv-meta-tag text-[#F4F7FA]/80">
-              Dirección audiovisual &amp; fotografía
-            </p>
-          </div>
-        </div>
-
-        <!-- Bottom Bar: Minimal Explore Prompt & Discrete Metadata -->
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pb-7 md:pb-9 flex flex-wrap items-center justify-between gap-4">
-          <a
-            href="/#audiovisual"
-            class="hero-meta-reveal group inline-flex items-center gap-2.5 fv-meta-tag text-[#F4F7FA]/85 hover:text-[color:var(--accent-red)] transition-colors"
-            aria-label="Explorar dirección y proyectos"
-          >
-            <span>Explorar dirección y proyectos</span>
-            <span class="inline-block transition-transform duration-300 group-hover:translate-y-1 text-[color:var(--accent-red)]" aria-hidden="true">↓</span>
-          </a>
-          <span class="hero-meta-reveal fv-meta-tag text-[#8FA3B8]">
-            SANTIAGO · ALGARROBO · DISPONIBLE · 2026
-          </span>
-        </div>
-      </section>
-
-      <!-- 02. STATEMENT (Metrópolis Húmeda #0D1520 Ocean × Metropolis Manifesto Curtain) -->
-      <section
-        id="statement"
-        data-header-theme="dark"
-        style="--sweep-color: rgba(148, 197, 235, 0.14);"
-        class="section-border-sweep fv-curtain-sheet z-[20] relative overflow-hidden flex flex-col justify-between pt-[92px] md:pt-[108px] pb-10 md:pb-14 bg-[#0D1520] text-[#F4F7FA]"
-      >
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto flex flex-col justify-between gap-8 md:gap-12">
-          <div class="reveal-item flex items-center justify-between gap-4 pb-4 border-b border-[rgba(148,197,235,0.14)] fv-meta-tag text-[#8FA3B8]">
-            <span class="inline-flex items-center gap-2">
-              <span class="w-1.5 h-1.5 rounded-full bg-[color:var(--accent-red)]" aria-hidden="true"></span>
-              <span>Manifiesto · Dirección &amp; Estrategia</span>
-            </span>
-            <span class="hidden sm:inline">33.36° S · Litoral &amp; Metrópoli</span>
-          </div>
-
-          <h2
-            data-split-lines
-            data-statement-scrub
-            class="heading-balance fv-display-giant text-[#F4F7FA]"
-          >
-            Ver lo invisible. <br />Construir el <span class="text-[color:var(--accent-red)]">presente</span>.
-          </h2>
-
-          <div class="reveal-item pt-6 border-t border-[rgba(148,197,235,0.14)] grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
-            <p class="md:col-span-7 font-sans font-light text-sm md:text-base text-[#F4F7FA]/82 max-w-[56ch] leading-[1.68]">
-              Piezas audiovisuales, campañas y archivo documental desarrollados desde el cruce entre estrategia publicitaria y realización en terreno.
-            </p>
-            <div class="md:col-span-5 flex md:justify-end">
-              <a
-                href="/#audiovisual"
-                class="link-arrow-hover fv-meta-tag text-[#F4F7FA] hover:text-[color:var(--accent-red)] transition-colors py-1"
-              >
-                <span>Ir a dirección y campañas</span>
-                <span class="arrow-glyph" aria-hidden="true">↓</span>
-              </a>
+                <figcaption class="fv-hero-portrait__cap fv-meta-tag fv-muted-text">
+                  <span>Una mirada propia</span>
+                  <span>2020 — 2026</span>
+                </figcaption>
+              </figure>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 03. TRABAJO AUDIOVISUAL -->
-      <section id="audiovisual" data-header-theme="dark" class="section-border-sweep fv-curtain-sheet z-[30] fv-surface-primary relative overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[96px] pb-0">
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 pb-10">
-          <div class="reveal-item flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b fv-border-line">
+      <!-- ══════════════════════════════════════════════════════════════════
+           B. AUDIOVISUAL — TRABAJO SELECCIONADO (Wide → Detail → Next)
+           Includes optional on-demand Showreel player (preload="none").
+           ══════════════════════════════════════════════════════════════════ -->
+      <section id="audiovisual" class="fv-section-band fv-section-band--border">
+        <div class="editorial-container">
+          <div data-reveal class="fv-chapter-head">
             <div>
-              <p class="fv-meta-tag fv-muted-text">
-                Dirección audiovisual &amp; campañas
-              </p>
-              <h2
-                data-split-lines
-                class="heading-balance mt-2 font-display font-extrabold uppercase text-[clamp(2rem,4.6vw,4.5rem)] leading-[0.92] tracking-[-0.04em] fv-ink-text"
-              >
-                Trabajos
-              </h2>
+              <p class="fv-meta-tag fv-accent-text mb-3">Audiovisual · Trabajo seleccionado</p>
+              <h2 class="fv-chapter-title">Movimiento, ritmo y carácter.</h2>
             </div>
+            <p class="fv-chapter-aside">
+              Piezas comerciales, documental deportivo y dirección de arte registradas en terreno y estudio.
+            </p>
+          </div>
 
-            <div class="flex items-center gap-4 shrink-0">
-              <span id="works-counter" class="fv-meta-tag fv-muted-text tabular-nums" aria-live="polite">
-                05 piezas
-              </span>
-              <a
-                href="/archivo?tipo=video"
-                class="link-arrow-hover fv-meta-tag fv-accent-text hover:opacity-80 transition-opacity py-1"
+          <!-- Optional On-Demand Showreel (loads video ONLY when clicked) -->
+          <div data-reveal class="fv-showreel-wrap">
+            <div id="fv-showreel-stage" class="fv-showreel">
+              <button
+                type="button"
+                id="fv-showreel-play"
+                class="fv-showreel__poster"
+                aria-label="Reproducir reel audiovisual FOLLERTVISION"
               >
-                <span>Ver todo</span>
+                <picture class="block w-full h-full">
+                  <source
+                    type="image/avif"
+                    srcset="/media/hero-poster-640w.avif 640w, /media/hero-poster.avif 960w, /media/hero-poster-1600w.avif 1600w"
+                    sizes="(max-width: 767px) 94vw, 90vw"
+                  />
+                  <source
+                    type="image/webp"
+                    srcset="/media/hero-poster-640w.webp 640w, /media/hero-poster.webp 960w, /media/hero-poster-1600w.webp 1600w"
+                    sizes="(max-width: 767px) 94vw, 90vw"
+                  />
+                  <img
+                    src="/media/hero-poster-1600w.webp"
+                    alt="Fotograma del reel audiovisual de FOLLERTVISIONS"
+                    width="1600"
+                    height="900"
+                    loading="lazy"
+                    decoding="async"
+                    class="fv-showreel__img"
+                  />
+                </picture>
+                <span class="fv-showreel__scrim" aria-hidden="true"></span>
+                <span class="fv-showreel__control">
+                  <span class="fv-showreel__play-dot" aria-hidden="true">▶</span>
+                  <span class="fv-meta-tag">Reproducir reel</span>
+                </span>
+              </button>
+            </div>
+            <div class="fv-showreel__meta fv-meta-tag fv-muted-text">
+              <span>Selección en movimiento</span>
+              <span>Carga bajo demanda · 720p</span>
+            </div>
+          </div>
+
+          <!-- Curated Asymmetric Audiovisual Showcase (rendered from VIDEO_WORKS) -->
+          <div id="audiovisual-showcase" class="fv-av-showcase"></div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           C. FOTOGRAFÍA — ARCHIVO DE MIRADAS (Contact-sheet Editorial)
+           Dominant wide frame + secondary vertical offsets + natural mobile flow.
+           ══════════════════════════════════════════════════════════════════ -->
+      <section id="fotografia" class="fv-section-band fv-section-band--border">
+        <div class="editorial-container">
+          <div data-reveal class="fv-chapter-head">
+            <div>
+              <p class="fv-meta-tag fv-accent-text mb-3">Fotografía · Archivo de miradas</p>
+              <h2 class="fv-chapter-title">Quietud entre rodajes.</h2>
+            </div>
+            <div class="flex flex-col items-start lg:items-end gap-3">
+              <p class="fv-chapter-aside lg:text-right">
+                Retratos, arquitectura brutalista, borde costero y estudios de objeto catalogados por serie.
+              </p>
+              <a href="/archivo" class="fv-editorial-link">
+                <span>Abrir galería completa</span>
                 <span class="arrow-glyph" aria-hidden="true">↗</span>
               </a>
             </div>
           </div>
 
-          <!-- Straight-cut Discipline Filter Tabs -->
-          <div
-            role="group"
-            aria-label="Filtrar obras audiovisuales"
-            class="py-3 border-b fv-border-line flex flex-wrap items-center gap-2"
-          >
-            <button
-              type="button"
-              data-work-filter="TODO"
-              aria-pressed="true"
-              class="work-filter-btn fv-filter-pill is-active px-4 py-2 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[40px]"
-            >
-              Todo
-            </button>
-            <button
-              type="button"
-              data-work-filter="Dirección & Video"
-              aria-pressed="false"
-              class="work-filter-btn fv-filter-pill px-4 py-2 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[40px]"
-            >
-              Dirección &amp; Video
-            </button>
-            <button
-              type="button"
-              data-work-filter="Arte & Campañas"
-              aria-pressed="false"
-              class="work-filter-btn fv-filter-pill px-4 py-2 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[40px]"
-            >
-              Arte &amp; Campañas
-            </button>
-            <button
-              type="button"
-              data-work-filter="Deporte"
-              aria-pressed="false"
-              class="work-filter-btn fv-filter-pill px-4 py-2 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors duration-200 whitespace-nowrap shrink-0 min-h-[40px]"
-            >
-              Deporte
-            </button>
-          </div>
-
-          <!-- Asymmetric Editorial Showcase Grid -->
-          <div id="works-index" class="grid grid-cols-1 lg:grid-cols-12 gap-x-6 lg:gap-x-8 gap-y-12 pt-8 pb-12"></div>
+          <!-- Asymmetric Contact-Sheet Composition (hydrated with openMedia hooks) -->
+          <div id="photography-mosaic" class="fv-photo-sheet"></div>
         </div>
       </section>
 
-      <!-- 04A. ARCHIVO FOTO — SERIES EDITORIALES (Abismo Nocturno #060A10 Gallery Sheet) -->
-      <section
-        id="fotografia"
-        data-header-theme="dark"
-        style="--sweep-color: rgba(148, 197, 235, 0.14);"
-        class="section-border-sweep fv-curtain-sheet z-[40] relative overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[96px] pb-8 md:pb-12 bg-[#060A10] text-[#F4F7FA]"
-      >
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto flex flex-col gap-6 md:gap-8">
-          <!-- Section Heading -->
-          <div class="reveal-item flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b fv-border-line">
-            <div>
-              <p class="fv-meta-tag fv-muted-text">
-                Archivo fotográfico · Set y terreno
-              </p>
-              <h2
-                data-split-lines
-                class="heading-balance mt-2 font-display font-extrabold uppercase text-[clamp(2rem,4.6vw,4.5rem)] leading-[0.92] tracking-[-0.04em] fv-ink-text"
-              >
-                Fotografía
+      <!-- ══════════════════════════════════════════════════════════════════
+           D. ARTE — MOMENTO EXPERIMENTAL (Tinta #101D31 Surface Shift)
+           Static optimized artwork only — zero Three.js, shaders, or heavy PNG.
+           ══════════════════════════════════════════════════════════════════ -->
+      <section id="arte" data-surface="ink" class="fv-arte-band">
+        <div class="editorial-container">
+          <div class="fv-arte-band__grid">
+            <div data-reveal class="fv-arte-band__copy">
+              <p class="fv-meta-tag fv-arte-band__eyebrow">Follert Creations · Sala interactiva</p>
+              <h2 class="fv-arte-band__title">
+                Mi universo<br />de bolsillo
               </h2>
-            </div>
-
-            <span id="photo-counter" class="fv-meta-tag fv-muted-text tabular-nums shrink-0" aria-live="polite">
-              Selección editorial
-            </span>
-          </div>
-
-          <!-- Curated Photo Trio 01–03 (Authentic Aspect Ratios) -->
-          <div
-            id="photo-gallery-grid"
-            class="photo-mosaic-grid"
-            aria-label="Mosaico editorial de fotografía de FOLLERTVISIONS® (Parte 1)"
-          >
-            <!-- Static Fallback Cards (Replaced Dynamically by app.js) -->
-            <button type="button" class="mosaic-card mosaic-card-landscape md:col-span-5 group focus-visible:outline-none" aria-label="Litoral Central — Serie Costera">
-              <div class="mosaic-media-frame media-frame media-clip-reveal">
-                <img src="/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp" width="960" height="716" alt="Litoral Central — Cantil costero" loading="lazy" decoding="async" class="mosaic-img media-img" />
-              </div>
-              <div class="mosaic-caption">
-                <div class="mosaic-caption-row">
-                  <span class="mosaic-caption-title">Litoral Central — Serie Costera</span>
-                  <span class="mosaic-caption-arrow" aria-hidden="true">↗</span>
-                </div>
-                <span class="mosaic-caption-meta">Archivo Personal · 2026</span>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-card mosaic-card-vertical md:col-span-3 group focus-visible:outline-none" aria-label="Litoral Central — Luz Costera">
-              <div class="mosaic-media-frame media-frame media-clip-reveal">
-                <img src="/optimized/images/reel_elquisco_vertical_1795717213334-960w.webp" width="896" height="1600" alt="Litoral Central — Horizonte costero" loading="lazy" decoding="async" class="mosaic-img media-img object-[50%_20%]" />
-              </div>
-              <div class="mosaic-caption">
-                <div class="mosaic-caption-row">
-                  <span class="mosaic-caption-title">Litoral Central — Serie Costera</span>
-                  <span class="mosaic-caption-arrow" aria-hidden="true">↗</span>
-                </div>
-                <span class="mosaic-caption-meta">Archivo Personal · 2026</span>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-card mosaic-card-tall md:col-span-3 group focus-visible:outline-none" aria-label="Retrato Urbano — Santiago">
-              <div class="mosaic-media-frame media-frame media-clip-reveal">
-                <img src="/optimized/images/serie_retrato_calle_santiago_1795740798081-960w.webp" width="896" height="1200" alt="Retrato Urbano — Santiago Centro" loading="lazy" decoding="async" class="mosaic-img media-img" />
-              </div>
-              <div class="mosaic-caption">
-                <div class="mosaic-caption-row">
-                  <span class="mosaic-caption-title">Retrato Urbano &amp; Autorregistro</span>
-                  <span class="mosaic-caption-arrow" aria-hidden="true">↗</span>
-                </div>
-                <span class="mosaic-caption-meta">Archivo Personal · 2026</span>
-              </div>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 04B. ARCHIVO FOTO — SERIES 04–06 (Metrópolis Húmeda #0D1520 Curtain) -->
-      <section
-        id="fotografia-catalogo"
-        data-header-theme="dark"
-        data-spy-id="fotografia"
-        style="--sweep-color: rgba(148, 197, 235, 0.14);"
-        class="section-border-sweep fv-curtain-sheet z-[50] relative overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[96px] pb-8 md:pb-12 bg-[#0D1520] text-[#F4F7FA]"
-      >
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto flex flex-col gap-6 md:gap-8">
-          <div class="reveal-item flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b fv-border-line">
-            <div>
-              <p class="fv-meta-tag fv-muted-text">
-                Catálogo por series
+              <p class="fv-arte-band__lead">
+                Pintura en relieve, intervención de objetos y estudios atmosféricos reunidos en un espacio expositivo independiente.
               </p>
-              <h3
-                data-split-lines
-                class="heading-balance mt-2 font-display font-extrabold uppercase text-[clamp(1.75rem,3.8vw,3.5rem)] leading-[0.94] tracking-[-0.04em] fv-ink-text"
-              >
-                Producto, retrato y editorial
-              </h3>
-            </div>
-
-            <a
-              href="/archivo"
-              class="group inline-flex items-center justify-center gap-3 px-6 py-3 fv-btn-contrast fv-meta-tag font-medium transition-colors duration-200 whitespace-nowrap min-h-[44px] self-start sm:self-auto"
-            >
-              <span>Ver galería completa</span>
-              <span class="arrow-glyph" aria-hidden="true">↗</span>
-            </a>
-          </div>
-
-          <!-- Curated Photo Trio 04–06 -->
-          <div
-            id="photo-gallery-grid-2"
-            class="photo-mosaic-grid"
-            aria-label="Mosaico editorial de fotografía de FOLLERTVISIONS® (Parte 2)"
-          >
-            <button type="button" class="mosaic-card mosaic-card-tall md:col-span-4 group focus-visible:outline-none" aria-label="Retrato Urbano & Autorregistro">
-              <div class="mosaic-media-frame media-frame media-clip-reveal">
-                <img src="/optimized/images/IMG_7611_e96eb861-960w.webp" width="960" height="1420" alt="Autorretrato monocromático" loading="lazy" decoding="async" class="mosaic-img media-img" />
-              </div>
-              <div class="mosaic-caption">
-                <div class="mosaic-caption-row">
-                  <span class="mosaic-caption-title">Retrato Urbano &amp; Autorregistro</span>
-                  <span class="mosaic-caption-arrow" aria-hidden="true">↗</span>
-                </div>
-                <span class="mosaic-caption-meta">Archivo Personal · 2026</span>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-card mosaic-card-square md:col-span-4 group focus-visible:outline-none" aria-label="La Pata — Mercado Urbano Tobalaba">
-              <div class="mosaic-media-frame media-frame media-clip-reveal">
-                <img src="/optimized/images/foto_producto_minimalista_1795717557235-960w.webp" width="960" height="960" alt="La Pata — Puesta minimalista" loading="lazy" decoding="async" class="mosaic-img media-img" />
-              </div>
-              <div class="mosaic-caption">
-                <div class="mosaic-caption-row">
-                  <span class="mosaic-caption-title">La Pata — Mercado Urbano Tobalaba</span>
-                  <span class="mosaic-caption-arrow" aria-hidden="true">↗</span>
-                </div>
-                <span class="mosaic-caption-meta">Editorial Urbano / MUT · 2026</span>
-              </div>
-            </button>
-
-            <button type="button" class="mosaic-card mosaic-card-tall md:col-span-4 group focus-visible:outline-none" aria-label="Estudios Botánicos & Óptica">
-              <div class="mosaic-media-frame media-frame media-clip-reveal">
-                <img src="/optimized/images/foto_editorial_santiago_1795717213462-960w.webp" width="896" height="1200" alt="Estudios Botánicos — Composición en luz natural" loading="lazy" decoding="async" class="mosaic-img media-img" />
-              </div>
-              <div class="mosaic-caption">
-                <div class="mosaic-caption-row">
-                  <span class="mosaic-caption-title">Estudios Botánicos &amp; Óptica</span>
-                  <span class="mosaic-caption-arrow" aria-hidden="true">↗</span>
-                </div>
-                <span class="mosaic-caption-meta">Serie Editorial · 2025</span>
-              </div>
-            </button>
-          </div>
-        </div>
-      </section>
-
-      <!-- 05A. PERFIL — MANIFIESTO & RETRATO -->
-      <section id="perfil" data-header-theme="dark" class="section-border-sweep fv-curtain-sheet z-[60] fv-surface-primary relative overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[96px] pb-8 md:pb-12">
-        <div class="perfil-stagger-group relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto">
-          <div class="perfil-stagger-item mb-6 md:mb-8 pb-4 border-b fv-border-line flex flex-wrap items-center justify-between gap-4 fv-meta-tag fv-muted-text">
-            <p>Perfil</p>
-            <p>Santiago · Algarrobo</p>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-center">
-            <!-- Left: Large Statement + Bio -->
-            <div class="lg:col-span-7 flex flex-col gap-5 md:gap-7">
-              <div class="perfil-stagger-item">
-                <h2
-                  data-split-lines
-                  class="heading-balance font-display font-extrabold uppercase text-[clamp(2rem,4.6vw,4.8rem)] leading-[0.92] tracking-[-0.04em] fv-ink-text"
-                >
-                  Ver lo que no está ahí. <br />Volverlo realidad.
-                </h2>
-
-                <p class="mt-4 md:mt-6 font-sans font-light text-sm md:text-lg leading-[1.68] fv-ink-text opacity-85 max-w-[52ch]">
-                  Soy Renato Follert Pérez. Cuando una idea me atrapa, no descanso hasta sacarla de la cabeza y darle forma física: crear mundos, construir experiencias y poner una mirada distinta donde otros ven lo mismo de siempre. Mientras curso Publicidad en la Universidad Finis Terrae, uso <strong class="font-medium fv-ink-text">FOLLERTVISIONS®</strong> como mi laboratorio de dirección, montaje y archivo documental entre Santiago y el Litoral Central.
-                </p>
-
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 mt-2 border-t fv-border-line fv-meta-tag">
-                  <div>
-                    <div class="fv-muted-text text-[10px]">BASE</div>
-                    <div class="fv-ink-text mt-1">Santiago · Algarrobo</div>
-                  </div>
-                  <div>
-                    <div class="fv-muted-text text-[10px]">ENFOQUE</div>
-                    <div class="fv-ink-text mt-1">Dirección · Montaje · Archivo</div>
-                  </div>
-                  <div>
-                    <div class="fv-muted-text text-[10px]">FORMACIÓN</div>
-                    <div class="fv-ink-text mt-1">Publicidad · U. Finis Terrae</div>
-                  </div>
-                </div>
+              <div class="mt-9 flex flex-wrap items-center gap-6">
+                <a href="/arte" class="fv-btn-paper">
+                  <span>Entrar a Arte</span>
+                  <span class="arrow-glyph" aria-hidden="true">↗</span>
+                </a>
+                <span class="fv-meta-tag fv-muted-text">Galería independiente</span>
               </div>
             </div>
 
-            <!-- Right: Editorial Portrait -->
-            <div class="lg:col-span-5 flex lg:justify-end">
-              <div class="perfil-stagger-item w-full max-w-[230px] sm:max-w-[280px] lg:max-w-[330px]">
-                <figure class="profile-arch-frame transition-colors duration-300">
-                  <div class="media-clip-reveal rounded-[18px] relative aspect-[3/4] max-h-[34svh] lg:max-h-[48svh] overflow-hidden bg-[#0D1520]">
-                    <img
-                      src="/optimized/images/IMG_7611_e96eb861-960w.webp"
-                      srcset="/optimized/images/IMG_7611_e96eb861-960w.webp 960w, /optimized/images/IMG_7611_e96eb861-1600w.webp 1302w"
-                      sizes="(max-width: 1023px) 280px, 330px"
-                      width="960"
-                      height="1420"
-                      alt="Retrato editorial de Renato Follert Pérez — Realización Audiovisual y Publicidad"
-                      loading="lazy"
-                      decoding="async"
-                      class="w-full h-full object-cover object-[50%_20%] contrast-[1.06]"
-                      data-fallback-target="profile-fallback"
-                    />
-                    <div
-                      id="profile-fallback"
-                      class="hidden w-full h-full flex flex-col items-center justify-center p-6 text-center fv-surface-primary fv-muted-text"
-                    >
-                      <span class="font-display font-bold text-xl fv-ink-text">Renato Follert</span>
-                      <span class="fv-meta-tag mt-1 fv-accent-text">FOLLERTVISIONS®</span>
-                    </div>
-                  </div>
-                  <figcaption class="border-t fv-border-line pt-3 mt-3 flex items-center justify-between fv-meta-tag fv-muted-text">
-                    <span class="fv-ink-text">Renato Follert Pérez</span>
-                    <span class="fv-accent-text">Realización &amp; Publicidad</span>
-                  </figcaption>
-                </figure>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- 05B. PERFIL — DISCIPLINAS & SERVICIOS -->
-      <section
-        id="perfil-disciplinas"
-        data-header-theme="dark"
-        data-spy-id="perfil"
-        class="section-border-sweep fv-curtain-sheet z-[70] fv-surface-primary relative overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[96px] pb-8 md:pb-12"
-      >
-        <div class="perfil-stagger-group relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto flex flex-col gap-6 md:gap-8">
-          <div class="perfil-stagger-item pb-4 border-b fv-border-line flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p class="fv-meta-tag fv-muted-text">
-                Servicios &amp; capacidades
+            <div class="fv-arte-band__visual" data-parallax="16">
+              <a href="/arte" class="fv-arte-plate" aria-label="Entrar a la sala experimental Follert Creations">
+                <img
+                  src="/optimized/images/reel_elquisco_vertical_1795717213334-960w.webp"
+                  width="768"
+                  height="1376"
+                  alt="Rompiente del Pacífico en roqueríos del Litoral Central bajo luz crepuscular"
+                  loading="lazy"
+                  decoding="async"
+                  class="fv-arte-plate__img"
+                />
+              </a>
+              <p class="fv-meta-tag fv-muted-text mt-3 flex items-center justify-between gap-4">
+                <span>Litoral Central, Chile</span>
+                <span>Follert Creations</span>
               </p>
-              <h3
-                data-split-lines
-                class="heading-balance mt-2 font-display font-extrabold uppercase text-[clamp(1.75rem,3.8vw,3.5rem)] leading-[0.94] tracking-[-0.04em] fv-ink-text"
-              >
-                Producción de estudio
-              </h3>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ══════════════════════════════════════════════════════════════════
+           E. PERFIL — EL AUTOR (Coastal Paper, Source Serif 4 Quote + Hairlines)
+           No SaaS cards, no duplicate portrait, zero fabricated credentials.
+           ══════════════════════════════════════════════════════════════════ -->
+      <section id="perfil" class="fv-section-band">
+        <div class="editorial-container">
+          <div data-reveal class="fv-perfil-top">
+            <span class="fv-meta-tag fv-muted-text">El autor</span>
+            <span class="fv-meta-tag fv-muted-text">Renato Follert Pérez</span>
+          </div>
+
+          <div class="fv-perfil-grid">
+            <div data-reveal class="fv-perfil-quote-col">
+              <blockquote class="fv-author-quote">
+                “Ver lo que no está ahí. Volverlo realidad.”
+              </blockquote>
+            </div>
+
+            <div data-reveal class="fv-perfil-bio-col">
+              <p class="fv-perfil-bio">
+                Cuando una idea me atrapa, no descanso hasta sacarla de la cabeza y darle forma física: crear mundos, construir experiencias y poner una mirada distinta donde otros ven lo mismo de siempre. Soy estudiante de Publicidad en la Universidad Finis Terrae (tercer año finalizado). Busco práctica creativa o audiovisual en Santiago mientras desarrollo proyectos independientes en <strong class="font-medium text-[color:var(--fv-ink)]">FOLLERTVISIONS®</strong> entre Santiago y el Litoral Central.
+              </p>
+
+              <dl class="fv-perfil-meta">
+                <div>
+                  <dt>Base</dt>
+                  <dd>Santiago · Algarrobo</dd>
+                </div>
+                <div>
+                  <dt>Búsqueda</dt>
+                  <dd>Práctica creativa o audiovisual</dd>
+                </div>
+                <div>
+                  <dt>Formación</dt>
+                  <dd>Publicidad · U. Finis Terrae (3.er año finalizado)</dd>
+                </div>
+              </dl>
             </div>
           </div>
 
-          <ol class="cmyk-sheets-deck grid grid-cols-1 sm:grid-cols-2 lg:flex gap-3 w-full">
-            <li class="perfil-stagger-item rounded-[20px] flex flex-col justify-between min-h-[164px] sm:min-h-[200px] lg:min-h-[380px] p-5 md:p-6 lg:p-8 border fv-border-line" style="--stagger-delay: 80ms;">
-              <span class="fv-meta-tag tabular-nums">01</span>
-              <div>
-                <h4 class="font-display font-extrabold uppercase text-lg md:text-2xl tracking-[-0.02em]">
-                  Dirección audiovisual
-                </h4>
-                <p class="mt-1.5 font-sans font-light text-xs md:text-sm leading-[1.6] max-w-[44ch]">
-                  Dirección integral desde el tratamiento visual hasta el corte final. Comerciales, piezas de marca y documental deportivo con enfoque en ritmo, narrativa y cámara.
+          <div id="perfil-disciplinas" data-reveal class="mt-16 md:mt-24">
+            <p class="fv-meta-tag fv-muted-text mb-5">Disciplinas</p>
+            <ul class="fv-disciplines-list">
+              <li class="fv-discipline-item">
+                <h3 class="fv-discipline-title">Fotografía</h3>
+                <p class="fv-discipline-copy">
+                  Retrato, producto y series documentales en terreno entre Santiago y el Litoral Central, trabajando con luz natural y estudio.
                 </p>
-              </div>
-            </li>
-
-            <li class="perfil-stagger-item rounded-[20px] flex flex-col justify-between min-h-[164px] sm:min-h-[200px] lg:min-h-[380px] p-5 md:p-6 lg:p-8 border fv-border-line" style="--stagger-delay: 160ms;">
-              <span class="fv-meta-tag tabular-nums">02</span>
-              <div>
-                <h4 class="font-display font-extrabold uppercase text-lg md:text-2xl tracking-[-0.02em]">
-                  Concepto publicitario
-                </h4>
-                <p class="mt-1.5 font-sans font-light text-xs md:text-sm leading-[1.6] max-w-[44ch]">
-                  Desarrollo de ideas, guiones y bajadas creativas con criterio estratégico. Piezas pensadas para resolver un objetivo real de marca y sostener la atención.
+              </li>
+              <li class="fv-discipline-item">
+                <h3 class="fv-discipline-title">Realización audiovisual</h3>
+                <p class="fv-discipline-copy">
+                  Dirección integral desde el tratamiento visual hasta el corte final. Comerciales, piezas de marca y documental deportivo con foco en ritmo y cámara.
                 </p>
-              </div>
-            </li>
-
-            <li class="perfil-stagger-item rounded-[20px] flex flex-col justify-between min-h-[164px] sm:min-h-[200px] lg:min-h-[380px] p-5 md:p-6 lg:p-8 border fv-border-line" style="--stagger-delay: 240ms;">
-              <span class="fv-meta-tag tabular-nums">03</span>
-              <div>
-                <h4 class="font-display font-extrabold uppercase text-lg md:text-2xl tracking-[-0.02em]">
-                  Dirección de arte
-                </h4>
-                <p class="mt-1.5 font-sans font-light text-xs md:text-sm leading-[1.6] max-w-[44ch]">
+              </li>
+              <li class="fv-discipline-item">
+                <h3 class="fv-discipline-title">Publicidad</h3>
+                <p class="fv-discipline-copy">
+                  Desarrollo de ideas, guiones y bajadas creativas con criterio estratégico. Piezas pensadas para resolver objetivos reales y sostener la atención.
+                </p>
+              </li>
+              <li class="fv-discipline-item">
+                <h3 class="fv-discipline-title">Dirección de arte</h3>
+                <p class="fv-discipline-copy">
                   Diseño de puesta en escena, locaciones, iluminación y estética aplicada. Construcción visual coherente para darle identidad propia a cada producción.
                 </p>
-              </div>
-            </li>
-
-            <li class="perfil-stagger-item rounded-[20px] flex flex-col justify-between min-h-[164px] sm:min-h-[200px] lg:min-h-[380px] p-5 md:p-6 lg:p-8 border fv-border-line" style="--stagger-delay: 320ms;">
-              <span class="fv-meta-tag tabular-nums">04</span>
-              <div>
-                <h4 class="font-display font-extrabold uppercase text-lg md:text-2xl tracking-[-0.02em]">
-                  Producción fotográfica
-                </h4>
-                <p class="mt-1.5 font-sans font-light text-xs md:text-sm leading-[1.6] max-w-[44ch]">
-                  Retrato, producto y series documentales en terreno entre Santiago y el Litoral Central, trabajando tanto con luz natural como en estudio.
-                </p>
-              </div>
-            </li>
-          </ol>
-        </div>
-      </section>
-
-      <!-- 05C. BANNER EDITORIAL — ¡TAMBIÉN SOY ARTE! (Puerta al Mundo B) -->
-      <section
-        id="arte-banner"
-        data-header-theme="dark"
-        style="--sweep-color: var(--fv-sea-border);"
-        class="section-border-sweep fv-curtain-sheet z-[75] relative overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[96px] pb-10 md:pb-14 border-y border-[var(--fv-sea-border)]"
-      >
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto flex flex-col gap-6 md:gap-8">
-          <div class="reveal-item flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[var(--fv-sea-border)] fv-meta-tag">
-            <span class="text-[var(--fv-sea-accent)]">Lado B · Taller &amp; Litoral</span>
-            <span class="text-[var(--fv-sea-ink)] opacity-70">Obra manual · Pintura · Objeto</span>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
-            <div class="lg:col-span-8">
-              <h2
-                data-split-lines
-                class="heading-balance fv-display-giant text-[var(--fv-sea-ink)]"
-              >
-                ¡TAMBIÉN SOY ARTE!
-              </h2>
-              <p class="mt-5 font-sans font-light text-sm md:text-lg leading-[1.68] text-[var(--fv-sea-ink)] opacity-85 max-w-[56ch]">
-                Fuera de cámara trabajo con las manos y la marea del Litoral Central: pintura en relieve, intervención de objetos, costura y experimentación plástica como extensión directa de mi mirada visual.
-              </p>
-            </div>
-
-            <div class="lg:col-span-4 flex lg:justify-end">
-              <a
-                href="/arte"
-                id="arte-banner-btn"
-                class="fv-arte-cta-btn w-full sm:w-auto max-w-full rounded-full inline-flex items-center justify-center gap-3 font-mono text-xs uppercase tracking-[0.12em] px-6 sm:px-8 py-4 font-semibold cursor-pointer sm:whitespace-nowrap text-center min-h-[48px] no-underline"
-              >
-                <span>Explorar archivo de arte</span>
-                <span aria-hidden="true">↗</span>
-              </a>
-            </div>
+              </li>
+            </ul>
           </div>
         </div>
       </section>
 
-      <!-- 06. CONTACTO + FOOTER (Ocean × Metropolis Dark Closing Curtain, zero trailing gap) -->
-      <section
-        id="contacto"
-        data-header-theme="dark"
-        style="--sweep-color: rgba(148, 197, 235, 0.14);"
-        class="section-border-sweep fv-curtain-sheet z-[80] footer-reveal relative bg-[#060A10] text-[#F4F7FA] overflow-hidden flex flex-col justify-between pt-[84px] md:pt-[104px] pb-0"
-      >
-        <div class="relative z-10 max-w-[1400px] w-full mx-auto px-5 md:px-10 my-auto py-6 md:py-10 flex flex-col justify-between gap-8 md:gap-12">
-          <div class="fv-meta-tag text-[#8FA3B8]">
+      <!-- ══════════════════════════════════════════════════════════════════
+           F. CONTACTO — CONTRAPORTADA (Cobalto #193FB8 Accent Surface)
+           Papel (#F6F0DF) text on Cobalto (#193FB8) guarantees 7.5:1 AAA contrast.
+           ══════════════════════════════════════════════════════════════════ -->
+      <section id="contacto" data-surface="ocean" class="fv-contact-ocean">
+        <div class="editorial-container pb-16 md:pb-24">
+          <div data-reveal class="fv-contact-ocean__top fv-meta-tag">
             <span>Contacto</span>
+            <span>Práctica creativa o audiovisual · Santiago</span>
           </div>
 
-          <div>
-            <h2
-              data-split-lines
-              class="fv-display-giant text-[#F4F7FA]"
-            >
-              Hagamos <br />que pase.
-            </h2>
+          <div data-reveal class="fv-contact-ocean__body">
+            <h2 class="fv-contact-ocean__title">Conversemos.</h2>
 
-            <div class="footer-actions mt-8 md:mt-10 flex flex-col gap-6 md:gap-8">
+            <div class="mt-7 md:mt-10">
               <a
                 href="mailto:renatofollert2@gmail.com"
-                class="contact-email-link group gap-2 sm:gap-4 font-display font-extrabold text-[clamp(0.9rem,3.6vw,4.1rem)] leading-[1.02] tracking-[-0.04em]"
+                class="contact-email-link"
               >
-                <span class="contact-email-stack">
-                  <span class="contact-email-base whitespace-nowrap">renatofollert2@gmail.com</span>
-                  <span class="contact-email-fill whitespace-nowrap" aria-hidden="true">renatofollert2@gmail.com</span>
-                </span>
-                <span class="arrow-glyph inline-block shrink-0 text-[#F4F7FA] group-hover:text-[color:var(--accent-red)] transition-colors" aria-hidden="true">↗</span>
+                <span>renatofollert2@gmail.com</span>
+                <span class="arrow-glyph" aria-hidden="true">↗</span>
               </a>
+            </div>
 
-              <div class="flex flex-wrap items-center justify-between gap-4 md:gap-6 pt-6 border-t border-[rgba(148,197,235,0.14)]">
-                <div class="flex flex-wrap items-center gap-3 md:gap-4">
-                  <button
-                    type="button"
-                    id="copy-email-btn"
-                    class="rounded-full inline-flex items-center justify-center px-6 py-3 bg-[#F4F7FA] hover:bg-[color:var(--accent-red)] text-[#060A10] hover:text-[#060A10] font-mono text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-200 min-h-[44px] cursor-pointer"
-                  >
-                    Copiar correo
-                  </button>
+            <div class="fv-contact-ocean__actions">
+              <div class="flex flex-wrap items-center gap-3">
+                <button type="button" id="copy-email-btn" class="fv-btn-paper">Copiar correo</button>
+                <span id="copy-email-status" class="sr-only" aria-live="polite"></span>
+                <a href="/portafolio" class="fv-btn-outline-paper">Ver portafolio</a>
+                <a href="/portafolio?print=1" data-portfolio-pdf class="fv-btn-outline-paper">Guardar como PDF</a>
+              </div>
 
-                  <button
-                    type="button"
-                    onclick="triggerExport(this)"
-                    class="rounded-full inline-flex items-center justify-center px-6 py-3 bg-transparent hover:bg-[#0D1520] text-[#F4F7FA] hover:text-[#F4F7FA] border border-[rgba(148,197,235,0.28)] hover:border-[color:var(--accent-red)] font-mono text-[11px] font-medium uppercase tracking-[0.08em] transition-colors duration-200 min-h-[44px] cursor-pointer"
-                  >
-                    Exportar Portafolio
-                  </button>
-
-                  <a
-                    href="https://instagram.com/follertvisions"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="link-arrow-hover social-link-underline inline-flex items-center justify-center gap-2 px-2 py-3 fv-meta-tag font-medium text-[#F4F7FA] hover:text-[color:var(--accent-red)] min-h-[44px]"
-                  >
-                    <span>Instagram · @follertvisions</span>
-                    <span class="arrow-glyph" aria-hidden="true">↗</span>
-                  </a>
-                </div>
-
-                <span class="inline-flex items-center gap-2 fv-meta-tag text-[#8FA3B8]">
-                  <span class="w-2 h-2 rounded-full bg-[#FF3B30] shrink-0" aria-hidden="true"></span>
-                  <span>Disponible para proyectos · CL</span>
-                </span>
+              <div class="flex flex-wrap items-center gap-x-7 gap-y-2 fv-meta-tag">
+                <a
+                  href="https://instagram.com/follertvisions"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="link-arrow-hover text-[color:var(--fv-paper)] hover:opacity-80 py-2"
+                >
+                  <span>Instagram</span>
+                  <span class="arrow-glyph" aria-hidden="true">↗</span>
+                </a>
+                <a
+                  data-social="linkedin"
+                  class="inline-flex items-center gap-2 text-[color:var(--fv-paper)] hover:opacity-80 py-2"
+                >
+                  <span>LinkedIn</span>
+                </a>
+                <a
+                  data-social="behance"
+                  hidden
+                  class="inline-flex items-center gap-2 text-[color:var(--fv-paper)] hover:opacity-80 py-2"
+                >
+                  <span>Behance</span>
+                </a>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- Integrated Docked Footer inside Final Curtain -->
-        <footer class="fv-footer relative z-10 mt-auto py-6 md:py-8">
-          <div class="max-w-[1400px] mx-auto px-5 md:px-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 fv-meta-tag fv-muted-text">
-            <div class="flex items-center gap-3">
-              <picture>
-                <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
-                <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="fv-logo-adapt h-5 w-auto opacity-85" />
-              </picture>
-              <span>© 2026</span>
-            </div>
-            <span>Santiago · Algarrobo</span>
-            <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
-              <a
-                data-social="linkedin"
-                class="inline-flex items-center gap-1.5 fv-muted-text hover:text-[color:var(--accent-red)] transition-colors py-2 min-h-[44px] aria-[disabled=true]:opacity-50 aria-[disabled=true]:cursor-not-allowed"
-              >
-                <span>LinkedIn</span>
-              </a>
-              <a
-                href="/portafolio"
-                class="inline-flex items-center fv-muted-text hover:text-[color:var(--accent-red)] transition-colors py-2 min-h-[44px]"
-              >
-                Portafolio
-              </a>
-              <a href="#" class="link-arrow-hover inline-flex items-center fv-ink-text hover:text-[color:var(--accent-red)] transition-colors py-2 min-h-[44px]">
-                <span>Volver arriba</span>
-                <span class="arrow-glyph" aria-hidden="true">↑</span>
-              </a>
+        <footer class="fv-footer fv-footer--ocean">
+          <div class="editorial-container fv-footer__inner">
+            <a href="#hero" class="fv-footer__logo-link" aria-label="FOLLERTVISION — volver arriba">
+              <span class="fv-wordmark fv-wordmark--footer" role="img" aria-label="FOLLERTVISION">
+                <span class="fv-wordmark__mask" aria-hidden="true"></span>
+                <img
+                  src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp"
+                  alt="FOLLERTVISION"
+                  width="2032"
+                  height="556"
+                  loading="lazy"
+                  decoding="async"
+                  class="fv-wordmark__fallback"
+                />
+              </span>
+            </a>
+
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 fv-meta-tag">
+              <a href="/archivo" class="hover:opacity-75 transition-opacity">Galería</a>
+              <a href="/arte" class="hover:opacity-75 transition-opacity">Arte</a>
+              <a href="/blog" class="hover:opacity-75 transition-opacity">Blog</a>
+              <a href="/portafolio" class="hover:opacity-75 transition-opacity">Portafolio</a>
+              <a href="#hero" class="hover:opacity-75 transition-opacity">Arriba ↑</a>
             </div>
           </div>
         </footer>
       </section>
     </main>
-
-    <!-- Desktop Floating Work Preview (outside <main> so sticky curtains never clip fixed positioning) -->
-    <div
-      id="floating-work-preview"
-      aria-hidden="true"
-      class="floating-work-preview fv-floating-preview hidden lg:block pointer-events-none fixed left-0 top-0 z-[92] w-[320px] overflow-hidden opacity-0"
-    >
-      <div id="floating-preview-frame" class="relative aspect-video w-full overflow-hidden bg-[#060A10]">
-        <img
-          id="floating-preview-img"
-          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-          alt=""
-          decoding="async"
-          referrerpolicy="no-referrer"
-          class="w-full h-full object-cover"
-        />
-        <video
-          id="floating-preview-video"
-          autoplay
-          muted
-          loop
-          playsinline
-          preload="metadata"
-          class="hidden absolute inset-0 w-full h-full object-cover"
-        ></video>
-      </div>
-      <div class="px-3.5 py-2.5 border-t fv-border-line fv-dialog-head flex items-center justify-between gap-3 fv-meta-tag">
-        <span id="floating-preview-meta" class="truncate fv-ink-text"></span>
-        <span id="floating-preview-type" class="shrink-0 fv-accent-text"></span>
-      </div>
-    </div>
-
-    <!-- Universal Director Video Modal (<dialog>) -->
-    <dialog
-      id="director-modal"
-      aria-labelledby="modal-project-title"
-      class="fv-dialog m-auto w-[calc(100%-1.5rem)] max-w-4xl p-0 overflow-hidden"
-    >
-      <div class="fv-dialog-head px-4 sm:px-5 md:px-8 py-3 border-b flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-          <picture class="hidden sm:block shrink-0">
-            <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
-            <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="fv-logo-adapt h-3.5 md:h-4 w-auto opacity-80" />
-          </picture>
-          <div class="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-1 fv-meta-tag fv-muted-text min-w-0">
-            <span class="fv-accent-text tabular-nums">OBRA <span id="modal-slate-code">01</span></span>
-            <span aria-hidden="true">·</span>
-            <span id="modal-category-label"></span>
-            <span aria-hidden="true">·</span>
-            <span id="modal-platform-badge" class="fv-ink-text"></span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          id="modal-close-btn"
-          aria-label="Cerrar ficha de proyecto"
-          class="fv-btn-outline inline-flex items-center justify-center w-11 h-11 font-mono text-sm transition-colors duration-150 shrink-0"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div id="director-modal-scroll-body" data-lenis-prevent class="p-5 md:p-8 max-h-[82svh] overflow-y-auto overscroll-contain">
-        <div id="modal-player-shell" class="fv-dialog-stage rounded-2xl relative w-full border overflow-hidden"></div>
-
-        <div class="mt-7 pb-6 border-b fv-border-line">
-          <h3 id="modal-project-title" class="font-display font-extrabold uppercase text-2xl sm:text-3xl md:text-4xl tracking-[-0.04em] leading-[0.94] fv-ink-text"></h3>
-          <p id="modal-project-hook" class="mt-3 font-sans font-light text-sm md:text-base leading-[1.65] fv-muted-text"></p>
-
-          <dl class="mt-6 grid grid-cols-2 md:grid-cols-4 gap-5 pt-5 border-t fv-border-line fv-meta-tag">
-            <div>
-              <dt class="fv-muted-text text-[10px]">Cliente</dt>
-              <dd id="modal-client" class="mt-1.5 fv-ink-text"></dd>
-            </div>
-            <div>
-              <dt class="fv-muted-text text-[10px]">Rol</dt>
-              <dd id="modal-role" class="mt-1.5 fv-ink-text"></dd>
-            </div>
-            <div>
-              <dt class="fv-muted-text text-[10px]">Año</dt>
-              <dd id="modal-year" class="mt-1.5 fv-ink-text tabular-nums"></dd>
-            </div>
-            <div>
-              <dt class="fv-muted-text text-[10px]">Formato</dt>
-              <dd id="modal-format" class="mt-1.5 fv-ink-text"></dd>
-            </div>
-          </dl>
-        </div>
-
-        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div>
-            <h4 class="font-mono text-[10px] uppercase tracking-[0.08em] fv-accent-text mb-2.5">Concepto / Brief</h4>
-            <p id="modal-brief" class="font-sans font-light text-sm md:text-[15px] leading-[1.7] fv-ink-text opacity-85"></p>
-          </div>
-          <div>
-            <h4 class="font-mono text-[10px] uppercase tracking-[0.08em] fv-accent-text mb-2.5">Dirección &amp; Ejecución</h4>
-            <p id="modal-execution" class="font-sans font-light text-sm md:text-[15px] leading-[1.7] fv-ink-text opacity-85"></p>
-          </div>
-        </div>
-
-        <div class="mt-8 pt-5 border-t fv-border-line flex flex-wrap items-center justify-between gap-4">
-          <div class="flex flex-wrap items-center gap-4">
-            <span id="modal-position-counter" class="fv-meta-tag fv-muted-text tabular-nums">
-              01 / 05
-            </span>
-            <button
-              type="button"
-              id="modal-open-gallery-btn"
-              class="fv-btn-outline px-4 py-2 fv-meta-tag transition-colors duration-150 min-h-[44px]"
-            >
-              Ver galería completa ↗
-            </button>
-          </div>
-          <div class="w-full sm:w-auto flex items-center gap-2.5">
-            <button
-              type="button"
-              id="modal-prev-btn"
-              class="fv-btn-outline flex-1 sm:flex-none px-4 sm:px-5 py-2.5 fv-meta-tag transition-colors duration-150 min-h-[44px]"
-            >
-              ← Anterior
-            </button>
-            <button
-              type="button"
-              id="modal-next-btn"
-              class="fv-btn-accent flex-1 sm:flex-none px-4 sm:px-5 py-2.5 fv-meta-tag font-medium transition-colors duration-150 min-h-[44px]"
-            >
-              Siguiente →
-            </button>
-          </div>
-        </div>
-      </div>
-    </dialog>
-
-    <!-- Independent Project Gallery Modal (<dialog id="project-gallery-modal">) -->
-    <dialog
-      id="project-gallery-modal"
-      aria-labelledby="gallery-modal-title"
-      class="fv-dialog m-auto w-[calc(100%-1.5rem)] max-w-5xl p-0 overflow-hidden"
-    >
-      <div class="fv-dialog-head px-4 sm:px-5 md:px-8 py-3 border-b flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-          <picture class="hidden sm:block shrink-0">
-            <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
-            <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="fv-logo-adapt h-3.5 md:h-4 w-auto opacity-80" />
-          </picture>
-          <div class="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-1 fv-meta-tag fv-muted-text min-w-0">
-            <span class="fv-accent-text tabular-nums">PROYECTO <span id="gallery-modal-code">01</span></span>
-            <span aria-hidden="true">·</span>
-            <span id="gallery-modal-client" class="fv-ink-text"></span>
-            <span aria-hidden="true">·</span>
-            <span id="gallery-modal-year" class="tabular-nums"></span>
-            <span aria-hidden="true">·</span>
-            <span id="gallery-modal-role"></span>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          id="gallery-modal-close-btn"
-          aria-label="Cerrar galería del proyecto"
-          class="fv-btn-outline inline-flex items-center justify-center w-11 h-11 font-mono text-sm transition-colors duration-150 shrink-0"
-        >
-          ✕
-        </button>
-      </div>
-
-      <div id="gallery-modal-scroll-body" data-lenis-prevent class="p-5 md:p-8 max-h-[82svh] overflow-y-auto overflow-x-hidden overscroll-contain">
-        <div class="pb-6 border-b fv-border-line">
-          <h3
-            id="gallery-modal-title"
-            class="font-display font-extrabold uppercase text-2xl sm:text-3xl md:text-4xl tracking-[-0.04em] leading-[0.94] fv-ink-text"
-          ></h3>
-          <p id="gallery-modal-hook" class="mt-3 font-sans font-light text-sm md:text-base leading-[1.65] fv-muted-text"></p>
-        </div>
-
-        <!-- Dynamic Project Media Grid -->
-        <div id="gallery-modal-grid" class="mt-6 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-5 items-start"></div>
-
-        <!-- Brief & Execution Sections -->
-        <div class="mt-8 pt-6 border-t fv-border-line grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div>
-            <h4 class="font-mono text-[10px] uppercase tracking-[0.08em] fv-accent-text mb-2.5">Concepto / Brief</h4>
-            <p id="gallery-modal-brief" class="font-sans font-light text-sm md:text-[15px] leading-[1.7] fv-ink-text opacity-85"></p>
-          </div>
-          <div>
-            <h4 class="font-mono text-[10px] uppercase tracking-[0.08em] fv-accent-text mb-2.5">Dirección &amp; Ejecución</h4>
-            <p id="gallery-modal-execution" class="font-sans font-light text-sm md:text-[15px] leading-[1.7] fv-ink-text opacity-85"></p>
-          </div>
-        </div>
-
-        <!-- Previous / Next Project Navigation -->
-        <div class="mt-8 pt-5 border-t fv-border-line flex flex-wrap items-center justify-between gap-4">
-          <span id="gallery-modal-counter" class="fv-meta-tag fv-muted-text tabular-nums">
-            01 / 11
-          </span>
-          <div class="w-full sm:w-auto flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              id="gallery-modal-prev-btn"
-              class="fv-btn-outline flex-1 sm:flex-none px-4 sm:px-5 py-2.5 fv-meta-tag transition-colors duration-150 min-h-[44px]"
-            >
-              ← Proyecto anterior
-            </button>
-            <button
-              type="button"
-              id="gallery-modal-next-btn"
-              class="fv-btn-accent flex-1 sm:flex-none px-4 sm:px-5 py-2.5 fv-meta-tag font-medium transition-colors duration-150 min-h-[44px]"
-            >
-              Proyecto siguiente →
-            </button>
-          </div>
-        </div>
-      </div>
-    </dialog>
-
-    <!-- Adaptive Multi-Photo Lightbox Modal (<dialog>) -->
-    <dialog
-      id="photo-lightbox"
-      aria-labelledby="lightbox-title"
-      class="fv-dialog m-auto w-[calc(100%-1.5rem)] max-w-5xl p-0 overflow-hidden"
-    >
-      <div class="fv-dialog-head px-4 sm:px-5 md:px-8 py-3 border-b flex items-center justify-between gap-3">
-        <div class="flex items-center gap-3 sm:gap-4 min-w-0 flex-1">
-          <picture class="hidden sm:block shrink-0">
-            <source srcset="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.webp" type="image/webp" />
-            <img src="/assets/aistudio/logo-blanco-alta-calidad_05df61b3.png" alt="FOLLERTVISIONS®" width="2032" height="556" loading="lazy" decoding="async" class="fv-logo-adapt h-3.5 md:h-4 w-auto opacity-80" />
-          </picture>
-          <div class="flex flex-wrap items-center gap-x-2.5 sm:gap-x-3 gap-y-1 fv-meta-tag fv-muted-text min-w-0">
-            <span id="lightbox-frame-code" class="fv-accent-text tabular-nums">FRAME 01</span>
-            <span aria-hidden="true">·</span>
-            <span id="lightbox-category"></span>
-            <span aria-hidden="true">·</span>
-            <span id="lightbox-counter" class="tabular-nums">01 / 13</span>
-          </div>
-        </div>
-
-        <div class="flex items-center gap-2 shrink-0">
-          <button
-            type="button"
-            id="lightbox-zoom-btn"
-            aria-pressed="false"
-            class="fv-btn-outline px-3 sm:px-4 py-2.5 fv-meta-tag transition-colors duration-150 min-h-[44px]"
-          >
-            Zoom +
-          </button>
-          <button
-            type="button"
-            id="lightbox-close-btn"
-            aria-label="Cerrar visor de fotografía"
-            class="fv-btn-outline inline-flex items-center justify-center w-11 h-11 font-mono text-sm transition-colors duration-150 shrink-0"
-          >
-            ✕
-          </button>
-        </div>
-      </div>
-
-      <div id="lightbox-backdrop-zone" data-lenis-prevent class="p-4 md:p-7 flex flex-col gap-5 max-h-[84svh] overflow-y-auto overscroll-contain">
-        <div id="lightbox-stage" class="fv-dialog-stage rounded-2xl relative border flex items-center justify-center overflow-hidden max-h-[60svh]">
-          <img
-            id="lightbox-image"
-            src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
-            alt=""
-            decoding="async"
-            referrerpolicy="no-referrer"
-            class="max-h-[58svh] w-auto max-w-full object-contain transition-transform duration-300 ease-out cursor-zoom-in"
-          />
-        </div>
-
-        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-1">
-          <div class="min-w-0">
-            <h3 id="lightbox-title" class="font-display font-bold uppercase text-xl md:text-2xl tracking-[-0.03em] fv-ink-text"></h3>
-            <p id="lightbox-caption" class="mt-1.5 font-sans font-light text-sm fv-ink-text opacity-80"></p>
-            <p id="lightbox-meta" class="mt-2 fv-meta-tag fv-muted-text tabular-nums"></p>
-          </div>
-
-          <div class="w-full md:w-auto flex items-center gap-2.5 shrink-0">
-            <button
-              type="button"
-              id="lightbox-prev-btn"
-              class="fv-btn-outline flex-1 md:flex-none px-4 sm:px-5 py-2.5 fv-meta-tag transition-colors duration-150 min-h-[44px]"
-            >
-              ← Anterior
-            </button>
-            <button
-              type="button"
-              id="lightbox-next-btn"
-              class="fv-btn-accent flex-1 md:flex-none px-4 sm:px-5 py-2.5 fv-meta-tag font-medium transition-colors duration-150 min-h-[44px]"
-            >
-              Siguiente →
-            </button>
-          </div>
-        </div>
-      </div>
-    </dialog>
 
     <script type="module" src="/src/app.js"></script>
   </body>

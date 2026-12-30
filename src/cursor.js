@@ -4,22 +4,20 @@ import './cursor.css';
 let initialized = false;
 
 /**
- * Global custom studio cursor: minimal square dot + lagging hairline frame + clean micro-labels.
- * - Works consistently across /, /archivo, /arte, and inside modals/editorial viewers.
- * - Calibrated for dark cinema (#060A10) with #1EE3CF cyan focus accents.
- * - Strictly disabled on touch/coarse pointers and prefers-reduced-motion.
+ * Minimal adaptive cursor for desktop fine pointers only.
+ * - Uses strictly compositor transforms & opacity.
+ * - No document-wide MutationObserver or per-frame elementFromPoint overhead.
+ * - Adapts automatically over [data-surface="paper"] vs dark ink sections.
  */
 export function initCustomCursor() {
   if (initialized || typeof window === 'undefined') return;
   initialized = true;
 
   const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-  const noHover = window.matchMedia('(hover: none)').matches;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!canHover || noHover || reducedMotion) return;
+  if (!canHover || reducedMotion) return;
 
-  const root = document.documentElement;
-  root.classList.add('fv-cursor-active');
+  document.documentElement.classList.add('fv-cursor-active');
 
   let container = document.getElementById('fv-cursor');
   if (!container) {
@@ -40,31 +38,6 @@ export function initCustomCursor() {
   const labelEl = /** @type {HTMLElement | null} */ (container.querySelector('.fv-cursor__label'));
   if (!ring || !dot || !labelEl) return;
 
-  /**
-   * Re-parent cursor inside the topmost open <dialog> so it renders inside the browser's Top Layer,
-   * and restore to document.body once all modals close.
-   */
-  const syncTopLayerHost = () => {
-    if (!container) return;
-    const openDialogs = Array.from(document.querySelectorAll('dialog[open]'));
-    const topDialog = openDialogs[openDialogs.length - 1];
-    const targetHost = topDialog instanceof HTMLElement ? topDialog : document.body;
-    if (targetHost && container.parentElement !== targetHost) {
-      targetHost.appendChild(container);
-    }
-  };
-
-  if (typeof MutationObserver === 'function') {
-    const dialogObserver = new MutationObserver(() => syncTopLayerHost());
-    dialogObserver.observe(document.body, {
-      attributes: true,
-      attributeFilter: ['open'],
-      subtree: true,
-      childList: true,
-    });
-  }
-  syncTopLayerHost();
-
   let mouseX = -100;
   let mouseY = -100;
   let ringX = -100;
@@ -76,126 +49,39 @@ export function initCustomCursor() {
   let visible = false;
   let rafId = 0;
   let lastRenderTime = 0;
-  let currentLabelText = '';
-  let labelRevealFrame = 0;
-
-  /** @param {string} nextText */
-  const setAnimatedLabel = (nextText) => {
-    if (!nextText) {
-      currentLabelText = '';
-      cancelAnimationFrame(labelRevealFrame);
-      labelRevealFrame = 0;
-      container.classList.remove('has-label', 'is-label-revealed');
-      return;
-    }
-
-    container.classList.add('has-label');
-    if (currentLabelText === nextText) return;
-    currentLabelText = nextText;
-
-    cancelAnimationFrame(labelRevealFrame);
-    container.classList.remove('is-label-revealed');
-
-    const frag = document.createDocumentFragment();
-    Array.from(nextText).forEach((ch, idx) => {
-      const wrap = document.createElement('span');
-      wrap.className = 'fv-cursor-char';
-      const inner = document.createElement('span');
-      inner.style.setProperty('--char-i', String(idx));
-      inner.textContent = ch === ' ' ? '\u00A0' : ch;
-      wrap.appendChild(inner);
-      frag.appendChild(wrap);
-    });
-    labelEl.replaceChildren(frag);
-
-    labelRevealFrame = requestAnimationFrame(() => {
-      labelRevealFrame = requestAnimationFrame(() => {
-        labelRevealFrame = 0;
-        container.classList.add('is-label-revealed');
-      });
-    });
-  };
-
-  /** @param {Element | null} target */
-  const detectLightSurface = (target) => {
-    if (!target) return false;
-    return false;
-  };
 
   /** @param {Element | null} target */
   const resolveContext = (target) => {
     if (!target) {
-      return { interactive: false, media: false, textInput: false, overFrame: false, label: '', scale: 1 };
+      return { interactive: false, media: false, textInput: false, overFrame: false, onInk: false, label: '', scale: 1 };
     }
 
+    const onInk = Boolean(target.closest('[data-surface="ink"], .arte-page')) && !target.closest('[data-surface="paper"]');
+
     if (target.closest('iframe, video[controls]')) {
-      return { interactive: false, media: false, textInput: false, overFrame: true, label: '', scale: 1 };
+      return { interactive: false, media: false, textInput: false, overFrame: true, onInk, label: '', scale: 1 };
     }
 
     if (target.closest('input, textarea, select, [contenteditable="true"]')) {
-      return { interactive: false, media: false, textInput: true, overFrame: false, label: '', scale: 1 };
+      return { interactive: false, media: false, textInput: true, overFrame: false, onInk, label: '', scale: 1 };
     }
 
     const customEl = target.closest('[data-cursor]');
     if (customEl) {
-      const raw = (customEl.getAttribute('data-cursor') || '').trim();
-      const isMedia = Boolean(
-        customEl.closest('.plate-frame, .fv-work-card, .fv-archive-item, .fv-sheet-plate__media, .video-poster-trigger')
-      );
-      return {
-        interactive: true,
-        media: isMedia,
-        textInput: false,
-        overFrame: false,
-        label: raw,
-        scale: raw ? 1.55 : 1.32,
-      };
+      const label = (customEl.getAttribute('data-cursor') || '').trim();
+      const media = Boolean(customEl.closest('.work-card, .mosaic-card, .archive-tile, .fv-viewer__stage-img-btn'));
+      return { interactive: true, media, textInput: false, overFrame: false, onInk, label, scale: label ? 1.44 : 1.24 };
     }
 
-    if (target.closest('.video-poster-trigger, #showreel-trigger, [data-open-video]')) {
-      return { interactive: true, media: true, textInput: false, overFrame: false, label: 'Ver', scale: 1.5 };
-    }
-
-    if (target.closest('.plate-frame, .fv-sheet-plate__media, [data-lightbox-index], #pInspectHero, #loupeImg')) {
-      return { interactive: true, media: true, textInput: false, overFrame: false, label: 'Ampliar', scale: 1.55 };
-    }
-
-    if (
-      target.closest(
-        '.fv-work-card, .fv-archive-item__trigger, .archive-tile, .chapter-card, #hudExplore, #hudBottomExplore, #esfera-open-arte-btn'
-      )
-    ) {
-      return { interactive: true, media: true, textInput: false, overFrame: false, label: 'Explorar', scale: 1.55 };
-    }
-
-    const stageEl = target.closest('#stage, .project-space');
-    if (stageEl) {
-      if (stageEl.classList.contains('is-dragging')) {
-        return { interactive: true, media: false, textInput: false, overFrame: false, label: 'Arrastrar', scale: 1.3 };
-      }
-      if (stageEl.classList.contains('is-hover')) {
-        return { interactive: true, media: true, textInput: false, overFrame: false, label: 'Explorar', scale: 1.55 };
-      }
-      if (target.closest('#stage') && !target.closest('button, a')) {
-        return { interactive: false, media: false, textInput: false, overFrame: false, label: '', scale: 1 };
-      }
+    if (target.closest('.work-card, .mosaic-card, .archive-tile, .fv-viewer__stage-img-btn')) {
+      return { interactive: true, media: true, textInput: false, overFrame: false, onInk, label: 'Ver', scale: 1.44 };
     }
 
     if (target.closest('a[href], button:not(:disabled), [role="button"]')) {
-      const btn = target.closest('a[href], button, [role="button"]');
-      const href = btn?.getAttribute('href') || '';
-      const isExternal = href.startsWith('http') || btn?.getAttribute('target') === '_blank';
-      return {
-        interactive: true,
-        media: false,
-        textInput: false,
-        overFrame: false,
-        label: isExternal ? 'Abrir' : '',
-        scale: isExternal ? 1.42 : 1.3,
-      };
+      return { interactive: true, media: false, textInput: false, overFrame: false, onInk, label: '', scale: 1.24 };
     }
 
-    return { interactive: false, media: false, textInput: false, overFrame: false, label: '', scale: 1 };
+    return { interactive: false, media: false, textInput: false, overFrame: false, onInk, label: '', scale: 1 };
   };
 
   /** @param {Element | null} target */
@@ -205,9 +91,11 @@ export function initCustomCursor() {
     container.classList.toggle('is-media', ctx.media);
     container.classList.toggle('is-text-input', ctx.textInput);
     container.classList.toggle('is-over-frame', ctx.overFrame);
-    container.classList.toggle('is-on-light', detectLightSurface(target));
-
-    setAnimatedLabel(ctx.label);
+    container.classList.toggle('is-on-ink', ctx.onInk);
+    container.classList.toggle('has-label', Boolean(ctx.label));
+    if (labelEl.textContent !== ctx.label) {
+      labelEl.textContent = ctx.label;
+    }
     targetScale = ctx.scale;
   };
 
@@ -217,8 +105,8 @@ export function initCustomCursor() {
 
     const dt = lastRenderTime ? Math.min(now - lastRenderTime, 64) : 16.666;
     lastRenderTime = now;
-    const ringFollow = 1 - Math.pow(1 - 0.2, dt / 16.666);
-    const labelFollow = 1 - Math.pow(1 - 0.11, dt / 16.666);
+    const ringFollow = 1 - Math.pow(1 - 0.22, dt / 16.666);
+    const labelFollow = 1 - Math.pow(1 - 0.14, dt / 16.666);
 
     const dx = mouseX - ringX;
     const dy = mouseY - ringY;
@@ -261,7 +149,6 @@ export function initCustomCursor() {
       if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
       mouseX = e.clientX;
       mouseY = e.clientY;
-
       if (!visible) {
         visible = true;
         ringX = mouseX;
@@ -270,11 +157,7 @@ export function initCustomCursor() {
         labelY = mouseY;
         container.classList.add('is-visible');
       }
-
-      const elUnder =
-        document.elementFromPoint(mouseX, mouseY) ||
-        (e.target instanceof Element ? e.target : null);
-      applyContext(elUnder);
+      applyContext(e.target instanceof Element ? e.target : null);
       schedule();
     },
     { passive: true }
@@ -294,10 +177,7 @@ export function initCustomCursor() {
     'pointerup',
     (e) => {
       container.classList.remove('is-down');
-      const elUnder =
-        document.elementFromPoint(mouseX, mouseY) ||
-        (e.target instanceof Element ? e.target : null);
-      applyContext(elUnder);
+      applyContext(e.target instanceof Element ? e.target : null);
       schedule();
     },
     { passive: true }

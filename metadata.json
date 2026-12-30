@@ -1,6 +1,6 @@
 {
-  "name": "Taller Alerce",
-  "description": "Página web estática de carpintería arquitectónica y mobiliario a medida en madera sólida.",
+  "name": "FOLLERTVISIONS® — Renato Follert Pérez",
+  "description": "Vitrina individual de Renato Follert Pérez: fotografía, realización audiovisual, dirección de arte y archivo visual desde Santiago y el Litoral Central, Chile.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

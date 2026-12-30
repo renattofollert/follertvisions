@@ -1,333 +1,250 @@
 // @ts-check
-import gsap from 'gsap';
+import { WORKS, getProjectGallery } from '../data/works.js';
+import { isVideoApproved } from '../data/edicion.js';
+import { resolveOptimizedImage } from '../data/image-meta.js';
+import { resolveDetailVideo } from '../utils/video-url.js';
+import { escapeHtml } from './ui.js';
+import { openImageInspector, closeImageInspector } from './image-inspector.js';
 import {
-  CATALOG_ITEMS,
-  getCatalogItemById,
-  resolveVerifiedImage,
-  buildPictureHTML,
-} from '../data/catalog.js';
-import { resolveDetailVideo } from '../data/arte-projects.js';
+  lockBodyScroll,
+  unlockBodyScroll,
+  trapTabFocus,
+  setElementInert,
+  prefersReducedMotion,
+  registerOverlay,
+  unregisterOverlay,
+  isTopOverlay,
+} from './overlay-utils.js';
 
 /**
- * Shared Organic Editorial Project Viewer + Showreel Theater (Capa 4)
- * Replaces rigid <dialog> modals across `/` and `/archivo.html`:
- * - Organic GSAP power3.out clip-path reveal over #060A10
- * - Lenis pause/resume + data-lenis-prevent inertial scroll
- * - Full clean state reset between projects
- * - Wheel-to-horizontal + damped-drag plate rail
- * - Click-to-focus fullscreen image inspector (cubic-bezier(0.22, 1, 0.36, 1))
- * - Silent n-1 / n+1 preloading
- * - Mandatory footer continuation bar: Siguiente caso -> [Título + Preview] + Ver todo en Galería Total ↗
+ * @typedef {{
+ *   kind: 'video-embed' | 'video-file' | 'image';
+ *   src: string;
+ *   thumbSrc: string;
+ *   posterSrc?: string;
+ *   platform?: string;
+ *   alt: string;
+ *   caption: string;
+ *   orientation: string;
+ * }} ViewerMediaSlide
  */
+
+const OVERLAY_ID = 'project-viewer';
 
 let initialized = false;
 /** @type {HTMLElement | null} */
-let viewerEl = null;
+let rootEl = null;
 /** @type {HTMLElement | null} */
-let scrollContainer = null;
+let panelEl = null;
 /** @type {HTMLElement | null} */
-let focusOverlay = null;
-/** @type {(() => void) | null} */
-let railDragCleanup = null;
-/** @type {(() => void) | undefined} */
-let beforeOpenHook;
-/** @type {(() => void) | undefined} */
-let afterCloseHook;
+let stageViewportEl = null;
+/** @type {HTMLElement | null} */
+let thumbsEl = null;
+/** @type {HTMLElement | null} */
+let metaRailEl = null;
+/** @type {HTMLElement | null} */
+let mediaCountEl = null;
+/** @type {HTMLButtonElement | null} */
+let mediaPrevBtn = null;
+/** @type {HTMLButtonElement | null} */
+let mediaNextBtn = null;
+/** @type {HTMLButtonElement | null} */
+let expandBtn = null;
+/** @type {HTMLElement | null} */
+let captionEl = null;
 
-/** @type {string | null} */
-let activeItemId = null;
-let isShowreelMode = false;
+/** @type {(() => void) | undefined} */
+let onBeforeOpenHook;
+/** @type {(() => void) | undefined} */
+let onAfterCloseHook;
+/** @type {HTMLElement | null} */
+let lastFocusedEl = null;
+let scrollLocked = false;
+let isClosing = false;
+let savedScrollY = 0;
+
+let activeWorkIndex = -1;
+let activeSlideIndex = 0;
+/** @type {ViewerMediaSlide[]} */
+let activeSlides = [];
 /** @type {Array<{ src: string; alt: string; caption: string }>} */
-let currentPlates = [];
-let activeFocusIndex = 0;
+let inspectorImages = [];
+let swipeStartX = 0;
+let swipeActive = false;
 
-/** @param {string} str */
-function escHtml(str) {
-  return String(str || '')
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
+/** @returns {HTMLElement[]} */
+function getPageBackgroundNodes() {
+  /** @type {HTMLElement[]} */
+  const nodes = [];
+  const main = document.querySelector('main');
+  const header = document.getElementById('site-header');
+  if (main instanceof HTMLElement) nodes.push(main);
+  if (header instanceof HTMLElement) nodes.push(header);
+  return nodes;
 }
 
-/**
- * Silently preload previous & next catalog item covers/plates for instant navigation.
- * @param {number} currentIndex
- */
-function preloadAdjacentCases(currentIndex) {
-  if (!CATALOG_ITEMS.length) return;
-  const indices = [
-    (currentIndex - 1 + CATALOG_ITEMS.length) % CATALOG_ITEMS.length,
-    (currentIndex + 1) % CATALOG_ITEMS.length,
-  ];
-  for (const idx of indices) {
-    const candidate = CATALOG_ITEMS[idx];
-    if (!candidate) continue;
-    const cover = resolveVerifiedImage(candidate.coverBase, false);
-    const preloadCover = new Image();
-    preloadCover.src = cover.src;
-
-    const firstPlate = candidate.galleryImages?.[0];
-    if (firstPlate && firstPlate.base !== candidate.coverBase) {
-      const plateRes = resolveVerifiedImage(firstPlate.base, false);
-      const preloadPlate = new Image();
-      preloadPlate.src = plateRes.src;
-    }
-  }
+/** @param {boolean} isInert */
+function setPageInert(isInert) {
+  getPageBackgroundNodes().forEach((el) => setElementInert(el, isInert));
 }
 
-function lockBackgroundScroll() {
-  beforeOpenHook?.();
-  document.documentElement.style.overflow = 'hidden';
-  document.body.style.overflow = 'hidden';
+function stopActiveVideos() {
+  if (!stageViewportEl) return;
+  stageViewportEl.querySelectorAll('video').forEach((v) => {
+    v.pause();
+    v.removeAttribute('src');
+    v.load();
+  });
+  stageViewportEl.querySelectorAll('iframe').forEach((frame) => {
+    frame.src = 'about:blank';
+    frame.remove();
+  });
 }
 
-function unlockBackgroundScroll() {
-  document.documentElement.style.overflow = '';
-  document.body.style.overflow = '';
-  afterCloseHook?.();
-}
+function ensureDom() {
+  if (rootEl) return;
 
-function closeFocusInspector() {
-  if (!focusOverlay) return;
-  focusOverlay.hidden = true;
-  focusOverlay.setAttribute('aria-hidden', 'true');
-  const img = /** @type {HTMLImageElement | null} */ (focusOverlay.querySelector('img'));
-  if (img) img.src = '';
-}
+  rootEl = document.createElement('div');
+  rootEl.id = 'fv-project-viewer';
+  rootEl.className = 'fv-viewer no-print';
+  rootEl.hidden = true;
+  rootEl.setAttribute('aria-hidden', 'true');
+  rootEl.setAttribute('role', 'dialog');
+  rootEl.setAttribute('aria-modal', 'true');
+  rootEl.setAttribute('aria-labelledby', 'fv-viewer-title');
+  rootEl.setAttribute('data-lenis-prevent', 'true');
 
-/** @param {number} index */
-function openFocusInspector(index) {
-  if (!focusOverlay || !currentPlates.length) return;
-  const safeIndex = ((index % currentPlates.length) + currentPlates.length) % currentPlates.length;
-  activeFocusIndex = safeIndex;
-  const plate = currentPlates[safeIndex];
-
-  const img = /** @type {HTMLImageElement | null} */ (focusOverlay.querySelector('[data-focus-img]'));
-  const cap = focusOverlay.querySelector('[data-focus-caption]');
-  const count = focusOverlay.querySelector('[data-focus-count]');
-
-  if (img) {
-    img.src = plate.src;
-    img.alt = plate.alt;
-  }
-  if (cap) cap.textContent = plate.caption;
-  if (count) {
-    count.textContent = `${String(safeIndex + 1).padStart(2, '0')} / ${String(currentPlates.length).padStart(2, '0')}`;
-  }
-
-  focusOverlay.hidden = false;
-  focusOverlay.setAttribute('aria-hidden', 'false');
-}
-
-function ensureViewerDom() {
-  if (viewerEl && focusOverlay) return;
-
-  viewerEl = document.getElementById('fv-project-viewer');
-  if (!viewerEl) {
-    viewerEl = document.createElement('div');
-    viewerEl.id = 'fv-project-viewer';
-    viewerEl.className = 'fv-sheet-viewer';
-    viewerEl.hidden = true;
-    viewerEl.setAttribute('role', 'dialog');
-    viewerEl.setAttribute('aria-modal', 'true');
-    viewerEl.setAttribute('aria-labelledby', 'fv-viewer-title');
-    viewerEl.setAttribute('data-lenis-prevent', 'true');
-    document.body.appendChild(viewerEl);
-  }
-
-  viewerEl.innerHTML = `
-    <div class="fv-sheet-viewer__topbar">
-      <div class="min-w-0 flex items-center gap-3 overflow-hidden">
-        <span id="fv-viewer-counter" class="fv-meta-tag text-[var(--accent-cyan)] shrink-0">01 / 15</span>
-        <span class="fv-meta-tag text-[var(--text-muted)] truncate" id="fv-viewer-topbar-meta"></span>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <button type="button" data-viewer-prev class="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent-cyan)] hover:text-[var(--accent-cyan)] transition-colors cursor-pointer" aria-label="Proyecto anterior">
-          ‹
-        </button>
-        <button type="button" data-viewer-next class="inline-flex items-center justify-center min-h-[40px] min-w-[40px] rounded-full border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent-cyan)] hover:text-[var(--accent-cyan)] transition-colors cursor-pointer" aria-label="Siguiente proyecto">
-          ›
-        </button>
-        <button type="button" data-viewer-close class="inline-flex items-center gap-2 min-h-[40px] px-4 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--accent-cyan)] hover:border-[var(--accent-cyan)] hover:text-[var(--bg-void)] fv-meta-tag transition-colors cursor-pointer">
+  // Papel (#F6F0DF) panel over restrained translucent Tinta (#101D31) backdrop.
+  // Desktop ~70% media / ~30% info. Clear next-project flow with zero dead ends.
+  rootEl.innerHTML = `
+    <div class="fv-viewer__backdrop" data-viewer-backdrop="true"></div>
+    <div class="fv-viewer__panel" data-surface="paper" role="document">
+      <div class="fv-viewer__topbar">
+        <button type="button" data-viewer-close class="fv-viewer__close" aria-label="Cerrar proyecto">
           <span>Cerrar</span>
           <span aria-hidden="true">✕</span>
         </button>
       </div>
+
+      <div class="fv-viewer__body">
+        <div class="fv-viewer__media-col">
+          <div id="fv-viewer-stage" class="fv-viewer__stage">
+            <button type="button" id="fv-viewer-media-prev" class="fv-viewer__stage-nav fv-viewer__stage-nav--prev" aria-label="Lámina anterior">←</button>
+            <div id="fv-viewer-stage-viewport" class="fv-viewer__stage-viewport"></div>
+            <button type="button" id="fv-viewer-media-next" class="fv-viewer__stage-nav fv-viewer__stage-nav--next" aria-label="Lámina siguiente">→</button>
+            <button type="button" id="fv-viewer-expand" class="fv-viewer__expand" aria-label="Ampliar imagen">
+              <span>Ampliar</span>
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+
+          <div class="fv-viewer__stage-footer">
+            <p id="fv-viewer-caption" class="fv-viewer__caption"></p>
+            <span id="fv-viewer-media-count" class="fv-meta-tag tabular-nums shrink-0"></span>
+          </div>
+
+          <div id="fv-viewer-thumbs" class="fv-viewer__thumbs" role="tablist" aria-label="Secuencia del proyecto"></div>
+        </div>
+
+        <aside id="fv-viewer-meta" class="fv-viewer__meta-col"></aside>
+      </div>
+
+      <nav class="fv-viewer__project-nav" aria-label="Navegar entre proyectos">
+        <button type="button" data-viewer-prev-project class="fv-viewer__nav-btn" aria-label="Proyecto anterior">
+          <span aria-hidden="true">←</span>
+          <span>Proyecto anterior</span>
+        </button>
+        <button type="button" data-viewer-next-project class="fv-viewer__nav-btn fv-viewer__nav-btn--primary" aria-label="Siguiente proyecto">
+          <span>Siguiente proyecto</span>
+          <span aria-hidden="true">→</span>
+        </button>
+      </nav>
     </div>
-    <div id="fv-viewer-scroll" class="fv-sheet-viewer__scroll" data-lenis-prevent="true"></div>
   `;
 
-  scrollContainer = document.getElementById('fv-viewer-scroll');
+  document.body.appendChild(rootEl);
 
-  focusOverlay = document.getElementById('fv-focus-overlay');
-  if (!focusOverlay) {
-    focusOverlay = document.createElement('div');
-    focusOverlay.id = 'fv-focus-overlay';
-    focusOverlay.className = 'fv-focus-overlay';
-    focusOverlay.hidden = true;
-    focusOverlay.setAttribute('aria-hidden', 'true');
-    focusOverlay.setAttribute('role', 'dialog');
-    focusOverlay.setAttribute('aria-modal', 'true');
-    focusOverlay.innerHTML = `
-      <div class="w-full max-w-[1240px] flex items-center justify-between mb-4">
-        <span data-focus-count class="fv-meta-tag text-[var(--accent-cyan)]">01 / 01</span>
-        <div class="flex items-center gap-2">
-          <button type="button" data-focus-prev class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent-cyan)] cursor-pointer" aria-label="Imagen anterior">‹</button>
-          <button type="button" data-focus-next class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] rounded-full border border-[var(--border-hairline)] text-[var(--text-primary)] hover:border-[var(--accent-cyan)] cursor-pointer" aria-label="Imagen siguiente">›</button>
-          <button type="button" data-focus-close class="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--accent-cyan)] hover:text-[var(--bg-void)] fv-meta-tag cursor-pointer">Cerrar ✕</button>
-        </div>
-      </div>
-      <img data-focus-img src="" alt="" />
-      <div data-focus-caption class="mt-4 text-sm text-[var(--text-muted)] text-center max-w-[64ch]"></div>
-    `;
-    document.body.appendChild(focusOverlay);
-  }
+  panelEl = /** @type {HTMLElement | null} */ (rootEl.querySelector('.fv-viewer__panel'));
+  stageViewportEl = document.getElementById('fv-viewer-stage-viewport');
+  thumbsEl = document.getElementById('fv-viewer-thumbs');
+  metaRailEl = document.getElementById('fv-viewer-meta');
+  mediaCountEl = document.getElementById('fv-viewer-media-count');
+  mediaPrevBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('fv-viewer-media-prev'));
+  mediaNextBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('fv-viewer-media-next'));
+  expandBtn = /** @type {HTMLButtonElement | null} */ (document.getElementById('fv-viewer-expand'));
+  captionEl = document.getElementById('fv-viewer-caption');
 
-  viewerEl.querySelector('[data-viewer-close]')?.addEventListener('click', closeProjectViewer);
-  viewerEl.querySelector('[data-viewer-prev]')?.addEventListener('click', () => stepCatalog(-1));
-  viewerEl.querySelector('[data-viewer-next]')?.addEventListener('click', () => stepCatalog(1));
+  rootEl.querySelector('[data-viewer-close]')?.addEventListener('click', closeProjectViewer);
+  rootEl.querySelector('[data-viewer-backdrop]')?.addEventListener('click', closeProjectViewer);
+  rootEl.querySelector('[data-viewer-prev-project]')?.addEventListener('click', () => stepWork(-1));
+  rootEl.querySelector('[data-viewer-next-project]')?.addEventListener('click', () => stepWork(1));
+  mediaPrevBtn?.addEventListener('click', () => stepSlide(-1));
+  mediaNextBtn?.addEventListener('click', () => stepSlide(1));
+  expandBtn?.addEventListener('click', openActiveImageInInspector);
 
-  focusOverlay.querySelector('[data-focus-close]')?.addEventListener('click', closeFocusInspector);
-  focusOverlay.querySelector('[data-focus-prev]')?.addEventListener('click', () =>
-    openFocusInspector(activeFocusIndex - 1)
+  thumbsEl?.addEventListener('click', (e) => {
+    const btn = e.target instanceof Element ? e.target.closest('[data-slide-index]') : null;
+    if (!btn) return;
+    setActiveSlide(Number(btn.getAttribute('data-slide-index') || '0'), true);
+  });
+
+  stageViewportEl?.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (e.pointerType === 'mouse') return;
+      if (e.target instanceof Element && e.target.closest('video, iframe, button')) return;
+      swipeStartX = e.clientX;
+      swipeActive = true;
+    },
+    { passive: true }
   );
-  focusOverlay.querySelector('[data-focus-next]')?.addEventListener('click', () =>
-    openFocusInspector(activeFocusIndex + 1)
+  stageViewportEl?.addEventListener(
+    'pointerup',
+    (e) => {
+      if (!swipeActive) return;
+      swipeActive = false;
+      const dx = e.clientX - swipeStartX;
+      if (Math.abs(dx) > 44 && activeSlides.length > 1) {
+        stepSlide(dx < 0 ? 1 : -1);
+      }
+    },
+    { passive: true }
   );
-  focusOverlay.addEventListener('click', (e) => {
-    if (e.target === focusOverlay) closeFocusInspector();
+}
+
+function openActiveImageInInspector() {
+  const slide = activeSlides[activeSlideIndex];
+  if (!slide || slide.kind !== 'image' || !inspectorImages.length) return;
+  const imgIdx = inspectorImages.findIndex((img) => img.src === slide.src);
+  const start = imgIdx >= 0 ? imgIdx : 0;
+  const trigger = /** @type {HTMLElement | null} */ (document.activeElement instanceof HTMLElement ? document.activeElement : expandBtn);
+
+  setElementInert(rootEl, true);
+  openImageInspector(inspectorImages, start, {
+    manageScrollLock: false,
+    triggerEl: trigger,
+    onClose: () => {
+      setElementInert(rootEl, false);
+    },
   });
 }
 
-/** @param {number} dir */
-function stepCatalog(dir) {
-  if (!CATALOG_ITEMS.length) return;
-  const idx = activeItemId ? CATALOG_ITEMS.findIndex((item) => item.id === activeItemId) : -1;
-  const baseIdx = idx >= 0 ? idx : 0;
-  const nextIdx = (baseIdx + dir + CATALOG_ITEMS.length) % CATALOG_ITEMS.length;
-  openProjectViewer(CATALOG_ITEMS[nextIdx].id);
-}
+/** @param {number} idx */
+function setActiveSlide(idx, animate = false) {
+  if (!stageViewportEl || !activeSlides.length) return;
+  const safe = ((idx % activeSlides.length) + activeSlides.length) % activeSlides.length;
+  activeSlideIndex = safe;
+  const slide = activeSlides[safe];
 
-/**
- * Binds horizontal wheel redirection & damped drag-to-scroll on the editorial plate rail.
- * @param {HTMLElement} rail
- */
-function bindPlateRailInteractions(rail) {
-  railDragCleanup?.();
+  stopActiveVideos();
 
-  let isDown = false;
-  let dragged = false;
-  let startX = 0;
-  let startScrollLeft = 0;
-
-  const onWheel = (/** @type {WheelEvent} */ e) => {
-    if (rail.scrollWidth <= rail.clientWidth) return;
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      const atStart = rail.scrollLeft <= 2 && e.deltaY < 0;
-      const atEnd = rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 2 && e.deltaY > 0;
-      if (!atStart && !atEnd) {
-        e.preventDefault();
-        rail.scrollLeft += e.deltaY * 1.15;
-      }
-    }
-  };
-
-  const onPointerDown = (/** @type {PointerEvent} */ e) => {
-    if (e.button !== 0 && e.pointerType === 'mouse') return;
-    isDown = true;
-    dragged = false;
-    startX = e.clientX;
-    startScrollLeft = rail.scrollLeft;
-  };
-
-  const onPointerMove = (/** @type {PointerEvent} */ e) => {
-    if (!isDown) return;
-    const dx = e.clientX - startX;
-    if (Math.abs(dx) > 6) dragged = true;
-    rail.scrollLeft = startScrollLeft - dx * 1.1;
-  };
-
-  const onPointerUp = () => {
-    isDown = false;
-  };
-
-  const onClickPlate = (/** @type {MouseEvent} */ e) => {
-    if (dragged) {
-      e.preventDefault();
-      e.stopPropagation();
-      dragged = false;
-      return;
-    }
-    const target = /** @type {HTMLElement | null} */ (e.target instanceof Element ? e.target.closest('[data-plate-index]') : null);
-    if (!target) return;
-    const idx = Number(target.getAttribute('data-plate-index') || '0');
-    openFocusInspector(idx);
-  };
-
-  rail.addEventListener('wheel', onWheel, { passive: false });
-  rail.addEventListener('pointerdown', onPointerDown);
-  window.addEventListener('pointermove', onPointerMove, { passive: true });
-  window.addEventListener('pointerup', onPointerUp, { passive: true });
-  rail.addEventListener('click', onClickPlate);
-
-  railDragCleanup = () => {
-    rail.removeEventListener('wheel', onWheel);
-    rail.removeEventListener('pointerdown', onPointerDown);
-    window.removeEventListener('pointermove', onPointerMove);
-    window.removeEventListener('pointerup', onPointerUp);
-    rail.removeEventListener('click', onClickPlate);
-  };
-}
-
-/**
- * Reveal viewer sheet organically with GSAP power3.out clip-path when not already open.
- */
-function revealViewerSheet() {
-  if (!viewerEl) return;
-  const wasHidden = viewerEl.hidden;
-  viewerEl.hidden = false;
-  viewerEl.setAttribute('aria-hidden', 'false');
-
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (wasHidden && !prefersReduced) {
-    gsap.fromTo(
-      viewerEl,
-      { clipPath: 'inset(5% 0% 5% 0%)', opacity: 0.86, scale: 0.98 },
-      {
-        clipPath: 'inset(0% 0% 0% 0%)',
-        opacity: 1,
-        scale: 1,
-        duration: 0.54,
-        ease: 'power3.out',
-        clearProps: 'clipPath,transform,opacity',
-      }
-    );
-  }
-}
-
-/**
- * Renders interactive video stage (native MP4/WebM or click-to-load Vimeo/YouTube embed) inside viewer.
- * @param {string} rawVideo
- * @param {string} coverBase
- * @param {string} title
- * @param {string} aspectRatio
- */
-function buildMediaStageHTML(rawVideo, coverBase, title, aspectRatio) {
-  const resolvedVideo = resolveDetailVideo(rawVideo);
-  if (!resolvedVideo) return '';
-
-  const cover = resolveVerifiedImage(coverBase, true);
-  const ratioClass = aspectRatio === '4/5' ? 'aspect-[4/5] max-w-[460px] mx-auto' : 'aspect-video w-full';
-
-  if (resolvedVideo.kind === 'video') {
-    return `
-      <div class="relative ${ratioClass} rounded-md overflow-hidden bg-[var(--bg-surface)]">
+  if (slide.kind === 'video-file') {
+    const ratioClass = slide.orientation === '9:16' ? 'fv-viewer__video--vertical' : 'fv-viewer__video--wide';
+    stageViewportEl.innerHTML = `
+      <div class="fv-viewer__video ${ratioClass}">
         <video
-          id="fv-viewer-video"
-          src="${escHtml(resolvedVideo.src)}"
-          poster="${escHtml(cover.srcHd)}"
+          src="${escapeHtml(slide.src)}"
+          poster="${escapeHtml(slide.posterSrc || slide.thumbSrc)}"
           controls
           playsinline
           preload="metadata"
@@ -335,371 +252,372 @@ function buildMediaStageHTML(rawVideo, coverBase, title, aspectRatio) {
         ></video>
       </div>
     `;
+  } else if (slide.kind === 'video-embed') {
+    const ratioClass = slide.orientation === '9:16' ? 'fv-viewer__video--vertical' : 'fv-viewer__video--wide';
+    stageViewportEl.innerHTML = `
+      <div id="fv-viewer-embed-wrap" class="fv-viewer__video ${ratioClass}">
+        <button
+          type="button"
+          id="fv-viewer-embed-play"
+          class="video-poster-trigger w-full h-full relative block"
+          aria-label="Reproducir ${escapeHtml(slide.alt)}"
+        >
+          <img src="${escapeHtml(slide.posterSrc || slide.thumbSrc)}" alt="${escapeHtml(slide.alt)}" class="w-full h-full object-cover" />
+          <span class="video-play-badge">
+            <span aria-hidden="true">▶</span>
+            <span>Reproducir (${escapeHtml(slide.platform || 'Video')})</span>
+          </span>
+        </button>
+      </div>
+    `;
+    const playBtn = document.getElementById('fv-viewer-embed-play');
+    const wrap = document.getElementById('fv-viewer-embed-wrap');
+    playBtn?.addEventListener('click', () => {
+      if (!wrap) return;
+      const iframe = document.createElement('iframe');
+      iframe.src = `${slide.src}${slide.src.includes('?') ? '&' : '?'}autoplay=1`;
+      iframe.title = slide.alt;
+      iframe.allow = 'autoplay; fullscreen; picture-in-picture';
+      iframe.allowFullscreen = true;
+      iframe.className = 'w-full h-full border-0';
+      wrap.replaceChildren(iframe);
+    });
+  } else {
+    stageViewportEl.innerHTML = `
+      <button type="button" id="fv-viewer-stage-img-btn" class="fv-viewer__stage-img-btn" aria-label="Ampliar: ${escapeHtml(slide.caption || slide.alt)}">
+        <img src="${escapeHtml(slide.src)}" alt="${escapeHtml(slide.alt)}" decoding="async" class="fv-viewer__stage-img" />
+      </button>
+    `;
+    document.getElementById('fv-viewer-stage-img-btn')?.addEventListener('click', openActiveImageInInspector);
   }
 
-  return `
-    <div id="fv-viewer-embed-stage" class="relative ${ratioClass} rounded-md overflow-hidden bg-[var(--bg-surface)]">
-      <button
-        type="button"
-        id="fv-viewer-embed-trigger"
-        data-embed-src="${escHtml(resolvedVideo.src)}"
-        class="video-poster-trigger w-full h-full relative block"
-        aria-label="Reproducir ${escHtml(title)}"
-      >
-        <img src="${escHtml(cover.srcHd)}" alt="${escHtml(title)}" class="w-full h-full object-cover" />
-        <span class="video-play-badge">
-          <span>▶</span>
-          <span>Reproducir pieza (${escHtml(resolvedVideo.platform)})</span>
-        </span>
-      </button>
-    </div>
-  `;
+  if (animate && !prefersReducedMotion() && typeof stageViewportEl.animate === 'function') {
+    stageViewportEl.animate(
+      [
+        { opacity: 0.42, transform: 'translate3d(0, 4px, 0)' },
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+      ],
+      { duration: 220, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+    );
+  }
+
+  if (expandBtn) expandBtn.hidden = slide.kind !== 'image';
+  if (captionEl) captionEl.textContent = slide.caption || slide.alt || '';
+  if (mediaCountEl) {
+    mediaCountEl.textContent = activeSlides.length > 1
+      ? `${String(safe + 1).padStart(2, '0')} / ${String(activeSlides.length).padStart(2, '0')}`
+      : '';
+  }
+
+  const single = activeSlides.length <= 1;
+  if (mediaPrevBtn) mediaPrevBtn.hidden = single;
+  if (mediaNextBtn) mediaNextBtn.hidden = single;
+
+  if (thumbsEl) {
+    thumbsEl.querySelectorAll('[data-slide-index]').forEach((btn, i) => {
+      const current = i === safe;
+      btn.classList.toggle('is-active', current);
+      btn.setAttribute('aria-selected', String(current));
+      if (current && btn instanceof HTMLElement) {
+        btn.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }
+    });
+  }
+
+  if (activeSlides.length > 1) {
+    [activeSlides[(safe + 1) % activeSlides.length], activeSlides[(safe - 1 + activeSlides.length) % activeSlides.length]].forEach((n) => {
+      if (n && n.kind === 'image' && n.src) {
+        const pre = new Image();
+        pre.src = n.src;
+      }
+    });
+  }
+}
+
+/** @param {number} dir */
+function stepSlide(dir) {
+  if (activeSlides.length <= 1) return;
+  setActiveSlide(activeSlideIndex + dir, true);
+}
+
+/** @param {number} dir */
+function stepWork(dir) {
+  if (!WORKS.length) return;
+  const base = activeWorkIndex >= 0 ? activeWorkIndex : 0;
+  openProjectByIndex((base + dir + WORKS.length) % WORKS.length, 0);
 }
 
 /**
- * Opens an editorial case study sheet inside the shared organic viewer.
- * Completely resets state and scroll before rendering the target project.
- * @param {string} projectId
- * @param {{ focusPlateIndex?: number }} [opts]
+ * @param {import('../data/videos.js').WorkItem} work
+ * @param {boolean} [includeVideo]
+ * @returns {ViewerMediaSlide[]}
  */
-export function openProjectViewer(projectId, opts = {}) {
-  ensureViewerDom();
-  if (!viewerEl || !scrollContainer) return;
+function buildSlides(work, includeVideo = true) {
+  /** @type {ViewerMediaSlide[]} */
+  const slides = [];
+  const videoAllowed = includeVideo && isVideoApproved(work.projectId);
+  const rawVideo = videoAllowed ? work.videoUrl || '' : '';
+  const resolved = rawVideo ? resolveDetailVideo(rawVideo) : null;
+  const coverHi = resolveOptimizedImage(work.cover, true);
+  const coverSm = resolveOptimizedImage(work.cover, false);
 
-  const item = getCatalogItemById(projectId) || CATALOG_ITEMS[0];
-  if (!item) return;
+  if (resolved) {
+    slides.push({
+      kind: resolved.kind === 'video' ? 'video-file' : 'video-embed',
+      src: resolved.src,
+      posterSrc: coverHi.src,
+      thumbSrc: coverSm.src,
+      platform: resolved.kind === 'video' ? 'Video' : resolved.platform,
+      alt: work.displayTitle || work.title,
+      caption: work.hook || work.title,
+      orientation: work.orientation || '16:9',
+    });
+  }
 
-  const itemIdx = Math.max(0, CATALOG_ITEMS.findIndex((entry) => entry.id === item.id));
-  const nextItem = CATALOG_ITEMS[(itemIdx + 1) % CATALOG_ITEMS.length];
-  const nextThumb = resolveVerifiedImage(nextItem.coverBase, false);
-
-  activeItemId = item.id;
-  isShowreelMode = false;
-  closeFocusInspector();
-
-  // Build ordered gallery plates cleanly
-  const frames = item.galleryImages?.length
-    ? item.galleryImages
-    : [{ base: item.coverBase, caption: item.briefShort, aspectRatio: item.aspectRatio, alt: item.alt }];
-
-  currentPlates = frames.map((frame) => {
-    const res = resolveVerifiedImage(frame.base, true);
-    return {
-      src: res.srcHd,
-      alt: frame.alt || item.alt,
-      caption: frame.caption || item.title,
-    };
+  const gallery = getProjectGallery(work);
+  gallery.forEach((frame) => {
+    const hi = resolveOptimizedImage(frame.src, true);
+    const sm = resolveOptimizedImage(frame.src, false);
+    slides.push({
+      kind: 'image',
+      src: hi.src,
+      thumbSrc: sm.src,
+      alt: frame.alt,
+      caption: frame.caption,
+      orientation: frame.orientation || work.orientation || '16:9',
+    });
   });
 
-  const counterEl = document.getElementById('fv-viewer-counter');
-  const topMetaEl = document.getElementById('fv-viewer-topbar-meta');
-  const prevBtn = /** @type {HTMLButtonElement | null} */ (viewerEl.querySelector('[data-viewer-prev]'));
-  const nextBtn = /** @type {HTMLButtonElement | null} */ (viewerEl.querySelector('[data-viewer-next]'));
-  if (prevBtn) prevBtn.hidden = false;
-  if (nextBtn) nextBtn.hidden = false;
-  if (counterEl) {
-    counterEl.textContent = `${String(itemIdx + 1).padStart(2, '0')} / ${String(CATALOG_ITEMS.length).padStart(2, '0')}`;
-  }
-  if (topMetaEl) {
-    topMetaEl.textContent = `${item.client} · ${item.year} · ${item.role}`;
+  return slides;
+}
+
+/**
+ * @param {number} idx
+ * @param {number} [initialSlide]
+ * @param {HTMLElement | null} [triggerEl]
+ */
+function openProjectByIndex(idx, initialSlide = 0, triggerEl = null) {
+  ensureDom();
+  if (!rootEl || !panelEl || !metaRailEl || !thumbsEl || !WORKS.length) return;
+
+  const safeIdx = ((idx % WORKS.length) + WORKS.length) % WORKS.length;
+  const work = WORKS[safeIdx];
+  const wasHidden = rootEl.hidden;
+
+  activeWorkIndex = safeIdx;
+  if (wasHidden) {
+    savedScrollY = window.scrollY || 0;
+    lastFocusedEl = triggerEl || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
   }
 
-  const rawVideo = item.videoSrc || item.videoUrl || '';
-  const mediaHtml = buildMediaStageHTML(rawVideo, item.coverBase, item.title, item.aspectRatio);
+  activeSlides = buildSlides(work, true);
+  inspectorImages = activeSlides
+    .filter((s) => s.kind === 'image')
+    .map((s) => ({ src: s.src, alt: s.alt, caption: s.caption }));
 
-  const platesHtml = frames
-    .map((frame, idx) => {
-      const ar = frame.aspectRatio === '16/9' ? 'aspect-video' : frame.aspectRatio === '1/1' ? 'aspect-square' : 'aspect-[4/5]';
-      const pic = buildPictureHTML(frame.base, frame.alt || item.alt, {
-        sizes: '(max-width: 768px) 84vw, 680px',
-        loading: idx === 0 ? 'eager' : 'lazy',
-        className: 'w-full h-full object-cover',
-      });
+  thumbsEl.hidden = activeSlides.length <= 1;
+  thumbsEl.innerHTML = activeSlides
+    .map((slide, i) => {
+      const isVideo = slide.kind !== 'image';
       return `
-        <figure class="fv-sheet-plate">
-          <button
-            type="button"
-            data-plate-index="${idx}"
-            class="fv-sheet-plate__media ${ar} block w-full border-0 p-0 text-left"
-            aria-label="Ampliar lámina ${idx + 1}: ${escHtml(frame.caption || item.title)}"
-          >
-            ${pic}
-          </button>
-          <figcaption class="flex items-baseline justify-between gap-4 pt-1">
-            <span class="text-xs text-[var(--text-muted)] leading-snug">${escHtml(frame.caption || item.title)}</span>
-            <span class="fv-meta-tag text-[var(--text-muted)] shrink-0">${String(idx + 1).padStart(2, '0')}</span>
-          </figcaption>
-        </figure>
+        <button
+          type="button"
+          role="tab"
+          data-slide-index="${i}"
+          aria-selected="${String(i === initialSlide)}"
+          aria-label="${isVideo ? `Video: ${escapeHtml(slide.alt)}` : `Lámina ${i + 1}: ${escapeHtml(slide.caption)}`}"
+          class="fv-viewer__thumb ${i === initialSlide ? 'is-active' : ''}"
+        >
+          <img src="${escapeHtml(slide.thumbSrc)}" alt="" loading="lazy" decoding="async" />
+          ${isVideo ? '<span class="fv-viewer__thumb-play" aria-hidden="true">▶</span>' : ''}
+        </button>
       `;
     })
     .join('');
 
-  scrollContainer.scrollTop = 0;
-  scrollContainer.innerHTML = `
-    <article class="editorial-container py-8 md:py-12">
-      <header class="max-w-4xl">
-        <div class="fv-meta-tag text-[var(--accent-cyan)] mb-3">
-          ${escHtml(item.disciplineLabel)} · ${escHtml(item.client)} · ${escHtml(item.year)}
-        </div>
-        <h2 id="fv-viewer-title" class="font-display font-extrabold text-[clamp(1.75rem,4.5vw,3.75rem)] leading-[0.96] tracking-[-0.02em] uppercase text-[var(--text-primary)] heading-balance">
-          ${escHtml(item.title)}
-        </h2>
-        <div class="mt-4 fv-meta-tag text-[var(--text-muted)]">
-          ${escHtml(item.role)} · ${escHtml(item.tools)}
-        </div>
-      </header>
+  const disciplines = (work.disciplines && work.disciplines.length ? work.disciplines : [work.projectType || work.type]).join(' · ');
+  const hasPendingVideo = Boolean(work.videoUrl) && !isVideoApproved(work.projectId);
+  const briefText = work.brief || work.hook || '';
+  const ideaText = work.strategy && work.strategy !== briefText ? work.strategy : '';
+  const executionText = work.execution || '';
+  const hasCaseFields = Boolean(work.role || briefText || ideaText || executionText);
+  const hasExtended = Boolean(work.credits || work.format || work.location || work.client);
 
-      ${mediaHtml ? `<section class="mt-8">${mediaHtml}</section>` : ''}
+  metaRailEl.innerHTML = `
+    <div class="fv-viewer__meta-inner">
+      <p class="fv-meta-tag fv-accent-text tabular-nums">
+        ${escapeHtml(work.year)} · ${escapeHtml(disciplines)}
+      </p>
+      <h2 id="fv-viewer-title" class="fv-viewer__title">
+        ${escapeHtml(work.displayTitle || work.title)}
+      </h2>
 
-      <section class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl">
-        <div>
-          <div class="fv-meta-tag text-[var(--text-muted)] mb-2">Propuesta</div>
-          <p class="text-[15px] leading-relaxed text-[var(--text-primary)]">${escHtml(item.briefShort)}</p>
-        </div>
-        <div>
-          <div class="fv-meta-tag text-[var(--text-muted)] mb-2">Ejecución</div>
-          <p class="text-[15px] leading-relaxed text-[var(--text-muted)]">${escHtml(item.executionShort)}</p>
-        </div>
-      </section>
-    </article>
+      ${
+        hasCaseFields
+          ? `
+        <dl class="fv-viewer__case-fields">
+          ${work.role ? `<div><dt>Aporte</dt><dd>${escapeHtml(work.role)}</dd></div>` : ''}
+          ${briefText ? `<div><dt>Encargo</dt><dd>${escapeHtml(briefText)}</dd></div>` : ''}
+          ${ideaText ? `<div><dt>Idea</dt><dd>${escapeHtml(ideaText)}</dd></div>` : ''}
+          ${executionText ? `<div><dt>Ejecución</dt><dd>${escapeHtml(executionText)}</dd></div>` : ''}
+        </dl>
+      `
+          : ''
+      }
 
-    <section class="pt-4 pb-8" aria-label="Láminas del proyecto">
-      <div class="editorial-container flex items-center justify-between mb-1">
-        <span class="fv-meta-tag text-[var(--text-muted)]">Secuencia de láminas — Arrastra o haz clic para ampliar</span>
-        <span class="fv-meta-tag text-[var(--text-muted)]">${String(frames.length).padStart(2, '0')} láminas</span>
-      </div>
-      <div id="fv-sheet-rail" class="fv-sheet-rail">
-        ${platesHtml}
-      </div>
-    </section>
+      ${
+        hasPendingVideo
+          ? `<p class="fv-viewer__note">Registro audiovisual pendiente de confirmación final de enlace.</p>`
+          : ''
+      }
 
-    <footer class="editorial-container py-10 border-t border-[var(--border-hairline)] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6">
-      <button
-        type="button"
-        id="fv-next-case-btn"
-        data-next-case-id="${escHtml(nextItem.id)}"
-        class="group flex items-center gap-4 text-left bg-transparent border-0 p-0 cursor-pointer"
-      >
-        <div class="w-24 h-16 rounded overflow-hidden bg-[var(--bg-surface)] shrink-0">
-          <img src="${escHtml(nextThumb.src)}" alt="${escHtml(nextItem.alt)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-        </div>
-        <div class="min-w-0">
-          <div class="fv-meta-tag text-[var(--accent-cyan)] mb-1">Siguiente caso →</div>
-          <div class="font-display font-bold text-lg md:text-xl tracking-[-0.02em] text-[var(--text-primary)] group-hover:text-[var(--accent-cyan)] transition-colors truncate">
-            ${escHtml(nextItem.title)}
-          </div>
-        </div>
-      </button>
-
-      <a
-        href="/archivo.html"
-        class="fv-cta-secondary shrink-0 self-start md:self-center"
-      >
-        Ver todo en Galería Total ↗
-      </a>
-    </footer>
+      ${
+        hasExtended
+          ? `
+        <details class="fv-viewer__details">
+          <summary class="fv-viewer__summary">Créditos y ficha técnica</summary>
+          <dl class="fv-viewer__credits">
+            ${work.client ? `<div><dt>Cliente / contexto</dt><dd>${escapeHtml(work.client)}</dd></div>` : ''}
+            ${work.credits ? `<div><dt>Créditos</dt><dd>${escapeHtml(work.credits)}</dd></div>` : ''}
+            ${work.location ? `<div><dt>Ubicación</dt><dd>${escapeHtml(work.location)}</dd></div>` : ''}
+            ${work.format ? `<div><dt>Formato</dt><dd>${escapeHtml(work.format)}</dd></div>` : ''}
+          </dl>
+        </details>
+      `
+          : ''
+      }
+    </div>
   `;
 
-  // Wire embed trigger if Vimeo/YouTube
-  const embedTrigger = document.getElementById('fv-viewer-embed-trigger');
-  const embedStage = document.getElementById('fv-viewer-embed-stage');
-  embedTrigger?.addEventListener('click', () => {
-    const src = embedTrigger.getAttribute('data-embed-src');
-    if (!src || !embedStage) return;
-    const iframe = document.createElement('iframe');
-    iframe.src = `${src}${src.includes('?') ? '&' : '?'}autoplay=1`;
-    iframe.title = item.title;
-    iframe.allow = 'autoplay; fullscreen; picture-in-picture';
-    iframe.allowFullscreen = true;
-    iframe.className = 'w-full h-full border-0';
-    embedStage.replaceChildren(iframe);
-  });
+  setActiveSlide(initialSlide, !wasHidden);
 
-  // Wire next case footer CTA
-  const nextCaseBtn = document.getElementById('fv-next-case-btn');
-  nextCaseBtn?.addEventListener('click', () => {
-    openProjectViewer(nextItem.id);
-  });
+  if (wasHidden) {
+    isClosing = false;
+    onBeforeOpenHook?.();
+    registerOverlay(OVERLAY_ID);
+    if (!scrollLocked) {
+      lockBodyScroll();
+      scrollLocked = true;
+    }
+    setPageInert(true);
+    rootEl.hidden = false;
+    rootEl.setAttribute('aria-hidden', 'false');
+    rootEl.removeAttribute('inert');
 
-  const rail = document.getElementById('fv-sheet-rail');
-  if (rail) bindPlateRailInteractions(rail);
-
-  preloadAdjacentCases(itemIdx);
-  lockBackgroundScroll();
-  revealViewerSheet();
-
-  if (typeof opts.focusPlateIndex === 'number') {
-    openFocusInspector(opts.focusPlateIndex);
+    if (!prefersReducedMotion() && typeof panelEl.animate === 'function') {
+      rootEl.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 210,
+        easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+      });
+      panelEl.animate(
+        [
+          { opacity: 0, transform: 'translate3d(0, 14px, 0)' },
+          { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        ],
+        { duration: 280, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
+      );
+    }
+    const closeBtn = /** @type {HTMLElement | null} */ (rootEl.querySelector('[data-viewer-close]'));
+    closeBtn?.focus();
   }
 }
 
 /**
- * Dedicated Cinema Showreel Viewer triggered by Hero CTA (`#showreel-trigger`).
+ * Open a project in the Paper editorial overlay panel by `id` or `projectId`.
+ * @param {string} idOrProjectId
+ * @param {{ initialSlide?: number; triggerEl?: HTMLElement | null }} [options]
  */
-export function openShowreelViewer() {
-  ensureViewerDom();
-  if (!viewerEl || !scrollContainer) return;
-
-  activeItemId = null;
-  isShowreelMode = true;
-  currentPlates = [];
-  closeFocusInspector();
-
-  const counterEl = document.getElementById('fv-viewer-counter');
-  const topMetaEl = document.getElementById('fv-viewer-topbar-meta');
-  const prevBtn = /** @type {HTMLButtonElement | null} */ (viewerEl.querySelector('[data-viewer-prev]'));
-  const nextBtn = /** @type {HTMLButtonElement | null} */ (viewerEl.querySelector('[data-viewer-next]'));
-  if (prevBtn) prevBtn.hidden = true;
-  if (nextBtn) nextBtn.hidden = true;
-  if (counterEl) counterEl.textContent = 'SHOWREEL 2026';
-  if (topMetaEl) topMetaEl.textContent = 'FOLLERTVISIONS® · DIRECCIÓN & MONTAJE';
-
-  const firstCase = CATALOG_ITEMS[0];
-  const firstThumb = resolveVerifiedImage(firstCase.coverBase, false);
-
-  scrollContainer.scrollTop = 0;
-  scrollContainer.innerHTML = `
-    <article class="editorial-container py-8 md:py-12 max-w-6xl">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
-        <div>
-          <div class="fv-meta-tag text-[var(--accent-cyan)] mb-2">Dirección Audiovisual · 2025 — 2026</div>
-          <h2 id="fv-viewer-title" class="font-display font-extrabold text-[clamp(1.75rem,4vw,3.25rem)] leading-[0.96] tracking-[-0.02em] uppercase text-[var(--text-primary)]">
-            Reel de Dirección
-          </h2>
-        </div>
-        <button
-          type="button"
-          id="fv-showreel-sound-btn"
-          class="fv-cta-secondary shrink-0"
-        >
-          Sonido: Activado
-        </button>
-      </div>
-
-      <div class="relative aspect-video w-full rounded-md overflow-hidden bg-[var(--bg-surface)]">
-        <video
-          id="fv-showreel-video"
-          poster="/media/hero-poster-1600w.webp"
-          controls
-          autoplay
-          playsinline
-          preload="auto"
-          class="w-full h-full object-cover"
-        >
-          <source src="/media/hero-reel-720p.webm" type="video/webm" />
-          <source src="/media/hero-reel-720p.mp4" type="video/mp4" />
-        </video>
-      </div>
-
-      <footer class="mt-10 pt-8 border-t border-[var(--border-hairline)] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-6">
-        <button
-          type="button"
-          id="fv-next-case-btn"
-          class="group flex items-center gap-4 text-left bg-transparent border-0 p-0 cursor-pointer"
-        >
-          <div class="w-24 h-16 rounded overflow-hidden bg-[var(--bg-surface)] shrink-0">
-            <img src="${escHtml(firstThumb.src)}" alt="${escHtml(firstCase.alt)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300" />
-          </div>
-          <div>
-            <div class="fv-meta-tag text-[var(--accent-cyan)] mb-1">Siguiente caso →</div>
-            <div class="font-display font-bold text-lg md:text-xl tracking-[-0.02em] text-[var(--text-primary)] group-hover:text-[var(--accent-cyan)] transition-colors">
-              ${escHtml(firstCase.title)}
-            </div>
-          </div>
-        </button>
-
-        <a href="/archivo.html" class="fv-cta-secondary shrink-0 self-start md:self-center">
-          Ver todo en Galería Total ↗
-        </a>
-      </footer>
-    </article>
-  `;
-
-  const video = /** @type {HTMLVideoElement | null} */ (document.getElementById('fv-showreel-video'));
-  const soundBtn = document.getElementById('fv-showreel-sound-btn');
-
-  if (video && soundBtn) {
-    video.muted = false;
-    video.play().catch(() => {
-      video.muted = true;
-      soundBtn.textContent = 'Activar sonido';
-      video.play().catch(() => {});
-    });
-
-    soundBtn.addEventListener('click', () => {
-      video.muted = !video.muted;
-      soundBtn.textContent = video.muted ? 'Activar sonido' : 'Sonido: Activado';
-    });
-  }
-
-  document.getElementById('fv-next-case-btn')?.addEventListener('click', () => {
-    openProjectViewer(firstCase.id);
-  });
-
-  lockBackgroundScroll();
-  revealViewerSheet();
+export function openProjectViewer(idOrProjectId, options = {}) {
+  initProjectViewer();
+  const idx = WORKS.findIndex((w) => w.id === idOrProjectId || w.projectId === idOrProjectId);
+  openProjectByIndex(idx >= 0 ? idx : 0, options.initialSlide || 0, options.triggerEl || null);
 }
 
 export function closeProjectViewer() {
-  if (!viewerEl || viewerEl.hidden) return;
-  closeFocusInspector();
+  if (!rootEl || !panelEl || rootEl.hidden || isClosing) return;
+  isClosing = true;
+  closeImageInspector();
+  stopActiveVideos();
 
-  const videoEls = viewerEl.querySelectorAll('video');
-  videoEls.forEach((v) => {
-    v.pause();
-    v.removeAttribute('src');
-  });
+  const finishClose = () => {
+    if (!rootEl || !panelEl) return;
+    if (stageViewportEl) stageViewportEl.innerHTML = '';
+    if (thumbsEl) thumbsEl.innerHTML = '';
+    if (metaRailEl) metaRailEl.innerHTML = '';
+    activeWorkIndex = -1;
+    activeSlideIndex = 0;
+    activeSlides = [];
+    inspectorImages = [];
+    rootEl.hidden = true;
+    rootEl.setAttribute('aria-hidden', 'true');
+    rootEl.style.opacity = '';
+    panelEl.style.opacity = '';
+    panelEl.style.transform = '';
+    unregisterOverlay(OVERLAY_ID);
+    setPageInert(false);
+    if (scrollLocked) {
+      unlockBodyScroll();
+      scrollLocked = false;
+    }
+    onAfterCloseHook?.();
+    if (Math.abs((window.scrollY || 0) - savedScrollY) > 4) {
+      window.scrollTo(0, savedScrollY);
+    }
+    isClosing = false;
+    lastFocusedEl?.focus?.();
+    lastFocusedEl = null;
+  };
 
-  railDragCleanup?.();
-  railDragCleanup = null;
-
-  if (scrollContainer) {
-    scrollContainer.innerHTML = '';
+  if (prefersReducedMotion() || typeof rootEl.animate !== 'function') {
+    finishClose();
+  } else {
+    panelEl.animate(
+      [
+        { opacity: 1, transform: 'translate3d(0, 0, 0)' },
+        { opacity: 0, transform: 'translate3d(0, 10px, 0)' },
+      ],
+      { duration: 170, easing: 'cubic-bezier(0.4, 0, 1, 1)', fill: 'forwards' }
+    );
+    const anim = rootEl.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: 185,
+      easing: 'cubic-bezier(0.4, 0, 1, 1)',
+      fill: 'forwards',
+    });
+    anim.onfinish = () => {
+      rootEl?.getAnimations().forEach((a) => a.cancel());
+      panelEl?.getAnimations().forEach((a) => a.cancel());
+      finishClose();
+    };
   }
-
-  activeItemId = null;
-  isShowreelMode = false;
-  currentPlates = [];
-
-  viewerEl.hidden = true;
-  viewerEl.setAttribute('aria-hidden', 'true');
-  unlockBackgroundScroll();
 }
 
 /**
- * Initialize viewer singleton & keyboard listeners once per page.
  * @param {{ onBeforeOpen?: () => void; onAfterClose?: () => void }} [opts]
  */
 export function initProjectViewer(opts = {}) {
-  beforeOpenHook = opts.onBeforeOpen;
-  afterCloseHook = opts.onAfterClose;
+  onBeforeOpenHook = opts.onBeforeOpen;
+  onAfterCloseHook = opts.onAfterClose;
   if (initialized) return;
   initialized = true;
-
-  ensureViewerDom();
+  ensureDom();
 
   document.addEventListener('keydown', (e) => {
-    if (focusOverlay && !focusOverlay.hidden) {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        closeFocusInspector();
-      } else if (e.key === 'ArrowRight') {
-        openFocusInspector(activeFocusIndex + 1);
-      } else if (e.key === 'ArrowLeft') {
-        openFocusInspector(activeFocusIndex - 1);
-      }
+    if (!rootEl || rootEl.hidden || isClosing || !isTopOverlay(OVERLAY_ID)) return;
+    if (e.key === 'Tab') {
+      trapTabFocus(rootEl, e);
       return;
     }
-
-    if (viewerEl && !viewerEl.hidden) {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        closeProjectViewer();
-      } else if (!isShowreelMode && e.key === 'ArrowRight') {
-        stepCatalog(1);
-      } else if (!isShowreelMode && e.key === 'ArrowLeft') {
-        stepCatalog(-1);
-      }
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeProjectViewer();
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      if (activeSlides.length > 1) stepSlide(1);
+      else stepWork(1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      if (activeSlides.length > 1) stepSlide(-1);
+      else stepWork(-1);
     }
   });
 }
