@@ -45,7 +45,6 @@ function cleanRoutesPlugin(): Plugin {
 
 export default defineConfig(() => {
   return {
-    define: { 'import.meta.env.FV_BLOG': JSON.stringify(getPublishedArticles().length >= 2) },
     plugins: [
       tailwindcss(),
       cleanRoutesPlugin(),
@@ -63,7 +62,7 @@ export default defineConfig(() => {
               !fs.existsSync(path.join(ROOT_DIR,'public',src))) throw new Error('Revisa la foto de portada');
             const safe = String(alt).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
             const prefix = src.replace(/-1600w.webp$/, '');
-            const sizes = '(max-width:800px) 94vw, 54vw';
+            const sizes = "(max-aspect-ratio: 3/4) 110vh, 100vw";
             const variants = (ext:string) => [640,960,1600].map(w=>prefix+'-'+w+'w.'+ext+' '+w+'w').join(', ');
             const responsive = src.startsWith('/optimized/') && src.endsWith('-1600w.webp');
             const source = responsive ? '<source type="image/avif" srcset="'+variants('avif')+'" sizes="'+sizes+'">' : '';

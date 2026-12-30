@@ -1,8 +1,4 @@
-/* ============================================================================
-   FOLLERTVISIONS® — Authorial Three-Color Design System
-   60% Papel (#F6F0DF)  ·  30% Tinta (#101D31)  ·  10% Cobalto (#193FB8)
-   No theme switching. Opacity/mix derivations only.
-   ============================================================================ */
+/* FOLLERTVISIONS — arena, azul costero y coral de atardecer. */
 
 :root {
   color-scheme: light;
@@ -10,7 +6,8 @@
   /* ── FOUNDATIONAL THREE-COLOR SYSTEM ──────────────────────────────────── */
   --fv-paper: #F6F0DF;   /* 60% Papel — predominant editorial surface */
   --fv-ink: #101D31;     /* 30% Tinta — contrast, text, cinematic & Arte blocks */
-  --fv-accent: #193FB8;  /* 10% Cobalto — actions, graphic details, bold compositional moments */
+  --fv-accent: #174E69;  /* 10% Petróleo — actions, graphic details, bold compositional moments */
+  --coral: #ff7754;
 
   /* Opacity-only derivations */
   --fv-paper-96: color-mix(in srgb, var(--fv-paper) 96%, transparent);
@@ -58,8 +55,8 @@
   --border-strong: var(--fv-ink-34);
 
   --accent-bg: var(--fv-accent);
-  --accent-text: var(--fv-accent); /* 7.5:1 on #F6F0DF */
-  --accent-fg: var(--fv-paper);    /* 7.5:1 on #193FB8 */
+  --accent-text: var(--fv-accent); /* texto sobre #F6F0DF */
+  --accent-fg: var(--fv-paper);    /* texto sobre #174E69 */
   --focus-ring: var(--fv-accent);
 
   /* ── TYPOGRAPHY (Self-hosted local WOFF2 only — Source Serif 4 + Anton + Inter) ── */

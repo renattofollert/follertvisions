@@ -46,7 +46,7 @@ export function renderMediaBlockHtml({
   decoding = 'async',
   fetchPriority,
 }) {
-  const opt = resolveOptimizedImage(rawSrc, Boolean(preferHi));
+  const opt = responsiveImage(rawSrc, Boolean(preferHi));
   const safeAlt = escapeHtml(alt || fallbackLabel || '');
   const dims =
     typeof opt.width === 'number' && typeof opt.height === 'number'
@@ -77,4 +77,18 @@ export function renderMediaBlockHtml({
       </picture>
     </div>
   `.trim();
+}
+
+/** @param {string} src */
+export function responsiveImage(src, high = false) {
+  const info = resolveOptimizedImage(src,high);
+  const match = info.src.match(/^([/]optimized[/]images[/][a-zA-Z0-9_-]+)-(640|960|1600)w[.]webp$/);
+  const poster = /^[/]media[/]hero-poster(-[0-9]+w)?[.]webp$/.test(info.src);
+  if (!match && !poster) return info;
+  const prefix = match ? match[1] : '/media/hero-poster';
+  /** @param {string} ext */
+  const variants = ext => [640,960,1600].map(w =>
+    prefix + (poster && w===960 ? '' : '-'+w+'w') + '.'+ext+' '+w+'w'
+  ).join(', ');
+  return {...info, srcset:variants('webp'), avifSrcset:variants('avif')};
 }

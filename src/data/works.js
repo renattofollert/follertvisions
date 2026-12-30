@@ -1,6 +1,8 @@
 // @ts-check
 import { PHOTO_SERIES, PHOTO_FRAMES, PHOTO_WORKS } from './photos.js';
-import { VIDEO_WORKS } from './videos.js';
+import { VIDEO_WORKS as originalVideos } from './videos.js';
+import { ADDITIONAL_WORKS } from './additional.js';
+import { resolveVerifiedImage } from './catalog.js';
 
 /**
  * @typedef {import('./videos.js').WorkItem} WorkItem
@@ -29,8 +31,22 @@ import { VIDEO_WORKS } from './videos.js';
  * @property {[string, string, string]} ambientPalette
  */
 
+// El catálogo también contiene dos proyectos sin ficha en videos.js o photos.js.
 /** @type {WorkItem[]} */
-export const WORKS = [...VIDEO_WORKS, ...PHOTO_WORKS];
+const recovered = ADDITIONAL_WORKS.map(c=>({
+  id:c.id,projectId:c.id,type:c.discipline==='fotografia'?'PHOTO':'VIDEO',
+  title:c.title,displayTitle:c.title,client:c.client,year:c.year,date:c.year,dateLabel:c.year,
+  projectType:c.disciplineLabel,disciplines:[c.disciplineLabel],platform:c.disciplineLabel,
+  role:c.role,format:'',credits:'',location:'',hook:c.briefShort,brief:c.briefShort,
+  strategy:'',execution:c.executionShort,outcome:'',tags:[],deliverables:[],
+  cover:resolveVerifiedImage(c.coverBase,true).src,orientation:c.aspectRatio.replace('/',':'),
+  videoUrl:c.videoUrl||'',ambientPalette:['#101D31','#F6F0DF','#234F51'],
+  gallery:c.galleryImages.map(frame=>({src:resolveVerifiedImage(frame.base,true).src,
+    caption:frame.caption,alt:frame.alt,orientation:(frame.aspectRatio||c.aspectRatio).replace('/',':')}))
+}));
+const VIDEO_WORKS=[...originalVideos,...recovered.filter(w=>w.type==='VIDEO')];
+/** @type {WorkItem[]} */
+export const WORKS = [...VIDEO_WORKS, ...PHOTO_WORKS,...recovered.filter(w=>w.type==='PHOTO')];
 
 /**
  * Return gallery frames for any WorkItem with a safe fallback to its cover.
@@ -127,7 +143,7 @@ export function getAllPhotos() {
     list.push(photo);
   }
 
-  for (const work of VIDEO_WORKS) {
+  for (const work of [...VIDEO_WORKS,...recovered.filter(w=>w.type==='PHOTO')]) {
     const frames = getProjectGallery(work);
     frames.forEach((frame, idx) => {
       const key = frame.src.trim().toLowerCase();

@@ -15,9 +15,18 @@ if (strip && frame && live) {
     thumb.alt = '';
     thumb.loading = 'lazy';
     thumb.fetchPriority = 'low';
-    thumb.src = shot.src.replace('-1600w.webp','-640w.webp');
+    const picture = document.createElement('picture');
+    const small = shot.src.startsWith('/optimized/') ? shot.src.replace('-1600w.webp','-640w.webp') : shot.src;
+    if (small.startsWith('/optimized/')) {
+      const source = document.createElement('source');
+      source.type = 'image/avif';
+      source.srcset = small.replace('.webp','.avif');
+      picture.append(source);
+    }
+    picture.append(thumb);
+    thumb.src = small;
     thumb.style.objectPosition = shot.x + '% ' + shot.y + '%';
-    btn.append(thumb);
+    btn.append(picture);
     btn.onclick = async () => {
       const token = ++request;
       const image = new Image();
@@ -26,10 +35,11 @@ if (strip && frame && live) {
       image.src = shot.src;
       try { await image.decode(); } catch { live.textContent = 'No se pudo cargar la foto'; return; }
       if (token !== request) return;
-      frame.replaceChildren(image);
+      const previous = frame.lastElementChild;
+      frame.append(image);
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        image.animate([{opacity:.5,transform:'scale(1.04)'},{opacity:1,transform:'scale(1)'}], {duration:360,easing:'ease-out'});
-      }
+        image.animate([{clipPath:'inset(0 0 0 100%)',transform:'scale(1.1)'},{clipPath:'inset(0)',transform:'scale(1)'}], {duration:650,easing:'cubic-bezier(.65,0,.15,1)'}).finished.then(()=>previous?.remove());
+      } else previous?.remove();
       buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
       live.textContent = shot.titulo;
     };
@@ -37,6 +47,18 @@ if (strip && frame && live) {
     return btn;
   });
   live.textContent = shots[0]?.titulo || '';
+  const step = (delta = 1) => {
+    const idx = buttons.findIndex(b=>b.getAttribute('aria-pressed')==='true');
+    return buttons[(idx+delta+buttons.length)%buttons.length];
+  };
+  document.querySelector('#next-frame')?.addEventListener('click',()=>step()?.click());
+  strip.addEventListener('keydown', e=>{
+    if (!(e instanceof KeyboardEvent) || !['ArrowRight','ArrowLeft'].includes(e.key)) return;
+    e.preventDefault();
+    const btn = step(e.key==='ArrowRight'?1:-1);
+    btn?.focus();
+    btn?.click();
+  });
   let start = 0;
   frame.addEventListener('touchstart', e=>{if(e instanceof TouchEvent) start=e.touches[0].clientX}, {passive:true});
   frame.addEventListener('touchend', e=>{

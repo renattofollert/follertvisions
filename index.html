@@ -72,9 +72,9 @@
       }
     </script>
 
-    <!-- Local WOFF2 font preloads: Inter 400/500 (48K) + Source Serif 4 400 (20K) -->
+    <!-- Local WOFF2 font preloads: Inter y Anton -->
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/index.css" />
     <link rel="stylesheet" href="/src/portada.css" />
     <script>
@@ -89,7 +89,7 @@
       })();
     </script>
   </head>
-  <body class="fv-body fv-paper-texture" data-surface="paper">
+  <body class="fv-body fv-home" data-surface="paper">
     <div id="page-transition-curtain" class="fv-curtain" aria-hidden="true"></div>
     <a
       href="#contenido"
@@ -104,20 +104,18 @@
            A. HERO — IDENTIDAD (Coastal Paper, Authentic PNG Logo + Portrait)
            Visible from frame 0. Zero canvas, zero sphere, zero autoplay video.
            ══════════════════════════════════════════════════════════════════ -->
-      <section id="hero" class="fv-hero-authorial">
-        <div class="editorial-container">
-          <div class="byline"><span>Renato Follert Pérez</span><span>Santiago / Litoral Central</span></div>
-          <div class="cut">
-            <div class="cut-copy">
-              <h1>Me gusta estar<br> detrás de una<br> <em>cámara.</em></h1>
-              <p>Soy Renato Follert. Hago fotografía, dirección de arte y realización audiovisual entre Santiago y el litoral.</p>
-              <div class="cut-actions"><a href="#audiovisual-showcase">Ver trabajos ↓</a><a href="/archivo">Galería</a></div>
-            </div>
-            <figure class="contact-sheet">
-              <div class="negative"><!--FV_COVER--></div>
-              <figcaption><div id="cuts" role="group" aria-label="Elegir toma de portada"></div>
-              <span class="cut-live" aria-live="polite"></span></figcaption>
-            </figure>
+      <section id="hero" aria-label="Portada">
+        <div class="negative"><!--FV_COVER--></div>
+        <div class="hero-type">
+          <h1 aria-label="Follert Visions"><span>Follert</span><span>Visions<sup>®</sup></span></h1>
+          <p>Realización audiovisual, fotografía<br> y dirección de arte.</p>
+        </div>
+        <div class="deck-controls">
+          <a class="work-jump" href="#audiovisual"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v19m-8-8 8 8 8-8"/></svg>Ver trabajos</a>
+          <div class="frame-picker">
+            <span class="cut-live" aria-live="polite"></span>
+            <div id="cuts" role="group" aria-label="Elegir toma de portada"></div>
+            <button id="next-frame" aria-label="Siguiente toma"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></button>
           </div>
         </div>
       </section>
@@ -130,14 +128,20 @@
         <div class="editorial-container">
           <div data-reveal class="fv-chapter-head">
             <div>
-              <p class="fv-meta-tag fv-accent-text mb-3">Audiovisual · Trabajo seleccionado</p>
-              <h2 class="fv-chapter-title">En movimiento.</h2>
+              <p class="fv-meta-tag fv-accent-text mb-3">Realización audiovisual</p>
+              <h2 class="fv-chapter-title">Trabajos <em>selectos</em></h2>
             </div>
             <p class="fv-chapter-aside">
-              Piezas comerciales, documental deportivo y dirección de arte registradas en terreno y estudio.
+              Del granito de la costa a los muros de Santiago. Escalada, campañas y proyectos personales.
             </p>
           </div>
 
+          <div class="work-switch" role="group" aria-label="Presentación de los trabajos">
+            <button aria-pressed="true" aria-controls="work-index">Índice</button>
+            <button aria-pressed="false" aria-controls="work-sequence">Reel y secuencia</button>
+          </div>
+          <div id="work-index" class="extras"></div>
+          <div id="work-sequence" hidden>
           <!-- Optional On-Demand Showreel (loads video ONLY when clicked) -->
           <div data-reveal class="fv-showreel-wrap">
             <div id="fv-showreel-stage" class="fv-showreel">
@@ -183,6 +187,11 @@
 
           <!-- Curated Asymmetric Audiovisual Showcase (rendered from VIDEO_WORKS) -->
           <div id="audiovisual-showcase" class="fv-av-showcase"></div>
+          <div class="extras" aria-label="Más proyectos">
+            <button data-case="birthday-timetravel"><img loading="lazy" src="/media/hero-poster-640w.webp" alt=""><span>Birthday Timetravel</span><small>Laboratorio audiovisual</small></button>
+            <button data-case="estudio-aura-minima"><img loading="lazy" src="/optimized/images/hero_minimal_aura_1795717556132-640w.webp" alt=""><span>Estudio Aura Mínima</span><small>Dirección de arte</small></button>
+          </div>
+          </div>
         </div>
       </section>
 
@@ -194,12 +203,12 @@
         <div class="editorial-container">
           <div data-reveal class="fv-chapter-head">
             <div>
-              <p class="fv-meta-tag fv-accent-text mb-3">Fotografía · Archivo de miradas</p>
-              <h2 class="fv-chapter-title">Entre tomas.</h2>
+              <p class="fv-meta-tag fv-accent-text mb-3">Fotografía</p>
+              <h2 class="fv-chapter-title">Entre tomas</h2>
             </div>
             <div class="flex flex-col items-start lg:items-end gap-3">
               <p class="fv-chapter-aside lg:text-right">
-                Retratos, arquitectura brutalista, borde costero y estudios de objeto catalogados por serie.
+                Retratos, objetos y paisajes entre Santiago y el litoral.
               </p>
               <a href="/archivo" class="fv-editorial-link">
                 <span>Abrir galería completa</span>
@@ -272,7 +281,7 @@
           <div class="fv-perfil-grid">
             <div data-reveal class="fv-perfil-quote-col">
               <blockquote class="fv-author-quote">
-                “Me gusta la escalada. También me gusta ver qué pasa si llevo la cámara.”
+                “Me gusta estar detrás de una cámara. Y cuando voy a escalar, también me la llevo.”
               </blockquote>
             </div>
 
@@ -334,7 +343,7 @@
            F. CONTACTO — CONTRAPORTADA (Cobalto #193FB8 Accent Surface)
            Papel (#F6F0DF) text on Cobalto (#193FB8) guarantees 7.5:1 AAA contrast.
            ══════════════════════════════════════════════════════════════════ -->
-      <section id="contacto" data-surface="ocean" class="fv-contact-ocean">
+      <section id="contacto" data-surface="ink" class="fv-contact-ocean">
         <div class="editorial-container pb-16 md:pb-24">
           <div data-reveal class="fv-contact-ocean__top fv-meta-tag">
             <span>Contacto</span>
@@ -342,7 +351,11 @@
           </div>
 
           <div data-reveal class="fv-contact-ocean__body">
-            <h2 class="fv-contact-ocean__title">Conversemos.</h2>
+            <div class="postcards" aria-hidden="true">
+              <img loading="lazy" alt="" src="/optimized/images/IMG_0984_a27c49e6-640w.webp">
+              <img loading="lazy" alt="" src="/optimized/images/IMG_7611_e96eb861-640w.webp">
+            </div>
+            <h2 class="fv-contact-ocean__title">¿Qué tienes<br><em>en mente?</em></h2>
 
             <div class="mt-7 md:mt-10">
               <a

@@ -82,7 +82,7 @@ export const EDICION = {
     'brotherhood-fight-center': false,
     'escudo-te-la-jugai': false,
     'kem-ccu': false,
-    'birthday-timetravel': false,
+    'birthday-timetravel': true,
   },
 };
 

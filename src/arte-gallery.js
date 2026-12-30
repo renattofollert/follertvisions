@@ -1455,7 +1455,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
   /* ---------- Responsive Sizing & Adaptive DPR ---------- */
   let W = 1;
   let H = 1;
-  let dpr = isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 1.5);
+  let dpr = isSoftwareGl ? 0.75 : Math.min(window.devicePixelRatio || 1, 1.5);
   let initializedCam = false;
   const allowParallax = () => finePointer && !reduceMotion && window.innerWidth >= 768;
 
