@@ -1,6 +1,2 @@
-# Rutas limpias (rewrites 200, sin redirect loop)
-/archivo /archivo.html 200
-/arte /arte.html 200
-/portafolio /portfolio.html 200
+# Cloudflare sirve las páginas HTML sin extensión.
 /portfolio /portafolio 301
-/blog /blog.html 200

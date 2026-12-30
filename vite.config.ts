@@ -95,6 +95,8 @@ export default defineConfig(() => {
           for (const file of fs.readdirSync(images)) {
             if (/^(hero_taller_|proyecto_(celosia|cocina|libreria|mesa)_)/.test(file)) fs.unlinkSync(path.join(images,file));
           }
+          // La URL canónica en español necesita su propio HTML en Cloudflare.
+          fs.copyFileSync(path.join(distDir,'portfolio.html'), path.join(distDir,'portafolio.html'));
           const rootRedirects = path.resolve(ROOT_DIR, '_redirects');
           if (fs.existsSync(distDir) && fs.existsSync(rootRedirects)) {
             fs.copyFileSync(rootRedirects, path.resolve(distDir, '_redirects'));

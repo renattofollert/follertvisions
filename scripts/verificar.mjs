@@ -6,7 +6,14 @@ import { resolveOptimizedImage } from '../src/data/image-meta.js';
 const files = readdirSync('dist',{recursive:true});
 const banned = files.filter(f=>/Editor\.html|editor\.js|^src\/assets|\.aistudio|Gemini-Helium|assets\/aistudio\/IMG_|Esfera_de_Im|hero_taller|proyecto_(celosia|cocina|libreria|mesa)/i.test(f));
 assert.deepEqual(banned,[]);
-assert(existsSync('dist/_redirects'));
+const rules = readFileSync('dist/_redirects','utf8').split(/\r?\n/)
+  .map(line=>line.trim()).filter(line=>line && !line.startsWith('#'));
+assert(rules.includes('/portfolio /portafolio 301'));
+for (const route of ['archivo','arte','blog','portafolio']) {
+  assert(existsSync('dist/'+route+'.html'), route);
+  assert(!rules.some(rule=>rule.split(/\s+/)[0]==='/'+route), 'Redirección sobre página canónica: '+route);
+}
+assert.equal(readFileSync('dist/portafolio.html','utf8'),readFileSync('dist/portfolio.html','utf8'));
 for (const photo of getAllPhotos()) {
   for(const hi of [false,true]){
     const img=resolveOptimizedImage(photo.src,hi);
