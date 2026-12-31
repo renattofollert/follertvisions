@@ -535,7 +535,7 @@ function openProjectByIndex(idx, initialSlide = 0, triggerEl = null) {
           ? `
         <dl class="fv-viewer__case-fields">
           ${work.role ? `<div><dt>Aporte</dt><dd>${escapeHtml(work.role)}</dd></div>` : ''}
-          ${briefText ? `<div><dt>Encargo</dt><dd>${escapeHtml(briefText)}</dd></div>` : ''}
+          ${briefText ? `<div><dt>Proyecto</dt><dd>${escapeHtml(briefText)}</dd></div>` : ''}
           ${ideaText ? `<div><dt>Idea</dt><dd>${escapeHtml(ideaText)}</dd></div>` : ''}
           ${executionText ? `<div><dt>Ejecución</dt><dd>${escapeHtml(executionText)}</dd></div>` : ''}
         </dl>
@@ -545,7 +545,7 @@ function openProjectByIndex(idx, initialSlide = 0, triggerEl = null) {
 
       ${
         hasPendingVideo
-          ? `<p class="fv-viewer__note">Selección de fotogramas.</p>`
+          ? `<p class="fv-viewer__note">Fotografías de la competencia.</p>`
           : ''
       }
 

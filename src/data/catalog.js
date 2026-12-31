@@ -81,6 +81,10 @@ export function resolveVerifiedImage(coverBase, preferHiRes = false) {
   const clean = (coverBase || '').trim();
   const meta = VERIFIED_IMAGE_STEMS[clean] || VERIFIED_IMAGE_STEMS.hero_cinema_reel_1795716796890;
 
+  if (/^\/obras\/obra-\d+\.webp$/.test(clean)) {
+    const thumb = clean.replace('/obra-', '/mini-');
+    return {src: preferHiRes ? clean : thumb, srcHd: clean, webpSrcset: preferHiRes ? clean : thumb, avifSrcset: '', width: 0, height: 0};
+  }
   if (clean.startsWith('/projects/') && VERIFIED_IMAGE_STEMS[clean]) {
     return { src: clean, srcHd: clean, webpSrcset: clean, avifSrcset: '', width: meta.w, height: meta.h };
   }
@@ -210,7 +214,7 @@ export const CATALOG_ITEMS = [
     briefShort: 'Rebranding visual, estrategia de contenidos y cobertura audiovisual de la apertura de Casa Rengo en Ñuñoa.',
     executionShort: 'Desarrollo del sistema visual, contenido digital y registro audiovisual de la inauguración.',
     coverBase: 'cover_zona_boulder_1795716797906',
-    videoUrl: 'https://www.youtube.com/watch?v=ysz5S6PUM-U',
+    videoUrl: '',
     alt: 'Nave principal e iluminación natural en Zona Boulder Casa Rengo, Ñuñoa',
     galleryImages: [
       {
@@ -249,7 +253,7 @@ export const CATALOG_ITEMS = [
     briefShort: 'Participación frente a cámara en spot televisivo de Kem (CCU), realizado en octubre de 2026.',
     executionShort: 'Trabajo actoral bajo dirección de set comercial.',
     coverBase: 'reel_santiago_vertical_1795717212040',
-    videoUrl: 'https://www.youtube.com/shorts/aqz-KE-bpKQ',
+    videoUrl: '',
     alt: 'Encuadre vertical urbano para campaña comercial Kem CCU en Santiago',
     galleryImages: [
       {
@@ -282,7 +286,7 @@ export const CATALOG_ITEMS = [
     briefShort: 'Remake plano a plano de comercial chileno icónico para validar rigor técnico y dirección.',
     executionShort: 'Reconstrucción exacta de encuadres, dirección actoral, continuidad lumínica y color cálido.',
     coverBase: 'hero_cinema_reel_1795716796890',
-    videoUrl: 'https://vimeo.com/76979871',
+    videoUrl: '',
     alt: 'Set cinematográfico y reconstrucción de cuadro para Escudo ¿Te la jugai?',
     galleryImages: [
       {
@@ -413,90 +417,16 @@ export const CATALOG_ITEMS = [
   /* ==================== ADDITIONAL ARCHIVE AUDIOVISUAL, PHOTO & ARTE ITEMS ==================== */
   ADDITIONAL_WORKS[0],
   ADDITIONAL_WORKS[1],
-  {
-    id: 'arte-grafica',
-    title: 'Mi universo de bolsillo',
-    client: 'Follert Visions',
-    year: '2026',
-    discipline: 'arte',
-    disciplineLabel: 'Arte',
-    featuredHome: false,
-    featuredSeries: false,
-    aspectRatio: '4/5',
-    colorTemp: 'cold',
-    role: 'Autoría Plástica & Visual',
-    tools: 'Archivo Esférico 3D · Obra de Autor',
-    briefShort: 'Pieza central del archivo esférico donde retrato, mar y materia conviven fuera de cámara.',
-    executionShort: 'Composición plástica e impresión de archivo montada en instalación orbital.',
-    coverBase: 'perfil_renato_follert_7611',
-    alt: 'Mi universo de bolsillo — Pieza central del archivo de arte',
-    galleryImages: [
-      {
-        base: 'perfil_renato_follert_7611',
-        caption: 'Autorregistro monocromático central del archivo orbital 3D.',
-        aspectRatio: '4/5',
-        alt: 'Mi universo de bolsillo — Lámina principal',
-      },
-      {
-        base: 'perfil_renato_follert_male_1795716810912',
-        caption: 'Contraplano de carácter y estudio postural.',
-        aspectRatio: '4/5',
-        alt: 'Mi universo de bolsillo — Contraplano',
-      },
-    ],
-  },
-  {
-    id: 'arte-costa-pacifico',
-    title: 'Marea & Granito',
-    client: 'Follert Visions',
-    year: '2026',
-    discipline: 'arte',
-    disciplineLabel: 'Arte',
-    featuredHome: false,
-    featuredSeries: false,
-    aspectRatio: '16/9',
-    colorTemp: 'cold',
-    role: 'Registro Plástico & Litoral',
-    tools: 'Algarrobo · Litoral Central',
-    briefShort: 'Diálogo matérico entre roca costera, espuma y horizonte frío en el Litoral Central.',
-    executionShort: 'Lectura geométrica del borde oceánico preservando grano natural y contraste salino.',
-    coverBase: 'serie_litoral_rocas_mar_1795740797908',
-    alt: 'Marea & Granito — Exploración matérica del litoral',
-    galleryImages: [
-      {
-        base: 'serie_litoral_rocas_mar_1795740797908',
-        caption: 'Roca costera y rompiente en atmósfera azul abisal.',
-        aspectRatio: '16/9',
-        alt: 'Marea & Granito — Rompiente',
-      },
-    ],
-  },
-  {
-    id: 'arte-relieve-boulder',
-    title: 'Relieve & Magnesio',
-    client: 'Follert Visions',
-    year: '2026',
-    discipline: 'arte',
-    disciplineLabel: 'Arte',
-    featuredHome: false,
-    featuredSeries: false,
-    aspectRatio: '4/5',
-    colorTemp: 'neutral',
-    role: 'Estudio de Textura & Forma',
-    tools: 'Tacto Mineral · Luz Cenital',
-    briefShort: 'Abordaje plástico sobre textura de roca, huella de magnesio y geometría en tensión.',
-    executionShort: 'Plano cerrado sobre superficie rugosa resaltando aristas y polvo suspendido.',
-    coverBase: 'serie_boulder_chalk_grip_1795740797542',
-    alt: 'Relieve & Magnesio — Textura mineral y agarre',
-    galleryImages: [
-      {
-        base: 'serie_boulder_chalk_grip_1795740797542',
-        caption: 'Huella blanca y tensión táctil sobre volumen geométrico.',
-        aspectRatio: '4/5',
-        alt: 'Relieve & Magnesio — Detalle táctil',
-      },
-    ],
-  },
+  ...[
+    ['arte-grafica', 'Mi universo de bolsillo', 'Una zapatilla en diagonal sobre un fondo rojo y negro.', '1'],
+    ['arte-cuadro', 'Cuadro', 'Figuras rojas, azules y amarillas en un marco blanco.', '8'],
+    ['arte-entradas', 'Entradas', 'Dos entradas ilustradas con talones blancos.', '10'],
+  ].map(([id,title,alt,n]) => /** @type {CatalogItem} */ ({
+    id,title,client:'Follert Visions',year:'2026',discipline:'arte',disciplineLabel:'Arte',
+    featuredHome:false,featuredSeries:false,aspectRatio:'4/5',colorTemp:'neutral',
+    role:'Diseño',tools:'',briefShort:alt,executionShort:'',coverBase:'/obras/obra-'+n+'.webp',
+    alt,galleryImages:[{base:'/obras/obra-'+n+'.webp',caption:alt,alt}]
+  })),
 ];
 
 export const FEATURED_HOME_PROJECTS = /* @__PURE__ */ CATALOG_ITEMS.filter((item) => item.featuredHome);

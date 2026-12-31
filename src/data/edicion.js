@@ -19,7 +19,7 @@ export const EDICION = {
   ensayoRocaMuro: {
     eyebrow: 'Ensayo visual',
     title: 'De la roca al muro',
-    text: 'Entre el granito húmedo de la costa y el muro interior de Santiago cambia el escenario, pero la lectura es la misma: tensión, distancia, luz que recorta el cuerpo y el instante justo antes de soltarse.',
+    text: 'Cuando escalo, trato de anticipar dónde va a quedar mi cuerpo después del próximo movimiento. Con la cámara hago el mismo cálculo desde abajo.',
   },
 
   /** Curación de fotografías independientes en Inicio (variantes optimizadas vía resolveOptimizedImage). */
@@ -27,7 +27,7 @@ export const EDICION = {
     {
       src: '/src/assets/images/serie_litoral_rocas_mar_1795740797908.jpg',
       title: 'Litoral Central — Serie Costera',
-      caption: 'Cantil de granito costero frente a rompiente fría del Pacífico.',
+      caption: 'Las olas rompen contra los roqueríos.',
       year: '2026',
       slot: 'fv-photo-slot--lead',
       aspect: 'aspect-[4/3]',
@@ -37,7 +37,7 @@ export const EDICION = {
     },
     {
       src: '/src/assets/images/serie_retrato_calle_santiago_1795740798081.jpg',
-      title: 'Retrato Urbano & Autorregistro',
+      title: 'Retrato en Santiago',
       caption: 'Cuerpo entero frente a arquitectura brutalista de hormigón claro.',
       year: '2026',
       slot: 'fv-photo-slot--tall',
@@ -47,15 +47,15 @@ export const EDICION = {
       projectId: 'retrato-urbano',
     },
     {
-      src: '/src/assets/images/foto_producto_minimalista_1795717557235.jpg',
-      title: 'La Pata — Objeto & Luz',
-      caption: 'Puesta minimalista con control especular en barra urbana.',
+      src: '/projects/viterra/ceramica.webp',
+      title: 'Viterra',
+      caption: 'Azul, blanco y terracota sobre la mesa.',
       year: '2026',
       slot: 'fv-photo-slot--square',
       aspect: 'aspect-square',
       objectPos: 'object-center',
       sizes: '(max-width: 767px) 94vw, 32vw',
-      projectId: 'la-pata-mut',
+      projectId: 'viterra',
     },
     {
       src: '/optimized/images/IMG_0984_a27c49e6-1600w.webp',

@@ -204,17 +204,17 @@ function renderAudiovisualShowcase() {
         data-open-video="${escapeHtml(zona.projectId)}"
         data-slide="${zonaDetailSlide}"
         class="fv-work-trigger fv-av-pair__detail"
-        aria-label="${escapeHtml(zona.displayTitle)} — detalle en muro"
+        aria-label="${escapeHtml(zona.displayTitle)} — gráfica para polera"
       >
         ${renderMediaBlockHtml({
           rawSrc: zonaDetail,
-          alt: 'Detalle de magnesio suspendido en muro técnico — Zona Boulder',
+          alt: 'Diseño de polera con presas de escalada',
           sizes: '(max-width: 1023px) 94vw, 32vw',
           frameClass: 'media-frame aspect-[4/3] w-full',
           imgClass: 'media-img object-center',
           loading: 'lazy',
         })}
-        <p class="fv-meta-tag fv-muted-text mt-3">Detalle · Luz cenital y magnesio</p>
+        <p class="fv-meta-tag fv-muted-text mt-3">Zona Boulder · Gráfica para polera</p>
       </button>
     </div>
 

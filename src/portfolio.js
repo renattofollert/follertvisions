@@ -58,7 +58,7 @@ function renderPortfolio() {
             })}
           <p class="fv-meta-tag fv-accent-text tabular-nums">${escapeHtml(series.seriesCode)} · ${escapeHtml(series.year)}</p>
           <h3 class="font-display font-bold text-lg tracking-[-0.02em]">${escapeHtml(series.project)}</h3>
-          <p class="fv-meta-tag fv-muted-text">${escapeHtml(series.client)} · ${escapeHtml(series.camera || '')}</p>
+          <p class="fv-meta-tag fv-muted-text">${escapeHtml(series.client)} · ${escapeHtml(series.location || '')}</p>
           <p class="text-sm leading-relaxed text-[color:var(--ink-secondary)]">${escapeHtml(series.summary || '')}</p>
           <button type="button" data-portfolio-open="${escapeHtml(series.projectId)}" class="no-print fv-btn-outline self-start">Ver fotografías</button>
         </article>

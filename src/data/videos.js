@@ -49,237 +49,283 @@
 /** @type {WorkItem[]} */
 export const VIDEO_WORKS = [
   {
-    id: '01',
-    projectId: 'zona-boulder-casa-rengo',
-    type: 'VIDEO',
-    projectType: 'Campaña de lanzamiento',
-    disciplines: ['Dirección & Video', 'Deporte', 'Fotografía'],
-    title: 'Zona Boulder — Casa Rengo',
-    displayTitle: 'Zona Boulder — Casa Rengo',
-    hook: 'Rebranding visual, estrategia de contenidos y cobertura audiovisual de la apertura de Casa Rengo en Ñuñoa.',
-    client: 'Zona Boulder',
-    platform: 'Deporte',
-    year: '2026',
-    date: '2026-03',
-    dateLabel: 'Mar 2026',
-    location: 'Ñuñoa, Santiago',
-    role: 'Identidad visual, contenido y realización audiovisual',
-    credits: 'Renato Follert Pérez',
-    format: 'Óptica Angular · Premiere Pro · Lightroom',
-    orientation: '16:9',
-    cover: '/projects/zona-boulder/casa-rengo-muro.webp',
-    videoUrl: 'https://www.youtube.com/watch?v=ysz5S6PUM-U',
-    ambientPalette: ['#1B2430', '#4A6378', '#0D1520'],
-    brief: 'Rebranding visual, estrategia de contenidos y cobertura audiovisual de la apertura de Casa Rengo en Ñuñoa.',
-    strategy: 'Trasladar la identidad de Zona Boulder a su nueva sede en Santiago.',
-    execution: 'Desarrollo del sistema visual, contenido digital y registro audiovisual de la inauguración.',
-    deliverables: ['Identidad visual', 'Contenido digital', 'Cobertura audiovisual'],
-    outcome: 'Material visual para el lanzamiento de la sede de Santiago.',
-    tags: ['Deporte', 'Dirección & Video'],
-    gallery: [
+    "id": "01",
+    "projectId": "zona-boulder-casa-rengo",
+    "type": "VIDEO",
+    "projectType": "Campaña de lanzamiento",
+    "disciplines": [
+      "Dirección & Video",
+      "Deporte",
+      "Fotografía"
+    ],
+    "title": "Zona Boulder — Casa Rengo",
+    "displayTitle": "Zona Boulder — Casa Rengo",
+    "hook": "Rediseñé la identidad de Zona Boulder para la apertura de Casa Rengo en Ñuñoa.",
+    "client": "Zona Boulder",
+    "platform": "Deporte",
+    "year": "2026",
+    "date": "2026-03",
+    "dateLabel": "Mar 2026",
+    "location": "Ñuñoa, Santiago",
+    "role": "Identidad visual, fotografía y video",
+    "credits": "Identidad visual, fotografía y video · Renato Follert Pérez",
+    "format": "Gráfica, fotografía y video",
+    "orientation": "16:9",
+    "cover": "/projects/zona-boulder/casa-rengo-muro.webp",
+    "videoUrl": "",
+    "ambientPalette": [
+      "#1B2430",
+      "#4A6378",
+      "#0D1520"
+    ],
+    "brief": "¿Cómo llevar una marca de escalada del litoral a Santiago sin perder su origen?",
+    "strategy": "Convertí la Z en un rayo y dibujé una ruta de escalada para la ropa.",
+    "execution": "Diseñé las piezas para redes y la gráfica de indumentaria. También fotografié y filmé la apertura.",
+    "deliverables": [
+      "Identidad visual",
+      "Contenido digital",
+      "Cobertura audiovisual"
+    ],
+    "outcome": "",
+    "tags": [
+      "Deporte",
+      "Dirección & Video"
+    ],
+    "gallery": [
+      {
+        "src": "/projects/zona-boulder/identidad-logo.webp",
+        "alt": "Logotipo blanco de Zona Boulder con símbolo Z.",
+        "caption": "La Z y el rayo en una sola tinta.",
+        "orientation": "16:9",
+        "order": 1,
+        "featured": false
+      },
       {
         "src": "/projects/zona-boulder/merch-grafica.webp",
-        "caption": "Gráfica de indumentaria: circuito de presas, tipografía y colores.",
-        "orientation": "1:1",
         "alt": "Gráfica de merch con presas amarillas y verdes y líneas moradas.",
-        "featured": true,
-        "order": 1
+        "caption": "Una ruta de presas para llevar en la polera.",
+        "orientation": "1:1",
+        "order": 2,
+        "featured": false
       },
       {
         "src": "/projects/zona-boulder/casa-rengo-muro.webp",
-        "caption": "Registro de actividad en el muro de la nueva sede.",
-        "orientation": "3:2",
         "alt": "Escalador de espaldas en un muro azul con presas de colores.",
-        "featured": false,
-        "order": 2
+        "caption": "La marca en la espalda de un escalador.",
+        "orientation": "3:2",
+        "order": 3,
+        "featured": true
       },
       {
         "src": "/projects/zona-boulder/casa-rengo-apertura.webp",
-        "caption": "Encuentro de la comunidad durante la apertura de Casa Rengo.",
-        "orientation": "3:2",
         "alt": "Asistentes reunidos junto al muro de escalada.",
-        "featured": false,
-        "order": 3
+        "caption": "Palabras de bienvenida junto al muro de Casa Rengo.",
+        "orientation": "3:2",
+        "order": 4,
+        "featured": false
       },
       {
         "src": "/projects/zona-boulder/roca-mar.webp",
-        "caption": "Escalada en el litoral, con el Pacífico como fondo.",
-        "orientation": "3:2",
         "alt": "Escalador entre roqueríos frente al océano.",
-        "featured": false,
-        "order": 4
+        "caption": "Una pausa frente al Pacífico.",
+        "orientation": "3:2",
+        "order": 5,
+        "featured": false
       },
       {
         "src": "/projects/zona-boulder/roca-comunidad.webp",
-        "caption": "Comunidad de escaladores en torno a los bloques de roca.",
-        "orientation": "3:2",
         "alt": "Grupo de escaladores y asistentes sobre los roqueríos.",
-        "featured": false,
-        "order": 5
+        "caption": "El grupo entre los bloques del litoral.",
+        "orientation": "3:2",
+        "order": 6,
+        "featured": false
       }
-    ],
+    ]
   },
   {
-    id: '02',
-    projectId: 'escudo-te-la-jugai',
-    type: 'CAMPAIGN',
-    projectType: 'Dirección de arte & spot',
-    disciplines: ['Arte & Campañas', 'Dirección & Video'],
-    title: 'Escudo — ¿Te la jugai?',
-    displayTitle: 'Escudo — ¿Te la jugai?',
-    hook: 'Remake plano a plano de comercial chileno icónico para validar rigor técnico y dirección.',
-    client: 'Estudio Publicitario',
-    platform: 'Arte & Campañas',
-    year: '2026',
-    date: '2026-02',
-    dateLabel: 'Feb 2026',
-    location: 'Santiago, Chile',
-    role: 'Dirección General & Dirección de Arte',
-    credits: 'Dirección General & Dirección de Arte: Renato Follert Pérez',
-    format: 'Set Estudio · Iluminación Cine · Etalonaje',
-    orientation: '16:9',
-    cover: '/src/assets/images/hero_cinema_reel_1795716796890.jpg',
-    videoUrl: 'https://vimeo.com/76979871',
-    ambientPalette: ['#241C16', '#7A593E', '#0D1520'],
-    brief: 'Remake plano a plano de comercial chileno icónico para validar rigor técnico y dirección.',
-    strategy: 'Reproducir lenguaje publicitario de set con precisión de continuidad y luz.',
-    execution: 'Reconstrucción exacta de encuadres, dirección actoral, continuidad lumínica y color cálido.',
-    deliverables: ['Spot master 16:9', 'Pruebas de iluminación', 'Cuadro de color'],
-    outcome: 'Ejercicio integral de dirección publicitaria y puesta en escena en estudio.',
-    tags: ['Arte & Campañas', 'Dirección & Video'],
-    gallery: [
-      {
-        src: '/src/assets/images/hero_cinema_reel_1795716796890.jpg',
-        caption: 'Puesta en escena principal y reconstrucción milimétrica de encuadre.',
-        orientation: '16:9',
-        alt: 'Escudo — Puesta en escena en set',
-        featured: true,
-        order: 1,
-      },
-      {
-        src: '/src/assets/images/hero_minimal_aura_1795717556132.jpg',
-        caption: 'Prueba de iluminación cálida, contraste lateral y textura fílmica.',
-        orientation: '16:9',
-        alt: 'Escudo — Prueba de iluminación cálida',
-        order: 2,
-      },
+    "id": "02",
+    "projectId": "escudo-te-la-jugai",
+    "type": "CAMPAIGN",
+    "projectType": "Recreación de un spot",
+    "disciplines": [
+      "Arte & Campañas",
+      "Dirección & Video"
     ],
+    "title": "Escudo — ¿Te la jugai?",
+    "displayTitle": "Escudo — ¿Te la jugai?",
+    "hook": "Volví a dirigir el comercial de Escudo plano por plano como ejercicio de dirección.",
+    "client": "Ejercicio de dirección",
+    "platform": "Arte & Campañas",
+    "year": "2026",
+    "date": "2026-02",
+    "dateLabel": "Feb 2026",
+    "location": "Santiago, Chile",
+    "role": "Dirección general y de arte",
+    "credits": "Dirección general y de arte · Renato Follert Pérez",
+    "format": "Ejercicio audiovisual",
+    "orientation": "16:9",
+    "cover": "/src/assets/images/hero_cinema_reel_1795716796890.jpg",
+    "videoUrl": "",
+    "ambientPalette": [
+      "#241C16",
+      "#7A593E",
+      "#0D1520"
+    ],
+    "brief": "Reconstruir el spot «¿Te la jugai?» a partir de lo que se ve en pantalla.",
+    "strategy": "Usé los cortes del original para decidir dónde poner la cámara y en qué momento mover a los actores.",
+    "execution": "Trabajé la puesta en escena, la luz y la continuidad entre tomas.",
+    "deliverables": [
+      "Spot master 16:9",
+      "Pruebas de iluminación",
+      "Cuadro de color"
+    ],
+    "outcome": "",
+    "tags": [
+      "Arte & Campañas",
+      "Dirección & Video"
+    ],
+    "gallery": [
+      {
+        "src": "/src/assets/images/hero_cinema_reel_1795716796890.jpg",
+        "caption": "Referencia visual de estudio para el ejercicio de dirección.",
+        "orientation": "16:9",
+        "alt": "Cámara de cine en un estudio a contraluz.",
+        "featured": true,
+        "order": 1
+      }
+    ]
   },
   {
-    id: '03',
-    projectId: 'titanes-del-mar',
-    type: 'VIDEO',
-    projectType: 'Documental deportivo',
-    disciplines: ['Dirección & Video', 'Deporte'],
-    title: 'Titanes del Mar',
-    displayTitle: 'Titanes del Mar',
-    hook: 'Cobertura de competencia de escalada, movimiento y comunidad.',
-    client: 'Zona Boulder',
-    platform: 'Deporte',
-    year: '2026',
-    date: '2026',
-    dateLabel: '2026',
-    location: 'Chile',
-    role: 'Dirección, Cámara & Montaje',
-    credits: 'Dirección, Cámara & Montaje: Renato Follert Pérez',
-    format: 'Canon T8i · Premiere Pro',
-    orientation: '16:9',
-    cover: '/projects/titanes-del-mar/accion.webp',
-    videoUrl: 'https://vimeo.com/1251086670',
-    ambientPalette: ['#0B1A26', '#2D5873', '#060A10'],
-    brief: 'Registrar la competencia y su ambiente a través de imágenes de acción y contexto.',
-    strategy: 'Alternar la acción deportiva con el entorno y la comunidad.',
-    execution: 'Registro de competencia, planos de contexto y montaje audiovisual.',
-    deliverables: ['Registro audiovisual', 'Cobertura fotográfica'],
-    outcome: 'Registro audiovisual y fotográfico de la competencia.',
-    tags: ['Deporte', 'Dirección & Video'],
-    gallery: [
+    "id": "03",
+    "projectId": "titanes-del-mar",
+    "type": "VIDEO",
+    "projectType": "Documental deportivo",
+    "disciplines": [
+      "Dirección & Video",
+      "Deporte"
+    ],
+    "title": "Titanes del Mar",
+    "displayTitle": "Titanes del Mar",
+    "hook": "Fotografié y filmé la competencia de Zona Boulder desde el muro y desde el público.",
+    "client": "Zona Boulder",
+    "platform": "Deporte",
+    "year": "2026",
+    "date": "2026",
+    "dateLabel": "2026",
+    "location": "Chile",
+    "role": "Dirección, cámara y montaje",
+    "credits": "Dirección, cámara y montaje · Renato Follert Pérez",
+    "format": "Fotografía y video",
+    "orientation": "16:9",
+    "cover": "/projects/titanes-del-mar/accion.webp",
+    "videoUrl": "https://vimeo.com/1251086670",
+    "ambientPalette": [
+      "#0B1A26",
+      "#2D5873",
+      "#060A10"
+    ],
+    "brief": "Contar un intento de escalada desde los dos lados del muro.",
+    "strategy": "Seguir la mirada de quienes están abajo hasta encontrar al escalador.",
+    "execution": "Alterné planos del desplome con las pausas entre intentos y los retratos del equipo.",
+    "deliverables": [
+      "Registro audiovisual",
+      "Cobertura fotográfica"
+    ],
+    "outcome": "",
+    "tags": [
+      "Deporte",
+      "Dirección & Video"
+    ],
+    "gallery": [
       {
         "src": "/projects/titanes-del-mar/accion.webp",
         "alt": "Escalador en un desplome con presas amarillas.",
-        "caption": "Secuencia de movimiento sobre el muro inclinado.",
+        "caption": "En el desplome, los pies quedan por encima de la cabeza.",
         "orientation": "3:2",
-        "featured": true,
-        "order": 1
+        "order": 1,
+        "featured": true
       },
       {
         "src": "/projects/titanes-del-mar/muro.webp",
         "alt": "Escaladora en el muro con asistentes al fondo.",
-        "caption": "El muro y el entorno de la competencia.",
+        "caption": "Desde abajo se alcanza a ver al público detrás del muro.",
         "orientation": "3:2",
-        "featured": false,
-        "order": 2
+        "order": 2,
+        "featured": false
       },
       {
         "src": "/projects/titanes-del-mar/recorrido.webp",
         "alt": "Escalador con camiseta de Zona Boulder trepando bajo iluminación lineal.",
-        "caption": "Movimiento y geometría de las presas.",
+        "caption": "La luz del techo sigue la diagonal del cuerpo.",
         "orientation": "2:3",
-        "featured": false,
-        "order": 3
+        "order": 3,
+        "featured": false
       },
       {
         "src": "/projects/titanes-del-mar/observacion.webp",
         "alt": "Persona con camiseta del evento observando a una escaladora.",
-        "caption": "La competencia vista desde el suelo.",
+        "caption": "Una planilla en primer plano y la vista puesta en la escaladora.",
         "orientation": "3:2",
-        "featured": false,
-        "order": 4
+        "order": 4,
+        "featured": false
       },
       {
         "src": "/projects/titanes-del-mar/comunidad.webp",
         "alt": "Integrante de Zona Boulder mostrando una colección de stickers.",
-        "caption": "Identidad visual y comunidad durante el encuentro.",
+        "caption": "La colección de stickers de Zona Boulder.",
         "orientation": "3:2",
-        "featured": false,
-        "order": 5
+        "order": 5,
+        "featured": false
       }
-    ],
+    ]
   },
   {
-    id: '04',
-    projectId: 'kem-ccu',
-    type: 'CAMPAIGN',
-    projectType: 'Campaña comercial',
-    disciplines: ['Arte & Campañas'],
-    title: 'Kem (CCU)',
-    displayTitle: 'Kem (CCU)',
-    hook: 'Participación frente a cámara en spot televisivo de Kem (CCU), realizado en octubre de 2026.',
-    client: 'CCU / Kem',
-    platform: 'Arte & Campañas',
-    year: '2026',
-    date: '2026-10',
-    dateLabel: 'Oct 2026',
-    location: 'Santiago, Chile',
-    role: 'Talento Escénico & Lectura de Set',
-    credits: 'Talento Escénico: Renato Follert Pérez',
-    format: 'Spot televisivo',
-    orientation: '9:16',
-    cover: '/src/assets/images/reel_santiago_vertical_1795717212040.jpg',
-    videoUrl: 'https://www.youtube.com/shorts/aqz-KE-bpKQ',
-    ambientPalette: ['#1E222B', '#4B627A', '#0D1520'],
-    brief: 'Participación frente a cámara en spot televisivo de Kem (CCU), realizado en octubre de 2026.',
-    strategy: 'Interpretación frente a cámara dentro de una producción publicitaria.',
-    execution: 'Trabajo actoral bajo dirección de set comercial.',
-    deliverables: ['Spot televisivo'],
-    outcome: 'Participación en campaña comercial de alcance nacional para CCU / Kem.',
-    tags: ['Arte & Campañas'],
-    gallery: [
-      {
-        src: '/src/assets/images/reel_santiago_vertical_1795717212040.jpg',
-        caption: 'Encuadre vertical 9:16 trabajando geometría urbana y presencia escénica.',
-        orientation: '9:16',
-        alt: 'Kem CCU — Cuadro vertical en Santiago',
-        featured: true,
-        order: 1,
-      },
-      {
-        src: '/src/assets/images/serie_retrato_calle_santiago_1795740798081.jpg',
-        caption: 'Escala humana frente a fachada arquitectónica en vía pública.',
-        orientation: '3:4',
-        alt: 'Kem CCU — Escala arquitectónica en vía pública',
-        order: 2,
-      },
+    "id": "04",
+    "projectId": "kem-ccu",
+    "type": "CAMPAIGN",
+    "projectType": "Actuación en televisión",
+    "disciplines": [
+      "Arte & Campañas"
     ],
-  },
+    "title": "Kem (CCU)",
+    "displayTitle": "Kem (CCU)",
+    "hook": "En octubre de 2026 participé como actor en un comercial de televisión para Kem.",
+    "client": "CCU / Kem",
+    "platform": "Arte & Campañas",
+    "year": "2026",
+    "date": "2026-10",
+    "dateLabel": "Oct 2026",
+    "location": "Santiago, Chile",
+    "role": "Actuación",
+    "credits": "Actuación · Renato Follert Pérez",
+    "format": "Spot de televisión",
+    "orientation": "9:16",
+    "cover": "/projects/perfil/renato-litoral.webp",
+    "videoUrl": "",
+    "ambientPalette": [
+      "#1E222B",
+      "#4B627A",
+      "#0D1520"
+    ],
+    "brief": "Esta vez me tocó estar delante de la cámara.",
+    "strategy": "",
+    "execution": "Actué en el spot de Kem para CCU bajo la dirección del equipo de rodaje.",
+    "deliverables": [
+      "Spot televisivo"
+    ],
+    "outcome": "",
+    "tags": [
+      "Arte & Campañas"
+    ],
+    "gallery": [
+      {
+        "src": "/projects/perfil/renato-litoral.webp",
+        "caption": "Retrato personal de Renato Follert, actor del spot.",
+        "orientation": "9:16",
+        "alt": "Renato con camisa blanca frente al mar.",
+        "featured": true,
+        "order": 1
+      }
+    ]
+  }
 ];
