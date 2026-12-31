@@ -68,7 +68,7 @@
 #hero .negative {z-index:-2;background:var(--fv-ink)}
 #contenido > :is(#audiovisual,#fotografia,#perfil) {background:transparent}
 #contenido > #arte {background:rgb(9 29 50 / 90%)}
-#contenido > #contacto {background:linear-gradient(#081c33dd 0%,#081c33ec 65%,#081c3322 76%,#081c33aa 100%)}
+#contenido > #contacto {background:linear-gradient(#081c33dd 0%,#081c33f2 70%,#081c3322 77%,#081c33aa 100%)}
 #contenido > #contacto > .editorial-container {padding-bottom:max(145px,24svh)}
 #litoral {
   position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;
