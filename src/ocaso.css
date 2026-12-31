@@ -154,3 +154,7 @@ body:not(.arte-ready) .gesture {display:none}
   .editorial-ui .editorial-right {text-align:right}
   .editorial-ui .piece-actions {align-items:flex-end}
 }
+
+#art-mode[hidden], #hudBottomExplore[hidden] {display:none}
+#art-mode {pointer-events:auto;min-height:44px;text-underline-offset:.25em}
+.no-webgl .orb img {object-fit:contain;height:calc(100% - 42px)}

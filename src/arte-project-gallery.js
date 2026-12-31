@@ -138,6 +138,7 @@ export function createProjectGalleryComponent({
   let dpr = 1;
 
   function ensureRenderer() {
+    if (isSoftwareGl || doc.body.classList.contains('flat-detail')) return null;
     if (glRenderer || !canvasEl || reduceMotion || doc.body.classList.contains('no-webgl')) {
       return glRenderer;
     }

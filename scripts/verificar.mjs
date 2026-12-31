@@ -36,3 +36,12 @@ for(const page of ['index','archivo','arte','blog','portfolio']){
   for(const [,file] of html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g))visit(file);
   console.log(page,Array.from(seen).reduce((n,f)=>n+statSync('dist/assets/'+f).size,0),'bytes JS');
 }
+
+// Las cubiertas de Arte deben estar disponibles desde el mismo despliegue.
+const art = readFileSync('dist/arte.html', 'utf8');
+const covers = [...art.matchAll(/data-image(?:-hd)?="([^"]+)"/g)];
+const total = [...art.matchAll(/\bdata-orb(?:\s|>)/g)].length;
+assert(total > 0 && covers.length === 2 * total, 'Faltan cubiertas de Arte');
+for (const [, src] of covers) {
+  assert(src.startsWith('/') && statSync('dist' + src).size > 0, src);
+}
