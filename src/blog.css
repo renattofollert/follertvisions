@@ -82,3 +82,12 @@ button:focus-visible,.journal a:focus-visible{outline:3px solid var(--fv-accent)
 #reading figcaption{text-align:center;font-size:.9rem;margin:-1rem 0 3rem}
 @media(max-width:900px){.stories{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.stories{grid-template-columns:1fr;gap:2rem}#topics button{font-size:14px;padding:.3rem .55rem}}
+
+/* Documented project chapters, using only locally bundled assets. */
+.case-gallery{margin:3rem 0 4rem;border-top:1px solid var(--border-hairline);padding-top:1.4rem}
+.case-gallery h3{font:700 clamp(1.5rem,3vw,2.5rem)/1.1 var(--font-sans);letter-spacing:-.04em;margin:0 0 1rem}
+.case-frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(1rem,3vw,2rem)}
+#reading .case-frames img{width:100%;height:auto;max-height:none;margin:0}
+#reading .case-frames img[src$="/identidad-logo.webp"]{background:#172C31;padding:12% 7%;box-sizing:border-box}
+.case-frames figcaption{font-size:.87rem;line-height:1.4;margin:.65rem 0 0;color:var(--ink-secondary)}
+@media(max-width:680px){.case-frames{grid-template-columns:1fr}}

@@ -67,7 +67,7 @@ export const VIDEO_WORKS = [
     credits: 'Renato Follert Pérez',
     format: 'Óptica Angular · Premiere Pro · Lightroom',
     orientation: '16:9',
-    cover: '/src/assets/images/cover_zona_boulder_1795716797906.jpg',
+    cover: '/projects/zona-boulder/casa-rengo-muro.webp',
     videoUrl: 'https://www.youtube.com/watch?v=ysz5S6PUM-U',
     ambientPalette: ['#1B2430', '#4A6378', '#0D1520'],
     brief: 'Rebranding visual, estrategia de contenidos y cobertura audiovisual de la apertura de Casa Rengo en Ñuñoa.',
@@ -78,27 +78,45 @@ export const VIDEO_WORKS = [
     tags: ['Deporte', 'Dirección & Video'],
     gallery: [
       {
-        src: '/src/assets/images/cover_zona_boulder_1795716797906.jpg',
-        caption: 'Escala arquitectónica de la nave principal durante sesión de lanzamiento.',
-        orientation: '16:9',
-        alt: 'Zona Boulder Casa Rengo — Nave principal',
-        featured: true,
-        order: 1,
+        "src": "/projects/zona-boulder/merch-grafica.webp",
+        "caption": "Gráfica de indumentaria: circuito de presas, tipografía y colores.",
+        "orientation": "1:1",
+        "alt": "Gráfica de merch con presas amarillas y verdes y líneas moradas.",
+        "featured": true,
+        "order": 1
       },
       {
-        src: '/src/assets/images/foto_deporte_boulder_1795717214767.jpg',
-        caption: 'Luz cenital y suspensión de magnesio sobre muro técnico.',
-        orientation: '4:3',
-        alt: 'Zona Boulder Casa Rengo — Luz cenital en muro',
-        order: 2,
+        "src": "/projects/zona-boulder/casa-rengo-muro.webp",
+        "caption": "Registro de actividad en el muro de la nueva sede.",
+        "orientation": "3:2",
+        "alt": "Escalador de espaldas en un muro azul con presas de colores.",
+        "featured": false,
+        "order": 2
       },
       {
-        src: '/src/assets/images/serie_boulder_chalk_grip_1795740797542.jpg',
-        caption: 'Detalle de agarre y tensión sobre volumen geométrico.',
-        orientation: '3:4',
-        alt: 'Zona Boulder Casa Rengo — Detalle de agarre',
-        order: 3,
+        "src": "/projects/zona-boulder/casa-rengo-apertura.webp",
+        "caption": "Encuentro de la comunidad durante la apertura de Casa Rengo.",
+        "orientation": "3:2",
+        "alt": "Asistentes reunidos junto al muro de escalada.",
+        "featured": false,
+        "order": 3
       },
+      {
+        "src": "/projects/zona-boulder/roca-mar.webp",
+        "caption": "Escalada en el litoral, con el Pacífico como fondo.",
+        "orientation": "3:2",
+        "alt": "Escalador entre roqueríos frente al océano.",
+        "featured": false,
+        "order": 4
+      },
+      {
+        "src": "/projects/zona-boulder/roca-comunidad.webp",
+        "caption": "Comunidad de escaladores en torno a los bloques de roca.",
+        "orientation": "3:2",
+        "alt": "Grupo de escaladores y asistentes sobre los roqueríos.",
+        "featured": false,
+        "order": 5
+      }
     ],
   },
   {
