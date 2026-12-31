@@ -223,6 +223,58 @@ export const PHOTO_SERIES = [
       },
     ],
   },
+  {
+    "seriesCode": "13",
+    "projectId": "viterra",
+    "project": "Viterra — Objetos y encuentros",
+    "theme": "Documental",
+    "date": "2026",
+    "dateLabel": "Archivo incorporado en 2026",
+    "year": "Archivo 2026",
+    "client": "Archivo Viterra",
+    "location": "Feria al aire libre",
+    "role": "Fotografía",
+    "camera": "Registro digital",
+    "summary": "Recorrido fotográfico entre cerámica, personas e interacciones en una feria al aire libre.",
+    "frames": [
+      {
+        "id": "VT-01",
+        "src": "/projects/viterra/ceramica.webp",
+        "caption": "Formas, texturas y color de las piezas expuestas.",
+        "category": "Documental",
+        "orientation": "4:3",
+        "featured": true,
+        "order": 19
+      },
+      {
+        "id": "VT-02",
+        "src": "/projects/viterra/intercambio.webp",
+        "caption": "Interacción en el puesto, entre los objetos y las personas.",
+        "category": "Documental",
+        "orientation": "4:3",
+        "featured": false,
+        "order": 20
+      },
+      {
+        "id": "VT-03",
+        "src": "/projects/viterra/puesto.webp",
+        "caption": "Retrato de quienes están junto a la muestra.",
+        "category": "Documental",
+        "orientation": "4:3",
+        "featured": false,
+        "order": 21
+      },
+      {
+        "id": "VT-04",
+        "src": "/projects/viterra/feria.webp",
+        "caption": "Una vista del ambiente de feria al aire libre.",
+        "category": "Documental",
+        "orientation": "4:3",
+        "featured": false,
+        "order": 22
+      }
+    ]
+  },
 ];
 
 import seleccion from '../../contenido/fotos.json' with { type: 'json' };
@@ -267,6 +319,7 @@ export const PHOTO_FRAMES = PHOTO_SERIES.flatMap((series) =>
 );
 
 const SERIES_PALETTES = {
+  'viterra': ['#235B85', '#E2D7BF', '#57634D'],
   'litoral-central': ['#1E282E', '#6D685E', '#C7BFB0'],
   'retrato-urbano': ['#222220', '#69665F', '#111110'],
   'la-pata-mut': ['#33281E', '#9B7A54', '#161412'],

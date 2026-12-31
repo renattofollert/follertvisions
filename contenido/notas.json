@@ -105,5 +105,44 @@
     "date": "2026-12-31",
     "readingTime": "1 min",
     "published": true
+  },
+  {
+    "id": "viterra-fotografia",
+    "slug": "viterra-fotografia-en-feria",
+    "title": "Viterra: objetos y encuentros",
+    "excerpt": "Una serie fotográfica de cerámica, retratos y pequeños encuentros en una feria al aire libre.",
+    "content": "Esta selección del archivo Viterra reúne fotografías de una feria al aire libre. La mirada pasa por los objetos de cerámica, las personas que se reúnen junto a los puestos y los intercambios que ocurren durante el encuentro.\n\nMe interesa alternar el detalle de las piezas con imágenes que sitúan los objetos en un contexto humano. Cuatro fotografías articulan este recorrido: materia, interacción, retrato y ambiente.",
+    "category": "Fotografía documental",
+    "date": "2026-12-31",
+    "readingTime": "1 min",
+    "published": true,
+    "cover": "/projects/viterra/ceramica.webp",
+    "coverAlt": "Piezas de cerámica de colores azules, blancos y terracotas.",
+    "gallery": [
+      {
+        "src": "/projects/viterra/ceramica.webp",
+        "section": "Detalle",
+        "alt": "Piezas de cerámica de colores azules, blancos y terracotas.",
+        "caption": "Formas, texturas y color de las piezas expuestas."
+      },
+      {
+        "src": "/projects/viterra/intercambio.webp",
+        "section": "Encuentro",
+        "alt": "Dos personas intercambian un objeto junto al puesto de cerámica.",
+        "caption": "Interacción en el puesto, entre los objetos y las personas."
+      },
+      {
+        "src": "/projects/viterra/puesto.webp",
+        "section": "Retrato",
+        "alt": "Dos personas posan detrás de una mesa con cerámica.",
+        "caption": "Retrato de quienes están junto a la muestra."
+      },
+      {
+        "src": "/projects/viterra/feria.webp",
+        "section": "Contexto",
+        "alt": "Cuatro personas en una feria con carpas blancas y amarillas.",
+        "caption": "Una vista del ambiente de feria al aire libre."
+      }
+    ]
   }
 ]

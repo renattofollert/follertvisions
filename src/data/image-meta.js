@@ -18,6 +18,15 @@
 
 /** @type {Record<string, OptimizedImageMeta>} */
 export const IMAGE_META = {
+  "/projects/viterra/ceramica.webp": { "src": "/projects/viterra/ceramica.webp", "srcHi": "/projects/viterra/ceramica.webp", "srcset": "", "w": 1280, "h": 853, "w960": 1280, "h960": 853 },
+  "/projects/viterra/intercambio.webp": { "src": "/projects/viterra/intercambio.webp", "srcHi": "/projects/viterra/intercambio.webp", "srcset": "", "w": 1280, "h": 853, "w960": 1280, "h960": 853 },
+  "/projects/viterra/puesto.webp": { "src": "/projects/viterra/puesto.webp", "srcHi": "/projects/viterra/puesto.webp", "srcset": "", "w": 1280, "h": 853, "w960": 1280, "h960": 853 },
+  "/projects/viterra/feria.webp": { "src": "/projects/viterra/feria.webp", "srcHi": "/projects/viterra/feria.webp", "srcset": "", "w": 1280, "h": 853, "w960": 1280, "h960": 853 },
+  "/projects/titanes-del-mar/accion.webp": { "src": "/projects/titanes-del-mar/accion.webp", "srcHi": "/projects/titanes-del-mar/accion.webp", "srcset": "", "w": 1280, "h": 854, "w960": 1280, "h960": 854 },
+  "/projects/titanes-del-mar/muro.webp": { "src": "/projects/titanes-del-mar/muro.webp", "srcHi": "/projects/titanes-del-mar/muro.webp", "srcset": "", "w": 1280, "h": 854, "w960": 1280, "h960": 854 },
+  "/projects/titanes-del-mar/recorrido.webp": { "src": "/projects/titanes-del-mar/recorrido.webp", "srcHi": "/projects/titanes-del-mar/recorrido.webp", "srcset": "", "w": 853, "h": 1280, "w960": 853, "h960": 1280 },
+  "/projects/titanes-del-mar/observacion.webp": { "src": "/projects/titanes-del-mar/observacion.webp", "srcHi": "/projects/titanes-del-mar/observacion.webp", "srcset": "", "w": 1280, "h": 853, "w960": 1280, "h960": 853 },
+  "/projects/titanes-del-mar/comunidad.webp": { "src": "/projects/titanes-del-mar/comunidad.webp", "srcHi": "/projects/titanes-del-mar/comunidad.webp", "srcset": "", "w": 1280, "h": 853, "w960": 1280, "h960": 853 },
   "/src/assets/images/cover_titanes_mar_1795716797957.jpg": {
     "src": "/optimized/images/cover_titanes_mar_1795716797957-960w.webp",
     "srcHi": "/optimized/images/cover_titanes_mar_1795716797957-1600w.webp",
