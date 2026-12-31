@@ -130,24 +130,30 @@
     <header id="site-header" class="fv-header no-print"></header>
 
     <main id="contenido">
-      <div id="litoral" aria-hidden="true">
+      <div id="litoral" class="scrolly-stage" aria-hidden="true">
         <div class="bruma"></div>
         <div class="astro"></div>
-        <svg class="bandada" viewBox="0 0 240 88" fill="currentColor">
-          <path d="M2 53q24-9 39 4 5-16 32-20-24 9-30 27Q28 51 2 53M103 23q12-7 22-1 4-10 23-12-17 5-21 17-10-6-24-4M159 64q22-17 40-9 4-12 33-14-24 6-31 20-17-8-42 3"/>
-        </svg>
-        <div class="agua">
-          <div class="estela"></div>
-          <svg viewBox="0 0 1200 200" preserveAspectRatio="none">
-            <path fill="currentColor" d="M0 27l105 2 100-3 180 5-192-1L0 34M520 17l317 1 173-4 190 2v3l-329 1M320 68l204-3 40 3 196-1-162 4-78-2M0 102l203-3 45 4 171-2-140 6-81-3L0 109M768 94l213-7 74 3 145-6v8l-117 2-100-2M402 157l190-9 187 4 129-5-115 10-212-2"/>
-          </svg>
-        </div>
-        <svg class="punta" viewBox="0 0 1200 200" preserveAspectRatio="none" fill="currentColor">
-          <path d="M0 35l67 18 41-8 32 4 29 24 39 2 42 22 56 12 16 14 106 10 23 11 38 5 42 11H0M1200 0l-71 20-37 31-27-4-39 28-18-3-72 36-57 2-87 36h408"/>
-        </svg>
-        <svg class="roquerio" viewBox="0 0 1200 240" preserveAspectRatio="none" fill="currentColor">
-          <path d="M0 8l61 18 23 41 35 6 16 26 46-5 21 17 35 2 31 55 43 1 28 25 42-5 86 51H0M1200 22l-82 32-23 53-60-7-43 52-13-7-45 6-17 41-23-6-34 7-17 21-62 4-28 22h447"/>
+        <div class="agua"><div class="estela"></div></div>
+        <svg class="litoral-depth" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+          <g id="layer-bg">
+            <svg class="bandada" x="56%" y="26%" width="17%" height="8%" viewBox="0 0 240 88" fill="currentColor">
+              <path d="M2 53q24-9 39 4 5-16 32-20-24 9-30 27Q28 51 2 53M103 23q12-7 22-1 4-10 23-12-17 5-21 17-10-6-24-4M159 64q22-17 40-9 4-12 33-14-24 6-31 20-17-8-42 3"/>
+            </svg>
+          </g>
+          <g id="layer-mid">
+            <svg class="ondas" x="0" y="77%" width="100%" height="23%" viewBox="0 0 1200 200" preserveAspectRatio="none">
+              <path fill="currentColor" d="M0 27l105 2 100-3 180 5-192-1L0 34M520 17l317 1 173-4 190 2v3l-329 1M320 68l204-3 40 3 196-1-162 4-78-2M0 102l203-3 45 4 171-2-140 6-81-3L0 109M768 94l213-7 74 3 145-6v8l-117 2-100-2M402 157l190-9 187 4 129-5-115 10-212-2"/>
+            </svg>
+            <svg class="punta" x="-6%" y="60.2%" width="112%" height="21%" viewBox="0 0 1200 200" preserveAspectRatio="none" fill="currentColor">
+              <path d="M0 35l67 18 41-8 32 4 29 24 39 2 42 22 56 12 16 14 106 10 23 11 38 5 42 11H0M1200 0l-71 20-37 31-27-4-39 28-18-3-72 36-57 2-87 36h408"/>
+            </svg>
+          </g>
+          <g id="layer-fg">
+            <svg class="roquerio" x="-6%" y="69%" width="112%" height="31%" viewBox="0 0 1200 240" preserveAspectRatio="none" fill="currentColor">
+              <path d="M0 8l61 18 23 41 35 6 16 26 46-5 21 17 35 2 31 55 43 1 28 25 42-5 86 51H0M1200 22l-82 32-23 53-60-7-43 52-13-7-45 6-17 41-23-6-34 7-17 21-62 4-28 22h447"/>
           <path opacity=".28" d="M0 13l59 26 29 96 34-33 31 53 65-8 61 81L0 199M1200 34l-57 35-82 122 35-65-55-8-46 46-55 61 260-49"/>
+            </svg>
+          </g>
         </svg>
       </div>
       <!-- ══════════════════════════════════════════════════════════════════
