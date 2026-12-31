@@ -39,7 +39,8 @@
         </div>
       </section>
 
-      <section class="py-12 border-b border-[color:var(--border-hairline)]">
+      <nav aria-label="Secciones del portafolio" class="no-print flex flex-wrap gap-4 py-5 border-b border-[color:var(--border-hairline)] fv-meta-tag"><a href="#audiovisual">Audiovisual</a><a href="#fotografia">Fotografía</a><a href="#estrategia">Estrategia</a><a href="#contacto-portafolio">Contacto</a></nav>
+      <section id="audiovisual" class="py-12 border-b border-[color:var(--border-hairline)]">
         <div class="flex items-baseline justify-between gap-4 mb-8">
           <h2 class="font-display font-extrabold text-2xl md:text-3xl tracking-[-0.03em]">Obras audiovisuales</h2>
           <span id="portfolio-video-count" class="fv-meta-tag fv-muted-text tabular-nums"></span>
@@ -47,7 +48,7 @@
         <div id="portfolio-videos" class="space-y-10"></div>
       </section>
 
-      <section class="py-12 border-b border-[color:var(--border-hairline)] print-page-break">
+      <section id="fotografia" class="py-12 border-b border-[color:var(--border-hairline)] print-page-break">
         <div class="flex items-baseline justify-between gap-4 mb-8">
           <h2 class="font-display font-extrabold text-2xl md:text-3xl tracking-[-0.03em]">Series fotográficas</h2>
           <span id="portfolio-photo-count" class="fv-meta-tag fv-muted-text tabular-nums"></span>
@@ -55,7 +56,15 @@
         <div id="portfolio-photos" class="grid grid-cols-1 md:grid-cols-2 gap-8"></div>
       </section>
 
-      <section class="py-12 print-avoid-break">
+      <section id="estrategia" class="py-12 border-b border-[color:var(--border-hairline)] print-avoid-break">
+        <h2 class="font-display font-extrabold text-2xl md:text-3xl mb-6">Estrategia creativa</h2>
+        <article class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <img src="/projects/versus-2026/visual.webp" alt="Propuesta visual de vestuario en Versus 2026" width="1280" height="720" loading="lazy" class="w-full h-auto">
+          <div><p class="fv-meta-tag fv-accent-text">Propuesta colaborativa · 2026</p><h3 class="font-display font-bold text-xl mt-2">Versus 2026 — Detrás de la historia</h3><p class="text-sm leading-relaxed mt-3">Dupla Golders. Ejercicio creativo de campaña y activación; no corresponde a una campaña implementada.</p><a href="/blog#nota/versus-2026-detras-de-la-historia" class="fv-btn-outline no-print mt-4 inline-flex">Leer el caso</a></div>
+        </article>
+      </section>
+
+      <section id="contacto-portafolio" class="py-12 print-avoid-break">
         <h2 class="font-display font-extrabold text-2xl md:text-3xl tracking-[-0.03em] mb-6">Contacto</h2>
         <div id="portfolio-contact" class="grid grid-cols-1 sm:grid-cols-3 gap-6 fv-meta-tag"></div>
       </section>

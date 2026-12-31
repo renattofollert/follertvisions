@@ -2218,3 +2218,6 @@ html.js-motion [data-reveal].is-revealed {
     page-break-before: always;
   }
 }
+
+/* Ensure portfolio deep links clear the fixed navigation. */
+.print-page-sheet [id]{scroll-margin-top:calc(var(--header-height) + 1rem)}

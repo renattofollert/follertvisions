@@ -91,3 +91,15 @@ button:focus-visible,.journal a:focus-visible{outline:3px solid var(--fv-accent)
 #reading .case-frames img[src$="/identidad-logo.webp"]{background:#172C31;padding:12% 7%;box-sizing:border-box}
 .case-frames figcaption{font-size:.87rem;line-height:1.4;margin:.65rem 0 0;color:var(--ink-secondary)}
 @media(max-width:680px){.case-frames{grid-template-columns:1fr}}
+
+/* Editorial index and reading ergonomics */
+.story{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+.story picture{width:100%;aspect-ratio:4/3}
+.story--text{padding:1.5rem;border-top:2px solid var(--fv-accent);background:color-mix(in srgb,var(--fv-paper),var(--fv-ink) 4%);min-height:16rem}
+.story-action{margin-top:auto;padding-top:1.35rem;font:600 .8rem/1.4 var(--font-sans);color:var(--fv-accent);display:flex;gap:.55rem;align-items:center}
+.story-year{white-space:nowrap}
+#reading .case-gallery figcaption{margin:.65rem 0 0;text-align:left;line-height:1.5}
+#reading .case-gallery figure:only-child{max-width:58rem;width:100%;grid-column:1/-1}
+#reading .case-gallery figure:only-child img{max-height:75vh;object-fit:contain;width:auto;max-width:100%;margin-inline:auto}
+#note-reader button:focus-visible,#note-reader a:focus-visible{outline:3px solid var(--fv-accent);outline-offset:4px}
+@media print{.reader-bar{display:none}}
