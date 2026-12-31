@@ -42,6 +42,7 @@ export function lockBodyScroll() {
     savedOverflowBody = document.body.style.overflow;
     document.documentElement.style.overflow = 'hidden';
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('fv-scroll-locked');
   }
   scrollLockCount += 1;
 }
@@ -52,6 +53,7 @@ export function unlockBodyScroll() {
   if (scrollLockCount === 0) {
     document.documentElement.style.overflow = savedOverflowHtml;
     document.body.style.overflow = savedOverflowBody;
+    document.body.classList.remove('fv-scroll-locked');
   }
 }
 

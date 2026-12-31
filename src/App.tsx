@@ -4,5 +4,6 @@
  */
 
 export default function App() {
-  return <div></div>;
+  // Legacy scaffold: the Vite multi-page entry points render the actual site.
+  return null;
 }

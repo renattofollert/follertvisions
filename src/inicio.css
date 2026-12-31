@@ -71,9 +71,12 @@
 #contenido > #contacto {background:linear-gradient(#081c33dd 0%,#081c33f2 70%,#081c3322 77%,#081c33aa 100%)}
 #contenido > #contacto > .editorial-container {padding-bottom:max(145px,24svh)}
 #litoral {
-  position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1;
+  position:sticky;top:0;height:100vh;height:100svh;margin-bottom:-100vh;margin-bottom:-100svh;
+  overflow:hidden;pointer-events:none;z-index:-1;
   color:var(--fv-ink);--diametro:clamp(130px,26vmin,360px);
 }
+/* An open modal locks the scroll root, which would otherwise unstick the scene. */
+.fv-home.fv-scroll-locked #litoral {position:fixed;inset:0;margin-bottom:0}
 #litoral > * {position:absolute}
 .bruma {inset:0;background:url('./sal.svg'),linear-gradient(#a9cdd9,var(--fv-paper) 46%,#ffc3a8 80%);opacity:0}
 .astro {
@@ -81,21 +84,27 @@
   background:url('./sal.svg'),linear-gradient(#ffaf72,#f45e42 78%,#e14a35);
   transform:translate(74vw,24svh) translate(-50%,-50%);
 }
-.bandada {width:clamp(98px,17vw,250px);top:26%;left:56%;opacity:.8}
+.litoral-depth {inset:0;width:100%;height:100%;overflow:hidden}
+.bandada {opacity:.8}
 .agua {top:77%;bottom:0;width:100%;background:linear-gradient(#55849a,#123350);opacity:.15}
-.agua svg {width:100%;height:100%;color:var(--fv-paper);opacity:.5}
+.ondas {color:var(--fv-paper);opacity:.075}
 .estela {
   position:absolute;width:var(--diametro);height:100%;transform:translateX(74vw) translateX(-50%);
   background:linear-gradient(#ffab75,transparent);
   clip-path:polygon(23% 0,76% 0,57% 4%,87% 6%,62% 8%,73% 11%,55% 14%,86% 17%,60% 19%,74% 24%,52% 26%,94% 32%,57% 34%,82% 41%,61% 43%,96% 55%,50% 51%,76% 69%,16% 70%,36% 58%,4% 51%,41% 46%,23% 42%,44% 39%,12% 34%,43% 31%,19% 27%,39% 24%,8% 18%,44% 14%,20% 11%,35% 7%,16% 4%,45% 3%);
 }
-.punta,.roquerio {width:112%;left:-6%;height:21%;bottom:18.8%;opacity:.12}
-.roquerio {height:31%;bottom:0;opacity:.18}
+.punta {opacity:.12}
+.roquerio {opacity:.18}
 .roquerio path+path {fill:var(--fv-paper)}
 @media(max-width:720px){
   #contenido > #contacto {background:linear-gradient(#081c33f2 0%,#081c33ed 69%,#081c3322 76%,#081c33bb 100%)}
   #litoral {--diametro:clamp(80px,22vw,114px)}
   #hero .hero-type {margin-top:max(128px,22svh)}
-  .roquerio {height:24%}
+  .bandada {width:27%}
+  .roquerio {y:76%;height:24%}
+}
+html.lenis {scroll-behavior:auto}
+@media(prefers-reduced-motion:reduce) {
+  #litoral .astro {transform:translate(76vw,20svh) translate(-50%,-50%);opacity:.72}
 }
 @media print {#litoral {display:none}}

@@ -31,10 +31,17 @@ for(const page of ['index','archivo','arte','blog','portfolio']){
     seen.add(file);
     const js=readFileSync('dist/assets/'+file,'utf8');
     if(page!=='arte') assert(!/WebGLRenderer|THREE\.WebGL|ShaderMaterial/.test(js),file);
-    for(const [,child] of js.matchAll(/(?:from\s*|import\s*)["']\.\/([^"']+\.js)["']/g))visit(child);
+    for(const [,child] of js.matchAll(/(?:from\s*|import\s*\(?\s*)["'`]\.\/([^"'`]+\.js)["'`]/g))visit(child);
   }
   for(const [,file] of html.matchAll(/(?:src|href)="\/assets\/([^"]+\.js)"/g))visit(file);
   console.log(page,Array.from(seen).reduce((n,f)=>n+statSync('dist/assets/'+f).size,0),'bytes JS');
+}
+
+// La escena de Inicio existe en HTML, incluso antes de cargar la animación.
+const home = readFileSync('dist/index.html', 'utf8');
+assert(home.includes('id="litoral"') && home.includes('class="scrolly-stage"'));
+for (const layer of ['layer-bg', 'layer-mid', 'layer-fg']) {
+  assert(home.includes('id="' + layer + '"'), 'Falta capa de Inicio: ' + layer);
 }
 
 // Las cubiertas de Arte deben estar disponibles desde el mismo despliegue.
