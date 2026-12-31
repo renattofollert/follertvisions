@@ -54,12 +54,46 @@
     "id": "titanes-2026",
     "slug": "titanes-del-mar-2026",
     "title": "Titanes del Mar 2026: escalada en terreno",
-    "excerpt": "Registro audiovisual de una competencia de escalada junto al mar, realizado para Zona Boulder.",
-    "content": "Titanes del Mar es una de las piezas audiovisuales que realicé para Zona Boulder durante 2026. El edit ofrece un vistazo a la competencia y forma parte de mi trabajo de cobertura deportiva en el Litoral Central.\n\nEn este proyecto trabajé con una Canon T8i y Adobe Premiere Pro, a cargo de la realización y el montaje. Se suma al trabajo de contenido visual que desarrollé para Zona Boulder, tanto en la costa como en Santiago.",
+    "excerpt": "Cobertura audiovisual y fotográfica de escalada para Zona Boulder: movimiento, muro y comunidad.",
+    "content": "Titanes del Mar forma parte de mi trabajo de cobertura deportiva para Zona Boulder durante 2026. El proyecto reúne realización audiovisual y fotografía de competencia.\n\nEsta selección fotográfica recorre el movimiento en el muro, la concentración de quienes escalan y la participación de la comunidad. El registro busca contar la experiencia del encuentro, más allá de las imágenes de acción.",
     "category": "Audiovisual",
     "date": "2026-12-31",
     "readingTime": "1 min",
-    "published": true
+    "published": true,
+    "cover": "/projects/titanes-del-mar/accion.webp",
+    "coverAlt": "Escalador en un desplome con presas amarillas.",
+    "gallery": [
+      {
+        "src": "/projects/titanes-del-mar/accion.webp",
+        "section": "Competencia",
+        "alt": "Escalador en un desplome con presas amarillas.",
+        "caption": "Secuencia de movimiento sobre el muro inclinado."
+      },
+      {
+        "src": "/projects/titanes-del-mar/muro.webp",
+        "section": "Competencia",
+        "alt": "Escaladora en el muro con asistentes al fondo.",
+        "caption": "El muro y el entorno de la competencia."
+      },
+      {
+        "src": "/projects/titanes-del-mar/recorrido.webp",
+        "section": "Competencia",
+        "alt": "Escalador con camiseta de Zona Boulder trepando bajo iluminación lineal.",
+        "caption": "Movimiento y geometría de las presas."
+      },
+      {
+        "src": "/projects/titanes-del-mar/observacion.webp",
+        "section": "Comunidad",
+        "alt": "Persona con camiseta del evento observando a una escaladora.",
+        "caption": "La competencia vista desde el suelo."
+      },
+      {
+        "src": "/projects/titanes-del-mar/comunidad.webp",
+        "section": "Comunidad",
+        "alt": "Integrante de Zona Boulder mostrando una colección de stickers.",
+        "caption": "Identidad visual y comunidad durante el encuentro."
+      }
+    ]
   },
   {
     "id": "prensa-eventos",

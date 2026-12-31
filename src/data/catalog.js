@@ -44,6 +44,11 @@
  * @type {Record<string, { w: number; h: number; avif: boolean; w640: boolean; folder?: 'media' }>}
  */
 export const VERIFIED_IMAGE_STEMS = {
+  '/projects/titanes-del-mar/accion.webp': { w: 1280, h: 854, avif: false, w640: false },
+  '/projects/titanes-del-mar/muro.webp': { w: 1280, h: 854, avif: false, w640: false },
+  '/projects/titanes-del-mar/recorrido.webp': { w: 853, h: 1280, avif: false, w640: false },
+  '/projects/titanes-del-mar/observacion.webp': { w: 1280, h: 853, avif: false, w640: false },
+  '/projects/titanes-del-mar/comunidad.webp': { w: 1280, h: 853, avif: false, w640: false },
   cover_titanes_mar_1795716797957: { w: 1376, h: 768, avif: true, w640: true },
   cover_zona_boulder_1795716797906: { w: 1376, h: 768, avif: true, w640: true },
   foto_deporte_boulder_1795717214767: { w: 1200, h: 896, avif: true, w640: true },
@@ -75,6 +80,10 @@ export const VERIFIED_IMAGE_STEMS = {
 export function resolveVerifiedImage(coverBase, preferHiRes = false) {
   const clean = (coverBase || '').trim();
   const meta = VERIFIED_IMAGE_STEMS[clean] || VERIFIED_IMAGE_STEMS.hero_cinema_reel_1795716796890;
+
+  if (clean.startsWith('/projects/') && VERIFIED_IMAGE_STEMS[clean]) {
+    return { src: clean, srcHd: clean, webpSrcset: clean, avifSrcset: '', width: meta.w, height: meta.h };
+  }
 
   if (meta.folder === 'media') {
     const src960 = '/media/hero-poster.webp';
@@ -147,30 +156,42 @@ export const CATALOG_ITEMS = [
     colorTemp: 'cold',
     role: 'Dirección, Cámara & Montaje',
     tools: 'Canon T8i · Premiere Pro',
-    briefShort: 'Documentar competencia de escalada en roca costera integrando tensión deportiva y rompiente del Pacífico.',
-    executionShort: 'Cámara ágil en terreno con teleobjetivo rápido, planos costeros amplios y montaje percusivo.',
-    coverBase: 'cover_titanes_mar_1795716797957',
+    briefShort: 'Cobertura de competencia de escalada, movimiento y comunidad.',
+    executionShort: 'Registro de competencia, planos de contexto y montaje audiovisual.',
+    coverBase: '/projects/titanes-del-mar/accion.webp',
     videoUrl: 'https://vimeo.com/1251086670',
-    alt: 'Escalada en bloque costero frente a la rompiente del Pacífico en Titanes del Mar',
+    alt: 'Escalador en un desplome con presas amarillas.',
     galleryImages: [
       {
-        base: 'cover_titanes_mar_1795716797957',
-        caption: 'Lance exterior en granito frente a la marejada del Litoral Central.',
-        aspectRatio: '16/9',
-        alt: 'Titanes del Mar — Lance exterior frente al océano',
+        "base": "/projects/titanes-del-mar/accion.webp",
+        "caption": "Secuencia de movimiento sobre el muro inclinado.",
+        "aspectRatio": "16/9",
+        "alt": "Escalador en un desplome con presas amarillas."
       },
       {
-        base: 'serie_litoral_rocas_mar_1795740797908',
-        caption: 'Cantiles de roca costera bajo luz oblicua de última hora.',
-        aspectRatio: '16/9',
-        alt: 'Titanes del Mar — Cantiles de roca en el litoral',
+        "base": "/projects/titanes-del-mar/muro.webp",
+        "caption": "El muro y el entorno de la competencia.",
+        "aspectRatio": "16/9",
+        "alt": "Escaladora en el muro con asistentes al fondo."
       },
       {
-        base: 'foto_deporte_boulder_1795717214767',
-        caption: 'Concentración previa y lectura técnica de agarre.',
-        aspectRatio: '4/5',
-        alt: 'Titanes del Mar — Lectura técnica de bloque',
+        "base": "/projects/titanes-del-mar/recorrido.webp",
+        "caption": "Movimiento y geometría de las presas.",
+        "aspectRatio": "4/5",
+        "alt": "Escalador con camiseta de Zona Boulder trepando bajo iluminación lineal."
       },
+      {
+        "base": "/projects/titanes-del-mar/observacion.webp",
+        "caption": "La competencia vista desde el suelo.",
+        "aspectRatio": "16/9",
+        "alt": "Persona con camiseta del evento observando a una escaladora."
+      },
+      {
+        "base": "/projects/titanes-del-mar/comunidad.webp",
+        "caption": "Identidad visual y comunidad durante el encuentro.",
+        "aspectRatio": "16/9",
+        "alt": "Integrante de Zona Boulder mostrando una colección de stickers."
+      }
     ],
   },
   {
