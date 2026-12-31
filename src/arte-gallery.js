@@ -964,8 +964,9 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
 
   /* ---------- WebGL Initialization & Software-Renderer Detection ---------- */
+  const galleryMode = new URLSearchParams(location.search).get('vista') === 'galeria';
   let webglAvailable = false;
-  const isSoftwareGl = (() => {
+  const isSoftwareGl = galleryMode || (() => {
     try {
       const probe = doc.createElement('canvas').getContext('webgl2');
       if (!probe) return true;
@@ -1012,6 +1013,8 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     resolveHeroTexReady();
     resolveFirstFrameReady();
     body.classList.add('no-webgl');
+    const mode = doc.getElementById('art-mode');
+    if (mode && !galleryMode) mode.hidden = true;
     window.addEventListener('keydown', (event) => {
       if (currentProject && !loupe?.open && event.key === 'Escape') exitProjectUniverse();
     });
@@ -2072,5 +2075,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     renderer.dispose();
   }
 
-  window.addEventListener('pagehide', disposeAll);
+  window.addEventListener('pagehide', event => {
+    if (event.persisted) stopLoop();
+    else disposeAll();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) ensureLoopRunning();
+  });
 })();

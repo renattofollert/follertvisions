@@ -38,7 +38,7 @@ if (strip && frame && live) {
       const previous = frame.lastElementChild;
       frame.append(image);
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        image.animate([{clipPath:'inset(0 0 0 100%)',transform:'scale(1.1)'},{clipPath:'inset(0)',transform:'scale(1)'}], {duration:650,easing:'cubic-bezier(.65,0,.15,1)'}).finished.then(()=>previous?.remove());
+        image.animate([{opacity:0,transform:'scale(1.04)'},{opacity:1,transform:'scale(1)'}], {duration:650,easing:'cubic-bezier(.65,0,.15,1)'}).finished.then(()=>previous?.remove());
       } else previous?.remove();
       buttons.forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
       live.textContent = shot.titulo;
@@ -71,7 +71,7 @@ if (strip && frame && live) {
 }
 
 // La navegación funciona también sin el módulo de movimiento.
-if (document.querySelector('.coast')) {
+if (document.querySelector('#litoral')) {
   import('./horizonte.js').catch(() => { /* Mantener la composición estática. */ });
 }
 

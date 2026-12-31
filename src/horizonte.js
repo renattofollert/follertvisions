@@ -1,86 +1,49 @@
-// @ts-check
-// Una trayectoria en coordenadas de pantalla. Cada sección recorta su parte
-// para que la luz pase por detrás de las fotografías y la tipografía.
+// Una toma continua. Las distancias se recalculan al cambiar el contenido.
+const scene = document.getElementById('litoral');
+const [sky, sun, birds, water, point, rocks] = scene.children;
+const reflection = water.firstElementChild;
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
-const main = document.querySelector('main#contenido');
-const coast = document.querySelector('#audiovisual .coast');
-const clamp = (/** @type {number} */ n) => Math.min(1, Math.max(0, n));
-
-function sunset() {
-  if (!main || !coast || motion.matches) return;
-  const chapters = Array.from(main.querySelectorAll(':scope > section'));
-  const layers = chapters.map(section => {
-    const sky = document.createElement('div');
-    const disc = document.createElement('div');
-    sky.className = 'solar-sky';
-    sky.setAttribute('aria-hidden', 'true');
-    sky.append(disc);
-    section.append(sky);
-    return { section, sky, disc };
-  });
-  const waves = Array.from(coast.querySelectorAll('path'));
-  const footer = main.querySelector('#contacto footer');
-  let pending = 0;
-  function draw() {
-    pending = 0;
-    const w = document.documentElement.clientWidth;
-    const h = innerHeight;
-    const compact = w <= 720;
-    const boxes = layers.map(({sky}) => sky.getBoundingClientRect());
-    const last = layers[layers.length - 1].section.getBoundingClientRect();
-    const horizon = footer?.getBoundingClientRect().height || h * .14;
-    const travel = Math.max(1, last.bottom - boxes[0].top - h);
-    const p = clamp(-boxes[0].top / travel);
-    const water = clamp((h - boxes[1].top) / (h + boxes[1].height));
-    const dusk = clamp((h - last.top) / Math.min(h,last.height));
-    const radius = Math.min(w * (compact ? .177 : .115), h * .205, 184);
-    const x = w * ((compact ? .85 : .80) + .105 * Math.sin(p * Math.PI) + (compact ? -.13 : -.19) * dusk);
-    const start = compact ? Math.min(130, Math.max(106, h * .135)) : h * .21;
-    const y = start + (h - horizon + radius * .18 - start) * p;
-    const endSky = layers[layers.length - 1].sky;
-    if (endSky.style.getPropertyValue('--horizon') !== horizon + 'px') {
-      endSky.style.setProperty('--horizon', horizon + 'px');
-    }
-    const scale = .62 + .43 * Math.sin(Math.PI * p) + .34 * dusk;
-    const light = .94 - .54 * Math.sin(Math.PI * p) + .05 * dusk;
-    layers.forEach(({disc}, i) => {
-      const box = boxes[i];
-      disc.style.transform = 'translate3d(' + (x-box.left-100) + 'px,' +
-        (y-box.top-100) + 'px,0) scale(' + (radius*scale/100) + ')';
-      disc.style.opacity = String(light);
-    });
-    waves.forEach((wave,i) => wave.style.transform =
-      'translate(' + ((i ? 68 : -48)*water) + 'px,' + ((i ? -60 : -20)*water) + 'px)');
-  }
-  function schedule() {
-    if (!pending) pending = requestAnimationFrame(draw);
-  }
-  main.classList.add('solar-story');
-  draw();
-  const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(schedule) : null;
-  chapters.forEach(el => observer?.observe(el));
-  if (footer) observer?.observe(footer);
-  window.addEventListener('scroll', schedule, {passive:true});
-  window.addEventListener('resize', schedule);
-  window.addEventListener('pageshow', schedule);
-  return () => {
-    cancelAnimationFrame(pending);
-    observer?.disconnect();
-    window.removeEventListener('scroll', schedule);
-    window.removeEventListener('resize', schedule);
-    window.removeEventListener('pageshow', schedule);
-    main.classList.remove('solar-story');
-    layers.forEach(({sky}) => sky.remove());
-    waves.forEach(wave => wave.style.removeProperty('transform'));
-  };
+const clamp = v => Math.max(0, Math.min(1, v));
+function ease(value) {
+  const t = clamp(value);
+  return t * t * (3 - 2 * t);
 }
-let stop = sunset();
-function reset() {
-  stop?.();
-  stop = sunset();
+let width, height, range, radius, frame;
+function paint() {
+  frame = 0;
+  const y = Math.max(0, scrollY);
+  const t = clamp(y / range);
+  const start = ease(y / height);
+  const end = ease(1 - (range - y) / height);
+  const still = motion.matches;
+  const x = width * (still ? .76 : .77 - .55 * ease(t / .52) + .36 * ease((t - .52) / .48));
+  const opening = width <= 720 ? .15 : .225;
+  const altitude = still ? opening * height : height * (opening + (.77 - opening) * t) + radius * .28 * end;
+  const travel = still ? 0 : 2 * t - 1;
+  sky.style.opacity = start;
+  sun.style.transform = 'translate3d(' + (x-radius) + 'px,' + (altitude-radius) + 'px,0)';
+  sun.style.opacity = .87 - .57 * start + .7 * end;
+  birds.style.transform = 'translate3d(' + (-travel*18) + 'vw,' + travel*7 + 'vh,0)';
+  reflection.style.transform = 'translateX(' + (x-radius) + 'px)';
+  point.style.transform = 'translateX(' + travel*3 + 'vw)';
+  rocks.style.transform = 'translateX(' + (-travel*5) + 'vw)';
+  water.style.opacity = .12 * start + .88 * end;
+  point.style.opacity = .11 * start + .74 * end;
+  rocks.style.opacity = .15 * start + .85 * end;
 }
-motion.addEventListener('change',reset);
-if (import.meta.hot) import.meta.hot.dispose(() => {
-  motion.removeEventListener('change',reset);
-  stop?.();
-});
+function measure() {
+  width = scene.clientWidth;
+  height = Math.max(1, scene.clientHeight);
+  range = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+  radius = sun.offsetWidth / 2;
+  schedule();
+}
+function schedule() {
+  if (!frame) frame = requestAnimationFrame(paint);
+}
+measure();
+addEventListener('scroll', schedule, {passive:true});
+addEventListener('resize', measure);
+addEventListener('pageshow', measure);
+motion.addEventListener?.('change', schedule);
+if ('ResizeObserver' in window) new ResizeObserver(measure).observe(document.body);
