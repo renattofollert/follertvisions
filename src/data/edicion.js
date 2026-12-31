@@ -12,7 +12,7 @@ export const EDICION = {
   destacados: {
     principal: 'titanes-del-mar',
     secundario: 'zona-boulder-casa-rengo',
-    trio: ['brotherhood-fight-center', 'escudo-te-la-jugai', 'kem-ccu'],
+    duo: ['escudo-te-la-jugai', 'kem-ccu'],
   },
 
   /** Ensayo editorial que conecta la roca costera con el muro interior en Inicio. */
@@ -58,15 +58,15 @@ export const EDICION = {
       projectId: 'la-pata-mut',
     },
     {
-      src: '/src/assets/images/foto_editorial_santiago_1795717213462.jpg',
-      title: 'Estudio Editorial — Santiago',
-      caption: 'Presencia escénica en luz fría sobre arquitectura brutalista.',
-      year: '2025',
+      src: '/optimized/images/IMG_0984_a27c49e6-1600w.webp',
+      title: 'Cuaderno visual — Roca',
+      caption: 'Escalada en granito junto al mar.',
+      year: '2026',
       slot: 'fv-photo-slot--side',
       aspect: 'aspect-[3/4]',
       objectPos: 'object-[50%_18%]',
       sizes: '(max-width: 767px) 94vw, 38vw',
-      projectId: 'planta-mundo',
+      projectId: 'cuaderno-visual',
     },
   ],
 
@@ -79,7 +79,6 @@ export const EDICION = {
   videosRevisados: {
     'titanes-del-mar': false,
     'zona-boulder-casa-rengo': false,
-    'brotherhood-fight-center': false,
     'escudo-te-la-jugai': false,
     'kem-ccu': false,
     'birthday-timetravel': true,

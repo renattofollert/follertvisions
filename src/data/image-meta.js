@@ -18,15 +18,6 @@
 
 /** @type {Record<string, OptimizedImageMeta>} */
 export const IMAGE_META = {
-  "/src/assets/images/cover_brotherhood_fight_1795716798496.jpg": {
-    "src": "/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp",
-    "srcHi": "/optimized/images/cover_brotherhood_fight_1795716798496-1600w.webp",
-    "srcset": "/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp 960w, /optimized/images/cover_brotherhood_fight_1795716798496-1600w.webp 1376w",
-    "w": 1376,
-    "h": 768,
-    "w960": 960,
-    "h960": 536
-  },
   "/src/assets/images/cover_titanes_mar_1795716797957.jpg": {
     "src": "/optimized/images/cover_titanes_mar_1795716797957-960w.webp",
     "srcHi": "/optimized/images/cover_titanes_mar_1795716797957-1600w.webp",

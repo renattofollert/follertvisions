@@ -236,7 +236,6 @@ const reelFrames = [
   path.join(IMAGES_DIR, 'cover_zona_boulder_1795716797906.jpg'),
   path.join(IMAGES_DIR, 'hero_cinema_reel_1795716796890.jpg'),
   path.join(IMAGES_DIR, 'cover_titanes_mar_1795716797957.jpg'),
-  path.join(IMAGES_DIR, 'cover_brotherhood_fight_1795716798496.jpg'),
 ].filter((p) => fs.existsSync(p));
 
 const posterSmPath = path.join(OUT_MEDIA_DIR, 'hero-poster-640w.webp');

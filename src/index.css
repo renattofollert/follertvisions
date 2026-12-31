@@ -1014,17 +1014,13 @@
     gap: 2rem;
   }
 
-  .fv-av-trio__a {
-    grid-column: 1 / span 5;
-  }
-
   .fv-av-trio__b {
-    grid-column: 6 / span 4;
-    margin-top: clamp(2rem, 5vw, 4.5rem);
+    grid-column: 1 / span 8;
+    margin-top: 0;
   }
 
   .fv-av-trio__c {
-    grid-column: 10 / -1;
+    grid-column: 9 / -1;
   }
 }
 

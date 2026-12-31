@@ -183,40 +183,6 @@ export const PHOTO_SERIES = [
     ],
   },
   {
-    seriesCode: '10',
-    projectId: 'planta-mundo',
-    project: 'Estudios Botánicos & Óptica',
-    theme: 'Editorial',
-    date: '2025-11',
-    dateLabel: 'Nov 2025',
-    year: '2025',
-    client: 'Serie Editorial',
-    location: 'Santiago, CL',
-    role: 'Dirección de Arte & Macro',
-    camera: 'Macro 90mm · Difusión Natural',
-    summary:
-      'Equilibrio entre materia orgánica, refracción óptica y luz natural difundida sobre base mineral.',
-    frames: [
-      {
-        id: 'PM-01',
-        src: '/src/assets/images/foto_editorial_santiago_1795717213462.jpg',
-        caption: 'Composición botánica en luz natural difundida sobre base mineral.',
-        category: 'Editorial',
-        orientation: '3:4',
-        featured: true,
-        order: 6,
-      },
-      {
-        id: 'PM-02',
-        src: '/src/assets/images/foto_producto_lente_1795717214582.jpg',
-        caption: 'Detalle de textura orgánica y superficie óptica limpia.',
-        category: 'Editorial',
-        orientation: '1:1',
-        order: 11,
-      },
-    ],
-  },
-  {
     seriesCode: '12',
     projectId: 'cuaderno-visual',
     project: 'Cuaderno Visual — Santiago / Costa',
@@ -304,7 +270,6 @@ const SERIES_PALETTES = {
   'litoral-central': ['#1E282E', '#6D685E', '#C7BFB0'],
   'retrato-urbano': ['#222220', '#69665F', '#111110'],
   'la-pata-mut': ['#33281E', '#9B7A54', '#161412'],
-  'planta-mundo': ['#1F2921', '#5D6E59', '#D6D1C6'],
   'cuaderno-visual': ['#18191B', '#4B5056', '#0B0B0A'],
 };
 
