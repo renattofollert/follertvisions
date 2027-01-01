@@ -140,5 +140,3 @@
 @media(max-width:720px){.hero-type h1 .fv-original{width:87vw}}
 @media(prefers-reduced-motion:no-preference){.hero-type h1 .fv-original{animation:develop .74s cubic-bezier(.2,.72,.22,1)}}
 .home-author{display:none}
-.fv-header.over-hero:not(.is-solid):not(.is-menu-open) .fv-original{display:none}
-.fv-header.over-hero:not(.is-solid):not(.is-menu-open) .home-author{display:block}
