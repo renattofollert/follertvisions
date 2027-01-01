@@ -1,12 +1,12 @@
 @font-face{font-family:Inter;src:url(/fonts/inter-latin-400-normal.woff2)}
 @font-face{font-family:Anton;src:url(/fonts/anton-latin-400-normal.woff2)}
 :root{
-  --paper:#F2ECE1;
-  --sun:#E88164;
-  --ink:#182436;
-  --sand:color-mix(in srgb,var(--paper) 78%,var(--sun));
-  --bay:color-mix(in srgb,var(--paper) 82%,var(--ink));
-  --cape:color-mix(in srgb,var(--paper) 69%,var(--ink));
+  --paper:#FFF8E9;
+  --sun:#FF532B;
+  --ink:#092748;
+  --sand:#073762;
+  --bay:url(#water);
+  --cape:#146CA0;
   --gutter:6vw;
   color:var(--ink);
   background:var(--paper);
@@ -62,7 +62,7 @@ figcaption{margin-top:.8rem}
 .diptych{align-items:start;grid-template-columns:4fr 5fr}
 .diptych figure+figure{margin-top:12svh}
 #fotografia{padding-bottom:18svh}
-#arte{padding-bottom:45svh;min-height:125svh}
+#arte{padding-bottom:10svh;min-height:85svh}
 #perfil,footer{color:var(--paper);background:var(--ink)}
 #perfil{position:relative;min-height:110svh}
 #perfil:before{content:"";position:absolute;bottom:99.9%;width:100%;height:13svh;background:var(--ink);clip-path:ellipse(105% 100% at 95% 100%)}
@@ -88,7 +88,7 @@ footer nav{border-top:1px solid var(--sun);padding-top:2rem;flex-wrap:wrap}
   #preview figcaption{font-size:.75rem}
   .diptych figure+figure{margin:0}
   .bio h2,h2{font-size:12vw}
-  #arte{padding-bottom:45svh}
+  #arte{padding-bottom:10svh}
   footer nav{gap:1rem}
   .farewell img{max-height:28svh}
 }
@@ -103,3 +103,25 @@ footer nav{border-top:1px solid var(--sun);padding-top:2rem;flex-wrap:wrap}
 .arrow.back{transform:rotate(-90deg)}
 .rows button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 @media(max-width:767px){.rows button{scroll-margin-top:calc(30svh + 6rem)}}
+#audiovisual,#cuaderno,#fotografia,#arte{background:var(--paper)}
+#audiovisual,#fotografia{margin-bottom:42svh}
+#cuaderno{background:#ffda87}
+#arte{margin-bottom:94svh;background:#a3e8ec}
+#perfil i,footer i{color:#ff8760}
+#audiovisual i,#fotografia i,#arte i{color:#00649a}
+#cuaderno i{color:#9c3419}
+.rows button[aria-pressed=true] small{font-weight:bold;color:#b0320e}
+header>a:last-child,.mast a{background:var(--ink);color:var(--paper)}
+.mast a{display:inline-block;padding:.65em 1.2em;border-radius:2em}
+header>a:last-child:hover,.mast a:hover{background:var(--sun);color:var(--ink);text-decoration:none}
+.jump,.bio a{text-decoration:underline;text-underline-offset:.3em}
+footer>a:hover{color:#ff916f;text-decoration:none}
+.rail span{box-shadow:0 0 0 1px var(--ink)}
+@media(max-width:767px){#audiovisual i{display:block}}
+@media(min-aspect-ratio: 8/5){#hero{padding-top:23svh}.mast{width:min(54vw,90svh)}}
+@media(min-aspect-ratio: 19/10){
+  #sun{cx:72%}
+  .mast p{margin:0}
+  h1{margin:.35rem 0}
+  header{padding-top:.75rem}
+}

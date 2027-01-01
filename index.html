@@ -8,7 +8,7 @@
       name="description"
       content="Portafolio de autor de Renato Follert Pérez (FOLLERTVISION). Fotografía editorial, realización audiovisual, publicidad y dirección de arte desde Santiago y el litoral central, Chile."
     />
-    <meta name="theme-color" content="#F2ECE1" />
+    <meta name="theme-color" content="#FFF8E9" />
     <link rel="canonical" href="https://follertvisions.cl/" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -92,7 +92,15 @@
     <main id="contenido">
       <div id="litoral" class="scrolly-stage" aria-hidden="true">
         <svg class="land" width="100%" height="100%" focusable="false">
-          <g id="layer-bg"><circle id="sun" cx="79%" cy="24%" r="10%" fill="#E88164"/>
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="#82D9F4"/><stop offset=".45" stop-color="#FFF5D8"/><stop offset=".76" stop-color="#FFAE68"/>
+            </linearGradient>
+            <linearGradient id="water" x2="0" y2="1">
+              <stop stop-color="#10BFC9"/><stop offset="1" stop-color="#005597"/>
+            </linearGradient>
+          </defs>
+          <g id="layer-bg"><rect width="100%" height="100%" fill="url(#sky)"/><circle id="sun" cx="79%" cy="24%" r="10%" fill="#FF532B"/>
             <svg class="bandada" x="56%" y="26%" width="17%" height="8%" viewBox="0 0 240 88" fill="currentColor">
               <path d="M2 53q24-9 39 4 5-16 32-20-24 9-30 27Q28 51 2 53M103 23q12-7 22-1 4-10 23-12-17 5-21 17-10-6-24-4M159 64q22-17 40-9 4-12 33-14-24 6-31 20-17-8-42 3"/>
             </svg>
@@ -105,14 +113,18 @@
             <svg class="ondas" x="0" y="77%" width="100%" height="23%" viewBox="0 0 1200 200" preserveAspectRatio="none">
               <path fill="currentColor" d="M0 27l105 2 100-3 180 5-192-1L0 34M520 17l317 1 173-4 190 2v3l-329 1M320 68l204-3 40 3 196-1-162 4-78-2M0 102l203-3 45 4 171-2-140 6-81-3L0 109M768 94l213-7 74 3 145-6v8l-117 2-100-2M402 157l190-9 187 4 129-5-115 10-212-2"/>
             </svg>
-            <svg class="punta" x="-6%" y="60.2%" width="112%" height="21%" viewBox="0 0 1200 200" preserveAspectRatio="none" fill="currentColor">
-              <path d="M0 35l67 18 41-8 32 4 29 24 39 2 42 22 56 12 16 14 106 10 23 11 38 5 42 11H0M1200 0l-71 20-37 31-27-4-39 28-18-3-72 36-57 2-87 36h408"/>
+            <svg class="punta" x="-6%" y="60%" width="112%" height="21%" viewBox="0 0 1200 200" preserveAspectRatio="none" fill="currentColor">
+              <path d="M0 35l67 18 41-8 32 4 29 24 39 2 42 22 56 12 16 14 106 10 23 11 38 5 42 12H0ZM1200 0l-71 20-37 31-27-4-39 28-18-3-72 36-57 2-87 50H1200Z"/>
             </svg>
           </g>
           <svg id="night" width="100%" height="110%" y="100%" viewBox="0 0 1200 900" preserveAspectRatio="none">
             <path d="M0 180Q200 160 420 60T750 0H1200V900H0Z"/>
           </svg>
           <g id="layer-fg">
+            <svg class="sail" x="53%" y="78%" width="6%" height="6%" viewBox="0 0 52 58">
+              <path fill="#fff8df" d="M29 0v45H5L29 0M32 13l15 32H32Z"/>
+              <path fill="#092748" d="M1 48h50l-8 7H9Z"/>
+            </svg>
             <svg class="roquerio" x="-6%" y="69%" width="112%" height="31%" viewBox="0 0 1200 240" preserveAspectRatio="none" fill="currentColor">
               <path d="M0 8l61 18 23 41 35 6 16 26 46-5 21 17 35 2 31 55 43 1 28 25 42-5 86 51H0M1200 22l-82 32-23 53-60-7-43 52-13-7-45 6-17 41-23-6-34 7-17 21-62 4-28 22h447"/>
             </svg>
@@ -128,7 +140,7 @@
         </div>
       </section>
       <section id="audiovisual">
-        <h2>Mis proyectos</h2>
+        <h2>Proyectos <i>seleccionados</i></h2>
         <div class="pair works">
           <figure id="preview">
             <img src="/projects/zona-boulder/casa-rengo-muro.webp" alt="Escalador en Casa Rengo">
@@ -166,8 +178,8 @@
           <div><a href="/blog#nota/zona-boulder-del-litoral-a-santiago">Cómo una Z terminó en una polera llena de presas <span class="arrow up" aria-hidden="true"></span></a>
           <a href="/blog#nota/ladera-sur-food-service">¿Cuándo dejo de sacar fotos? <span class="arrow up" aria-hidden="true"></span></a>
           <a href="/blog#nota/titanes-del-mar-2026">Lo que pasa entre cada intento <span class="arrow up" aria-hidden="true"></span></a>
-          <a href="/blog#nota/versus-2026-detras-de-la-historia">Detrás de la historia · Concepto publicitario en dupla · Versus 2026 <span class="arrow up" aria-hidden="true"></span></a>
-          <a href="/blog#nota/viterra-fotografia-en-feria">Viterra · Serie documental · Cuatro distancias a una mesa <span class="arrow up" aria-hidden="true"></span></a>
+          <a href="/blog#nota/versus-2026-detras-de-la-historia">Versus 2026 · Una idea en dupla <span class="arrow up" aria-hidden="true"></span></a>
+          <a href="/blog#nota/viterra-fotografia-en-feria">Viterra · Cuatro distancias a una mesa <span class="arrow up" aria-hidden="true"></span></a>
           <a class="jump" href="/blog">Leer el diario <span class="arrow up" aria-hidden="true"></span></a></div>
         </div>
       </section>

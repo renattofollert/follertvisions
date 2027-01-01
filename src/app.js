@@ -67,8 +67,13 @@ function coast() {
       }
     }
     track('#sun','cy',[[0,'24%'],[work,'66%'],[diary,'71%'],[gallery,'74%'],[art,'75%'],[horizon,'76%'],[profile,'100%'],[end,'110%']]);
-    track('#sun','r',[[0,'10%'],[work,'9%'],[diary,'5%'],[gallery,'3%'],[horizon,'9%']]);
-    track('.punta','y',[[0,'60%'],[work,'53%'],[diary,'58%'],[gallery,'55%'],[horizon,'82%']]);
+    track('#sun','r',[[0,innerWidth > innerHeight * 1.9 ? '7%' : '10%'],[work,'9%'],[diary,'5%'],[gallery,'3%'],[horizon,'9%']]);
+    // Anchor the headlands to the waterline as their height changes.
+    const capes = [[0,60],[work,53],[diary,58],[gallery,55],[horizon,74]];
+    track('.punta','y',capes.map(([t,y]) => [t,y+'%']));
+    track('.punta','height',capes.map(([t,y]) => [t,(76-y)*1.25+'%']));
+    track('.sail','x',[[0,'53%'],[gallery,'35%'],[horizon,'26%']]);
+    timeline.to('.sail',{opacity:0,duration:horizon-art,ease:'none'},art);
     track('#night','y',[[0,'110%'],[art,'105%'],[horizon,'76%'],[profile,'0%']]);
     track('.roquerio','y',[[0,'69%'],[work,'78%'],[gallery,'69%'],[horizon,'102%']]);
     timeline.fromTo('.bandada',{opacity:1},{x:90,opacity:0,duration:work*.65},0);
