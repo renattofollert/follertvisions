@@ -9,7 +9,7 @@ export const SOCIAL_CONFIG = {
   instagramHandle: '@follertvisions',
   linkedin: 'https://www.linkedin.com/in/renato-follert-393b74266',
   /** URL opcional verificada de Behance. Dejar vacío para ocultar el enlace. */
-  behance: '',
+  behance: 'https://www.behance.net/renafollert',
   /** Ruta opcional verificada a un PDF estático. Dejar vacío para usar "Guardar como PDF". */
   portfolioPdfUrl: '',
   siteUrl: 'https://follertvisions.cl',

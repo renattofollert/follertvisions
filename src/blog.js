@@ -25,16 +25,19 @@ if (topics && search instanceof HTMLInputElement && found) {
   topics.hidden = search.hidden = false;
   const controls = topics.querySelectorAll('button');
   const rows = Array.from(document.querySelectorAll('[data-category]'));
+  const feature = document.querySelector('[data-feature-story]');
   let topic = '';
   const normalize = (/** @type {string} */ s)=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const updateList = () => {
     let count = 0;
     const query = normalize(search.value.trim());
     for(const row of rows){
-      const show = (!topic || row.getAttribute('data-category')===topic) && normalize(row.textContent||'').includes(query);
+      const filtered = Boolean(topic || query);
+      const show = (!topic || row.getAttribute('data-category')===topic) && normalize((row.textContent||'')+' '+(row.getAttribute('data-search')||'')).includes(query) && (filtered || !row.hasAttribute('data-featured'));
       row.toggleAttribute('hidden', !show);
       if(show) count++;
     }
+    feature?.toggleAttribute('hidden', Boolean(query || topic));
     found.textContent = !count ? 'Sin resultados. Prueba otro tema o cambia la búsqueda.' : query || topic ? count + (count===1?' resultado':' resultados') : '';
   }
   controls.forEach(button=>button.onclick=()=>{
@@ -43,6 +46,7 @@ if (topics && search instanceof HTMLInputElement && found) {
     updateList();
   });
   search.oninput=updateList;
+  updateList();
 }
 
 const reader = /** @type {HTMLDialogElement} */ (document.querySelector('#note-reader'));
@@ -51,6 +55,8 @@ const back = /** @type {HTMLButtonElement} */ (document.querySelector('#back'));
 const share = /** @type {HTMLButtonElement} */ (document.querySelector('#share'));
 const meter = /** @type {HTMLElement} */ (reader.querySelector('.meter'));
 const title=document.title;
+/** @type {HTMLElement|null} */
+let returnFocus = null;
 function progress(){
   const length=reader.scrollHeight-reader.clientHeight;
   meter.style.transform='scaleX('+(length>0?Math.min(1,reader.scrollTop/length):1)+')';
@@ -64,7 +70,10 @@ function route(){
   page.replaceChildren(template.content.cloneNode(true));
   share.textContent='Copiar enlace';
   document.title=page.querySelector('h2')?.textContent+' — Fuera de cuadro';
-  if(!reader.open){reader.showModal();lockBodyScroll()}
+  if(!reader.open){
+    returnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    reader.showModal();lockBodyScroll();
+  }
   reader.scrollTop=0;
   back.focus({preventScroll:true});
   progress();
@@ -76,6 +85,8 @@ reader.addEventListener('close',()=>{
   page.replaceChildren();
   document.title=title;
   if(location.hash.startsWith('#nota/'))history.replaceState(null,'',location.pathname+location.search);
+  if(returnFocus?.isConnected) returnFocus.focus({preventScroll:true});
+  returnFocus=null;
 });
 back.onclick=()=>reader.close();
 share.onclick=async()=>{

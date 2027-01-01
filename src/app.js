@@ -129,10 +129,9 @@ function renderAudiovisualShowcase() {
   const byId = (/** @type {string} */ id) => VIDEO_WORKS.find((w) => w.projectId === id);
   const titanes = byId(EDICION.destacados.principal) || VIDEO_WORKS[2] || VIDEO_WORKS[0];
   const zona = byId(EDICION.destacados.secundario) || VIDEO_WORKS[0];
-  const trioIds = EDICION.destacados.trio;
-  const brotherhood = byId(trioIds[0]) || VIDEO_WORKS[4] || VIDEO_WORKS[0];
-  const escudo = byId(trioIds[1]) || VIDEO_WORKS[1] || VIDEO_WORKS[0];
-  const kem = byId(trioIds[2]) || VIDEO_WORKS[3] || VIDEO_WORKS[0];
+  const duoIds = EDICION.destacados.duo;
+  const escudo = byId(duoIds[0]) || VIDEO_WORKS[1] || VIDEO_WORKS[0];
+  const kem = byId(duoIds[1]) || VIDEO_WORKS[3] || VIDEO_WORKS[0];
 
   const zonaDetail = zona.gallery[1]?.src || '/src/assets/images/foto_deporte_boulder_1795717214767.jpg';
   const zonaDetailSlide = isVideoApproved(zona.projectId) ? 2 : 1;
@@ -205,45 +204,22 @@ function renderAudiovisualShowcase() {
         data-open-video="${escapeHtml(zona.projectId)}"
         data-slide="${zonaDetailSlide}"
         class="fv-work-trigger fv-av-pair__detail"
-        aria-label="${escapeHtml(zona.displayTitle)} — detalle en muro"
+        aria-label="${escapeHtml(zona.displayTitle)} — gráfica para polera"
       >
         ${renderMediaBlockHtml({
           rawSrc: zonaDetail,
-          alt: 'Detalle de magnesio suspendido en muro técnico — Zona Boulder',
+          alt: 'Diseño de polera con presas de escalada',
           sizes: '(max-width: 1023px) 94vw, 32vw',
           frameClass: 'media-frame aspect-[4/3] w-full',
           imgClass: 'media-img object-center',
           loading: 'lazy',
         })}
-        <p class="fv-meta-tag fv-muted-text mt-3">Detalle · Luz cenital y magnesio</p>
+        <p class="fv-meta-tag fv-muted-text mt-3">Zona Boulder · Gráfica para polera</p>
       </button>
     </div>
 
-    <!-- 4. Asymmetric Trio (Brotherhood, Escudo, Kem vertical) -->
+    <!-- 4. Asymmetric Duo (Escudo, Kem vertical) -->
     <div data-reveal class="fv-av-trio">
-      <button
-        type="button"
-        data-open-video="${escapeHtml(brotherhood.projectId)}"
-        class="fv-work-trigger fv-av-trio__a"
-        aria-label="${escapeHtml(brotherhood.displayTitle)} — ${escapeHtml(brotherhood.year)}"
-      >
-        ${renderMediaBlockHtml({
-          rawSrc: brotherhood.cover,
-          alt: brotherhood.displayTitle,
-          sizes: '(max-width: 1023px) 94vw, 42vw',
-          frameClass: 'media-frame aspect-[16/10] w-full',
-          imgClass: 'media-img object-[50%_22%]',
-          loading: 'lazy',
-        })}
-        <div class="fv-work-caption">
-          <div>
-            <h3 class="fv-work-title">${escapeHtml(brotherhood.displayTitle)}</h3>
-            <p class="fv-meta-tag fv-muted-text mt-1">${escapeHtml(brotherhood.projectType)} · ${escapeHtml(brotherhood.year)}</p>
-          </div>
-          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-        </div>
-      </button>
-
       <button
         type="button"
         data-open-video="${escapeHtml(escudo.projectId)}"

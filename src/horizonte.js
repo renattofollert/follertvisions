@@ -53,7 +53,7 @@ if (scene && story) {
           trigger: story,
           start: 'top top',
           end: 'bottom bottom',
-          scrub: true,
+          scrub: 0.35,
           invalidateOnRefresh: true,
         },
       });
@@ -62,13 +62,13 @@ if (scene && story) {
         // First light: reveal the sky while retaining the photographic hero.
         .fromTo(sky, { opacity: 0 }, { opacity: 1, duration: .2, ease: 'sine.inOut' }, 0)
         .fromTo(sun, { x: () => w() * .77, y: () => h() * altitude(), opacity: .87 }, {
-          x: () => w() * .22, y: () => h() * ((altitude() + .77) / 2), opacity: .30,
+          x: () => w() * .54, y: () => h() * ((altitude() + .77) / 2), opacity: .60,
           duration: .52, ease: 'sine.inOut',
         }, 0)
-        .to(sun, { x: () => w() * .58, y: () => h() * .81, duration: .48, ease: 'sine.inOut' }, .52)
+        .to(sun, { x: () => w() * .32, y: () => h() * .81, duration: .48, ease: 'sine.inOut' }, .52)
         .to(sun, { opacity: 1, duration: .2, ease: 'sine.inOut' }, .8)
-        .fromTo(reflection, { x: () => w() * .77 }, { x: () => w() * .22, duration: .52, ease: 'sine.inOut' }, 0)
-        .to(reflection, { x: () => w() * .58, duration: .48, ease: 'sine.inOut' }, .52)
+        .fromTo(reflection, { x: () => w() * .77 }, { x: () => w() * .54, duration: .52, ease: 'sine.inOut' }, 0)
+        .to(reflection, { x: () => w() * .32, duration: .48, ease: 'sine.inOut' }, .52)
         // Different depths travel at different rates; preserve edge overscan.
         .fromTo(birds, { x: () => w() * .18, y: () => -h() * .07 }, {
           x: () => -w() * .18, y: () => h() * .07, duration: 1,

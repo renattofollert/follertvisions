@@ -2,8 +2,9 @@
 import { initSharedHeader } from './components/header.js';
 import { escapeHtml, renderMediaBlockHtml } from './components/ui.js';
 import { initEditorialTransitions } from './transitions.js';
-import { VIDEO_WORKS, PHOTO_SERIES } from './data/works.js';
+import { VIDEO_WORKS, PHOTO_SERIES, WORKS } from './data/works.js';
 
+import { openMedia } from './components/media-controller.js';
 import { SOCIAL_CONFIG } from './config/social.js';
 
 function renderPortfolio() {
@@ -23,7 +24,7 @@ function renderPortfolio() {
   if (videosHost) {
     videosHost.innerHTML = VIDEO_WORKS.map((work, idx) => {
       return `
-        <article class="grid grid-cols-1 md:grid-cols-12 gap-6 pb-8 border-b border-[color:var(--border-hairline)] print-avoid-break">
+        <article id="obra-${escapeHtml(work.projectId || work.id)}" class="grid grid-cols-1 md:grid-cols-12 gap-6 pb-8 border-b border-[color:var(--border-hairline)] print-avoid-break">
           <div class="md:col-span-5">
             ${renderMediaBlockHtml({
               rawSrc: work.cover, alt: work.displayTitle || work.title, loading: idx < 2 ? 'eager' : 'lazy',
@@ -38,6 +39,7 @@ function renderPortfolio() {
               <p class="fv-meta-tag fv-muted-text mt-1">${escapeHtml(work.client)} · ${escapeHtml(work.role)}</p>
               <p class="mt-3 text-sm leading-relaxed text-[color:var(--ink-secondary)]">${escapeHtml(work.hook || work.brief || '')}</p>
             </div>
+            <button type="button" data-portfolio-open="${escapeHtml(work.projectId || work.id)}" class="no-print fv-btn-outline self-start">Abrir proyecto</button>
           </div>
         </article>
       `;
@@ -48,7 +50,7 @@ function renderPortfolio() {
     photosHost.innerHTML = PHOTO_SERIES.map((series) => {
       const coverSrc = series.frames[0]?.src || '';
       return `
-        <article class="flex flex-col gap-3 pb-6 border-b border-[color:var(--border-hairline)] print-avoid-break">
+        <article id="obra-${escapeHtml(series.projectId)}" class="flex flex-col gap-3 pb-6 border-b border-[color:var(--border-hairline)] print-avoid-break">
           ${renderMediaBlockHtml({
               rawSrc: coverSrc, alt: series.project, loading: 'lazy',
               sizes:'(max-width: 767px) 94vw, 40vw',
@@ -56,8 +58,9 @@ function renderPortfolio() {
             })}
           <p class="fv-meta-tag fv-accent-text tabular-nums">${escapeHtml(series.seriesCode)} · ${escapeHtml(series.year)}</p>
           <h3 class="font-display font-bold text-lg tracking-[-0.02em]">${escapeHtml(series.project)}</h3>
-          <p class="fv-meta-tag fv-muted-text">${escapeHtml(series.client)} · ${escapeHtml(series.camera || '')}</p>
+          <p class="fv-meta-tag fv-muted-text">${escapeHtml(series.client)} · ${escapeHtml(series.location || '')}</p>
           <p class="text-sm leading-relaxed text-[color:var(--ink-secondary)]">${escapeHtml(series.summary || '')}</p>
+          <button type="button" data-portfolio-open="${escapeHtml(series.projectId)}" class="no-print fv-btn-outline self-start">Ver fotografías</button>
         </article>
       `;
     }).join('');
@@ -93,15 +96,28 @@ function bootPortfolio() {
   initSharedHeader({ activeRoute: 'portfolio' });
   initEditorialTransitions();
   renderPortfolio();
+  if(location.hash.startsWith('#obra-')) document.getElementById(location.hash.slice(1))?.scrollIntoView({block:'start'});
 
-  const printBtn = document.getElementById('print-portfolio-btn');
-  printBtn?.addEventListener('click', () => window.print());
+  document.querySelectorAll('[data-portfolio-open]').forEach(button=>button.addEventListener('click',()=>{
+    if (!(button instanceof HTMLElement)) return;
+    const projectId=button.dataset.portfolioOpen;
+    const work=WORKS.find(work=>work.projectId===projectId||work.id===projectId);
+    if(work) void openMedia({kind:work.type==='PHOTO'?'SERIES':'PROJECT',projectId},{sourcePage:'portfolio',projectIds:WORKS.map(w=>w.projectId||w.id),triggerEl:button});
+  }));
+  const printBtn = /** @type {HTMLButtonElement|null} */ (document.getElementById('print-portfolio-btn'));
+  async function printPortfolio(){
+    if(printBtn) {printBtn.disabled=true;printBtn.textContent='Preparando PDF…';}
+    const imgs=Array.from(document.querySelectorAll('main img')).filter(img=>img instanceof HTMLImageElement);
+    imgs.forEach(img=>img.loading='eager');
+    await Promise.race([Promise.allSettled(imgs.map(img=>img.decode())),new Promise(resolve=>window.setTimeout(resolve,8000))]);
+    if(printBtn){printBtn.disabled=false;printBtn.textContent='Guardar como PDF';}
+    window.print();
+  }
+  printBtn?.addEventListener('click', () => void printPortfolio());
 
   const params = new URLSearchParams(window.location.search);
   if (params.get('print') === '1') {
-    window.setTimeout(() => {
-      window.print();
-    }, 650);
+    void printPortfolio();
   }
 }
 

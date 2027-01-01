@@ -1,1 +1,175 @@
-[]
+[
+  {
+    "id": "zona-boulder-2026",
+    "slug": "zona-boulder-del-litoral-a-santiago",
+    "title": "Zona Boulder: del litoral a Santiago",
+    "excerpt": "Cómo una Z terminó en una polera llena de presas.",
+    "content": "Cuando escalo, antes de tocar el muro ya estoy buscando por dónde subir. Para diseñar la polera de Zona Boulder hice algo parecido. Repartí las presas sobre la tela y las uní con líneas moradas. Se puede seguir el recorrido con el dedo.\n\nEsa fue una de las aplicaciones del rediseño que trabajé para la apertura de Casa Rengo, en Ñuñoa. En el logo, la Z toma la forma de un rayo. En la polera me di el gusto de ocupar mucho más espacio.\n\nDespués me tocó fotografiar la apertura. En una de las fotos, de espaldas a la cámara, un escalador lleva la marca en la polera. Me gusta ver dónde terminó el diseño.",
+    "category": "Identidad y campaña",
+    "date": "2026-12-31",
+    "readingTime": "1 min",
+    "published": true,
+    "cover": "/projects/zona-boulder/casa-rengo-muro.webp",
+    "coverAlt": "Escalador de espaldas en un muro azul con presas de colores.",
+    "gallery": [
+      {
+        "section": "Identidad visual",
+        "src": "/projects/zona-boulder/identidad-logo.webp",
+        "caption": "La Z y el rayo en una sola tinta.",
+        "alt": "Logotipo blanco de Zona Boulder con símbolo Z."
+      },
+      {
+        "section": "Identidad visual",
+        "src": "/projects/zona-boulder/merch-grafica.webp",
+        "caption": "Una ruta de presas para llevar en la polera.",
+        "alt": "Gráfica de merch con presas amarillas y verdes y líneas moradas."
+      },
+      {
+        "section": "Casa Rengo · Santiago",
+        "src": "/projects/zona-boulder/casa-rengo-muro.webp",
+        "caption": "La marca en la espalda de un escalador.",
+        "alt": "Escalador de espaldas en un muro azul con presas de colores."
+      },
+      {
+        "section": "Casa Rengo · Santiago",
+        "src": "/projects/zona-boulder/casa-rengo-apertura.webp",
+        "caption": "Palabras de bienvenida junto al muro de Casa Rengo.",
+        "alt": "Asistentes reunidos junto al muro de escalada."
+      },
+      {
+        "section": "Fotografía de roca · Litoral",
+        "src": "/projects/zona-boulder/roca-mar.webp",
+        "caption": "Una pausa frente al Pacífico.",
+        "alt": "Escalador entre roqueríos frente al océano."
+      },
+      {
+        "section": "Fotografía de roca · Litoral",
+        "src": "/projects/zona-boulder/roca-comunidad.webp",
+        "caption": "El grupo entre los bloques del litoral.",
+        "alt": "Grupo de escaladores y asistentes sobre los roqueríos."
+      }
+    ]
+  },
+  {
+    "id": "titanes-2026",
+    "slug": "titanes-del-mar-2026",
+    "title": "Titanes del Mar: lo que pasa entre cada intento",
+    "excerpt": "En una de mis fotos favoritas de la competencia, la persona que está más cerca de la cámara tiene los dos pies en el suelo.",
+    "content": "Cuando alguien está a punto de alcanzar una presa, cuesta mirar para otro lado. Me pasa escalando y también con la cámara en la mano. En Titanes del Mar quise abrir un poco el plano para ver quién más estaba pendiente de ese movimiento.\n\nEn la foto se ve una espalda en primer plano, una planilla y, más allá, una escaladora. La dirección de la mirada te lleva hasta ella. Si recorto la foto para dejarla sola en el muro, pierdo justo lo que me interesa de ese intento.\n\nPara la cobertura de Zona Boulder también guardé un retrato junto a una colección de stickers. Me gusta cerrar la serie ahí, con alguien que por fin mira a la cámara.",
+    "category": "Audiovisual",
+    "date": "2026-12-31",
+    "readingTime": "1 min",
+    "published": true,
+    "cover": "/projects/titanes-del-mar/accion.webp",
+    "coverAlt": "Escalador en un desplome con presas amarillas.",
+    "gallery": [
+      {
+        "src": "/projects/titanes-del-mar/accion.webp",
+        "section": "Competencia",
+        "alt": "Escalador en un desplome con presas amarillas.",
+        "caption": "En el desplome, los pies quedan por encima de la cabeza."
+      },
+      {
+        "src": "/projects/titanes-del-mar/muro.webp",
+        "section": "Competencia",
+        "alt": "Escaladora en el muro con asistentes al fondo.",
+        "caption": "Desde abajo se alcanza a ver al público detrás del muro."
+      },
+      {
+        "src": "/projects/titanes-del-mar/recorrido.webp",
+        "section": "Competencia",
+        "alt": "Escalador con camiseta de Zona Boulder trepando bajo iluminación lineal.",
+        "caption": "La luz del techo sigue la diagonal del cuerpo."
+      },
+      {
+        "src": "/projects/titanes-del-mar/observacion.webp",
+        "section": "Comunidad",
+        "alt": "Persona con camiseta del evento observando a una escaladora.",
+        "caption": "Una planilla en primer plano y la vista puesta en la escaladora."
+      },
+      {
+        "src": "/projects/titanes-del-mar/comunidad.webp",
+        "section": "Comunidad",
+        "alt": "Integrante de Zona Boulder mostrando una colección de stickers.",
+        "caption": "La colección de stickers de Zona Boulder."
+      }
+    ]
+  },
+  {
+    "id": "prensa-eventos",
+    "slug": "ladera-sur-food-service",
+    "title": "¿Cuándo dejo de sacar fotos?",
+    "excerpt": "Lo que aprendí cubriendo Ladera Sur Fest y Food Service con la prensa universitaria.",
+    "content": "En un rodaje puedo pedir otra toma. En una feria, si me quedo revisando la foto que acabo de hacer, probablemente me pierda la siguiente.\n\nEntre 2025 y 2026 participé en las coberturas de Ladera Sur Fest y Food Service. Una de las decisiones que más me costaba era cuándo dejar de fotografiar una escena. Siempre podía esperar un gesto mejor o probar otro ángulo. Mientras tanto, ¿qué estaba pasando a mis espaldas?\n\nEsa pregunta me sirve también para editar. Si tengo cinco fotos casi iguales de un momento, prefiero quedarme con una y buscar la que explica qué pasó alrededor.",
+    "category": "Fotografía documental",
+    "date": "2026-12-31",
+    "readingTime": "1 min",
+    "published": true
+  },
+  {
+    "id": "viterra-fotografia",
+    "slug": "viterra-fotografia-en-feria",
+    "title": "Viterra: objetos y encuentros",
+    "excerpt": "Cuatro fotos de una feria, ordenadas según la distancia entre la cámara y la mesa.",
+    "content": "La primera foto está tan cerca de la cerámica que cuesta saber dónde termina la mesa. Hay azules de varios tonos y, entre medio, una pieza naranja. Podría haber dejado la serie ahí, como un catálogo de objetos.\n\nEn la segunda foto aparecen dos manos que se encuentran sobre el puesto. En la tercera ya se ven las caras. Recién en la última entran las otras carpas y se entiende cuánto espacio ocupa esa mesa en la feria.\n\nMe gusta recorrerlas al revés también. Desde lejos, cuesta imaginar todo el azul que hay debajo de ese quitasol.",
+    "category": "Fotografía documental",
+    "date": "2026-12-31",
+    "readingTime": "1 min",
+    "published": true,
+    "cover": "/projects/viterra/ceramica.webp",
+    "coverAlt": "Piezas de cerámica de colores azules, blancos y terracotas.",
+    "gallery": [
+      {
+        "src": "/projects/viterra/ceramica.webp",
+        "section": "Detalle",
+        "alt": "Piezas de cerámica de colores azules, blancos y terracotas.",
+        "caption": "Azul, blanco y terracota sobre la mesa."
+      },
+      {
+        "src": "/projects/viterra/intercambio.webp",
+        "section": "Encuentro",
+        "alt": "Dos personas intercambian un objeto junto al puesto de cerámica.",
+        "caption": "Un intercambio bajo el quitasol."
+      },
+      {
+        "src": "/projects/viterra/puesto.webp",
+        "section": "Retrato",
+        "alt": "Dos personas posan detrás de una mesa con cerámica.",
+        "caption": "Retrato detrás del puesto de cerámica."
+      },
+      {
+        "src": "/projects/viterra/feria.webp",
+        "section": "Contexto",
+        "alt": "Cuatro personas en una feria con carpas blancas y amarillas.",
+        "caption": "La feria vista desde el pasillo."
+      }
+    ]
+  },
+  {
+    "id": "versus-2026",
+    "slug": "versus-2026-detras-de-la-historia",
+    "title": "Versus 2026: detrás de la historia",
+    "excerpt": "¿Cómo se vestiría alguien que quiere llevar un poco de su película favorita a la calle?",
+    "content": "Para Versus 2026, en la Dupla Golders imaginamos una colaboración entre Warner Bros. Discovery y Decathlon. Partimos con una pregunta bien práctica. ¿Qué prenda de un personaje usaríamos un martes cualquiera?\n\nEn «Detrás de la historia» propusimos una colección de zapatillas y chaquetas. La gracia estaba en elegir qué detalles conservar para que alguien que conoce la historia pudiera reconocerla al pasar.\n\nTambién pensamos una activación donde la gente pudiera entrar a los escenarios de esas historias. Las dos láminas son parte de la propuesta que presentamos a concurso. La colección quedó en etapa de concepto.",
+    "category": "Estrategia creativa",
+    "date": "2026-12-31",
+    "readingTime": "1 min",
+    "published": true,
+    "cover": "/projects/versus-2026/visual.webp",
+    "coverAlt": "Lámina de propuesta creativa con zapatillas y chaquetas.",
+    "gallery": [
+      {
+        "section": "Concepto",
+        "src": "/projects/versus-2026/idea.webp",
+        "alt": "Lámina de la campaña Detrás de la historia.",
+        "caption": "El cruce entre Decathlon y los mundos de ficción."
+      },
+      {
+        "section": "Propuesta visual",
+        "src": "/projects/versus-2026/visual.webp",
+        "alt": "Lámina de propuestas de vestuario.",
+        "caption": "Zapatillas y chaquetas de la colección propuesta."
+      }
+    ]
+  }
+]

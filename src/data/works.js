@@ -54,6 +54,7 @@ export const WORKS = [...VIDEO_WORKS, ...PHOTO_WORKS,...recovered.filter(w=>w.ty
  * @returns {Array<{ src: string; caption: string; orientation: string; alt: string; featured: boolean; order: number }>}
  */
 export function getProjectGallery(work) {
+  if (work.projectId === 'birthday-timetravel' && !work.gallery.length) return [];
   if (work && Array.isArray(work.gallery) && work.gallery.length > 0) {
     return work.gallery.map((frame, idx) => ({
       src: frame.src,

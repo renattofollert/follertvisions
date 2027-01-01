@@ -44,7 +44,11 @@
  * @type {Record<string, { w: number; h: number; avif: boolean; w640: boolean; folder?: 'media' }>}
  */
 export const VERIFIED_IMAGE_STEMS = {
-  cover_brotherhood_fight_1795716798496: { w: 1376, h: 768, avif: true, w640: true },
+  '/projects/titanes-del-mar/accion.webp': { w: 1280, h: 854, avif: false, w640: false },
+  '/projects/titanes-del-mar/muro.webp': { w: 1280, h: 854, avif: false, w640: false },
+  '/projects/titanes-del-mar/recorrido.webp': { w: 853, h: 1280, avif: false, w640: false },
+  '/projects/titanes-del-mar/observacion.webp': { w: 1280, h: 853, avif: false, w640: false },
+  '/projects/titanes-del-mar/comunidad.webp': { w: 1280, h: 853, avif: false, w640: false },
   cover_titanes_mar_1795716797957: { w: 1376, h: 768, avif: true, w640: true },
   cover_zona_boulder_1795716797906: { w: 1376, h: 768, avif: true, w640: true },
   foto_deporte_boulder_1795717214767: { w: 1200, h: 896, avif: true, w640: true },
@@ -76,6 +80,14 @@ export const VERIFIED_IMAGE_STEMS = {
 export function resolveVerifiedImage(coverBase, preferHiRes = false) {
   const clean = (coverBase || '').trim();
   const meta = VERIFIED_IMAGE_STEMS[clean] || VERIFIED_IMAGE_STEMS.hero_cinema_reel_1795716796890;
+
+  if (/^\/obras\/obra-\d+\.webp$/.test(clean)) {
+    const thumb = clean.replace('/obra-', '/mini-');
+    return {src: preferHiRes ? clean : thumb, srcHd: clean, webpSrcset: preferHiRes ? clean : thumb, avifSrcset: '', width: 0, height: 0};
+  }
+  if (clean.startsWith('/projects/') && VERIFIED_IMAGE_STEMS[clean]) {
+    return { src: clean, srcHd: clean, webpSrcset: clean, avifSrcset: '', width: meta.w, height: meta.h };
+  }
 
   if (meta.folder === 'media') {
     const src960 = '/media/hero-poster.webp';
@@ -148,30 +160,42 @@ export const CATALOG_ITEMS = [
     colorTemp: 'cold',
     role: 'Dirección, Cámara & Montaje',
     tools: 'Canon T8i · Premiere Pro',
-    briefShort: 'Documentar competencia de escalada en roca costera integrando tensión deportiva y rompiente del Pacífico.',
-    executionShort: 'Cámara ágil en terreno con teleobjetivo rápido, planos costeros amplios y montaje percusivo.',
-    coverBase: 'cover_titanes_mar_1795716797957',
+    briefShort: 'Cobertura de competencia de escalada, movimiento y comunidad.',
+    executionShort: 'Registro de competencia, planos de contexto y montaje audiovisual.',
+    coverBase: '/projects/titanes-del-mar/accion.webp',
     videoUrl: 'https://vimeo.com/1251086670',
-    alt: 'Escalada en bloque costero frente a la rompiente del Pacífico en Titanes del Mar',
+    alt: 'Escalador en un desplome con presas amarillas.',
     galleryImages: [
       {
-        base: 'cover_titanes_mar_1795716797957',
-        caption: 'Lance exterior en granito frente a la marejada del Litoral Central.',
-        aspectRatio: '16/9',
-        alt: 'Titanes del Mar — Lance exterior frente al océano',
+        "base": "/projects/titanes-del-mar/accion.webp",
+        "caption": "Secuencia de movimiento sobre el muro inclinado.",
+        "aspectRatio": "16/9",
+        "alt": "Escalador en un desplome con presas amarillas."
       },
       {
-        base: 'serie_litoral_rocas_mar_1795740797908',
-        caption: 'Cantiles de roca costera bajo luz oblicua de última hora.',
-        aspectRatio: '16/9',
-        alt: 'Titanes del Mar — Cantiles de roca en el litoral',
+        "base": "/projects/titanes-del-mar/muro.webp",
+        "caption": "El muro y el entorno de la competencia.",
+        "aspectRatio": "16/9",
+        "alt": "Escaladora en el muro con asistentes al fondo."
       },
       {
-        base: 'foto_deporte_boulder_1795717214767',
-        caption: 'Concentración previa y lectura técnica de agarre.',
-        aspectRatio: '4/5',
-        alt: 'Titanes del Mar — Lectura técnica de bloque',
+        "base": "/projects/titanes-del-mar/recorrido.webp",
+        "caption": "Movimiento y geometría de las presas.",
+        "aspectRatio": "4/5",
+        "alt": "Escalador con camiseta de Zona Boulder trepando bajo iluminación lineal."
       },
+      {
+        "base": "/projects/titanes-del-mar/observacion.webp",
+        "caption": "La competencia vista desde el suelo.",
+        "aspectRatio": "16/9",
+        "alt": "Persona con camiseta del evento observando a una escaladora."
+      },
+      {
+        "base": "/projects/titanes-del-mar/comunidad.webp",
+        "caption": "Identidad visual y comunidad durante el encuentro.",
+        "aspectRatio": "16/9",
+        "alt": "Integrante de Zona Boulder mostrando una colección de stickers."
+      }
     ],
   },
   {
@@ -185,12 +209,12 @@ export const CATALOG_ITEMS = [
     featuredSeries: false,
     aspectRatio: '16/9',
     colorTemp: 'warm',
-    role: 'Dirección, Cámara & Fotografía',
+    role: 'Identidad visual, contenido y realización audiovisual',
     tools: 'Óptica Angular · Premiere Pro · Lightroom',
-    briefShort: 'Lanzamiento de sede Casa Rengo destacando arquitectura de muro y energía real de comunidad.',
-    executionShort: 'Montaje rítmico al movimiento, óptica angular cenital y diseño sonoro sincrónico al magnesio.',
+    briefShort: 'Rebranding visual, estrategia de contenidos y cobertura audiovisual de la apertura de Casa Rengo en Ñuñoa.',
+    executionShort: 'Desarrollo del sistema visual, contenido digital y registro audiovisual de la inauguración.',
     coverBase: 'cover_zona_boulder_1795716797906',
-    videoUrl: 'https://www.youtube.com/watch?v=ysz5S6PUM-U',
+    videoUrl: '',
     alt: 'Nave principal e iluminación natural en Zona Boulder Casa Rengo, Ñuñoa',
     galleryImages: [
       {
@@ -214,49 +238,10 @@ export const CATALOG_ITEMS = [
     ],
   },
   {
-    id: 'brotherhood-fight-center',
-    title: 'Brotherhood Fight Center',
-    client: 'Brotherhood Fight Center',
-    year: '2026',
-    discipline: 'audiovisual',
-    disciplineLabel: 'Audiovisual',
-    featuredHome: true,
-    featuredSeries: false,
-    aspectRatio: '16/9',
-    colorTemp: 'neutral',
-    role: 'Dirección & Dirección de Fotografía',
-    tools: 'Iluminación Dura · DaVinci Resolve',
-    briefShort: 'Pieza de posicionamiento enfocada en disciplina física, rigor de cuadrilátero y carácter propio.',
-    executionShort: 'Luz dura direccional de alto contraste, planos cerrados de impacto y cortes secos.',
-    coverBase: 'cover_brotherhood_fight_1795716798496',
-    videoSrc: '/media/hero-reel-720p.mp4',
-    alt: 'Atmósfera de cuadrilátero con luz direccional en Brotherhood Fight Center',
-    galleryImages: [
-      {
-        base: 'cover_brotherhood_fight_1795716798496',
-        caption: 'Atmósfera nocturna de cuadrilátero en Barrio Italia.',
-        aspectRatio: '16/9',
-        alt: 'Brotherhood Fight Center — Cuadrilátero',
-      },
-      {
-        base: 'foto_retrato_estudio_1795717215359',
-        caption: 'Retrato de carácter y foco cerrado previo a sesión de sparring.',
-        aspectRatio: '4/5',
-        alt: 'Brotherhood Fight Center — Retrato previo',
-      },
-      {
-        base: 'hero-poster',
-        caption: 'Registro de cámara en rodaje de estudio.',
-        aspectRatio: '16/9',
-        alt: 'Brotherhood Fight Center — Registro en set',
-      },
-    ],
-  },
-  {
     id: 'kem-ccu',
     title: 'Kem (CCU)',
     client: 'CCU / Kem',
-    year: '2025',
+    year: '2026',
     discipline: 'campanas',
     disciplineLabel: 'Campañas',
     featuredHome: true,
@@ -264,11 +249,11 @@ export const CATALOG_ITEMS = [
     aspectRatio: '4/5',
     colorTemp: 'warm',
     role: 'Talento Escénico & Lectura de Set',
-    tools: 'Set Comercial · Formato Vertical 9:16',
-    briefShort: 'Presencia frente a cámara para campaña comercial masiva con timing ágil de pauta digital.',
-    executionShort: 'Interpretación gestual precisa y marcación vertical bajo dirección de set comercial.',
+    tools: 'Spot televisivo',
+    briefShort: 'Participación frente a cámara en spot televisivo de Kem (CCU), realizado en octubre de 2026.',
+    executionShort: 'Trabajo actoral bajo dirección de set comercial.',
     coverBase: 'reel_santiago_vertical_1795717212040',
-    videoUrl: 'https://www.youtube.com/shorts/aqz-KE-bpKQ',
+    videoUrl: '',
     alt: 'Encuadre vertical urbano para campaña comercial Kem CCU en Santiago',
     galleryImages: [
       {
@@ -301,7 +286,7 @@ export const CATALOG_ITEMS = [
     briefShort: 'Remake plano a plano de comercial chileno icónico para validar rigor técnico y dirección.',
     executionShort: 'Reconstrucción exacta de encuadres, dirección actoral, continuidad lumínica y color cálido.',
     coverBase: 'hero_cinema_reel_1795716796890',
-    videoUrl: 'https://vimeo.com/76979871',
+    videoUrl: '',
     alt: 'Set cinematográfico y reconstrucción de cuadro para Escudo ¿Te la jugai?',
     galleryImages: [
       {
@@ -431,149 +416,17 @@ export const CATALOG_ITEMS = [
 
   /* ==================== ADDITIONAL ARCHIVE AUDIOVISUAL, PHOTO & ARTE ITEMS ==================== */
   ADDITIONAL_WORKS[0],
-  {
-    id: 'estudios-botanicos-optica',
-    title: 'Estudios Botánicos & Óptica',
-    client: 'Serie Editorial',
-    year: '2025',
-    discipline: 'fotografia',
-    disciplineLabel: 'Fotografía',
-    featuredHome: false,
-    featuredSeries: false,
-    aspectRatio: '1/1',
-    colorTemp: 'neutral',
-    role: 'Dirección de Arte & Macro',
-    tools: 'Macro 90mm · Difusión Natural',
-    briefShort: 'Equilibrio entre materia orgánica, refracción óptica y luz difundida sobre base mineral.',
-    executionShort: 'Óptica macro de profundidad mínima capturando transparencia y grano natural.',
-    coverBase: 'foto_producto_lente_1795717214582',
-    alt: 'Estudio óptico y detalle minimalista sobre superficie mineral',
-    galleryImages: [
-      {
-        base: 'foto_producto_lente_1795717214582',
-        caption: 'Refracción directa y geometría óptica en estudio.',
-        aspectRatio: '1/1',
-        alt: 'Estudios Botánicos — Refracción óptica',
-      },
-      {
-        base: 'foto_editorial_santiago_1795717213462',
-        caption: 'Composición botánica en luz difundida sobre mineral.',
-        aspectRatio: '4/5',
-        alt: 'Estudios Botánicos — Composición en luz difundida',
-      },
-    ],
-  },
   ADDITIONAL_WORKS[1],
-  {
-    id: 'arte-grafica',
-    title: 'Mi universo de bolsillo',
-    client: 'Follert Visions',
-    year: '2026',
-    discipline: 'arte',
-    disciplineLabel: 'Arte',
-    featuredHome: false,
-    featuredSeries: false,
-    aspectRatio: '4/5',
-    colorTemp: 'cold',
-    role: 'Autoría Plástica & Visual',
-    tools: 'Archivo Esférico 3D · Obra de Autor',
-    briefShort: 'Pieza central del archivo esférico donde retrato, mar y materia conviven fuera de cámara.',
-    executionShort: 'Composición plástica e impresión de archivo montada en instalación orbital.',
-    coverBase: 'perfil_renato_follert_7611',
-    alt: 'Mi universo de bolsillo — Pieza central del archivo de arte',
-    galleryImages: [
-      {
-        base: 'perfil_renato_follert_7611',
-        caption: 'Autorregistro monocromático central del archivo orbital 3D.',
-        aspectRatio: '4/5',
-        alt: 'Mi universo de bolsillo — Lámina principal',
-      },
-      {
-        base: 'perfil_renato_follert_male_1795716810912',
-        caption: 'Contraplano de carácter y estudio postural.',
-        aspectRatio: '4/5',
-        alt: 'Mi universo de bolsillo — Contraplano',
-      },
-    ],
-  },
-  {
-    id: 'arte-costa-pacifico',
-    title: 'Marea & Granito',
-    client: 'Follert Visions',
-    year: '2026',
-    discipline: 'arte',
-    disciplineLabel: 'Arte',
-    featuredHome: false,
-    featuredSeries: false,
-    aspectRatio: '16/9',
-    colorTemp: 'cold',
-    role: 'Registro Plástico & Litoral',
-    tools: 'Algarrobo · Litoral Central',
-    briefShort: 'Diálogo matérico entre roca costera, espuma y horizonte frío en el Litoral Central.',
-    executionShort: 'Lectura geométrica del borde oceánico preservando grano natural y contraste salino.',
-    coverBase: 'serie_litoral_rocas_mar_1795740797908',
-    alt: 'Marea & Granito — Exploración matérica del litoral',
-    galleryImages: [
-      {
-        base: 'serie_litoral_rocas_mar_1795740797908',
-        caption: 'Roca costera y rompiente en atmósfera azul abisal.',
-        aspectRatio: '16/9',
-        alt: 'Marea & Granito — Rompiente',
-      },
-    ],
-  },
-  {
-    id: 'arte-relieve-boulder',
-    title: 'Relieve & Magnesio',
-    client: 'Follert Visions',
-    year: '2026',
-    discipline: 'arte',
-    disciplineLabel: 'Arte',
-    featuredHome: false,
-    featuredSeries: false,
-    aspectRatio: '4/5',
-    colorTemp: 'neutral',
-    role: 'Estudio de Textura & Forma',
-    tools: 'Tacto Mineral · Luz Cenital',
-    briefShort: 'Abordaje plástico sobre textura de roca, huella de magnesio y geometría en tensión.',
-    executionShort: 'Plano cerrado sobre superficie rugosa resaltando aristas y polvo suspendido.',
-    coverBase: 'serie_boulder_chalk_grip_1795740797542',
-    alt: 'Relieve & Magnesio — Textura mineral y agarre',
-    galleryImages: [
-      {
-        base: 'serie_boulder_chalk_grip_1795740797542',
-        caption: 'Huella blanca y tensión táctil sobre volumen geométrico.',
-        aspectRatio: '4/5',
-        alt: 'Relieve & Magnesio — Detalle táctil',
-      },
-    ],
-  },
-  {
-    id: 'arte-pulso-cuadrilatero',
-    title: 'Pulso de Cuadrilátero',
-    client: 'Follert Visions',
-    year: '2026',
-    discipline: 'arte',
-    disciplineLabel: 'Arte',
-    featuredHome: false,
-    featuredSeries: false,
-    aspectRatio: '16/9',
-    colorTemp: 'warm',
-    role: 'Imagen & Atmósfera',
-    tools: 'Luz Dura · Grano 35mm',
-    briefShort: 'Exploración visual de sombra profunda y quietud tensa en espacio de combate.',
-    executionShort: 'Recorte de silueta contra haz puntual cálido en penumbra absoluta.',
-    coverBase: 'cover_brotherhood_fight_1795716798496',
-    alt: 'Pulso de Cuadrilátero — Luz puntual en penumbra',
-    galleryImages: [
-      {
-        base: 'cover_brotherhood_fight_1795716798496',
-        caption: 'Luz puntual y atmósfera en penumbra.',
-        aspectRatio: '16/9',
-        alt: 'Pulso de Cuadrilátero — Luz puntual',
-      },
-    ],
-  },
+  ...[
+    ['arte-grafica', 'Mi universo de bolsillo', 'Una zapatilla en diagonal sobre un fondo rojo y negro.', '1'],
+    ['arte-cuadro', 'Cuadro', 'Figuras rojas, azules y amarillas en un marco blanco.', '8'],
+    ['arte-entradas', 'Entradas', 'Dos entradas ilustradas con talones blancos.', '10'],
+  ].map(([id,title,alt,n]) => /** @type {CatalogItem} */ ({
+    id,title,client:'Follert Visions',year:'2026',discipline:'arte',disciplineLabel:'Arte',
+    featuredHome:false,featuredSeries:false,aspectRatio:'4/5',colorTemp:'neutral',
+    role:'Diseño',tools:'',briefShort:alt,executionShort:'',coverBase:'/obras/obra-'+n+'.webp',
+    alt,galleryImages:[{base:'/obras/obra-'+n+'.webp',caption:alt,alt}]
+  })),
 ];
 
 export const FEATURED_HOME_PROJECTS = /* @__PURE__ */ CATALOG_ITEMS.filter((item) => item.featuredHome);

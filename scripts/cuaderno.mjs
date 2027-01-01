@@ -43,9 +43,9 @@ export function journal(posts=getPublishedArticles()){
     slug:'serie-'+series.seriesCode, title:series.project, category:series.theme,
     excerpt:series.summary, year:series.year, frames:series.frames
   }));
-  const archive = [...posts.map(n=>({...n,year:n.date.slice(0,4)})),...stories];
+  const archive = [...posts.map(n=>({...n,year:n.date.slice(0,4),kind:'Nota'})),...stories.filter(s=>s.slug!=='serie-13').map(s=>({...s,kind:'Serie'}))];
   const categories=[...new Set(archive.map(n=>n.category))];
-  const front = !head ? proof() : `<a class="spread feature ${head.cover?'':'type-only'}" href="#nota/${head.slug}">
+  const front = !head ? proof() : `<a data-feature-story class="spread feature ${head.cover?'':'type-only'}" href="#nota/${head.slug}">
     ${head.cover?`<div class="proof">${cover(head)}</div>`:''}
     <div class="lead-copy">
       <div class="credits">${meta(head)}</div>
@@ -71,11 +71,11 @@ export function journal(posts=getPublishedArticles()){
     </div>
     <p id="found" role="status"></p>
     <div class="stories">
-    ${archive.map(n=>`<a class="story" href="#nota/${n.slug}" data-category="${esc(n.category)}">
-        ${photo(n.frames?.[0]?.src||n.cover,n.coverAlt||'', '(max-width:760px) 92vw, 32vw')}
-        <div class="folio">${esc(n.category)} · ${esc(n.year)}</div>
+    ${archive.map(n=>`<a class="story ${n.cover||n.frames?.length?"":"story--text"}" href="#nota/${n.slug}" data-category="${esc(n.category)}" data-kind="${esc(n.kind)}" data-search="${esc(n.content||n.excerpt)}"${head?.slug===n.slug?" data-featured hidden":""}>
+        ${photo(n.frames?.[0]?.src||n.cover,n.coverAlt||n.frames?.[0]?.caption||n.title, '(max-width:760px) 92vw, 32vw')}
+        <div class="folio">${esc(n.kind)} · ${esc(n.category)}<span class="story-year"> · ${esc(n.year)}</span></div>
         <h3>${esc(n.title)}</h3>
-        <p>${esc(n.excerpt)}</p>
+        <p>${esc(n.excerpt)}</p><span class="story-action">${n.kind==="Serie"?"Ver serie":"Leer nota"} <span aria-hidden="true">↗</span></span>
       </a>`).join('')}
     </div>
   </section>
@@ -90,9 +90,10 @@ export function journal(posts=getPublishedArticles()){
       <div class="credits">${meta(n)}</div>
       <h2 id="note-title">${esc(n.title)}</h2>
       <p class="deck">${esc(n.excerpt)}</p>
-      ${n.cover?`<figure>${cover(n)}</figure>`:''}
+      ${n.cover&&!n.gallery?.some(f=>f.src===n.cover)?`<figure>${cover(n)}</figure>`:''}
       <div class="copy">${n.content.split(/\r?\n\s*\r?\n/).filter(p=>p.trim()).map(p=>`<p>${esc(p.trim())}</p>`).join('')}</div>
-      ${posts[i+1]?`<a class="read-link" href="#nota/${posts[i+1].slug}">Siguiente · ${esc(posts[i+1].title)} <svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>`:''}
+      ${n.gallery?.length ? [...new Set(n.gallery.map(f=>f.section))].map(section=>`<section class="case-gallery"><h3>${esc(section)}</h3><div class="case-frames">${n.gallery.filter(f=>f.section===section).map(f=>`<figure>${photo(f.src,f.alt,'(max-width:760px) 92vw, 45vw')}<figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div></section>`).join('') : ''}
+      ${`<a class="read-link" href="#nota/${posts[(i+1)%posts.length].slug}">Siguiente · ${esc(posts[(i+1)%posts.length].title)} <svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>`}
     </article>
   </template>`).join('')}`;
 }

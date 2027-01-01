@@ -52,13 +52,6 @@ export const ARTE_PROJECT_META = {
         aspect: 1.5,
         role: 'wide',
       },
-      {
-        src: '/optimized/images/foto_retrato_estudio_1795717215359-960w.webp',
-        hd: '/optimized/images/foto_retrato_estudio_1795717215359-1600w.webp',
-        caption: 'Control tonal y recorte de luz sobre superficie oscura.',
-        aspect: 0.8,
-        role: 'detail',
-      },
     ],
   },
 
@@ -118,33 +111,6 @@ export const ARTE_PROJECT_META = {
     ],
   },
 
-  lente: {
-    client: 'FOLLERTVISIONS® / Estudio',
-    year: '2025',
-    creativeDirection: 'Renato Follert — Estudio Óptico',
-    production: 'FOLLERTVISIONS®',
-    location: 'Santiago, Chile',
-    camera: 'Macro 90mm · Profundidad mínima',
-    galleryLayout: 'atelier',
-    execution: 'Exploración de refracción, superficie mineral y detalle óptico en estudio.',
-    videoUrl: '',
-    media: [
-      {
-        src: '/optimized/images/foto_producto_lente_1795717214582-960w.webp',
-        hd: '/optimized/images/foto_producto_lente_1795717214582-1600w.webp',
-        caption: 'Estudio óptico y superficie limpia trabajando refracción directa.',
-        aspect: 1.33,
-        role: 'hero',
-      },
-      {
-        src: '/optimized/images/foto_editorial_santiago_1795717213462-960w.webp',
-        hd: '/optimized/images/foto_editorial_santiago_1795717213462-1600w.webp',
-        caption: 'Composición botánica en luz difundida sobre base mineral.',
-        aspect: 0.75,
-        role: 'detail',
-      },
-    ],
-  },
 
   'litoral-pintura': {
     client: 'Archivo Personal',
@@ -198,13 +164,6 @@ export const ARTE_PROJECT_META = {
         caption: 'Cuerpo entero frente a arquitectura brutalista de hormigón claro.',
         aspect: 0.75,
         role: 'hero',
-      },
-      {
-        src: '/optimized/images/foto_retrato_estudio_1795717215359-960w.webp',
-        hd: '/optimized/images/foto_retrato_estudio_1795717215359-1600w.webp',
-        caption: 'Plano cerrado de mirada firme con contraste lateral controlado.',
-        aspect: 0.8,
-        role: 'detail',
       },
       {
         src: '/optimized/images/perfil_renato_follert_7611-960w.webp',
@@ -297,54 +256,50 @@ export const ARTE_PROJECT_META = {
     year: byVideoId['01']?.year || '2026',
     creativeDirection: 'Renato Follert — Fotografía Deportiva',
     production: 'Zona Boulder',
-    location: byVideoId['01']?.location || 'Ñuñoa, Santiago',
-    camera: 'Leica 35mm · f/2.0',
+    location: 'Chile',
+    camera: 'Fotografía deportiva',
     galleryLayout: 'kinetic',
-    execution: 'Detalle mineral de textura, volumen geométrico y agarre en muro de hormigón.',
+    execution: 'Registro de escalada en muro y su comunidad.',
     videoUrl: '',
     media: [
       {
-        src: '/optimized/images/serie_boulder_chalk_grip_1795740797542-960w.webp',
-        hd: '/optimized/images/serie_boulder_chalk_grip_1795740797542-1600w.webp',
-        caption: 'Plano detalle de agarre sobre volumen geométrico de hormigón.',
-        aspect: 0.75,
-        role: 'hero',
+        "src": "/projects/titanes-del-mar/accion.webp",
+        "hd": "/projects/titanes-del-mar/accion.webp",
+        "caption": "Secuencia de movimiento sobre el muro inclinado.",
+        "aspect": 1.5,
+        "role": "hero"
       },
       {
-        src: '/optimized/images/foto_deporte_boulder_1795717214767-960w.webp',
-        hd: '/optimized/images/foto_deporte_boulder_1795717214767-1600w.webp',
-        caption: 'Lectura de ruta bajo luz cenital y polvo de magnesio en suspensión.',
-        aspect: 1.33,
-        role: 'wide',
+        "src": "/projects/titanes-del-mar/muro.webp",
+        "hd": "/projects/titanes-del-mar/muro.webp",
+        "caption": "El muro y el entorno de la competencia.",
+        "aspect": 1.5,
+        "role": "wide"
       },
       {
-        src: '/optimized/images/cover_zona_boulder_1795716797906-960w.webp',
-        hd: '/optimized/images/cover_zona_boulder_1795716797906-1600w.webp',
-        caption: 'Escala espacial de la nave principal durante sesión inaugural.',
-        aspect: 1.5,
-        role: 'strip',
+        "src": "/projects/titanes-del-mar/recorrido.webp",
+        "hd": "/projects/titanes-del-mar/recorrido.webp",
+        "caption": "Movimiento y geometría de las presas.",
+        "aspect": 0.67,
+        "role": "detail"
       },
+      {
+        "src": "/projects/titanes-del-mar/observacion.webp",
+        "hd": "/projects/titanes-del-mar/observacion.webp",
+        "caption": "La competencia vista desde el suelo.",
+        "aspect": 1.5,
+        "role": "detail"
+      },
+      {
+        "src": "/projects/titanes-del-mar/comunidad.webp",
+        "hd": "/projects/titanes-del-mar/comunidad.webp",
+        "caption": "Identidad visual y comunidad durante el encuentro.",
+        "aspect": 1.5,
+        "role": "detail"
+      }
     ],
   },
 
-  'planta-mundo': {
-    client: bySeriesProjectId['planta-mundo']?.client || bySeriesCode['10']?.client || 'Serie Editorial',
-    year: bySeriesProjectId['planta-mundo']?.year || bySeriesCode['10']?.year || '2025',
-    creativeDirection: 'Renato Follert — Dirección de Arte & Producto',
-    production: 'Planta Mundo / FOLLERTVISIONS®',
-    location: bySeriesProjectId['planta-mundo']?.location || bySeriesCode['10']?.location || 'Santiago, CL',
-    camera: bySeriesProjectId['planta-mundo']?.camera || bySeriesCode['10']?.camera || 'Macro 90mm · Difusión Natural',
-    galleryLayout: 'atelier',
-    execution: 'Fotografía botánica con difusión natural controlada sobre base mineral y óptica macro.',
-    videoUrl: '',
-    media: (bySeriesProjectId['planta-mundo']?.frames || bySeriesCode['10']?.frames || []).map((f, idx) => ({
-      src: toOptimizedPath(f.src, false),
-      hd: toOptimizedPath(f.src, true),
-      caption: f.caption,
-      aspect: f.orientation === '4:3' ? 1.33 : 0.75,
-      role: idx === 0 ? 'hero' : 'detail',
-    })),
-  },
 
   'zona-boulder': {
     client: byVideoId['01'].client,
@@ -421,63 +376,50 @@ export const ARTE_PROJECT_META = {
     year: byVideoId['03'].year,
     creativeDirection: `Renato Follert — ${byVideoId['03'].role}`,
     production: 'Zona Boulder / FOLLERTVISIONS®',
-    location: 'Litoral Central, Chile',
+    location: 'Chile',
     camera: byVideoId['03'].format,
     galleryLayout: 'horizon',
     execution: byVideoId['03'].execution,
     videoUrl: byVideoId['03'].videoUrl,
     media: [
       {
-        src: '/optimized/images/cover_titanes_mar_1795716797957-960w.webp',
-        hd: '/optimized/images/cover_titanes_mar_1795716797957-1600w.webp',
-        caption: 'Escalada en bloque exterior frente a la rompiente del Pacífico.',
-        aspect: 1.33,
-        role: 'hero',
+        "src": "/projects/titanes-del-mar/accion.webp",
+        "hd": "/projects/titanes-del-mar/accion.webp",
+        "caption": "Secuencia de movimiento sobre el muro inclinado.",
+        "aspect": 1.5,
+        "role": "hero"
       },
       {
-        src: '/optimized/images/serie_litoral_rocas_mar_1795740797908-960w.webp',
-        hd: '/optimized/images/serie_litoral_rocas_mar_1795740797908-1600w.webp',
-        caption: 'Textura de granito costero en el borde del Litoral Central.',
-        aspect: 1.33,
-        role: 'wide',
+        "src": "/projects/titanes-del-mar/muro.webp",
+        "hd": "/projects/titanes-del-mar/muro.webp",
+        "caption": "El muro y el entorno de la competencia.",
+        "aspect": 1.5,
+        "role": "wide"
       },
       {
-        src: '/optimized/images/reel_elquisco_vertical_1795717213334-960w.webp',
-        hd: '/optimized/images/reel_elquisco_vertical_1795717213334-1600w.webp',
-        caption: 'Registro de horizonte y última hora de luz en costa central.',
-        aspect: 0.8,
-        role: 'detail',
+        "src": "/projects/titanes-del-mar/recorrido.webp",
+        "hd": "/projects/titanes-del-mar/recorrido.webp",
+        "caption": "Movimiento y geometría de las presas.",
+        "aspect": 0.67,
+        "role": "detail"
       },
+      {
+        "src": "/projects/titanes-del-mar/observacion.webp",
+        "hd": "/projects/titanes-del-mar/observacion.webp",
+        "caption": "La competencia vista desde el suelo.",
+        "aspect": 1.5,
+        "role": "detail"
+      },
+      {
+        "src": "/projects/titanes-del-mar/comunidad.webp",
+        "hd": "/projects/titanes-del-mar/comunidad.webp",
+        "caption": "Identidad visual y comunidad durante el encuentro.",
+        "aspect": 1.5,
+        "role": "detail"
+      }
     ],
   },
 
-  brotherhood: {
-    client: byVideoId['05'].client,
-    year: byVideoId['05'].year,
-    creativeDirection: `Renato Follert — ${byVideoId['05'].role}`,
-    production: 'Brotherhood Fight Center / FOLLERTVISIONS®',
-    location: 'Barrio Italia, Santiago',
-    camera: byVideoId['05'].format,
-    galleryLayout: 'kinetic',
-    execution: byVideoId['05'].execution,
-    videoUrl: byVideoId['05'].videoUrl,
-    media: [
-      {
-        src: '/optimized/images/cover_brotherhood_fight_1795716798496-960w.webp',
-        hd: '/optimized/images/cover_brotherhood_fight_1795716798496-1600w.webp',
-        caption: 'Atmósfera de cuadrilátero con luz dura direccional en Barrio Italia.',
-        aspect: 1.5,
-        role: 'hero',
-      },
-      {
-        src: '/optimized/images/foto_retrato_estudio_1795717215359-960w.webp',
-        hd: '/optimized/images/foto_retrato_estudio_1795717215359-1600w.webp',
-        caption: 'Estudio de carácter y presencia previo a sesión de sparring.',
-        aspect: 0.8,
-        role: 'detail',
-      },
-    ],
-  },
 
 };
 

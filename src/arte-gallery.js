@@ -700,7 +700,7 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
     if (fDirection) fDirection.textContent = it.creativeDirection;
     if (fProduction) fProduction.textContent = it.production;
     if (fLocation) fLocation.textContent = it.location;
-    if (pExecution) pExecution.textContent = it.execution;
+    if (pExecution) { pExecution.textContent = it.execution; pExecution.parentElement.hidden = it.execution === it.desc; }
     if (pCamera) pCamera.textContent = it.camera ? `EQUIPAMIENTO / FORMATO · ${it.camera}` : '';
 
     const prevItem = items[(it.i - 1 + items.length) % items.length];
