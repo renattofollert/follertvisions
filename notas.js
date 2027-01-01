@@ -25,7 +25,12 @@ function preview(){
   image.hidden=!data.cover;
   if(data.cover)image.src=data.cover;
   document.querySelector('article p:last-child').textContent=data.content;
-  return {...data,id:data.slug,readingTime:time,published:true,coverAlt:data.cover?fields.cover.selectedOptions[0].text:''};
+  // El formulario solo edita texto y portada. Mantener la galería y los créditos.
+  const source=notes.find(n=>n.slug===list.value);
+  const coverAlt=data.cover===source?.cover ? source.coverAlt : fields.cover.selectedOptions[0]?.text;
+  image.alt=data.cover ? coverAlt || data.title : '';
+  return {...source,...data,id:source?.id ?? data.slug,readingTime:time,
+    published:source?.published ?? true,coverAlt:image.alt};
 }
 function edit(note){
   form.reset();
@@ -41,6 +46,10 @@ list.onchange=()=>edit(notes.find(n=>n.slug===list.value));
 try{restore.hidden=!localStorage.getItem(key)}catch{}
 restore.onclick=()=>{
   const draft=JSON.parse(localStorage.getItem(key));
+  if(draft?.source && !notes.some(n=>n.slug===draft.source)){
+    feedback.textContent='La nota original ya no está en el proyecto. El borrador sigue guardado.';
+    return;
+  }
   if(draft){list.value=draft.source;edit(draft.note)}
 };
 form.oninput=e=>{
