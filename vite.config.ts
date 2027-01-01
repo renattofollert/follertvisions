@@ -92,7 +92,11 @@ export default defineConfig(() => {
           }
           const images = path.join(distDir, 'optimized/images');
           for (const file of fs.readdirSync(images)) {
-            if (/^(hero_taller_|proyecto_(celosia|cocina|libreria|mesa)_)/.test(file)) fs.unlinkSync(path.join(images,file));
+            if (/_179[0-9]{10}-/.test(file) || file.startsWith('perfil_renato_follert_7611-')) fs.unlinkSync(path.join(images,file));
+          }
+          const media = path.join(distDir,'media');
+          if (fs.existsSync(media)) for (const file of fs.readdirSync(media)) {
+            if (/^hero-(poster|reel)/.test(file)) fs.unlinkSync(path.join(media,file));
           }
           // La URL canónica en español necesita su propio HTML en Cloudflare.
           fs.copyFileSync(path.join(distDir,'portfolio.html'), path.join(distDir,'portafolio.html'));

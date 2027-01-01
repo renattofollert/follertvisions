@@ -62,98 +62,6 @@
 /** @type {PhotoSeries[]} */
 export const PHOTO_SERIES = [
   {
-    "seriesCode": "07",
-    "projectId": "litoral-central",
-    "project": "Entre El Quisco y Algarrobo",
-    "theme": "Paisaje",
-    "date": "2026-03",
-    "dateLabel": "Mar 2026",
-    "year": "2026",
-    "client": "Archivo Personal",
-    "location": "El Quisco — Algarrobo",
-    "role": "Fotografía",
-    "camera": "",
-    "summary": "Entre El Quisco y Algarrobo, la misma costa cambia de escala según cuánto mar dejo entrar en la foto.",
-    "frames": [
-      {
-        "id": "LC-01",
-        "src": "/src/assets/images/serie_litoral_rocas_mar_1795740797908.jpg",
-        "caption": "Las olas rompen contra los roqueríos.",
-        "category": "Paisaje",
-        "orientation": "4:3",
-        "featured": true,
-        "order": 1
-      },
-      {
-        "id": "LC-02",
-        "src": "/src/assets/images/reel_elquisco_vertical_1795717213334.jpg",
-        "caption": "Espuma entre las rocas al caer la tarde.",
-        "category": "Paisaje",
-        "orientation": "9:16",
-        "featured": true,
-        "order": 2
-      }
-    ]
-  },
-  {
-    "seriesCode": "08",
-    "projectId": "retrato-urbano",
-    "project": "Retratos en Santiago",
-    "theme": "Retrato",
-    "date": "2026-02",
-    "dateLabel": "Feb 2026",
-    "year": "2026",
-    "client": "Archivo Personal",
-    "location": "Santiago Centro",
-    "role": "Fotografía",
-    "camera": "",
-    "summary": "Un retrato en la calle y otro en blanco y negro. En el primero se ve la fachada completa. En el segundo, apenas queda espacio alrededor de la cara.",
-    "frames": [
-      {
-        "id": "RU-01",
-        "src": "/src/assets/images/serie_retrato_calle_santiago_1795740798081.jpg",
-        "caption": "Retrato junto a una fachada de hormigón.",
-        "category": "Retrato",
-        "orientation": "3:4",
-        "featured": true,
-        "order": 3
-      },
-      {
-        "id": "RU-02",
-        "src": "/assets/aistudio/IMG_7611_e96eb861.JPEG",
-        "caption": "Renato Follert en blanco y negro.",
-        "category": "Retrato",
-        "orientation": "3:4",
-        "featured": true,
-        "order": 4
-      }
-    ]
-  },
-  {
-    "seriesCode": "09",
-    "projectId": "la-pata-mut",
-    "project": "La Pata — Mercado Urbano Tobalaba",
-    "theme": "Editorial",
-    "date": "2026-01",
-    "dateLabel": "Ene 2026",
-    "year": "2026",
-    "client": "La Pata · MUT",
-    "location": "Providencia, Santiago",
-    "role": "Fotografía",
-    "camera": "",
-    "summary": "En La Pata, en el Mercado Urbano Tobalaba, la barra es un buen lugar para seguir el paso de un plato desde la cocina.",
-    "frames": [
-      {
-        "id": "LP-02",
-        "src": "/src/assets/images/serie_gastronomia_mut_1795740799151.jpg",
-        "caption": "La barra de La Pata en el MUT.",
-        "category": "Editorial",
-        "orientation": "3:4",
-        "order": 8
-      }
-    ]
-  },
-  {
     "seriesCode": "12",
     "projectId": "cuaderno-visual",
     "project": "Escalar en roca y en muro",
@@ -292,7 +200,6 @@ const SERIES_PALETTES = {
   'viterra': ['#235B85', '#E2D7BF', '#57634D'],
   'litoral-central': ['#1E282E', '#6D685E', '#C7BFB0'],
   'retrato-urbano': ['#222220', '#69665F', '#111110'],
-  'la-pata-mut': ['#33281E', '#9B7A54', '#161412'],
   'cuaderno-visual': ['#18191B', '#4B5056', '#0B0B0A'],
 };
 

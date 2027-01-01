@@ -143,59 +143,6 @@ export const VIDEO_WORKS = [
     ]
   },
   {
-    "id": "02",
-    "projectId": "escudo-te-la-jugai",
-    "type": "CAMPAIGN",
-    "projectType": "Recreación de un spot",
-    "disciplines": [
-      "Arte & Campañas",
-      "Dirección & Video"
-    ],
-    "title": "Escudo — ¿Te la jugai?",
-    "displayTitle": "Escudo — ¿Te la jugai?",
-    "hook": "Volví a dirigir el comercial de Escudo plano por plano como ejercicio de dirección.",
-    "client": "Ejercicio de dirección",
-    "platform": "Arte & Campañas",
-    "year": "2026",
-    "date": "2026-02",
-    "dateLabel": "Feb 2026",
-    "location": "Santiago, Chile",
-    "role": "Dirección general y de arte",
-    "credits": "Dirección general y de arte · Renato Follert Pérez",
-    "format": "Ejercicio audiovisual",
-    "orientation": "16:9",
-    "cover": "/src/assets/images/hero_cinema_reel_1795716796890.jpg",
-    "videoUrl": "",
-    "ambientPalette": [
-      "#241C16",
-      "#7A593E",
-      "#0D1520"
-    ],
-    "brief": "Reconstruir el spot «¿Te la jugai?» a partir de lo que se ve en pantalla.",
-    "strategy": "Usé los cortes del original para decidir dónde poner la cámara y en qué momento mover a los actores.",
-    "execution": "Trabajé la puesta en escena, la luz y la continuidad entre tomas.",
-    "deliverables": [
-      "Spot master 16:9",
-      "Pruebas de iluminación",
-      "Cuadro de color"
-    ],
-    "outcome": "",
-    "tags": [
-      "Arte & Campañas",
-      "Dirección & Video"
-    ],
-    "gallery": [
-      {
-        "src": "/src/assets/images/hero_cinema_reel_1795716796890.jpg",
-        "caption": "Referencia visual de estudio para el ejercicio de dirección.",
-        "orientation": "16:9",
-        "alt": "Cámara de cine en un estudio a contraluz.",
-        "featured": true,
-        "order": 1
-      }
-    ]
-  },
-  {
     "id": "03",
     "projectId": "titanes-del-mar",
     "type": "VIDEO",
@@ -276,55 +223,6 @@ export const VIDEO_WORKS = [
         "orientation": "3:2",
         "order": 5,
         "featured": false
-      }
-    ]
-  },
-  {
-    "id": "04",
-    "projectId": "kem-ccu",
-    "type": "CAMPAIGN",
-    "projectType": "Actuación en televisión",
-    "disciplines": [
-      "Arte & Campañas"
-    ],
-    "title": "Kem (CCU)",
-    "displayTitle": "Kem (CCU)",
-    "hook": "En octubre de 2026 participé como actor en un comercial de televisión para Kem.",
-    "client": "CCU / Kem",
-    "platform": "Arte & Campañas",
-    "year": "2026",
-    "date": "2026-10",
-    "dateLabel": "Oct 2026",
-    "location": "Santiago, Chile",
-    "role": "Actuación",
-    "credits": "Actuación · Renato Follert Pérez",
-    "format": "Spot de televisión",
-    "orientation": "9:16",
-    "cover": "/projects/perfil/renato-litoral.webp",
-    "videoUrl": "",
-    "ambientPalette": [
-      "#1E222B",
-      "#4B627A",
-      "#0D1520"
-    ],
-    "brief": "Esta vez me tocó estar delante de la cámara.",
-    "strategy": "",
-    "execution": "Actué en el spot de Kem para CCU bajo la dirección del equipo de rodaje.",
-    "deliverables": [
-      "Spot televisivo"
-    ],
-    "outcome": "",
-    "tags": [
-      "Arte & Campañas"
-    ],
-    "gallery": [
-      {
-        "src": "/projects/perfil/renato-litoral.webp",
-        "caption": "Retrato personal de Renato Follert, actor del spot.",
-        "orientation": "9:16",
-        "alt": "Renato con camisa blanca frente al mar.",
-        "featured": true,
-        "order": 1
       }
     ]
   }

@@ -71,3 +71,12 @@ for (const note of notes.filter(n=>n.published===true)) {
   }
 }
 console.log(templates.size,'lecturas verificadas');
+
+// Las imágenes de muestra y los créditos retirados no forman parte de la publicación.
+for (const file of files) {
+  assert(!/_179\d{10}-\d+w\.(webp|avif)$/.test(file),file);
+  if (/\.(html|js)$/.test(file)) {
+    assert(!/\b(?:Kem|CCU|La[ -]Pata)\b/i.test(readFileSync('dist/'+file,'utf8')),file);
+  }
+}
+for(const [,src] of home.matchAll(/<img[^>]+src="(\/[^"]+)"/g)) assert(existsSync('dist'+src),src);
