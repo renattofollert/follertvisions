@@ -97,3 +97,9 @@ footer nav{border-top:1px solid var(--sun);padding-top:2rem;flex-wrap:wrap}
   html{scroll-behavior:smooth}
   .rows b{transition:background-color .24s}
 }
+.arrow{display:inline-block;width:.78em;height:.78em;position:relative;vertical-align:baseline;border-top:.095em solid;border-right:.095em solid}
+.arrow::before{content:"";position:absolute;top:0;right:0;width:135%;height:.095em;background:currentColor;transform-origin:top right;transform:rotate(-45deg)}
+.arrow.down{transform:rotate(90deg)}
+.arrow.back{transform:rotate(-90deg)}
+.rows button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+@media(max-width:767px){.rows button{scroll-margin-top:calc(30svh + 6rem)}}

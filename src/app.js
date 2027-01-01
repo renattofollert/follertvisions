@@ -10,17 +10,19 @@ let selection = 0;
 
 async function select(row, index) {
   const token = ++selection;
-  for (const item of rows) item.setAttribute('aria-pressed', String(item === row));
-  gsap.to('#axis', { x: (index - 2) * 9, duration: reduced.matches ? 0 : .55, overwrite: 'auto' });
+  find('#load-error').textContent = '';
+  if (row.getAttribute('aria-pressed') === 'true') return;
   const source = new Image();
   source.src = row.dataset.src;
   try {
     await source.decode();
   } catch {
-    if (token === selection) find('#preview figcaption').textContent = row.dataset.caption;
+    if (token === selection) find('#load-error').textContent = 'No se pudo cargar la foto. Vuelve a intentarlo.';
     return;
   }
   if (token !== selection) return;
+  for (const item of rows) item.setAttribute('aria-pressed', String(item === row));
+  gsap.to('#axis', { x: (index - 2) * 9, duration: reduced.matches ? 0 : .55, overwrite: 'auto' });
   preview.src = source.src;
   preview.alt = row.dataset.alt;
   find('#preview figcaption').textContent = row.dataset.caption;
@@ -29,7 +31,8 @@ async function select(row, index) {
 
 rows.forEach((row, i) => {
   row.onpointerenter = event => { if (event.pointerType === 'mouse') select(row, i); };
-  row.onfocus = row.onclick = () => select(row, i);
+  row.onfocus = () => { if (row.matches(':focus-visible')) select(row, i); };
+  row.onclick = () => select(row, i);
 });
 
 const rail = find('.rail');
