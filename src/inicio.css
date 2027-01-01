@@ -1,5 +1,5 @@
-@font-face{font-family:Inter;src:url(/fonts/inter-latin-400-normal.woff2)}
-@font-face{font-family:Anton;src:url(/fonts/anton-latin-400-normal.woff2)}
+@font-face{font-family:Inter;src:url(/fonts/inter-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:Anton;src:url(/fonts/anton-latin-400-normal.woff2);font-display:swap}
 :root{
   --paper:#FFF8E9;
   --sun:#FF532B;
@@ -216,3 +216,77 @@ header>a:first-child::before{content:"";display:inline-block;background:var(--su
 }
 #fotografia figure a{display:block}
 @media(max-width:365px){.origin{font-size:.6rem;margin-left:.45rem}.byline{font-size:.75rem}}
+
+/* Contraste de titulares, texto de autor y pies de foto. */
+@font-face{font-family:SourceSerif;src:url(/fonts/source-serif-4-latin-400-normal.woff2);font-display:swap}
+@font-face{font-family:Mono;src:url(/fonts/jetbrains-mono-latin-400-normal.woff2);font-display:swap}
+:root{--ink:#071f3d;--deep:#063555;--paper:#fff7e6;--surf:#73f2d9}
+h2{letter-spacing:-.035em;line-height:1.08}
+h2 i{display:inline-block;font:400 1.01em/.99 SourceSerif,Georgia,serif;letter-spacing:-.065em}
+#cuaderno h2,#arte h2,.farewell h2{line-height:1}
+#cuaderno h2{padding-right:3vw}
+#fotografia h2{font-size:clamp(3rem,6.2vw,9rem)}
+.photo-copy p,#arte p{font:400 clamp(1.2rem,1.85vw,2rem)/1.32 SourceSerif,Georgia,serif;letter-spacing:-.025em;max-width:33ch}
+.bio p{max-width:52ch}
+.byline,.origin,.rows small,.sequence figcaption,#fotografia figure:last-child figcaption{
+  font:400 clamp(.69rem,.84vw,1rem)/1.4 Mono,monospace;letter-spacing:.03em
+}
+.byline,.origin{text-transform:uppercase}
+.byline{letter-spacing:.075em}
+#hero .mast a span{display:inline-block;margin-left:.5em}
+header>a:first-child{display:flex;align-items:center}
+header>a:first-child:before{width:1.08rem;height:1.08rem;box-shadow:inset 0 -.32rem var(--ink);background:linear-gradient(to bottom,var(--sun) 58%,transparent 58%)}
+header nav a{padding-block:.6em}
+header nav a:hover{text-decoration-color:#bc401d;text-decoration-thickness:2px}
+#preview figcaption{line-height:1.45}
+#audiovisual .rows button[aria-pressed=true]{color:var(--surf)}
+.rows button b{background:transparent}
+.rows button[aria-pressed=true] b{background:var(--sun);color:var(--ink)}
+.rows button[aria-pressed=true] b .arrow{display:none}
+.rows button[aria-pressed=true] b:before{content:'';width:64%;height:2px;background:var(--deep)}
+#cuaderno .pair a:not(.jump){font-family:SourceSerif,Georgia,serif;font-size:clamp(1.2rem,1.94vw,2.4rem);line-height:1.22}
+#cuaderno .pair .arrow{font-size:.72em;vertical-align:.08em}
+.sequence figcaption{display:flex;align-items:center;justify-content:space-between;gap:.65rem}
+.steps:not([hidden]){display:flex;gap:.4rem}
+.steps button{font:1.35rem Inter,sans-serif;display:grid;place-items:center;width:44px;height:44px;border:1px solid;border-radius:50%}
+.steps button:is(:hover,:focus-visible){background:var(--ink);color:var(--paper)}
+.sequence img{aspect-ratio:3/2;height:auto;object-fit:contain}
+.prints{display:grid;place-items:center;padding-block:3rem;isolation:isolate}
+.prints img{grid-area:1/1;width:48%;height:auto;max-height:55svh;box-shadow:0 1rem 2.2rem #03152b44}
+.prints img:first-child{transform:translateX(-36%) rotate(-13deg)}
+.prints img:nth-child(2){transform:translateX(36%) rotate(13deg)}
+.prints img:last-child{position:relative}
+.farewell h2 i{color:#ffad7d}
+@media(min-width:768px){
+  .mast h1{margin-left:-2.2vw}
+  .works{align-items:start}
+  #audiovisual .works{grid-template-columns:1.12fr 1fr;gap:5.5vw}
+  #preview img{height:clamp(300px,31vw,55svh)}
+  .rows button{padding-block:1em}
+  #perfil h2{font-size:5.8vw}
+}
+@media(max-width:767px){
+  .byline{font-size:clamp(9px,2.45vw,13px);letter-spacing:.015em}
+  .origin{font-size:clamp(9px,2.45vw,13px);letter-spacing:0}
+  #cuaderno h2{padding:0}
+  #fotografia h2{font-size:12vw}
+  #arte .prints{padding:1.8rem 0}
+  .prints img{width:46%}
+  #audiovisual h2{font-size:13vw}
+  .mast h1{margin-inline:-3vw}
+  #cuaderno .pair a:not(.jump){font-size:1.26rem}
+  .photo-copy p,#arte p{font-size:1.24rem}
+  .sequence figcaption{font-size:.67rem}
+}
+@media(prefers-reduced-motion:no-preference){
+  .prints img:last-child,.rows b,#hero .mast a span{transition:translate .32s ease,background-color .25s}
+  .prints:is(:hover,:focus-visible) img:last-child{translate:0 -5%}
+  #hero .mast a:hover span{translate:0 .26em}
+}
+@media(max-height:530px) and (orientation:landscape){
+  #hero{padding-top:23svh}
+  .mast{top:23svh;width:min(52vw,82svh)}
+  .mast .byline,.mast .origin{font-size:clamp(9px,1.15vw,11px);letter-spacing:0}
+  .mast .origin{margin-left:.8rem}
+  #hero .mast a{font-size:.8rem;padding:.15rem 0}
+}

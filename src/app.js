@@ -26,7 +26,7 @@ async function select(row) {
   link.hidden = !row.dataset.note;
   if (row.dataset.note) {
     link.href = '/blog#nota/' + row.dataset.note;
-    link.firstChild.textContent = 'Ver la historia de ' + row.dataset.title + ' ';
+    link.firstChild.textContent = 'Leer la historia de ' + row.dataset.title + ' ';
   }
   preview.src = source.src;
   preview.alt = row.dataset.alt;
@@ -38,6 +38,51 @@ rows.forEach((row) => {
   row.onpointerenter = event => { if (event.pointerType === 'mouse') select(row); };
   row.onfocus = () => { if (row.matches(':focus-visible')) select(row); };
   row.onclick = () => select(row);
+});
+
+// Tres fotografías desde la perspectiva de quienes esperan su turno.
+const sequence = find('.sequence');
+const frame = sequence.querySelector('img');
+const caption = sequence.querySelector('[aria-live]');
+const controls = sequence.querySelector('.steps');
+const shots = [
+  [frame.getAttribute('src'),frame.alt,'Al pie de la roca'],
+  ['/projects/titanes-del-mar/observacion.webp','Una escaladora vista desde el jurado','Desde el jurado'],
+  ['/projects/titanes-del-mar/comunidad.webp','Retrato con stickers de Zona Boulder','Después de competir']
+];
+let current = 0;
+let requested = 0;
+let pending = 0;
+async function step(delta) {
+  const id = ++pending;
+  requested = (requested + delta + shots.length) % shots.length;
+  const [src,alt,title] = shots[requested];
+  const next = new Image();
+  next.src = src;
+  try {
+    await next.decode();
+  } catch {
+    if (id === pending) {
+      requested = current;
+      caption.textContent = 'No cargó la foto. Inténtalo de nuevo.';
+    }
+    return;
+  }
+  if (id !== pending) return;
+  current = requested;
+  frame.src = src;
+  frame.alt = alt;
+  caption.textContent = '0' + (current + 1) + ' / 03 · ' + title;
+  if (!reduced.matches) gsap.fromTo(frame,{opacity:.55},{opacity:1,duration:.32,overwrite:true});
+}
+controls.hidden = false;
+controls.firstElementChild.onclick = () => step(-1);
+controls.lastElementChild.onclick = () => step(1);
+sequence.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    step(event.key === 'ArrowLeft' ? -1 : 1);
+  }
 });
 
 // Only animate the coast while it is visible. Both scenes reverse on scroll.
@@ -60,6 +105,8 @@ motion.add({
     .to('.cordillera',{attr:{x:'-5%'},duration:1},0)
     .to('.breakers',{attr:{x:'-15%'},duration:.62},0)
     .to('.sail',{attr:{x:'39%'},duration:1},0)
+    .to('.lookout',{xPercent:-110,duration:.52},0)
+    .to('.grass',{attr:{x:'103%'},duration:.36},0)
     .to('.roquerio path:first-child',{x:-210,duration:.56},0)
     .to('.roquerio path:last-child',{x:210,duration:.56},0)
     .to('.punta',{attr:{y:'63.2%',height:'16%'},duration:1},0)
@@ -76,6 +123,8 @@ motion.add({
   drift('#sun',{cx:'68%',cy:midSun},{cx:'53%',cy:'88%'});
   sunset.fromTo('#sun',{fill:'#ff532b'},{fill:'#fff398',duration:.46},0);
   sunset.fromTo('#axis',{fill:'#ff532b'},{fill:'#ffd478',duration:.55},0);
+  sunset.fromTo('.lookout',{xPercent:-110},{xPercent:0,duration:.42},.18);
+  drift('.grass',{x:'103%'},{x:'83%'});
   drift('.glint',{x:'54%'},{x:'39%'});
   drift('.cirrus',{x:'-17%'},{x:'-8%'});
   drift('.cordillera',{x:'-5%'},{x:'-14%'});
@@ -119,6 +168,10 @@ motion.add({
   }
   gsap.fromTo('.echo path:first-child',{x:-45},{x:45,ease:'none',
     scrollTrigger:{trigger:'.echo',start:'top bottom',end:'bottom top',scrub:.3}});
+  gsap.fromTo('.prints img:not(:last-child)',{x:0,y:0,rotation:0,xPercent:0},{
+    rotation:i => i ? 13 : -13, xPercent:i => i ? 36 : -36,ease:'power2.out',
+    scrollTrigger:{trigger:'.prints',start:'top 95%',end:'center 60%',scrub:.4}
+  });
   const water = gsap.timeline({repeat:-1,yoyo:true,defaults:{ease:'sine.inOut',duration:3.6}})
     .to('#axis',{scaleX:.72},0).to('.ondas path',{x:21},0)
     .to('.sail path',{y:1.8},0);
