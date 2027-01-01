@@ -101,6 +101,10 @@
             </linearGradient>
           </defs>
           <g id="layer-bg"><rect width="100%" height="100%" fill="url(#sky)"/><circle id="sun" cx="79%" cy="24%" r="10%" fill="#FF532B"/>
+            <svg class="stars" opacity="0" width="100%" height="54%" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid slice" fill="#fffbea">
+              <path d="M490 46h3v3h-3zM328 104h2v2h-2zM640 55h2v2h-2zM380 76h3v3h-3zM222 180h2v2h-2zM774 126h3v3h-3zM862 222h2v2h-2zM500 251h2v2h-2zM582 165h3v3h-3zM420 218h2v2h-2zM66 112h3v3h-3zM926 32h2v2h-2zM105 250h2v2h-2zM702 270h2v2h-2z"/>
+              <path d="M529 112l1 6 6 1-6 1-1 6-1-6-6-1 6-1zM820 40l1 5 5 1-5 1-1 5-1-5-5-1 5-1z"/>
+            </svg>
             <svg class="bandada" x="56%" y="26%" width="17%" height="8%" viewBox="0 0 240 88" fill="currentColor">
               <path d="M2 53q24-9 39 4 5-16 32-20-24 9-30 27Q28 51 2 53M103 23q12-7 22-1 4-10 23-12-17 5-21 17-10-6-24-4M159 64q22-17 40-9 4-12 33-14-24 6-31 20-17-8-42 3"/>
             </svg>
@@ -113,20 +117,17 @@
             <svg class="ondas" x="0" y="77%" width="100%" height="23%" viewBox="0 0 1200 200" preserveAspectRatio="none">
               <path fill="currentColor" d="M0 27l105 2 100-3 180 5-192-1L0 34M520 17l317 1 173-4 190 2v3l-329 1M320 68l204-3 40 3 196-1-162 4-78-2M0 102l203-3 45 4 171-2-140 6-81-3L0 109M768 94l213-7 74 3 145-6v8l-117 2-100-2M402 157l190-9 187 4 129-5-115 10-212-2"/>
             </svg>
-            <svg class="punta" x="-6%" y="60%" width="112%" height="21%" viewBox="0 0 1200 200" preserveAspectRatio="none" fill="currentColor">
+            <svg class="punta" x="-6%" y="60%" width="112%" height="20%" viewBox="0 0 1200 200" preserveAspectRatio="none" fill="currentColor">
               <path d="M0 35l67 18 41-8 32 4 29 24 39 2 42 22 56 12 16 14 106 10 23 11 38 5 42 12H0ZM1200 0l-71 20-37 31-27-4-39 28-18-3-72 36-57 2-87 50H1200Z"/>
             </svg>
           </g>
-          <svg id="night" width="100%" height="110%" y="100%" viewBox="0 0 1200 900" preserveAspectRatio="none">
-            <path d="M0 180Q200 160 420 60T750 0H1200V900H0Z"/>
-          </svg>
           <g id="layer-fg">
             <svg class="sail" x="53%" y="78%" width="6%" height="6%" viewBox="0 0 52 58">
               <path fill="#fff8df" d="M29 0v45H5L29 0M32 13l15 32H32Z"/>
               <path fill="#092748" d="M1 48h50l-8 7H9Z"/>
             </svg>
             <svg class="roquerio" x="-6%" y="69%" width="112%" height="31%" viewBox="0 0 1200 240" preserveAspectRatio="none" fill="currentColor">
-              <path d="M0 8l61 18 23 41 35 6 16 26 46-5 21 17 35 2 31 55 43 1 28 25 42-5 86 51H0M1200 22l-82 32-23 53-60-7-43 52-13-7-45 6-17 41-23-6-34 7-17 21-62 4-28 22h447"/>
+              <path d="M0 8l61 18 23 41 35 6 16 26 46-5 21 17 35 2 31 55 43 1 28 25 42-5 86 51H0Z"/><path d="M1200 22l-82 32-23 53-60-7-43 52-13-7-45 6-17 41-23-6-34 7-17 21-62 4-28 22h447"/>
             </svg>
           </g>
         </svg>
@@ -140,21 +141,22 @@
         </div>
       </section>
       <section id="audiovisual">
-        <h2>Proyectos <i>seleccionados</i></h2>
+        <h2>Trabajo <i>seleccionado</i></h2>
         <div class="pair works">
           <figure id="preview">
             <img src="/projects/zona-boulder/casa-rengo-muro.webp" alt="Escalador en Casa Rengo">
             <figcaption aria-live="polite">Identidad, poleras y fotografía de apertura · Ñuñoa</figcaption>
             <small id="load-error" role="status"></small>
+            <a id="case" href="/blog#nota/zona-boulder-del-litoral-a-santiago">Ver la historia de Zona Boulder <span class="arrow up"></span></a>
           </figure>
           <div class="rows">
-            <button aria-controls="preview" aria-pressed="true" data-src="/projects/zona-boulder/casa-rengo-muro.webp" data-alt="Escalador en Casa Rengo" data-caption="Identidad, poleras y fotografía de apertura · Ñuñoa">
+            <button aria-controls="preview" aria-pressed="true" data-src="/projects/zona-boulder/casa-rengo-muro.webp" data-note="zona-boulder-del-litoral-a-santiago" data-title="Zona Boulder" data-alt="Escalador en Casa Rengo" data-caption="Identidad, poleras y fotografía de apertura · Ñuñoa">
               <small>01</small>Zona Boulder — Casa Rengo<b aria-hidden="true"><span class="arrow back" aria-hidden="true"></span></b>
             </button>
             <button aria-controls="preview" aria-pressed="false" data-src="/optimized/images/IMG_2237_739ce7c7-960w.webp" data-alt="Escalador en el muro iluminado" data-caption="Recreé el comercial de Escudo plano a plano para estudiar los encuadres y el ritmo de los cortes. · Foto de archivo">
               <small>02</small>Escudo — ¿Te la jugai?<b aria-hidden="true"><span class="arrow back" aria-hidden="true"></span></b>
             </button>
-            <button aria-controls="preview" aria-pressed="false" data-src="/projects/titanes-del-mar/observacion.webp" data-alt="Una escaladora vista desde el jurado" data-caption="Fotografía de competencia · Zona Boulder">
+            <button aria-controls="preview" aria-pressed="false" data-src="/projects/titanes-del-mar/observacion.webp" data-note="titanes-del-mar-2026" data-title="Titanes del Mar" data-alt="Una escaladora vista desde el jurado" data-caption="Fotografía de competencia · Zona Boulder">
               <small>03</small>Titanes del Mar<b aria-hidden="true"><span class="arrow back" aria-hidden="true"></span></b>
             </button>
             <button aria-controls="preview" aria-pressed="false" data-src="/projects/perfil/renato-litoral.webp" data-alt="Renato junto al mar" data-caption="Actué en el comercial de televisión de Kem en octubre de 2026. · Retrato de archivo">
@@ -168,8 +170,6 @@
             </button>
           </div>
         </div>
-        <div class="intro"><h3>De la roca<br>al muro.</h3>
-          <p>Soy de El Quisco. Cuando salgo a escalar, casi siempre llevo la cámara. A veces me interesa más el que está mirando desde abajo que el que va llegando arriba.</p></div>
       </section>
       <section id="cuaderno" class="chapter">
         <h2>Fuera <i>de cuadro</i></h2>
@@ -184,20 +184,24 @@
         </div>
       </section>
       <section id="fotografia" class="chapter">
-        <h2>Entre <i>tomas</i></h2>
-        <a class="diptych" href="/galeria">
+        <div class="photo-copy">
+          <h2>Entre <i>tomas</i></h2>
+          <p>Cuando salgo a escalar, casi siempre llevo la cámara. A veces me interesa más el que mira desde abajo que el que está por llegar arriba.</p>
+          <a class="jump" href="/galeria">Ver archivo fotográfico <span class="arrow up" aria-hidden="true"></span></a>
+        </div>
+
           <figure><img loading="lazy" src="/projects/titanes-del-mar/comunidad.webp" alt="Retrato con la colección de stickers de Zona Boulder"><figcaption>Después de competir · Titanes del Mar</figcaption></figure>
           <figure><img loading="lazy" src="/optimized/images/IMG_0984_a27c49e6-960w.webp" alt="Escalador en la roca sobre el mar"><figcaption>Granito · Litoral central</figcaption></figure>
-        </a>
-        <a class="jump" href="/galeria">Ver archivo fotográfico <span class="arrow up" aria-hidden="true"></span></a>
+
       </section>
       <section id="arte" class="chapter pair" data-surface="ink">
         <div><h2>Mi universo<br><i>de bolsillo</i></h2><p>Cuando dejo la cámara, pinto, intervengo objetos y pruebo qué puedo hacer con las manos.</p><a class="jump" href="/arte">Entrar a la sala interactiva <span class="arrow up" aria-hidden="true"></span></a></div>
         <a href="/arte"><img loading="lazy" src="/obras/obra-1.webp" alt="Mi universo de bolsillo, afiche de una zapatilla"></a>
       </section>
+      <div id="ocaso" aria-hidden="true"></div>
       <section id="perfil" class="pair bio">
         <img src="/projects/perfil/renato-litoral.webp" loading="lazy" alt="Renato Follert junto al mar">
-        <div><small>El autor</small><h2>Renato <i>Follert</i></h2><p>Estudio Publicidad en la Universidad Finis Terrae. Para Zona Boulder dibujé una ruta de escalada en una polera. Después, fotografiando la apertura, me encontré con mi diseño en la espalda de alguien que estaba escalando.</p>
+        <div><small>El autor</small><h2>Renato <i>Follert</i></h2><p>Soy de El Quisco y estudio Publicidad en la Universidad Finis Terrae. Para Zona Boulder dibujé una ruta de escalada en una polera. El día de la apertura de Casa Rengo, miré por el visor y ahí estaba mi dibujo, en la espalda de alguien que iba subiendo el muro.</p>
         <p>Busco una práctica en Santiago donde pueda proponer ideas y estar en el rodaje.</p>
         <h3>Reconocimientos</h3>
         <ul><li>1.er lugar · Creativity Roast UFT · 2025</li><li>1.er lugar · Concurso Pasaporte UFT · 2024</li><li>3.er lugar · Versus USACH · 2024</li></ul>
@@ -205,7 +209,7 @@
       </section>
       <footer id="contacto" data-surface="ink">
         <div class="pair farewell"><h2>¿Qué tienes<br><i>en mente?</i></h2>
-        <div aria-hidden="true"><img loading="lazy" src="/projects/perfil/renato-litoral.webp" alt=""><img loading="lazy" src="/optimized/images/IMG_7611_e96eb861-640w.webp" alt=""></div></div>
+        <img loading="lazy" src="/optimized/images/IMG_7611_e96eb861-640w.webp" alt="Retrato de Renato en blanco y negro"></div>
         <a href="mailto:renatofollert2@gmail.com">renatofollert2@gmail.com <span class="arrow up" aria-hidden="true"></span></a>
         <button class="copy" hidden aria-live="polite">Copiar correo</button>
         <nav aria-label="Perfiles"><a href="/portafolio?print=1">Guardar como PDF ↓</a><a href="https://www.instagram.com/follertvisions/">Instagram <span class="arrow up" aria-hidden="true"></span></a><a href="https://www.behance.net/renafollert">Behance <span class="arrow up" aria-hidden="true"></span></a><a href="https://www.linkedin.com/in/renato-follert-393b74266">LinkedIn <span class="arrow up" aria-hidden="true"></span></a><a href="#hero">Volver arriba ↑</a></nav>
