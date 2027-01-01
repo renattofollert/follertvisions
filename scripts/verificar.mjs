@@ -76,7 +76,15 @@ console.log(templates.size,'lecturas verificadas');
 for (const file of files) {
   assert(!/_179\d{10}-\d+w\.(webp|avif)$/.test(file),file);
   if (/\.(html|js)$/.test(file)) {
-    assert(!/\b(?:Kem|CCU|La[ -]Pata)\b/i.test(readFileSync('dist/'+file,'utf8')),file);
+    const text = readFileSync('dist/'+file,'utf8');
+    assert(!/\bLa[ -]Pata\b/i.test(text), file);
+    if (file !== 'index.html') assert(!/\b(?:Kem|CCU)\b/i.test(text), file);
   }
 }
 for(const [,src] of home.matchAll(/<img[^>]+src="(\/[^"]+)"/g)) assert(existsSync('dist'+src),src);
+
+assert.equal((home.match(/<circle\b/g) || []).length, 1);
+assert.equal((home.match(/aria-controls="preview"/g) || []).length, 6);
+assert(home.includes('Kem (CCU)'));
+assert(existsSync('dist/galeria.html'));
+for (const [,src] of home.matchAll(/data-src="([^"]+)"/g)) assert(existsSync('dist'+src),src);

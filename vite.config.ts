@@ -10,6 +10,7 @@ const ROOT_DIR = import.meta.dirname;
 function cleanRoutesPlugin(): Plugin {
   const rewriteMap: Record<string, string> = {
     '/archivo': '/archivo.html',
+    '/galeria': '/archivo.html',
     '/arte': '/arte.html',
     '/portafolio': '/portfolio.html',
     '/portfolio': '/portfolio.html',
@@ -100,6 +101,7 @@ export default defineConfig(() => {
           }
           // La URL canónica en español necesita su propio HTML en Cloudflare.
           fs.copyFileSync(path.join(distDir,'portfolio.html'), path.join(distDir,'portafolio.html'));
+          fs.copyFileSync(path.join(distDir,'archivo.html'), path.join(distDir,'galeria.html'));
           const rootRedirects = path.resolve(ROOT_DIR, '_redirects');
           if (fs.existsSync(distDir) && fs.existsSync(rootRedirects)) {
             fs.copyFileSync(rootRedirects, path.resolve(distDir, '_redirects'));

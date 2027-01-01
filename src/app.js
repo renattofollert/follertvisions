@@ -1,64 +1,94 @@
-import { initSharedHeader } from './components/header.js';
-import { initEditorialTransitions } from './transitions.js';
-import photos from '../contenido/fotos.json';
-import { EDICION } from './data/edicion.js';
-initSharedHeader({activeRoute:'home'});
-initEditorialTransitions();
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-const frame = document.querySelector('.coast');
-const caption = document.querySelector('.film span');
-let current = 0;
-const shots=photos.portada;
-const controls=document.querySelector('.film');
-const strip=document.createElement('div');
-strip.className='takes';
-controls.prepend(strip);
-controls.hidden=shots.length<2;
-const saved=frame.firstElementChild;
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-let request=0;
-async function show(index){
-  const ticket=++request;
-  current=index;
-  const shot=shots[index];
-  const photo=index ? new Image() : saved.querySelector('img');
-  if(index){
-    photo.alt=shot.alt;
-    photo.style.objectPosition=shot.x+'% '+shot.y+'%';
-    if(shot.src.includes('/optimized/')) photo.srcset=[640,960,1600].map(w=>shot.src.replace('1600w',w+'w')+' '+w+'w').join(',');
-    photo.src=shot.src;
+gsap.registerPlugin(ScrollTrigger);
+const find = selector => document.querySelector(selector);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const rows = [...document.querySelectorAll('.rows button')];
+const preview = find('#preview img');
+let selection = 0;
+
+async function select(row, index) {
+  const token = ++selection;
+  for (const item of rows) item.setAttribute('aria-pressed', String(item === row));
+  gsap.to('#axis', { x: (index - 2) * 9, duration: reduced.matches ? 0 : .55, overwrite: 'auto' });
+  const source = new Image();
+  source.src = row.dataset.src;
+  try {
+    await source.decode();
+  } catch {
+    if (token === selection) find('#preview figcaption').textContent = row.dataset.caption;
+    return;
   }
-  try{await photo.decode()}catch{if(ticket===request)caption.textContent='Foto no disponible';return}
-  if(ticket!==request)return;
-  const next=index?photo:saved;
-  frame.replaceChildren(next);
-  if(!reduced.matches)next.animate([{opacity:.55,transform:'scale(1.025)'},{opacity:1,transform:'none'}],{duration:430,easing:'ease-out'});
-  caption.textContent=shot.titulo;
-  [...strip.children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));
+  if (token !== selection) return;
+  preview.src = source.src;
+  preview.alt = row.dataset.alt;
+  find('#preview figcaption').textContent = row.dataset.caption;
+  if (!reduced.matches) gsap.fromTo(preview, { opacity: .65 }, { opacity: 1, duration: .3, overwrite: true });
 }
-shots.forEach((shot,i)=>{
-  const b=document.createElement('button'),img=new Image();
-  b.setAttribute('aria-label','Ver '+shot.titulo);
-  b.setAttribute('aria-pressed',String(i===0));
-  img.alt='';img.fetchPriority='low';img.src=shot.src.replace('-1600w.webp','-640w.webp');
-  b.append(img);strip.append(b);b.onclick=()=>show(i);
+
+rows.forEach((row, i) => {
+  row.onpointerenter = event => { if (event.pointerType === 'mouse') select(row, i); };
+  row.onfocus = row.onclick = () => select(row, i);
 });
-caption.textContent=shots[0]?.titulo || '';
-controls.querySelectorAll(':scope > button').forEach((b,i)=>b.onclick=()=>show((current+(i?1:-1)+shots.length)%shots.length));
-const grid=document.querySelector('.edits');
-const toggle=document.querySelector('.toggle');
-toggle.hidden=false;
-toggle.onclick=()=>{
-  const indexed=grid.classList.toggle('indexed');
-  toggle.textContent=indexed?'Ver mosaico':'Ver índice';
-};
-const rows=[...grid.querySelectorAll('a')];
-function activate(row){rows.forEach(a=>a.classList.toggle('chosen',a===row))}
-activate(rows[0]);
-rows.forEach(row=>{
-  row.onfocus=()=>activate(row);
-  row.onpointerenter=()=>activate(row);
+
+const rail = find('.rail');
+const dot = find('.rail span');
+ScrollTrigger.create({
+  start: 0, end: 'max',
+  onUpdate({ progress }) {
+    dot.style.transform = 'translateY(' + progress * rail.clientHeight + 'px)';
+    rail.style.color = find('#perfil').getBoundingClientRect().top < innerHeight * .5 ? 'var(--paper)' : '';
+  }
 });
+
+// El tiempo de la secuencia corresponde a distancias reales de desplazamiento.
+function coast() {
+  const timeline = gsap.timeline({ paused: true });
+  const anchor = id => find(id).offsetTop;
+  const build = () => {
+    const work = anchor('#audiovisual');
+    const diary = anchor('#cuaderno');
+    const gallery = anchor('#fotografia');
+    const art = anchor('#arte');
+    const profile = anchor('#perfil');
+    const horizon = Math.max(art + 1, profile - innerHeight * .94);
+    const end = ScrollTrigger.maxScroll(window);
+    timeline.pause(0).clear();
+    function track(target, property, stops) {
+      for (let i = 1; i < stops.length; i++) {
+        const [start, from] = stops[i - 1];
+        const [finish, to] = stops[i];
+        timeline.fromTo(target, { attr: { [property]: from } },
+          { attr: { [property]: to }, duration: finish - start, ease: 'none', immediateRender: false }, start);
+      }
+    }
+    track('#sun','cy',[[0,'24%'],[work,'66%'],[diary,'71%'],[gallery,'74%'],[art,'75%'],[horizon,'76%'],[profile,'100%'],[end,'110%']]);
+    track('#sun','r',[[0,'10%'],[work,'9%'],[diary,'5%'],[gallery,'3%'],[horizon,'9%']]);
+    track('.punta','y',[[0,'60%'],[work,'53%'],[diary,'58%'],[gallery,'55%'],[horizon,'82%']]);
+    track('#night','y',[[0,'110%'],[art,'105%'],[horizon,'76%'],[profile,'0%']]);
+    track('.roquerio','y',[[0,'69%'],[work,'78%'],[gallery,'69%'],[horizon,'102%']]);
+    timeline.fromTo('.bandada',{opacity:1},{x:90,opacity:0,duration:work*.65},0);
+    timeline.fromTo('.glint',{opacity:0},{opacity:1,duration:work*.7},work*.25);
+    timeline.fromTo('.glint',{opacity:1},{opacity:.35,duration:gallery-diary,immediateRender:false},diary);
+    timeline.progress(end ? scrollY/end : 0);
+  };
+  build();
+  ScrollTrigger.addEventListener('refreshInit', build);
+  ScrollTrigger.create({animation:timeline,start:0,end:'max',scrub:1});
+  gsap.to('#axis',{scaleX:.86,duration:3.4,repeat:-1,yoyo:true,ease:'sine.inOut'});
+  gsap.to('.bandada path',{x:7,y:-5,duration:4,repeat:-1,yoyo:true,ease:'sine.inOut'});
+  return () => ScrollTrigger.removeEventListener('refreshInit', build);
+}
+const motion = gsap.matchMedia();
+motion.add('(prefers-reduced-motion: no-preference)', coast);
+motion.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+  gsap.to('.diptych figure', {
+    y: i => i ? -24 : 24, ease:'none',
+    scrollTrigger:{trigger:'.diptych', start:'top bottom',end:'bottom top',scrub:1}
+  });
+});
+new ResizeObserver(() => ScrollTrigger.refresh()).observe(find('main'));
 const copy=document.querySelector('.copy');
 if(navigator.clipboard){
   copy.hidden=false;
@@ -66,11 +96,4 @@ if(navigator.clipboard){
     try{await navigator.clipboard.writeText(document.querySelector('#contacto a[href^="mailto:"]').href.slice(7));copy.textContent='Correo copiado'}
     catch{copy.textContent='Selecciona el correo para copiarlo'}
   };
-}
-document.querySelectorAll('.edits img').forEach((img,i)=>{
-  const shot=photos.inicio[i] || EDICION.fotosInicio[i];
-  if(shot){img.src=shot.src;img.alt=shot.alt||shot.caption;}
-});
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches && !navigator.connection?.saveData){
-  import('./horizonte.js').catch(()=>{/* La costa funciona también sin movimiento. */});
 }

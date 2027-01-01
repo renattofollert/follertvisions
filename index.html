@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>FOLLERTVISIONS® — Una mirada propia | Renato Follert Pérez</title>
+    <title>FOLLERTVISION — Una mirada propia | Renato Follert Pérez</title>
     <meta
       name="description"
-      content="Portafolio de autor de Renato Follert Pérez (FOLLERTVISIONS®). Fotografía editorial, realización audiovisual, publicidad y dirección de arte desde Santiago y Litoral Central, Chile."
+      content="Portafolio de autor de Renato Follert Pérez (FOLLERTVISION). Fotografía editorial, realización audiovisual, publicidad y dirección de arte desde Santiago y Litoral Central, Chile."
     />
-    <meta name="theme-color" content="#F6F0DF" />
+    <meta name="theme-color" content="#F2ECE1" />
     <link rel="canonical" href="https://follertvisions.cl/" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -16,9 +16,9 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CL" />
-    <meta property="og:site_name" content="FOLLERTVISIONS®" />
+    <meta property="og:site_name" content="FOLLERTVISION" />
     <meta property="og:url" content="https://follertvisions.cl/" />
-    <meta property="og:title" content="FOLLERTVISIONS® — Una mirada propia" />
+    <meta property="og:title" content="FOLLERTVISION — Una mirada propia" />
     <meta
       property="og:description"
       content="Fotografía, realización audiovisual, publicidad y dirección de arte por Renato Follert Pérez. Santiago y Litoral Central, Chile."
@@ -27,7 +27,7 @@
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="FOLLERTVISIONS® — Una mirada propia" />
+    <meta name="twitter:title" content="FOLLERTVISION — Una mirada propia" />
     <meta
       name="twitter:description"
       content="Fotografía editorial, realización audiovisual y dirección de arte por Renato Follert Pérez."
@@ -42,7 +42,7 @@
           {
             "@type": "Person",
             "name": "Renato Follert Pérez",
-            "alternateName": "FOLLERTVISIONS®",
+            "alternateName": "FOLLERTVISION",
             "jobTitle": "Fotografía, Realización Audiovisual & Dirección de Arte",
             "alumniOf": {
               "@type": "CollegeOrUniversity",
@@ -76,27 +76,32 @@
     <!-- Local WOFF2 font preloads: Inter y Anton -->
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/src/index.css" />
-    <link rel="stylesheet" href="/src/portada.css" />
-    <link rel="stylesheet" href="/src/inicio.css" />
+    <link rel="stylesheet" href="/src/inicio.css">
   </head>
-  <body class="fv-body fv-home" data-surface="paper">
-    <a class="sr-only focus:not-sr-only" href="#contenido">Saltar al contenido</a>
-    <!-- Shared lightweight header mounted by src/components/header.js -->
-    <header id="site-header" class="fv-header no-print"></header>
-
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <header>
+      <a href="#hero">Renato Follert</a>
+      <nav aria-label="Principal">
+        <a href="#audiovisual">Trabajo</a><a href="/galeria">Galería</a><a href="/arte">Arte</a>
+        <a href="/blog">Blog</a><a href="#perfil">Perfil</a><a href="/portafolio">Portafolio</a>
+      </nav>
+      <a href="#contacto">Contacto ↘</a>
+    </header>
+    <nav class="rail" aria-label="Recorrido"><a href="#hero" aria-label="Inicio"></a><a href="#audiovisual" aria-label="Trabajo"></a><a href="#cuaderno" aria-label="Blog"></a><a href="#fotografia" aria-label="Galería"></a><a href="#arte" aria-label="Arte"></a><a href="#perfil" aria-label="Perfil"></a><a href="#contacto" aria-label="Contacto"></a><span></span></nav>
     <main id="contenido">
       <div id="litoral" class="scrolly-stage" aria-hidden="true">
-        <div class="bruma"></div>
-        <div class="astro"></div>
-        <div class="agua"><div class="estela"></div></div>
-        <svg class="litoral-depth" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
-          <g id="layer-bg">
+        <svg class="land" width="100%" height="100%" focusable="false">
+          <g id="layer-bg"><circle id="sun" cx="79%" cy="24%" r="10%" fill="#E88164"/>
             <svg class="bandada" x="56%" y="26%" width="17%" height="8%" viewBox="0 0 240 88" fill="currentColor">
               <path d="M2 53q24-9 39 4 5-16 32-20-24 9-30 27Q28 51 2 53M103 23q12-7 22-1 4-10 23-12-17 5-21 17-10-6-24-4M159 64q22-17 40-9 4-12 33-14-24 6-31 20-17-8-42 3"/>
             </svg>
           </g>
           <g id="layer-mid">
+            <rect id="sea" y="76%" width="100%" height="25%"/>
+            <svg class="glint" x="65%" y="77%" width="28%" height="20%" viewBox="0 0 300 100" preserveAspectRatio="none">
+              <g id="axis"><path d="M48 1h202v2H48zM80 9h138v3H80zM57 19h166v2H57zM96 30h111v3H96zM72 46h134v2H72zM115 61h88v2h-88zM108 84h57v1h-57z"/></g>
+            </svg>
             <svg class="ondas" x="0" y="77%" width="100%" height="23%" viewBox="0 0 1200 200" preserveAspectRatio="none">
               <path fill="currentColor" d="M0 27l105 2 100-3 180 5-192-1L0 34M520 17l317 1 173-4 190 2v3l-329 1M320 68l204-3 40 3 196-1-162 4-78-2M0 102l203-3 45 4 171-2-140 6-81-3L0 109M768 94l213-7 74 3 145-6v8l-117 2-100-2M402 157l190-9 187 4 129-5-115 10-212-2"/>
             </svg>
@@ -104,46 +109,54 @@
               <path d="M0 35l67 18 41-8 32 4 29 24 39 2 42 22 56 12 16 14 106 10 23 11 38 5 42 11H0M1200 0l-71 20-37 31-27-4-39 28-18-3-72 36-57 2-87 36h408"/>
             </svg>
           </g>
+          <svg id="night" width="100%" height="110%" y="100%" viewBox="0 0 1200 900" preserveAspectRatio="none">
+            <path d="M0 180Q200 160 420 60T750 0H1200V900H0Z"/>
+          </svg>
           <g id="layer-fg">
             <svg class="roquerio" x="-6%" y="69%" width="112%" height="31%" viewBox="0 0 1200 240" preserveAspectRatio="none" fill="currentColor">
               <path d="M0 8l61 18 23 41 35 6 16 26 46-5 21 17 35 2 31 55 43 1 28 25 42-5 86 51H0M1200 22l-82 32-23 53-60-7-43 52-13-7-45 6-17 41-23-6-34 7-17 21-62 4-28 22h447"/>
-          <path opacity=".28" d="M0 13l59 26 29 96 34-33 31 53 65-8 61 81L0 199M1200 34l-57 35-82 122 35-65-55-8-46 46-55 61 260-49"/>
             </svg>
           </g>
         </svg>
       </div>
       <section id="hero" aria-label="Portada">
-        <div class="coast"><!--FV_COVER--></div>
+        
         <div class="mast">
           <p>Fotografía · Dirección de arte · Audiovisual</p>
-          <h1><img src="/logo-blanco.png" alt="Follert Visions" width="5480" height="1760"></h1>
+          <h1><img src="/logo-blanco.png" alt="FOLLERTVISION" width="5480" height="1760"></h1>
           <a href="#audiovisual">Ver proyectos ↓</a>
         </div>
-        <div class="film"><span aria-live="polite">Litoral</span><button aria-label="Foto anterior">←</button><button aria-label="Foto siguiente">→</button></div>
       </section>
-      <section class="folio-home" id="audiovisual">
-        <div class="intro"><h2>De la roca<br>al muro.</h2>
-          <p>Soy de El Quisco. Cuando salgo a escalar, casi siempre llevo la cámara. A veces me interesa más el que está mirando desde abajo que el que va llegando arriba.</p></div>
-        <div class="selection"><button type="button" class="toggle" hidden>Ver índice</button></div>
-        <div class="edits">
-          <a href="/blog#nota/zona-boulder-del-litoral-a-santiago"><figure><img loading="lazy" src="/projects/zona-boulder/casa-rengo-muro.webp" alt="La marca en la espalda de un escalador en Casa Rengo"></figure><h3>Zona Boulder ↗</h3><p>Identidad, poleras y fotografía de apertura · Ñuñoa</p></a>
-          <a href="/blog#nota/titanes-del-mar-2026"><figure><img loading="lazy" src="/projects/titanes-del-mar/observacion.webp" alt="Una escaladora vista desde el jurado"></figure><h3>Titanes del Mar ↗</h3><p>Fotografía de competencia · Zona Boulder</p></a>
-          <a href="/blog#nota/versus-2026-detras-de-la-historia"><figure><img loading="lazy" src="/projects/versus-2026/visual.webp" alt="Zapatillas y chaquetas de la propuesta para Versus"></figure><h3>Detrás de la historia ↗</h3><p>Concepto publicitario en dupla · Versus 2026</p></a>
-          <a href="/blog#nota/viterra-fotografia-en-feria"><figure><img loading="lazy" src="/projects/viterra/ceramica.webp" alt="Cerámicas azules y naranjas en la feria"></figure><h3>Viterra ↗</h3><p>Serie documental · Cuatro distancias a una mesa</p></a>
+      <section id="audiovisual">
+        <h2>Mis proyectos</h2>
+        <div class="pair works">
+          <figure id="preview">
+            <img src="/projects/zona-boulder/casa-rengo-muro.webp" alt="Escalador en Casa Rengo">
+            <figcaption aria-live="polite">Identidad, poleras y fotografía de apertura · Ñuñoa</figcaption>
+          </figure>
+          <div class="rows">
+            <button aria-controls="preview" aria-pressed="true" data-src="/projects/zona-boulder/casa-rengo-muro.webp" data-alt="Escalador en Casa Rengo" data-caption="Identidad, poleras y fotografía de apertura · Ñuñoa">
+              <small>01</small>Zona Boulder — Casa Rengo<b aria-hidden="true">↖</b>
+            </button>
+            <button aria-controls="preview" aria-pressed="false" data-src="/optimized/images/IMG_2237_739ce7c7-960w.webp" data-alt="Escalador en el muro iluminado" data-caption="Remake plano a plano de comercial chileno icónico para validar rigor técnico y dirección. · Referencia visual del archivo personal">
+              <small>02</small>Escudo — ¿Te la jugai?<b aria-hidden="true">↖</b>
+            </button>
+            <button aria-controls="preview" aria-pressed="false" data-src="/projects/titanes-del-mar/observacion.webp" data-alt="Una escaladora vista desde el jurado" data-caption="Fotografía de competencia · Zona Boulder">
+              <small>03</small>Titanes del Mar<b aria-hidden="true">↖</b>
+            </button>
+            <button aria-controls="preview" aria-pressed="false" data-src="/projects/perfil/renato-litoral.webp" data-alt="Renato junto al mar" data-caption="Participación frente a cámara en spot televisivo de Kem (CCU), realizado en octubre de 2026. · Retrato de archivo">
+              <small>04</small>Kem (CCU)<b aria-hidden="true">↖</b>
+            </button>
+            <button aria-controls="preview" aria-pressed="false" data-src="/optimized/images/IMG_7611_e96eb861-960w.webp" data-alt="Retrato de Renato Follert" data-caption="¿Cómo hacer que un personaje siga siendo reconocible cuando cambia de época?">
+              <small>05</small>Birthday Timetravel<b aria-hidden="true">↖</b>
+            </button>
+            <button aria-controls="preview" aria-pressed="false" data-src="/optimized/images/IMG_0900_55f0a756-960w.webp" data-alt="Persona en las rocas frente al mar" data-caption="¿Cuánto se puede mostrar con una sola franja de luz? · Referencia visual del archivo personal">
+              <small>06</small>Estudio Aura Mínima<b aria-hidden="true">↖</b>
+            </button>
+          </div>
         </div>
-      </section>
-      <div class="horizon-break" aria-hidden="true"></div>
-      <section id="fotografia" class="chapter">
-        <h2>Entre <i>tomas</i></h2>
-        <a class="diptych" href="/archivo">
-          <figure><img loading="lazy" src="/projects/titanes-del-mar/comunidad.webp" alt="Retrato con la colección de stickers de Zona Boulder"><figcaption>Después de competir · Titanes del Mar</figcaption></figure>
-          <figure><img loading="lazy" src="/optimized/images/IMG_0984_a27c49e6-960w.webp" alt="Escalador en la roca sobre el mar"><figcaption>Granito · Litoral central</figcaption></figure>
-        </a>
-        <a class="jump" href="/archivo">Ver archivo fotográfico ↗</a>
-      </section>
-      <section id="arte" class="chapter pair" data-surface="ink">
-        <div><h2>Mi universo<br><i>de bolsillo</i></h2><p>Cuando dejo la cámara, pinto, intervengo objetos y pruebo qué puedo hacer con las manos.</p><a class="jump" href="/arte">Entrar a la sala interactiva ↗</a></div>
-        <a href="/arte"><img loading="lazy" src="/obras/obra-1.webp" alt="Mi universo de bolsillo, afiche de una zapatilla"></a>
+        <div class="intro"><h3>De la roca<br>al muro.</h3>
+          <p>Soy de El Quisco. Cuando salgo a escalar, casi siempre llevo la cámara. A veces me interesa más el que está mirando desde abajo que el que va llegando arriba.</p></div>
       </section>
       <section id="cuaderno" class="chapter">
         <h2>Fuera <i>de cuadro</i></h2>
@@ -152,12 +165,26 @@
           <div><a href="/blog#nota/zona-boulder-del-litoral-a-santiago">Cómo una Z terminó en una polera llena de presas ↗</a>
           <a href="/blog#nota/ladera-sur-food-service">¿Cuándo dejo de sacar fotos? ↗</a>
           <a href="/blog#nota/titanes-del-mar-2026">Lo que pasa entre cada intento ↗</a>
+          <a href="/blog#nota/versus-2026-detras-de-la-historia">Detrás de la historia · Concepto publicitario en dupla · Versus 2026 ↗</a>
+          <a href="/blog#nota/viterra-fotografia-en-feria">Viterra · Serie documental · Cuatro distancias a una mesa ↗</a>
           <a class="jump" href="/blog">Leer el diario ↗</a></div>
         </div>
       </section>
-      <section id="perfil" class="folio-home bio">
+      <section id="fotografia" class="chapter">
+        <h2>Entre <i>tomas</i></h2>
+        <a class="diptych" href="/galeria">
+          <figure><img loading="lazy" src="/projects/titanes-del-mar/comunidad.webp" alt="Retrato con la colección de stickers de Zona Boulder"><figcaption>Después de competir · Titanes del Mar</figcaption></figure>
+          <figure><img loading="lazy" src="/optimized/images/IMG_0984_a27c49e6-960w.webp" alt="Escalador en la roca sobre el mar"><figcaption>Granito · Litoral central</figcaption></figure>
+        </a>
+        <a class="jump" href="/galeria">Ver archivo fotográfico ↗</a>
+      </section>
+      <section id="arte" class="chapter pair" data-surface="ink">
+        <div><h2>Mi universo<br><i>de bolsillo</i></h2><p>Cuando dejo la cámara, pinto, intervengo objetos y pruebo qué puedo hacer con las manos.</p><a class="jump" href="/arte">Entrar a la sala interactiva ↗</a></div>
+        <a href="/arte"><img loading="lazy" src="/obras/obra-1.webp" alt="Mi universo de bolsillo, afiche de una zapatilla"></a>
+      </section>
+      <section id="perfil" class="pair bio">
         <img src="/projects/perfil/renato-litoral.webp" loading="lazy" alt="Renato Follert junto al mar">
-        <div><h2>Renato <i>Follert</i></h2><p>Estudio Publicidad en la Universidad Finis Terrae. Para Zona Boulder dibujé una ruta de escalada en una polera. Después, fotografiando la apertura, me encontré con mi diseño en la espalda de alguien que estaba escalando.</p>
+        <div><small>El autor</small><h2>Renato <i>Follert</i></h2><p>Estudio Publicidad en la Universidad Finis Terrae. Para Zona Boulder dibujé una ruta de escalada en una polera. Después, fotografiando la apertura, me encontré con mi diseño en la espalda de alguien que estaba escalando.</p>
         <p>Busco una práctica en Santiago donde pueda proponer ideas y estar en el rodaje.</p>
         <h3>Reconocimientos</h3>
         <ul><li>1.er lugar · Creativity Roast UFT · 2025</li><li>1.er lugar · Concurso Pasaporte UFT · 2024</li><li>3.er lugar · Versus USACH · 2024</li></ul>
