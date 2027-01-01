@@ -52,3 +52,22 @@ assert(total > 0 && covers.length === 2 * total, 'Faltan cubiertas de Arte');
 for (const [, src] of covers) {
   assert(src.startsWith('/') && statSync('dist' + src).size > 0, src);
 }
+
+// Verificar también las notas cargadas bajo demanda y sus enlaces desde Inicio.
+const blog = readFileSync('dist/blog.html', 'utf8');
+const templates = new Map([...blog.matchAll(/<template id="nota-([^"]+)">([\s\S]*?)<\/template>/g)]
+  .map(([,slug,body])=>[slug,body]));
+for (const [,slug] of (home+blog).matchAll(/href="(?:\/blog)?#nota\/([^"]+)"/g)) {
+  assert(templates.has(slug), 'Enlace a nota inexistente: '+slug);
+}
+const notes = JSON.parse(readFileSync('contenido/notas.json','utf8'));
+for (const note of notes.filter(n=>n.published===true)) {
+  const body = templates.get(note.slug);
+  assert(body, 'Falta la nota '+note.slug);
+  for (const src of [note.cover,...(note.gallery??[]).map(frame=>frame.src)]) {
+    if (!src?.startsWith('/')) continue;
+    assert(body.includes(src), 'Imagen ausente en '+note.slug+': '+src);
+    assert(statSync('dist'+src).size>0, src);
+  }
+}
+console.log(templates.size,'lecturas verificadas');
