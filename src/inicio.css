@@ -100,3 +100,10 @@ html.lenis {scroll-behavior:auto}
 #contacto h2{font-size:13vw}
 #contacto nav{justify-content:flex-start;column-gap:24px}
 }
+@media(max-width:760px){
+  #contenido #hero{align-items:start;padding-top:max(110px,16svh)}
+  .mast h1{font-size:min(21vw,14svh);margin:2vh 0}
+  .mast p{max-width:25ch}
+  .coast:after{background:linear-gradient(#0717289c,transparent 68%,#071728a8)}
+  .film span{max-width:32vw;overflow-wrap:anywhere}
+}
