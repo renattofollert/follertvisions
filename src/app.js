@@ -40,16 +40,6 @@ rows.forEach((row) => {
   row.onclick = () => select(row);
 });
 
-const rail = find('.rail');
-const dot = find('.rail span');
-ScrollTrigger.create({
-  start: 0, end: 'max',
-  onUpdate({ progress }) {
-    dot.style.transform = 'translateY(' + progress * rail.clientHeight + 'px)';
-    rail.style.color = find('#perfil').getBoundingClientRect().top < innerHeight * .5 ? 'var(--paper)' : '';
-  }
-});
-
 // Only animate the coast while it is visible. Both scenes reverse on scroll.
 const motion = gsap.matchMedia();
 motion.add({
@@ -60,11 +50,15 @@ motion.add({
   const midSun = conditions.narrow ? '21%' : '44%';
   const opening = gsap.timeline({
     defaults:{ease:'none'},
-    scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:.32}
+    scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}
   });
   opening.to('.mast',{yPercent:-12,duration:.55},0)
+    .to('.mast',{autoAlpha:0,duration:.14},.45)
     .to('.bandada',{attr:{x:'32%',y:'9%'},duration:.72},0)
     .to('#sun',{attr:{cy:midSun,cx:'68%'},duration:1},0)
+    .to('.cirrus',{attr:{x:'-17%'},duration:1},0)
+    .to('.cordillera',{attr:{x:'-5%'},duration:1},0)
+    .to('.breakers',{attr:{x:'-15%'},duration:.62},0)
     .to('.sail',{attr:{x:'39%'},duration:1},0)
     .to('.roquerio path:first-child',{x:-210,duration:.56},0)
     .to('.roquerio path:last-child',{x:210,duration:.56},0)
@@ -73,7 +67,7 @@ motion.add({
 
   const sunset = gsap.timeline({
     defaults:{duration:1,ease:'none',immediateRender:false},
-    scrollTrigger:{trigger:'#ocaso',start:'top bottom',end:'bottom 64%',scrub:.25}
+    scrollTrigger:{trigger:'#ocaso',start:'top bottom',end:'bottom 64%',scrub:true}
   });
   // Explicit start values keep reverse scrolling and deep links deterministic.
   function drift(target,from,to){
@@ -83,6 +77,12 @@ motion.add({
   sunset.fromTo('#sun',{fill:'#ff532b'},{fill:'#fff398',duration:.46},0);
   sunset.fromTo('#axis',{fill:'#ff532b'},{fill:'#ffd478',duration:.55},0);
   drift('.glint',{x:'54%'},{x:'39%'});
+  drift('.cirrus',{x:'-17%'},{x:'-8%'});
+  drift('.cordillera',{x:'-5%'},{x:'-14%'});
+  drift('.breakers',{x:'-15%'},{x:'-2%'});
+  sunset.fromTo('.cirrus',{opacity:.65},{opacity:0,duration:.72},0)
+    .fromTo('.cordillera',{opacity:1},{opacity:.25},0)
+    .fromTo('.breakers',{opacity:.85},{opacity:.15},0);
   drift('.sail',{x:'39%'},{x:'24%'});
   drift('.bandada',{x:'32%',y:'9%'},{x:'-18%',y:'22%'});
   drift('.punta',{y:'63.2%',height:'16%'},{y:'59.2%',height:'21%'});
@@ -101,6 +101,24 @@ motion.add({
     .fromTo('.glint',{opacity:.6},{opacity:1,duration:.55},0)
     .to('.glint',{opacity:0,duration:.25},.75)
     .fromTo('.punta',{color:'#146ca0'},{color:'#102d55'},0);
+  for (const line of document.querySelectorAll('.trace')) {
+    const length = line.getTotalLength();
+    gsap.fromTo(line,{strokeDasharray:length,strokeDashoffset:length},{
+      strokeDashoffset:0,ease:'none',scrollTrigger:{
+        trigger:line.closest('section'),start:'top 78%',end:'bottom 80%',scrub:.4
+      }
+    });
+  }
+  for(const edge of document.querySelectorAll('.edge')){
+    const front = edge.querySelector('.foam');
+    const back = edge.querySelector('.offshore');
+    const flow = gsap.timeline({defaults:{ease:'none'},
+      scrollTrigger:{trigger:edge,start:'top bottom',end:'bottom top',scrub:.32}});
+    flow.fromTo(back,{x:-36,y:-52},{x:28,y:-6},0)
+        .fromTo(front,{x:22,y:-5},{x:-24,y:-34},0);
+  }
+  gsap.fromTo('.echo path:first-child',{x:-45},{x:45,ease:'none',
+    scrollTrigger:{trigger:'.echo',start:'top bottom',end:'bottom top',scrub:.3}});
   const water = gsap.timeline({repeat:-1,yoyo:true,defaults:{ease:'sine.inOut',duration:3.6}})
     .to('#axis',{scaleX:.72},0).to('.ondas path',{x:21},0)
     .to('.sail path',{y:1.8},0);
