@@ -42,10 +42,7 @@ section,footer{padding-inline:var(--gutter)}
 h2,h3{font:400 clamp(3rem,6.9vw,9rem)/1 SourceSerif,Georgia,serif;letter-spacing:-.064em;text-wrap:balance}
 #audiovisual{padding-top:2rem}
 #audiovisual h2{font-size:clamp(4rem,9vw,11rem);margin-bottom:2.5rem}
-.works,.pair{display:grid;grid-template-columns:1.1fr 1fr;gap:6vw;align-items:center}
-.works{align-items:start}
-.showcase{position:sticky;top:calc(var(--bar) + 7svh);display:block}
-.showcase img{aspect-ratio:3/2;max-height:61svh;object-fit:contain;object-position:left center}
+.pair{display:grid;grid-template-columns:1.1fr 1fr;gap:6vw;align-items:center}
 .cases{list-style:none;padding:0}
 .project{display:block;border-top:1px solid #213c5966;padding:1.75rem 0 2.4rem}
 .project img{display:none}
@@ -79,7 +76,6 @@ figcaption{font-size:.81rem;margin-top:.65rem}
 .prints img:first-child{transform:translateX(-36%) rotate(-13deg)}
 .prints img:nth-child(2){transform:translateX(36%) rotate(13deg)}
 .prints img:last-child{position:relative}
-#ocaso{height:94svh}
 .skip-sunset{display:inline-block;padding:.7rem 1rem;border-bottom:1px solid}
 #perfil,footer{color:var(--paper)}
 #perfil{padding-block:5svh 11svh;grid-template-columns:.85fr 1.15fr}
@@ -111,8 +107,7 @@ footer nav{font-size:.88rem;flex-wrap:wrap;border-top:1px solid #fff6e780;paddin
   .disciplines{font-size:clamp(.8rem,3.48vw,1.18rem)}
   .jump{margin-top:.45rem}
   .haze{height:41%}
-  .works,.pair{grid-template-columns:minmax(0,1fr);gap:1.6rem}
-  .showcase{display:none}
+  .pair{grid-template-columns:minmax(0,1fr);gap:1.6rem}
   #audiovisual h2{margin-bottom:1.7rem;font-size:16vw}
   .project{border:0;padding:0 0 3.3rem}
   .project img{display:block;margin-bottom:1rem}
@@ -215,18 +210,15 @@ header.dark nav{color:var(--tinta)}
 .pacific{width:100%;height:100%;background:linear-gradient(#345974,#12213b 29%)}
 .pacific svg{width:100vw;height:32%;display:block;overflow:visible}
 .granite{width:73vw;top:-14%;height:46%}
-#ocaso{height:112svh}
 #ocaso h2{color:var(--tinta)}
 #ocaso p{max-width:min(35vw,32ch);font:clamp(1.3rem,2.2vw,2.6rem)/1.22 SourceSerif,serif}
 header.scrolled:not(.dark){background:#fff0da}
 #contenido .chapter{padding-block:clamp(4rem,15svh,12rem)}
 @media(min-width:821px){
-  .works,#cuaderno{grid-template-columns:1fr 1fr}
-  .showcase,.shirt{grid-column:2;grid-row:1}
-  .cases,#cuaderno>div{grid-column:1;grid-row:1}
+  #cuaderno{grid-template-columns:1fr 1fr}
+  .shirt{grid-column:2;grid-row:1}
+  #cuaderno>div{grid-column:1;grid-row:1}
   .credits-more{margin-left:0;width:46%}
-  .showcase{width:85%;top:22svh}
-  .showcase img{object-position:center}
   .shirt{width:78%;justify-self:start}
   #fotografia figure:last-child{width:83%;justify-self:start}
   #arte .prints{width:90%}
@@ -255,7 +247,6 @@ header.scrolled:not(.dark){background:#fff0da}
 
 #hero{clip-path:polygon(0 0,100% 0,100% 92%,92% 95%,89% 94%,79% 96%,72% 95%,60% 98%,65% 96%,58% 96%,49% 99%,40% 97%,36% 98%,31% 97%,25% 99%,16% 98%,6% 100%,0 99%)}
 #ocaso .skip-sunset{margin-top:.5rem}
-#ocaso{height:126svh}
 #perfil h2{font-size:clamp(2.7rem,5.6vw,7rem)}
 #contenido .night{color:var(--paper)}
 @media(max-height:560px) and (orientation:landscape){
@@ -293,3 +284,54 @@ header.scrolled:not(.dark){background:#fff0da}
 #ocaso{height:auto;min-height:124svh;padding-bottom:87svh}
 @media(min-width:821px){#ocaso{padding-bottom:93svh}}
 @media(prefers-reduced-motion:reduce){#ocaso{padding-bottom:4rem;min-height:0}.night:before{display:none}}
+/* Composiciones de proyecto. La imagen y el texto comparten un solo enlace. */
+#contenido #audiovisual{padding-top:clamp(3.2rem,9svh,7rem)}
+#work-title{letter-spacing:-.012em}
+.cases{display:grid;gap:clamp(5rem,15svh,11rem);margin:0 0 5rem}
+.cases .project{border:0;padding:0;display:grid;align-items:center;grid-template-columns: .87fr 1.13fr;gap:6vw}
+.case-copy{grid-row:1;grid-column:1}
+.print{position:relative;grid-row:1;grid-column:2}
+.cases .print img{display:block;width:100%;margin:0}
+.print img:first-child{height:auto}
+.cases .print .detail{position:absolute;width:42%;height:auto;right:-3%;bottom:-11%;transform:rotate(5deg);box-shadow:0 6px 15px #101f382b}
+.cases .role{font-size:clamp(.72rem,1vw,.92rem);color:#633021}
+.cases h3{display:block;font:400 clamp(2.5rem,5vw,6rem)/1.01 SourceSerif,Georgia,serif;letter-spacing:-.065em;margin:.55rem 0 1rem;width:auto}
+.cases .project p{font-size:clamp(1rem,1.18vw,1.35rem);line-height:1.52;max-width:38ch}
+.open-case{display:inline-block;margin-top:1.3rem;border-bottom:1px solid;padding-bottom:.15rem;font-size:.9rem;font-weight:600}
+.cases a:hover .open-case{color:var(--oxide)}
+#obra-versus .print{width:87%;justify-self:center;transform:rotate(-3deg)}
+#obra-zona .print{transform:rotate(1.8deg);width:95%}
+#obra-titanes .print{width:90%}
+#obra-viterra .print{width:88%;justify-self:center}
+#contenido .chapter{min-height:0;padding-block:clamp(4rem,10svh,8rem)}
+#ocaso{min-height:0;padding:clamp(5rem,17svh,12rem) var(--gutter) 72svh;height:auto}
+#ocaso blockquote{margin:0;max-width:14em;font:400 clamp(1.8rem,min(3.7vw,6svh),5rem)/1.1 SourceSerif,Georgia,serif;letter-spacing:-.045em;text-wrap:balance}
+#ocaso .skip-sunset{font-size:.9rem;font-weight:500;margin-top:1rem}
+#perfil h2{font-size:clamp(3rem,7.5vw,9rem)}
+#contacto h2{font-size:clamp(2.6rem,6.6vw,8rem)}
+@media(max-width:820px){
+ .cases .project{display:flex;flex-direction:column;align-items:start;gap:1.5rem}
+ .cases .project .print{width:84%}
+ .cases .project .case-copy{width:80%}
+ .cases .project :is(.role,p){max-width:100%}
+ .cases .project h3{font-size:clamp(2.25rem,10.7vw,4rem)}
+ .cases .project p{font-size:1rem}
+ .cases .project:has(.detail) .case-copy{padding-top:1rem}
+ .cases .project .detail{right:-8%}
+ .cases{gap:4.5rem;margin-bottom:3rem}
+ #contenido .chapter{padding-block:3.6rem}
+ #ocaso blockquote{max-width:77%;font-size:clamp(1.6rem,5vw,2.5rem)}
+ #ocaso .skip-sunset{max-width:73%;font-size:.84rem}
+ #ocaso{padding-top:13svh}
+ #perfil{gap:2rem}
+ #contacto h2{font-size:11vw}
+}
+@media(prefers-reduced-motion:reduce){#ocaso{padding-bottom:5rem}}
+.open-case .arrow,.skip-sunset .arrow{font-size:.77em;margin-inline-start:.25em}
+#ocaso blockquote{max-width:min(43vw,14em)}
+@media(max-width:820px){#ocaso blockquote{max-width:73%}}
+@media(max-height:530px) and (orientation:landscape){
+ #ocaso{padding-top:4.3rem}
+ #ocaso blockquote{font-size:clamp(1.18rem,5.4svh,1.7rem);max-width:43vw}
+ #ocaso .skip-sunset{margin-top:.2rem;font-size:.8rem}
+}
