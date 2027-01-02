@@ -3,12 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>FOLLERTVISIONS® — Una mirada propia | Renato Follert Pérez</title>
+    <title>FOLLERTVISION — Fotografía y dirección de arte | Renato Follert Pérez</title>
     <meta
       name="description"
-      content="Portafolio de autor de Renato Follert Pérez (FOLLERTVISIONS®). Fotografía editorial, realización audiovisual, publicidad y dirección de arte desde Santiago y Litoral Central, Chile."
+      content="Portafolio de autor de Renato Follert Pérez (FOLLERTVISION). Fotografía editorial, realización audiovisual, publicidad y dirección de arte desde Santiago y el litoral central, Chile."
     />
-    <meta name="theme-color" content="#F6F0DF" />
+    <meta name="theme-color" content="#FFF8E9" />
     <link rel="canonical" href="https://follertvisions.cl/" />
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -16,23 +16,23 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_CL" />
-    <meta property="og:site_name" content="FOLLERTVISIONS®" />
+    <meta property="og:site_name" content="FOLLERTVISION" />
     <meta property="og:url" content="https://follertvisions.cl/" />
-    <meta property="og:title" content="FOLLERTVISIONS® — Una mirada propia" />
+    <meta property="og:title" content="FOLLERTVISION — Fotografía y dirección de arte" />
     <meta
       property="og:description"
       content="Fotografía, realización audiovisual, publicidad y dirección de arte por Renato Follert Pérez. Santiago y Litoral Central, Chile."
     />
-    <meta property="og:image" content="/media/hero-poster-1600w.webp" />
+    <meta property="og:image" content="https://follertvisions.cl/optimized/images/IMG_0900_55f0a756-1600w.webp" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="FOLLERTVISIONS® — Una mirada propia" />
+    <meta name="twitter:title" content="FOLLERTVISION — Fotografía y dirección de arte" />
     <meta
       name="twitter:description"
       content="Fotografía editorial, realización audiovisual y dirección de arte por Renato Follert Pérez."
     />
-    <meta name="twitter:image" content="/media/hero-poster-1600w.webp" />
+    <meta name="twitter:image" content="https://follertvisions.cl/optimized/images/IMG_0900_55f0a756-1600w.webp" />
 
     <!-- JSON-LD Structured Data -->
     <script type="application/ld+json">
@@ -42,9 +42,9 @@
           {
             "@type": "Person",
             "name": "Renato Follert Pérez",
-            "alternateName": "FOLLERTVISIONS®",
+            "alternateName": "FOLLERTVISION",
             "jobTitle": "Fotografía, Realización Audiovisual & Dirección de Arte",
-            "alumniOf": {
+            "affiliation": {
               "@type": "CollegeOrUniversity",
               "name": "Universidad Finis Terrae"
             },
@@ -73,446 +73,269 @@
       }
     </script>
 
-    <!-- Local WOFF2 font preloads: Inter y Anton -->
+    <!-- Local WOFF2 font preloads: Inter y Source Serif -->
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/src/index.css" />
-    <link rel="stylesheet" href="/src/portada.css" />
-    <link rel="stylesheet" href="/src/inicio.css" />
-    <script>
-      (function () {
-        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-        document.documentElement.classList.add('js-motion');
-        window.setTimeout(function () {
-          if (!window.__fvMotionReady) {
-            document.documentElement.classList.remove('js-motion');
-          }
-        }, 1600);
-      })();
-    </script>
-    <link rel="stylesheet" href="/src/espera.css">
+    <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/src/inicio.css">
   </head>
-  <body class="fv-body fv-home" data-surface="paper">
-    <div id="espera" hidden role="status">
-      <img src="/logo-blanco.png" alt="Follert Visions" width="5480" height="1760" class="fv-original">
-      <span>Cargando la portada</span>
-      <button type="button">Continuar</button>
-    </div>
-    <script>
-      (() => {
-        const panel = document.getElementById('espera');
-        const show = setTimeout(() => {
-          if (window.scrollY === 0 && document.activeElement === document.body) panel.hidden = false;
-        }, 360);
-        function finish() {
-          clearTimeout(show);
-          clearTimeout(limit);
-          document.body.classList.add('arte-ready');
-          if (panel.hidden) return;
-          panel.classList.add('out');
-          setTimeout(() => { panel.hidden = true; }, 280);
-        }
-        const limit = setTimeout(finish, 7500);
-        panel.querySelector('button').onclick = finish;
-        window.addEventListener('fv-ready',finish,{once:true});
-        window.addEventListener('keydown',finish,{once:true});
-        window.addEventListener('scroll',finish,{once:true,passive:true});
-        window.addEventListener('pagehide',finish,{once:true});
-      })();
-    </script>
-
-    <div id="page-transition-curtain" class="fv-curtain" aria-hidden="true"></div>
-    <a
-      href="#contenido"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[250] focus:bg-[color:var(--fv-accent)] focus:text-[color:var(--fv-paper)] focus:px-4 focus:py-2 focus:text-xs focus:uppercase focus:tracking-widest"
-    >Saltar al contenido</a>
-
-    <!-- Shared lightweight header mounted by src/components/header.js -->
-    <header id="site-header" class="fv-header no-print"></header>
-
+  <body>
+    <a class="skip" href="#contenido">Saltar al contenido</a>
+    <header>
+      <a class="signature" href="#hero">Renato Follert</a>
+      <button id="menu" aria-expanded="false" aria-controls="routes" hidden>Menú</button>
+      <nav id="routes" aria-label="Principal">
+        <a href="#audiovisual">Proyectos</a><a href="#cuaderno">Diario</a>
+        <a href="#fotografia">Fotos</a><a href="#arte">Arte</a><a href="#perfil">Sobre mí</a>
+        <a href="/portafolio">Portafolio <span class="arrow up" aria-hidden="true"></span></a>
+      </nav>
+      <a class="contact-link" href="#contacto">Contacto <span class="arrow down" aria-hidden="true"></span></a>
+    </header>
     <main id="contenido">
       <div id="litoral" class="scrolly-stage" aria-hidden="true">
-        <div class="bruma"></div>
-        <div class="astro"></div>
-        <div class="agua"><div class="estela"></div></div>
-        <svg class="litoral-depth" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
-          <g id="layer-bg">
-            <svg class="bandada" x="56%" y="26%" width="17%" height="8%" viewBox="0 0 240 88" fill="currentColor">
+        <svg class="land" width="100%" height="100%" focusable="false">
+          <defs>
+            <linearGradient id="sky" x2="0" y2="1">
+              <stop stop-color="#89b4cf"/><stop offset=".45" stop-color="#fff0cc"/><stop offset=".76" stop-color="#f89058"/>
+            </linearGradient>
+            <linearGradient id="water" x2="0" y2="1">
+              <stop stop-color="#2c7894"/><stop offset="1" stop-color="#174271"/>
+            </linearGradient>
+          </defs>
+          <g id="layer-bg"><rect width="100%" height="100%" fill="url(#sky)"/><circle id="sun" cx="78%" cy="24%" r="10%" fill="#d9432e"/>
+            <svg class="haze" opacity=".82" x="-13%" y="12%" width="124%" height="48%" viewBox="0 0 1240 500" preserveAspectRatio="none">
+              <g fill="#fff5dc">
+                <path d="M0 58h315q10 0 10 5t-10 5h-94q-10 0-10 5t10 5h203q12 0 12 5t-12 5H0zM826 148h414v34H963q-18 0-18-6t18-6h88q14 0 14-6t-14-6H826q-11-5 0-10Z"/>
+                <path d="M0 404h290q12 6 0 12H145q-9 5 0 10h352q12 6 0 12H0ZM660 315h580v9H660q-12-5 0-9M768 330h215q14 5 0 10H768q-14-5 0-10"/>
+              </g>
+            </svg>
+            <svg class="stars" opacity="0" width="100%" height="54%" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid slice" fill="#fffbea">
+              <path d="M490 46h3v3h-3zM328 104h2v2h-2zM640 55h2v2h-2zM380 76h3v3h-3zM222 180h2v2h-2zM774 126h3v3h-3zM862 222h2v2h-2zM500 251h2v2h-2zM582 165h3v3h-3zM420 218h2v2h-2zM66 112h3v3h-3zM926 32h2v2h-2zM105 250h2v2h-2zM702 270h2v2h-2z"/>
+              <path d="M529 112l1 6 6 1-6 1-1 6-1-6-6-1 6-1zM820 40l1 5 5 1-5 1-1 5-1-5-5-1 5-1z"/>
+            </svg>
+            <svg class="bandada" x="55%" y="16%" width="17%" height="8%" viewBox="0 0 240 88" fill="currentColor">
               <path d="M2 53q24-9 39 4 5-16 32-20-24 9-30 27Q28 51 2 53M103 23q12-7 22-1 4-10 23-12-17 5-21 17-10-6-24-4M159 64q22-17 40-9 4-12 33-14-24 6-31 20-17-8-42 3"/>
             </svg>
           </g>
+          </svg>
+      </div>
+      <div class="islands" aria-hidden="true">
+        <svg class="land" width="100%" height="100%" focusable="false">
+          <defs>
+            <linearGradient id="fog" x2="0" y2="1">
+              <stop stop-color="#ffdbad" stop-opacity="0"/>
+              <stop offset=".78" stop-color="#ffdbad" stop-opacity=".94"/>
+            </linearGradient>
+          </defs>
+          <rect class="mist" y="42%" width="100%" height="34%" fill="url(#fog)" opacity="0"/>
           <g id="layer-mid">
-            <svg class="ondas" x="0" y="77%" width="100%" height="23%" viewBox="0 0 1200 200" preserveAspectRatio="none">
-              <path fill="currentColor" d="M0 27l105 2 100-3 180 5-192-1L0 34M520 17l317 1 173-4 190 2v3l-329 1M320 68l204-3 40 3 196-1-162 4-78-2M0 102l203-3 45 4 171-2-140 6-81-3L0 109M768 94l213-7 74 3 145-6v8l-117 2-100-2M402 157l190-9 187 4 129-5-115 10-212-2"/>
+            <svg class="peak" x="23%" y="57%" width="59%" height="19%" viewBox="0 0 620 240" preserveAspectRatio="none">
+              <path fill="#7493a7" d="M0 240L100 206Q209 159 287 52l12-3 10-9 10 4 11-3 16 13Q438 180 620 240Z"/>
+              <path fill="#436685" d="M316 47L275 133l15-15-37 54 28-24-53 59 57-43-18 38 78-89 37 55-4-29 78 70 164 31H230Z"/>
+              <path fill="#fff0cc" d="M218 130Q267 81 287 52l12-3 10-9 10 4 11-3 16 13 49 61-40-31 5 18-28-29-3 22-8-33-30 47 6-24-42 46 12-27-47 38Z"/>
+              <path d="M111 216l100-53-27 22 66-36m48-31-28 42m81-47 51 74-36-31 24 41m-54-80-26 41" stroke="#fff1ce" fill="none" stroke-width="2"/>
+              <path d="M57 214H325m-54-9h258M180 227h272" stroke="#f9dab2" stroke-width="5"/>
             </svg>
-            <svg class="punta" x="-6%" y="60.2%" width="112%" height="21%" viewBox="0 0 1200 200" preserveAspectRatio="none" fill="currentColor">
-              <path d="M0 35l67 18 41-8 32 4 29 24 39 2 42 22 56 12 16 14 106 10 23 11 38 5 42 11H0M1200 0l-71 20-37 31-27-4-39 28-18-3-72 36-57 2-87 36h408"/>
+            <svg class="cordillera" x="-10%" y="64%" width="120%" height="12%" viewBox="0 0 1200 140" preserveAspectRatio="none">
+              <path fill="#777cba" opacity=".64" d="M0 10L90 0 115 22 150 18 201 51 247 57 289 73 337 71 372 81 401 80 453 104 485 102 505 115 555 128 608 130 642 140H0ZM730 140l55-13 28-1 73-22 35-3 80-29 18 2 75-27 44-6 62-41v140Z"/>
+              <path fill="#505ba9" d="M0 35l170 18 55 26 30 1 47 20 24-1 53 18 45 1 83 22H0ZM770 140l91-15 25-11 48 3 66-27 31-6 70-36 99-10v102Z"/>
+            </svg>
+            <rect id="sea" y="76%" width="100%" height="25%"/>
+            <svg class="glint" opacity=".2" x="64%" y="77%" width="28%" height="20%" viewBox="0 0 300 100" preserveAspectRatio="none">
+              <g id="axis"><path d="M48 1h202v2H48zM80 9h138v3H80zM57 19h166v2H57zM96 30h111v3H96zM72 46h134v2H72zM115 61h88v2h-88zM108 84h57v1h-57z"/></g>
+            </svg>
+            <svg class="ondas" x="-10%" y="76%" width="120%" height="24%" viewBox="0 0 1440 240" preserveAspectRatio="none" fill="none">
+              <g stroke="#f6ebcd" stroke-width="1.9" opacity=".76">
+              <path d="M-120 8h80m85 0h170m80 0h490"/><path d="M-37 11h147m102 0h223m80 0h490"/><path d="M46 14h214m119 0h276m80 0h490"/><path d="M-91 17h281m136 0h329m80 0h490"/><path d="M-8 20h348m153 0h382m80 0h490"/><path d="M75 23h415m170 0h435m80 0h490"/><path d="M-62 26h102m187 0h198m80 0h490"/><path d="M21 29h169m204 0h251m80 0h490"/><path d="M-116 32h236m221 0h304m80 0h490"/><path d="M-33 35h303m238 0h357m80 0h490"/>
+              </g>
+              <g class="breakers" stroke="#c3d6cf" stroke-width="1.9">
+              <path d="M-125 42q110 12 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 48q110 13 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 54q110 14 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 60q110 15 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 66q110 16 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 72q110 17 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 78q110 18 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 84q110 19 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 90q110 20 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 96q110 21 268 0t294 1 302 0 312 -1 291 0 308 0"/>
+              </g>
+              <path fill="#143764" d="M0 121Q143 150 223 125T510 135 870 122 1250 114 1440 94V240H0Z"/>
+              <g stroke="#82b5ba" stroke-width="2.7">
+              <path d="M-100 155q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 163q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 171q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 179q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 187q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 195q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 203q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 211q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 219q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 227q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 235q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/>
+              </g>
+              <path fill="#fff0d6" d="M155 139q115-13 152-35 18-11 27-6l-10 4 22 2-10 5 25-1-18 6q37-5 74 3-61-2-94 7l19-9-29 7 9-8q-29 16-167 25M840 133q139-67 189-54l-17 6 43 2-16 6q82-9 111 1l-171 5 32-8-51 9 9-6z"/>
+            </svg>
+            <svg class="punta" x="-5%" y="60%" width="112%" height="20%" viewBox="0 0 1200 200" preserveAspectRatio="none" fill="currentColor">
+              <path d="M0 35l67 18 41-8 32 4 29 24 39 2 42 22 56 12 16 14 106 10 23 11 38 5 42 12H0ZM1200 0l-71 20-37 31-27-4-39 28-18-3-72 36-57 2-87 50H1200Z"/>
             </svg>
           </g>
           <g id="layer-fg">
+            <svg class="point" x="60%" y="51%" width="24%" height="25%" viewBox="0 0 240 250" preserveAspectRatio="xMaxYMax meet">
+              <path fill="#1c3277" d="M0 250l13-10 14-2 10-16 13 1 16-19 20-7 17-18 28-3 20-9 18 2 12 18 15 4 12 24 13 3 19 33Z"/>
+              <path fill="#152451" d="M105 179l8-81h16l9 79zm2-77V94h28v8zm5-8V77h18v17zm-4-17 13-9 13 9zm12-8v-9h2v9z"/>
+              <path fill="#FFF6DC" d="M115 92V80h5v12zm7 0V80h5v12zm-7 12h10l7 69h-24z"/>
+              <path fill="#d9432e" d="M113 121h14l2 16h-18zm-3 31h20l2 17h-24z"/>
+              <path fill="#152451" d="M138 167v-14l13-11 14 11v14zm-23 9v-11h6v11z"/>
+              <path fill="#FFB460" d="M143 155h5v6h-5z"/>
+            </svg>
+            <svg class="sail" x="48%" y="78%" width="6%" height="6%" viewBox="0 0 52 58">
+              <path fill="#fff8df" d="M29 0v45H5L29 0M32 13l15 32H32Z"/>
+              <path fill="#152451" d="M1 48h50l-8 7H9Z"/>
+            </svg>
             <svg class="roquerio" x="-6%" y="69%" width="112%" height="31%" viewBox="0 0 1200 240" preserveAspectRatio="none" fill="currentColor">
-              <path d="M0 8l61 18 23 41 35 6 16 26 46-5 21 17 35 2 31 55 43 1 28 25 42-5 86 51H0M1200 22l-82 32-23 53-60-7-43 52-13-7-45 6-17 41-23-6-34 7-17 21-62 4-28 22h447"/>
-          <path opacity=".28" d="M0 13l59 26 29 96 34-33 31 53 65-8 61 81L0 199M1200 34l-57 35-82 122 35-65-55-8-46 46-55 61 260-49"/>
+              <path d="M0 8l61 18 23 41 35 6 16 26 46-5 21 17 35 2 31 55 43 1 28 25 42-5 86 51H0Z"/><path d="M1200 22l-82 32-23 53-60-7-43 52-13-7-45 6-17 41-23-6-34 7-17 21-62 4-28 22h447"/>
+            </svg>
+            <g class="lookout" fill="#111c42">
+              <svg x="0" y="83%" width="37%" height="17%" viewBox="0 0 370 170" preserveAspectRatio="none">
+                <path d="M0 16L31 33 60 24 87 37 113 19 128 20 146 6 179 0 202 4 223 1 246 16 239 27 247 52 236 66 269 92 285 92 311 126 326 123 370 170H0Z"/>
+                <path fill="#254392" d="M118 24l28-18 33-6 23 4-49 5zm106-22 22 14-7 11-1 17-8-20-25-4zM0 39l49 22 40-11 45 40-50-28-33 11zM268 92l17 0 26 34-20-9z"/>
+              </svg>
+              <svg x="12%" y="67.5%" width="13%" height="16%" viewBox="0 0 100 160" preserveAspectRatio="xMidYMax meet">
+                <path d="M37 24q-2-10 6-15 10-5 17 3l7 3-6 2 1 6-4 9 2 6-15 3-1-9z"/>
+                <path d="M44 33l13 1 8 9 1 19-5 16 3 9-32 1 4-19-4-18 5-13z"/>
+                <path d="M55 40l9 3 8 6 6-17 6-1-2 24-7 8-17-9zm-19 2 10-6 13 8 4-14 5-1 1 21-5 6-18-5z"/>
+                <path d="M59 19h5l3-5h8l3 4h4v3l13-2v12l-13-2v3H60Z"/>
+                <path d="M33 77l29 2 7 31-2 38 10 6v4H58l-3-41-7-18-6 21-12 31 8 5v3H18l7-26 5-25z"/>
+                <path d="M34 40q-13-3-15 13l-1 20 12 3 4-22z"/>
+                <path d="M44 37Q84 92 77 30" fill="none" stroke="#111c42" stroke-width="2"/>
+                <path fill="#ff714c" d="M39 37l5-4 15 3-6 4zM19 51l11-3-1 4-10 3z"/>
+              </svg>
+            </g>
+            <svg class="pine" x="79%" y="44%" width="27%" height="56%" viewBox="0 0 360 540" preserveAspectRatio="xMaxYMax meet" fill="#102842">
+              <defs>
+                <g id="needles">
+                  <path d="M0 39Q8 28 23 27L17 24 37 22Q41 8 55 14Q68-4 89 10Q103 6 111 17L128 15 124 20Q146 23 151 32L139 31 155 37Q132 43 102 38L97 42 63 39 58 42 32 39 22 44Z"/>
+                  <path d="M18 31l-9-5 18 3-3-8 13 7 5-13 5 9 4-16 7 10 1-16 8 14 6-15 4 15L88 1l-2 14 16-9-6 13 21-10-7 12 19-6-2 9 15-3-3 9Z"/>
+                </g>
+              </defs>
+              <path d="M360 503Q292 425 315 338L326 289Q244 256 235 194L217 142 202 190Q202 220 169 227L146 238 132 232 167 217Q186 214 189 189L204 133Q218 110 191 95L145 72 104 71 63 50 98 60 143 62 185 77 157 40 175 44 215 85Q230 108 237 133L257 197 281 229 311 247 285 193 302 129 352 93 368 85V113L323 145 315 191 340 223 361 233Z"/>
+              <path d="M317 351Q289 297 241 307L205 313 174 300 123 312 98 304 149 298 163 293 146 270 142 240 155 232 158 269 181 288 207 297 260 287 307 304Z"/>
+              <path d="M328 372Q337 317 341 281L271 238 255 213M330 385L323 409 351 462M219 115L201 91" stroke="#586373" stroke-width="4" fill="none"/>
+              <use href="#needles" transform="translate(3 13) rotate(4)"/>
+              <use href="#needles" transform="translate(105 0) scale(1.14)"/>
+              <use href="#needles" transform="translate(238 50) scale(1.2)"/>
+              <use href="#needles" transform="translate(19 208) rotate(-7) scale(1.12)"/>
+              <use href="#needles" transform="translate(114 187) scale(.73)"/>
+              <use href="#needles" transform="translate(32 270) scale(.86)"/>
+            </svg>
+            <svg class="grass" x="88%" y="73%" width="17%" height="27%" viewBox="0 0 200 250" preserveAspectRatio="xMaxYMax meet" fill="#111c42">
+              <path d="M0 250l29-36 31-7 15-30 40-8 45-38 40-5v124Z"/>
+              <path d="M144 161q-29-35-76-46 38-1 63 23-20-42-61-66 41 9 69 61-10-50-40-86 35 20 47 83-4-68 19-110-11 57-10 103 13-57 43-72-29 44-33 83 11-22 35-32v11q-13 5-34 42zM72 207q-12-31-51-49 26 5 42 24-7-24-20-40 19 8 28 39 2-28 22-42-13 19-12 49l22-17-17 33Z"/>
             </svg>
           </g>
         </svg>
       </div>
-      <!-- ══════════════════════════════════════════════════════════════════
-           A. HERO — IDENTIDAD (Coastal Paper, Authentic PNG Logo + Portrait)
-           Visible from frame 0. Zero canvas, zero sphere, zero autoplay video.
-           ══════════════════════════════════════════════════════════════════ -->
       <section id="hero" aria-label="Portada">
-        <div class="negative"><!--FV_COVER--></div>
-        <script>
-          const firstShot = document.querySelector('.negative img');
-          const ready = () => window.dispatchEvent(new Event('fv-ready'));
-          if (firstShot?.decode) firstShot.decode().then(ready, ready);
-          else if (!firstShot || firstShot.complete) ready();
-          else { firstShot.onload = ready; firstShot.onerror = ready; }
-        </script>
-        <div class="hero-type">
-          <h1 aria-label="Follert Visions"><img src="/logo-blanco.png" alt="Follert Visions" width="5480" height="1760" class="fv-original"></h1>
-          <p>Realización audiovisual, fotografía<br> y dirección de arte.</p>
-        </div>
-        <div class="deck-controls">
-          <a class="work-jump" href="#audiovisual"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2v19m-8-8 8 8 8-8"/></svg>Ver trabajos</a>
-          <div class="frame-picker">
-            <span class="cut-live" aria-live="polite"></span>
-            <div id="cuts" role="group" aria-label="Elegir toma de portada"></div>
-            <button id="next-frame" aria-label="Siguiente toma"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 12h19m-8-8 8 8-8 8"/></svg></button>
-          </div>
+        
+        <div class="mast">
+          <p class="byline">Renato Follert · El Quisco / Santiago</p>
+          <h1 aria-label="Follert Vision"><img src="/logo-blanco.png" alt="Follert Vision" width="5480" height="1760"></h1>
+          <p class="disciplines">Fotografía, dirección de arte y audiovisual.</p>
+          <a class="jump" href="#audiovisual">Ver proyectos <span aria-hidden="true">↓</span></a>
         </div>
       </section>
-
-      <!-- ══════════════════════════════════════════════════════════════════
-           B. AUDIOVISUAL — TRABAJO SELECCIONADO (Wide - Detail - Next)
-           Includes optional on-demand Showreel player (preload="none").
-           ══════════════════════════════════════════════════════════════════ -->
-      <section id="audiovisual" class="fv-section-band fv-section-band--border">
-        <div class="editorial-container">
-          <div data-reveal class="fv-chapter-head">
-            <div>
-              <p class="fv-meta-tag fv-accent-text mb-3">Realización audiovisual</p>
-              <h2 class="fv-chapter-title">Mis <em>proyectos</em></h2>
-            </div>
-            <p class="fv-chapter-aside">
-              Del granito de la costa a los muros de Santiago. Escalada, campañas y proyectos personales.
-            </p>
-          </div>
-
-          <div class="work-switch" role="group" aria-label="Presentación de los trabajos">
-            <button aria-pressed="true" aria-controls="work-index">Índice</button>
-            <button aria-pressed="false" aria-controls="work-sequence">Reel y secuencia</button>
-          </div>
-          <div id="work-index" class="extras"></div>
-          <div id="work-sequence" hidden>
-          <!-- Optional On-Demand Showreel (loads video ONLY when clicked) -->
-          <div data-reveal class="fv-showreel-wrap">
-            <div id="fv-showreel-stage" class="fv-showreel">
-              <button
-                type="button"
-                id="fv-showreel-play"
-                class="fv-showreel__poster"
-                aria-label="Reproducir reel audiovisual FOLLERTVISIONS"
-              >
-                <picture class="block w-full h-full">
-                  <source
-                    type="image/avif"
-                    srcset="/media/hero-poster-640w.avif 640w, /media/hero-poster.avif 960w, /media/hero-poster-1600w.avif 1600w"
-                    sizes="(max-width: 767px) 94vw, 90vw"
-                  />
-                  <source
-                    type="image/webp"
-                    srcset="/media/hero-poster-640w.webp 640w, /media/hero-poster.webp 960w, /media/hero-poster-1600w.webp 1600w"
-                    sizes="(max-width: 767px) 94vw, 90vw"
-                  />
-                  <img
-                    src="/media/hero-poster-1600w.webp"
-                    alt="Fotograma del reel audiovisual de FOLLERTVISIONS"
-                    width="1600"
-                    height="900"
-                    loading="lazy"
-                    decoding="async"
-                    class="fv-showreel__img"
-                  />
-                </picture>
-                <span class="fv-showreel__scrim" aria-hidden="true"></span>
-                <span class="fv-showreel__control">
-                  <span class="fv-showreel__play-dot" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.8"><path d="M6 4v16l14-8Z"/></svg></span>
-                  <span class="fv-meta-tag">Reproducir reel</span>
-                </span>
-              </button>
-            </div>
-            <div class="fv-showreel__meta fv-meta-tag fv-muted-text">
-              <span>Selección en movimiento</span>
-              <span>Renato Follert</span>
-            </div>
-          </div>
-
-          <!-- Curated Asymmetric Audiovisual Showcase (rendered from VIDEO_WORKS) -->
-          <div id="audiovisual-showcase" class="fv-av-showcase"></div>
-          <div class="extras" aria-label="Más proyectos">
-            <button data-case="birthday-timetravel"><img loading="lazy" src="/optimized/images/IMG_7611_e96eb861-640w.webp" alt=""><span>Birthday Timetravel</span><small>Laboratorio audiovisual</small></button>
-            <button data-case="estudio-aura-minima"><img loading="lazy" src="/optimized/images/hero_minimal_aura_1795717556132-640w.webp" alt=""><span>Estudio Aura Mínima</span><small>Dirección de arte</small></button>
-          </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ══════════════════════════════════════════════════════════════════
-           C. FOTOGRAFÍA — ARCHIVO DE MIRADAS (Contact-sheet Editorial)
-           Dominant wide frame + secondary vertical offsets + natural mobile flow.
-           ══════════════════════════════════════════════════════════════════ -->
-      <section id="fotografia" class="fv-section-band fv-section-band--border">
-        <div class="editorial-container">
-          <div data-reveal class="fv-chapter-head">
-            <div>
-              <p class="fv-meta-tag fv-accent-text mb-3">Fotografía</p>
-              <h2 class="fv-chapter-title">Entre tomas</h2>
-            </div>
-            <div class="flex flex-col items-start lg:items-end gap-3">
-              <p class="fv-chapter-aside lg:text-right">
-                Retratos, objetos y paisajes entre Santiago y el litoral.
-              </p>
-              <a href="/archivo" class="fv-editorial-link">
-                <span>Abrir galería completa</span>
-                <span class="arrow-glyph" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+      <div class="book">
+      <section id="audiovisual" aria-labelledby="work-title">
+        <h2 id="work-title">Proyectos</h2>
+        <div class="works">
+          <a class="showcase" href="/blog#nota/zona-boulder-del-litoral-a-santiago" aria-label="Abrir Zona Boulder" tabindex="-1">
+            <img src="/projects/zona-boulder/casa-rengo-muro.webp" alt="Escalador con la polera de Zona Boulder en Casa Rengo" width="1200" height="800" loading="lazy">
+          </a>
+          <ol class="cases">
+            <li id="obra-zona">
+              <a class="project" href="/blog#nota/zona-boulder-del-litoral-a-santiago">
+                <img loading="lazy" src="/projects/zona-boulder/casa-rengo-muro.webp" width="1200" height="800" alt="Un escalador lleva la marca de Zona Boulder en la espalda">
+                <span class="role">01 / Identidad y fotografía</span>
+                <h3>Zona Boulder <span class="arrow up" aria-hidden="true"></span></h3>
+                <p>Rediseñé la marca para la apertura de Casa Rengo en Ñuñoa. Después fotografié a los escaladores usando la polera que diseñé.</p>
               </a>
-            </div>
-          </div>
-
-          <!-- Asymmetric Contact-Sheet Composition (hydrated with openMedia hooks) -->
-          <div id="photography-mosaic" class="fv-photo-sheet"></div>
-        </div>
-      </section>
-
-      <!-- ══════════════════════════════════════════════════════════════════
-           D. ARTE — MOMENTO EXPERIMENTAL (Tinta #101D31 Surface Shift)
-           Static optimized artwork only — zero Three.js, shaders, or heavy PNG.
-           ══════════════════════════════════════════════════════════════════ -->
-      <section id="arte" data-surface="ink" class="fv-arte-band">
-        <div class="editorial-container">
-          <div class="fv-arte-band__grid">
-            <div data-reveal class="fv-arte-band__copy">
-              <p class="fv-meta-tag fv-arte-band__eyebrow">Follert Visions · Sala interactiva</p>
-              <h2 class="fv-arte-band__title">
-                Mi universo<br />de bolsillo
-              </h2>
-              <p class="fv-arte-band__lead">
-                Cuando dejo la cámara, pinto, intervengo objetos y pruebo qué puedo hacer con las manos. Gira la esfera para recorrer esas piezas.
-              </p>
-              <div class="mt-9 flex flex-wrap items-center gap-6">
-                <a href="/arte" class="fv-btn-paper">
-                  <span>Entrar a Arte</span>
-                  <span class="arrow-glyph" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-                </a>
-                <span class="fv-meta-tag fv-muted-text">Galería independiente</span>
-              </div>
-            </div>
-
-            <div class="fv-arte-band__visual" data-parallax="16">
-              <a href="/arte" class="fv-arte-plate" aria-label="Entrar a la sala experimental Follert Visions">
-                <img
-                  src="/obras/obra-8.webp"
-                  width="768"
-                  height="1376"
-                  alt="Composición enmarcada de figuras rojas, azules y amarillas"
-                  loading="lazy"
-                  decoding="async"
-                  class="fv-arte-plate__img"
-                />
+            </li>
+            <li id="obra-versus">
+              <a class="project" href="/blog#nota/versus-2026-detras-de-la-historia">
+                <img loading="lazy" src="/projects/versus-2026/visual.webp" width="1280" height="720" alt="Lámina de la propuesta de vestuario Detrás de la historia">
+                <span class="role">02 / Concepto publicitario en dupla</span>
+                <h3>Versus 2026 <span class="arrow up" aria-hidden="true"></span></h3>
+                <p>En Dupla Golders imaginamos una colección de ropa inspirada en personajes de Warner Bros. Discovery. Una propuesta para concurso.</p>
               </a>
-              <p class="fv-meta-tag fv-muted-text mt-3 flex items-center justify-between gap-4">
-                <span>Cuadro</span>
-                <span>Follert Visions</span>
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="cuaderno" class="fv-section-band fv-section-band--border" aria-labelledby="cuaderno-heading">
-        <div class="editorial-container">
-          <div class="fv-chapter-head" data-reveal>
-            <div><p class="fv-meta-tag fv-accent-text mb-3">Blog</p><h2 class="fv-chapter-title" id="cuaderno-heading">Fuera <em>de cuadro</em></h2></div>
-            <p class="fv-chapter-aside">Proyectos, coberturas y procesos detrás de las imágenes.</p>
-          </div>
-          <div class="grid gap-5 md:grid-cols-2" data-reveal>
-            <a href="/blog#nota/zona-boulder-del-litoral-a-santiago" class="block">
-              <img src="/projects/zona-boulder/casa-rengo-muro.webp" alt="Escalador junto al muro de Casa Rengo" width="1200" height="800" loading="lazy" class="w-full aspect-[3/2] object-cover">
-              <h3 class="fv-work-title mt-3">Zona Boulder: del litoral a Santiago</h3>
-            </a>
-            <div class="flex flex-col justify-center gap-6">
-              <a class="fv-editorial-link" href="/blog#nota/titanes-del-mar-2026">Titanes del Mar 2026</a>
-              <a class="fv-editorial-link" href="/blog#nota/ladera-sur-food-service">Ladera Sur Fest y Food Service</a>
-              <a class="fv-btn-outline self-start" href="/blog">Leer el cuaderno</a>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ══════════════════════════════════════════════════════════════════
-           E. PERFIL — EL AUTOR (Coastal Paper, Source Serif 4 Quote + Hairlines)
-           No SaaS cards, no duplicate portrait, zero fabricated credentials.
-           ══════════════════════════════════════════════════════════════════ -->
-      <section id="perfil" class="fv-section-band">
-        <div class="editorial-container">
-          <div data-reveal class="fv-perfil-top">
-            <span class="fv-meta-tag fv-muted-text">El autor</span>
-            <span class="fv-meta-tag fv-muted-text">Renato Follert Pérez</span>
-          </div>
-
-          <div class="fv-perfil-grid">
-            <div data-reveal class="fv-perfil-quote-col">
-              <blockquote class="fv-author-quote">
-                “Me gusta estar detrás de una cámara, experimentar, tener ideas y ver hasta dónde puedo llevarlas.”
-              </blockquote>
-            </div>
-
-            <div data-reveal class="fv-perfil-bio-col">
-              <p class="fv-perfil-bio">
-                Soy Renato Follert. Estudio Publicidad en la Finis Terrae y soy de El Quisco. Me gusta escalar y casi siempre ando con una cámara. Con Zona Boulder pude juntar las dos cosas y terminé diseñando hasta las poleras. Ahora busco una práctica en Santiago donde pueda proponer ideas y estar en el rodaje.
-              </p>
-
-              <dl class="fv-perfil-meta">
-                <div>
-                  <dt>Base</dt>
-                  <dd>Santiago · Algarrobo</dd>
-                </div>
-                <div>
-                  <dt>Búsqueda</dt>
-                  <dd>Práctica creativa o audiovisual</dd>
-                </div>
-                <div>
-                  <dt>Formación</dt>
-                  <dd>Publicidad · U. Finis Terrae (3.er año finalizado)</dd>
-                </div>
-                <div>
-                  <dt>Reconocimientos</dt>
-                  <dd>1.er lugar Creativity Roast 2025 · 1.er lugar Concurso Pasaporte 2024 · 3.er lugar Versus USACH 2024</dd>
-                </div>
-              </dl>
-            </div>
-          </div>
-
-          <div id="perfil-disciplinas" data-reveal class="mt-16 md:mt-24">
-            <p class="fv-meta-tag fv-muted-text mb-5">Disciplinas</p>
-            <ul class="fv-disciplines-list">
-              <li class="fv-discipline-item">
-                <h3 class="fv-discipline-title">Fotografía</h3>
-                <p class="fv-discipline-copy">
-                  En una competencia de escalada también fotografío a la gente que mira desde abajo. A veces ahí se entiende mejor lo difícil que era el paso.
-                </p>
-              </li>
-              <li class="fv-discipline-item">
-                <h3 class="fv-discipline-title">Realización audiovisual</h3>
-                <p class="fv-discipline-copy">
-                  Dirijo, grabo y edito. En Titanes del Mar me interesaba cuánto duraba la espera antes de cada intento.
-                </p>
-              </li>
-              <li class="fv-discipline-item">
-                <h3 class="fv-discipline-title">Publicidad</h3>
-                <p class="fv-discipline-copy">
-                  En Versus partimos de una pregunta. ¿Qué parte del vestuario de tu personaje favorito usarías para salir a la calle?
-                </p>
-              </li>
-              <li class="fv-discipline-item">
-                <h3 class="fv-discipline-title">Dirección de arte</h3>
-                <p class="fv-discipline-copy">
-                  Para Zona Boulder dibujé un recorrido de escalada que se puede seguir con el dedo sobre una polera.
-                </p>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </section>
-
-      <!-- ══════════════════════════════════════════════════════════════════
-           F. CONTACTO — CONTRAPORTADA (Cobalto #193FB8 Accent Surface)
-           Papel (#F6F0DF) text on Cobalto (#193FB8) guarantees 7.5:1 AAA contrast.
-           ══════════════════════════════════════════════════════════════════ -->
-      <section id="contacto" data-surface="ink" class="fv-contact-ocean">
-        <div class="editorial-container pb-16 md:pb-24">
-          <div data-reveal class="fv-contact-ocean__top fv-meta-tag">
-            <span>Contacto</span>
-            <span>Práctica creativa o audiovisual · Santiago</span>
-          </div>
-
-          <div data-reveal class="fv-contact-ocean__body">
-            <div class="postcards" role="img" aria-label="Dos retratos de Renato Follert">
-              <img loading="lazy" alt="" width="768" height="960" src="/projects/perfil/renato-litoral.webp">
-              <img loading="lazy" alt="" width="640" height="947" src="/optimized/images/IMG_7611_e96eb861-640w.webp">
-            </div>
-            <h2 class="fv-contact-ocean__title">¿Qué tienes<br><em>en mente?</em></h2>
-
-            <div class="mail-line">
-              <a href="mailto:renatofollert2@gmail.com" class="contact-email-link">
-                <span class="mail-address">renatofollert2<span>@</span>gmail.com</span>
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20 20 4M5 4h15v15"/></svg>
+            </li>
+            <li id="obra-titanes">
+              <a class="project" href="/blog#nota/titanes-del-mar-2026">
+                <img loading="lazy" src="/projects/titanes-del-mar/observacion.webp" width="1280" height="853" alt="Vista del muro desde el puesto del jurado">
+                <span class="role">03 / Fotografía deportiva</span>
+                <h3>Titanes del Mar <span class="arrow up" aria-hidden="true"></span></h3>
+                <p>En plena competencia me di vuelta para fotografiar a quienes seguían cada movimiento desde abajo.</p>
               </a>
-              <button type="button" id="copy-email-btn">
-                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                  <g class="copy-sheets"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M5 16H3V3h12v2"/></g>
-                  <path class="copy-done" d="m3 12 6 6L21 5"/>
-                </svg>
-                <span>Copiar correo</span>
-              </button>
-              <span id="copy-email-status" role="status" class="sr-only"></span>
-            </div>
-
-            <div class="fv-contact-ocean__actions">
-              <div class="flex flex-wrap items-center gap-3">
-                <a href="/portafolio" class="fv-btn-outline-paper">Ver portafolio</a>
-                <a href="/portafolio?print=1" data-portfolio-pdf class="fv-btn-outline-paper">Guardar como PDF</a>
-              </div>
-
-              <div class="flex flex-wrap items-center gap-x-7 gap-y-2 fv-meta-tag">
-                <a
-                  href="https://instagram.com/follertvisions"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="link-arrow-hover text-[color:var(--fv-paper)] hover:opacity-80 py-2"
-                >
-                  <span>Instagram</span>
-                  <span class="arrow-glyph" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-                </a>
-                <a
-                  data-social="linkedin"
-                  href="https://www.linkedin.com/in/renato-follert-393b74266" target="_blank" rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2 text-[color:var(--fv-paper)] hover:opacity-80 py-2"
-                >
-                  <span>LinkedIn</span>
-                </a>
-                <a
-                  data-social="behance"
-                  href="https://www.behance.net/renafollert" target="_blank" rel="noopener noreferrer"
-                  class="inline-flex items-center gap-2 text-[color:var(--fv-paper)] hover:opacity-80 py-2"
-                >
-                  <span>Behance</span>
-                </a>
-              </div>
-            </div>
-          </div>
+            </li>
+            <li id="obra-viterra">
+              <a class="project" href="/blog#nota/viterra-fotografia-en-feria">
+                <img loading="lazy" src="/projects/viterra/ceramica.webp" width="1280" height="853" alt="Cerámicas azules, blancas y naranjas en una mesa">
+                <span class="role">04 / Serie documental</span>
+                <h3>Viterra <span class="arrow up" aria-hidden="true"></span></h3>
+                <p>Cuatro fotos de un puesto de cerámica. Empecé tan cerca que apenas se veía la mesa y terminé en el pasillo de la feria.</p>
+              </a>
+            </li>
+          </ol>
+        </div>
+        <details class="credits-more">
+          <summary>Otros trabajos audiovisuales</summary>
+          <dl>
+            <dt>Escudo · ¿Te la jugai?</dt><dd>Recreación plano a plano para estudiar el encuadre y el ritmo del montaje.</dd>
+            <dt>Kem (CCU)</dt><dd>Participación frente a cámara en el comercial de televisión de octubre de 2026.</dd>
+            <dt>Birthday Timetravel</dt><dd>Estudio de personaje a través de distintas épocas.</dd>
+            <dt>Estudio Aura Mínima</dt><dd>Exploración de la luz a partir de una sola franja.</dd>
+          </dl>
+        </details>
+      </section>
+      <section id="cuaderno" class="chapter pair">
+        <a class="shirt" href="/blog#nota/zona-boulder-del-litoral-a-santiago">
+          <img loading="lazy" src="/projects/zona-boulder/merch-grafica.webp" alt="Ver cómo una Z se convirtió en una ruta de escalada en una polera" width="1024" height="934">
+        </a>
+        <div>
+          <span class="role">Diario de proceso</span>
+          <h2>Fuera de cuadro</h2>
+          <a class="entry" href="/blog#nota/zona-boulder-del-litoral-a-santiago">Cómo una Z terminó en una polera llena de presas <span class="arrow up" aria-hidden="true"></span></a>
+          <a class="entry" href="/blog#nota/ladera-sur-food-service">¿Cuándo dejo de sacar fotos? <span class="arrow up" aria-hidden="true"></span></a>
+          <a class="entry" href="/blog#nota/serie-12">Escalar en roca y en muro <span class="arrow up" aria-hidden="true"></span></a>
+          <a class="jump" href="/blog">Leer el diario completo <span class="arrow up" aria-hidden="true"></span></a>
+        </div>
+      </section>
+      <section id="fotografia" class="chapter">
+        <div class="photo-copy">
+          <h2>Entre tomas</h2>
+          <p>Cuando salgo a escalar, casi siempre llevo la cámara. A veces me interesa más el que mira desde abajo que el que está por llegar arriba.</p>
+          <a class="jump" href="/galeria">Ver archivo fotográfico <span class="arrow up" aria-hidden="true"></span></a>
         </div>
 
-        <footer class="fv-footer fv-footer--ocean">
-          <div class="editorial-container fv-footer__inner">
-            <a href="#hero" class="fv-footer__logo-link" aria-label="FOLLERTVISIONS — volver arriba">
-              <span class="fv-sign">FOLLERTVISIONS<sup>®</sup></span>
-            </a>
+          <figure class="sequence">
+            <a href="/galeria"><img loading="lazy" src="/projects/zona-boulder/roca-comunidad.webp" alt="Un grupo de escaladores se reúne entre las rocas" width="1024" height="683"></a>
+            <figcaption>
+              <span aria-live="polite">01 / 03 · Al pie de la roca</span>
+              <span class="steps" hidden>
+                <button type="button" aria-label="Fotografía anterior">←</button>
+                <button type="button" aria-label="Fotografía siguiente">→</button>
+              </span>
+            </figcaption>
+          </figure>
+          <figure><a href="/blog#nota/serie-12"><img loading="lazy" src="/optimized/images/IMG_0984_a27c49e6-960w.webp" alt="Escalador en la roca sobre el mar" width="960" height="1440"></a><figcaption>Granito · Litoral central</figcaption></figure>
 
-            <div class="flex flex-wrap items-center gap-x-6 gap-y-2 fv-meta-tag">
-              <a href="/archivo" class="hover:opacity-75 transition-opacity">Galería</a>
-              <a href="/arte" class="hover:opacity-75 transition-opacity">Arte</a>
-              <a href="/blog" class="hover:opacity-75 transition-opacity">Blog</a>
-              <a href="/portafolio" class="hover:opacity-75 transition-opacity">Portafolio</a>
-              <a href="#hero" class="hover:opacity-75 transition-opacity">Arriba <svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></a>
-            </div>
-          </div>
-        </footer>
       </section>
+      <section id="arte" class="chapter pair">
+        <div><h2>Mi universo<br>de bolsillo</h2><p>A veces dejo la cámara y me pongo a pintar. También hago afiches e intervengo objetos que tengo a mano.</p><a class="jump" href="/arte">Ver las obras <span class="arrow up" aria-hidden="true"></span></a></div>
+        <a class="prints" href="/arte" aria-label="Explorar las obras de Mi universo de bolsillo">
+          <img loading="lazy" src="/obras/mini-8.webp" alt="">
+          <img loading="lazy" src="/obras/mini-3.webp" alt="">
+          <img loading="lazy" src="/obras/obra-1.webp" alt="Afiche de una zapatilla" width="1081" height="1440">
+        </a>
+      </section>
+      </div>
+      <div id="ocaso"><a href="#perfil" class="skip-sunset">Sobre mí ↓</a></div>
+      <section id="perfil" class="pair bio">
+        <img src="/projects/perfil/renato-litoral.webp" loading="lazy" alt="Renato Follert junto al mar" width="768" height="960">
+        <div><h2>Renato Follert</h2><p>Soy de El Quisco y estudio Publicidad en la Universidad Finis Terrae. Para Zona Boulder dibujé una ruta de escalada en una polera. El día de la apertura de Casa Rengo, miré por el visor y ahí estaba mi dibujo, en la espalda de alguien que iba subiendo el muro.</p>
+        <p>Busco una práctica en Santiago donde pueda proponer ideas y estar en el rodaje.</p>
+        <h3>Reconocimientos</h3>
+        <ul><li>1.er lugar · Creativity Roast UFT · 2025</li><li>1.er lugar · Concurso Pasaporte UFT · 2024</li><li>3.er lugar · Versus USACH · 2024</li></ul>
+        <a href="/portafolio">Ver portafolio <span class="arrow up" aria-hidden="true"></span></a></div>
+      </section>
+      <footer id="contacto" data-surface="ink" tabindex="-1">
+        <div class="pair farewell"><h2>¿Qué tienes<br>en mente?</h2>
+        <img loading="lazy" src="/optimized/images/IMG_7611_e96eb861-640w.webp" alt="Retrato de Renato en blanco y negro" width="640" height="946"></div>
+        <a href="mailto:renatofollert2@gmail.com">renatofollert2@gmail.com <span class="arrow up" aria-hidden="true"></span></a>
+        <button class="copy" hidden aria-live="polite">Copiar correo</button>
+        <nav aria-label="Perfiles"><a href="/portafolio?print=1">Guardar como PDF ↓</a><a href="https://www.instagram.com/follertvisions/">Instagram <span class="arrow up" aria-hidden="true"></span></a><a href="https://www.behance.net/renafollert">Behance <span class="arrow up" aria-hidden="true"></span></a><a href="https://www.linkedin.com/in/renato-follert-393b74266">LinkedIn <span class="arrow up" aria-hidden="true"></span></a><a href="#hero">Volver arriba ↑</a></nav>
+      </footer>
     </main>
-
     <script type="module" src="/src/app.js"></script>
   </body>
 </html>

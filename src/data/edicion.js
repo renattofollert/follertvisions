@@ -12,7 +12,7 @@ export const EDICION = {
   destacados: {
     principal: 'titanes-del-mar',
     secundario: 'zona-boulder-casa-rengo',
-    duo: ['escudo-te-la-jugai', 'kem-ccu'],
+    duo: [],
   },
 
   /** Ensayo editorial que conecta la roca costera con el muro interior en Inicio. */
@@ -24,63 +24,16 @@ export const EDICION = {
 
   /** Curación de fotografías independientes en Inicio (variantes optimizadas vía resolveOptimizedImage). */
   fotosInicio: [
-    {
-      src: '/src/assets/images/serie_litoral_rocas_mar_1795740797908.jpg',
-      title: 'Litoral Central — Serie Costera',
-      caption: 'Las olas rompen contra los roqueríos.',
-      year: '2026',
-      slot: 'fv-photo-slot--lead',
-      aspect: 'aspect-[4/3]',
-      objectPos: 'object-center',
-      sizes: '(max-width: 767px) 94vw, 56vw',
-      projectId: 'litoral-central',
-    },
-    {
-      src: '/src/assets/images/serie_retrato_calle_santiago_1795740798081.jpg',
-      title: 'Retrato en Santiago',
-      caption: 'Cuerpo entero frente a arquitectura brutalista de hormigón claro.',
-      year: '2026',
-      slot: 'fv-photo-slot--tall',
-      aspect: 'aspect-[3/4]',
-      objectPos: 'object-[50%_18%]',
-      sizes: '(max-width: 767px) 94vw, 34vw',
-      projectId: 'retrato-urbano',
-    },
-    {
-      src: '/projects/viterra/ceramica.webp',
-      title: 'Viterra',
-      caption: 'Azul, blanco y terracota sobre la mesa.',
-      year: '2026',
-      slot: 'fv-photo-slot--square',
-      aspect: 'aspect-square',
-      objectPos: 'object-center',
-      sizes: '(max-width: 767px) 94vw, 32vw',
-      projectId: 'viterra',
-    },
-    {
-      src: '/optimized/images/IMG_0984_a27c49e6-1600w.webp',
-      title: 'Cuaderno visual — Roca',
-      caption: 'Escalada en granito junto al mar.',
-      year: '2026',
-      slot: 'fv-photo-slot--side',
-      aspect: 'aspect-[3/4]',
-      objectPos: 'object-[50%_18%]',
-      sizes: '(max-width: 767px) 94vw, 38vw',
-      projectId: 'cuaderno-visual',
-    },
+    {src:'/projects/zona-boulder/casa-rengo-muro.webp',title:'Zona Boulder',caption:'Escalador en Casa Rengo'},
+    {src:'/projects/titanes-del-mar/observacion.webp',title:'Titanes del Mar',caption:'Una mirada desde el jurado'},
+    {src:'/projects/versus-2026/visual.webp',title:'Versus 2026',caption:'Propuesta de vestuario'},
+    {src:'/projects/viterra/ceramica.webp',title:'Viterra',caption:'Cerámica en la feria'}
   ],
-
-  /**
-   * Puerta de revisión de video.
-   * Por defecto en `false` para enlaces de muestra o pendientes de confirmación por Renato.
-   * En particular, zona-boulder-casa-rengo, escudo-te-la-jugai y kem-ccu apuntan a URLs de muestra.
-   * @type {Record<string, boolean>}
-   */
+  /** @type {Record<string, boolean>} */
   videosRevisados: {
     'titanes-del-mar': false,
     'zona-boulder-casa-rengo': false,
     'escudo-te-la-jugai': false,
-    'kem-ccu': false,
     'birthday-timetravel': true,
   },
 };

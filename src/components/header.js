@@ -16,12 +16,11 @@ export const LOGO_WEBP = '/assets/aistudio/logo-blanco-alta-calidad_05df61b3.web
 export const LOGO_PNG = '/logo-blanco.png';
 
 export const NAV_ITEMS = [
-  { label: 'Trabajo', href: '/#audiovisual', route: 'trabajo' },
-  { label: 'Galería', href: '/archivo', route: 'archivo' },
+  { label: 'Proyectos', href: '/#audiovisual', route: 'trabajo' },
+  { label: 'Archivo', href: '/archivo', route: 'archivo' },
   { label: 'Arte', href: '/arte', route: 'arte' },
-  { label: 'Blog', href: '/blog', route: 'blog' },
-  { label: 'Perfil', href: '/#perfil', route: 'perfil' },
-  { label: 'Portafolio', href: '/portafolio', route: 'portfolio' },
+  { label: 'Diario', href: '/blog', route: 'blog' },
+  { label: 'Sobre mí', href: '/#perfil', route: 'perfil' },
   { label: 'Contacto', href: '/#contacto', route: 'contacto' },
 ];
 

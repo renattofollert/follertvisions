@@ -71,3 +71,28 @@ for (const note of notes.filter(n=>n.published===true)) {
   }
 }
 console.log(templates.size,'lecturas verificadas');
+
+// Las imágenes de muestra y los créditos retirados no forman parte de la publicación.
+for (const file of files) {
+  assert(!/_179\d{10}-\d+w\.(webp|avif)$/.test(file),file);
+  if (/\.(html|js)$/.test(file)) {
+    const text = readFileSync('dist/'+file,'utf8');
+    assert(!/\bLa[ -]Pata\b/i.test(text), file);
+    if (file !== 'index.html') assert(!/\b(?:Kem|CCU)\b/i.test(text), file);
+  }
+}
+for(const [,src] of home.matchAll(/<img[^>]+src="(\/[^"]+)"/g)) assert(existsSync('dist'+src),src);
+
+assert.equal((home.match(/<circle\b/g) || []).length, 1);
+// Cada caso debe abrir su propia ficha, incluso sin eventos de puntero.
+const cases = [...home.matchAll(/<a class="project" href="\/blog#nota\/([^"]+)">([\s\S]*?)<\/a>/g)];
+assert.equal(cases.length,4);
+assert.equal(new Set(cases.map(([,slug])=>slug)).size,cases.length);
+for (const [,slug,body] of cases) {
+  assert(templates.has(slug) && body.includes('<img ') && body.includes('<h3>') && body.includes('class="role"'), slug);
+}
+for (const credit of ['Escudo','Kem (CCU)','Birthday Timetravel','Estudio Aura Mínima']) assert(home.includes(credit),credit);
+for(const [,id] of home.matchAll(/href="#([^"]+)"/g)) assert(home.includes('id="'+id+'"'),id);
+assert(home.includes('Kem (CCU)'));
+assert(existsSync('dist/galeria.html'));
+for (const [,src] of home.matchAll(/data-src="([^"]+)"/g)) assert(existsSync('dist'+src),src);

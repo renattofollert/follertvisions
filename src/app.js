@@ -1,432 +1,211 @@
-// @ts-check
-import { initSharedHeader } from './components/header.js';
-import { escapeHtml, renderMediaBlockHtml, responsiveImage } from './components/ui.js';
-import { openMedia } from './components/media-controller.js';
-import { initEditorialTransitions } from './transitions.js';
-import { bindFooterSocial, SOCIAL_CONFIG } from './config/social.js';
-import { ADDITIONAL_WORKS } from './data/additional.js';
-import { VIDEO_WORKS } from './data/videos.js';
-import { EDICION, isVideoApproved } from './data/edicion.js';
-import { resolveOptimizedImage } from './data/image-meta.js';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
-import seleccion from '../contenido/fotos.json';
-import './portada.js';
-const PHOTO_CURATION = EDICION.fotosInicio.map((slot,i) => {
-  const edit = /** @type {Record<string,{src:string,alt:string,titulo:string}>} */ (seleccion.inicio)[i];
-  return edit ? {...slot,src:edit.src,caption:edit.alt,title:edit.titulo,year:''} : slot;
+gsap.registerPlugin(ScrollTrigger);
+const find = selector => document.querySelector(selector);
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const header = find('header');
+const menu = find('#menu');
+const nav = find('#routes');
+const compact = matchMedia('(max-width: 820px)');
+function setMenu(open) {
+  menu.setAttribute('aria-expanded', String(open));
+  menu.textContent = open ? 'Cerrar' : 'Menú';
+  nav.hidden = compact.matches && !open;
+  header.classList.toggle('expanded', open);
+}
+menu.hidden = !compact.matches;
+setMenu(false);
+compact.addEventListener('change', () => { menu.hidden = !compact.matches; setMenu(false); });
+menu.onclick = () => setMenu(nav.hidden);
+header.addEventListener('click', e => {if (e.target.closest('a')) setMenu(false);});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && header.classList.contains('expanded')) {setMenu(false);menu.focus();}
 });
+document.addEventListener('pointerdown',e => {if (!header.contains(e.target)) setMenu(false);});
+header.addEventListener('focusout',e => {if (e.relatedTarget && !header.contains(e.relatedTarget)) setMenu(false);});
+const highlights = [...nav.querySelectorAll('a[href^="#"]'),find('.contact-link')];
+const sections = highlights.map(a=>find(a.hash));
+const projects = [...document.querySelectorAll('.project')];
+const showcase = find('.showcase');
+const photo = showcase.querySelector('img');
+let request = 0;
+let looking = null;
+async function feature(link) {
+  if (compact.matches || link === looking) return;
+  looking = link;
+  const order = ++request;
+  const next = link.querySelector('img');
+  next.loading='eager';
+  try { await next.decode(); } catch { if(order===request) looking=null;return; }
+  if(order !== request) return;
+  for (const item of projects) item.classList.toggle('featured',item===link);
+  showcase.href=link.href;
+  showcase.setAttribute('aria-label','Abrir '+link.querySelector('h3').textContent.trim());
+  if(photo.src===next.src) return;
+  photo.src=next.src;
+  photo.alt=next.alt;
+  if(!reduced.matches) gsap.fromTo(photo,{opacity:.45},{opacity:1,duration:.22,overwrite:true});
+}
+for(const link of projects){
+  link.onpointerenter = e=>{if(e.pointerType==='mouse')feature(link);};
+  link.onfocus = ()=>feature(link);
+}
+let scheduled = false;
+function updateView(){
+  scheduled=false;
+  const current = sections.findLastIndex(el=>el.getBoundingClientRect().top <= innerHeight*.38);
+  highlights.forEach((a,i)=>{
+    if(i===current)a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  });
+  header.classList.toggle('scrolled',scrollY>24);
+  header.classList.toggle('dark',!reduced.matches && find('#perfil').getBoundingClientRect().top < innerHeight*.55);
+  if (!compact.matches && current<=0) {
+    const focused = projects.find(a=>a.matches(':focus-visible'));
+    const closest = projects.find(a=>a.getBoundingClientRect().bottom>innerHeight*.42);
+    feature(focused || closest || projects.at(-1));
+  }
+}
+function schedule(){
+  if(!scheduled){scheduled=true;requestAnimationFrame(updateView);}
+}
+window.addEventListener('scroll', schedule, {passive:true});
+window.addEventListener('resize', schedule);
+window.addEventListener('pageshow', schedule);
+reduced.addEventListener('change',schedule);
+updateView();
 
-function initReveals() {
-  /** @type {any} */ (window).__fvMotionReady = true;
-  const targets = Array.from(document.querySelectorAll('[data-reveal]'));
-  if (!targets.length) return;
-
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || !('IntersectionObserver' in window)) {
-    targets.forEach((el) => el.classList.add('is-revealed'));
+// Tres fotografías desde la perspectiva de quienes esperan su turno.
+const sequence = find('.sequence');
+const frame = sequence.querySelector('img');
+const caption = sequence.querySelector('[aria-live]');
+const controls = sequence.querySelector('.steps');
+const shots = [
+  [frame.getAttribute('src'),frame.alt,'Al pie de la roca'],
+  ['/projects/titanes-del-mar/observacion.webp','Una escaladora vista desde el jurado','Desde el jurado'],
+  ['/projects/titanes-del-mar/comunidad.webp','Retrato con stickers de Zona Boulder','Después de competir']
+];
+let current = 0;
+let requested = 0;
+let pending = 0;
+async function step(delta) {
+  const id = ++pending;
+  requested = (requested + delta + shots.length) % shots.length;
+  const [src,alt,title] = shots[requested];
+  const next = new Image();
+  next.src = src;
+  try {
+    await next.decode();
+  } catch {
+    if (id === pending) {
+      requested = current;
+      caption.textContent = 'No cargó la foto. Inténtalo de nuevo.';
+    }
     return;
   }
-
-  const io = new IntersectionObserver(
-    (entries, observer) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-revealed');
-        observer.unobserve(entry.target);
-      });
-    },
-    { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
-  );
-
-  targets.forEach((el) => io.observe(el));
+  if (id !== pending) return;
+  current = requested;
+  frame.src = src;
+  frame.alt = alt;
+  caption.textContent = '0' + (current + 1) + ' / 03 · ' + title;
+  if (!reduced.matches) gsap.fromTo(frame,{opacity:.55},{opacity:1,duration:.32,overwrite:true});
 }
+controls.hidden = false;
+controls.firstElementChild.onclick = () => step(-1);
+controls.lastElementChild.onclick = () => step(1);
+sequence.addEventListener('keydown', event => {
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault();
+    step(event.key === 'ArrowLeft' ? -1 : 1);
+  }
+});
 
-/**
- * Level 3 subtle compositor-only parallax (8–22px) on selected editorial frames.
- * Zero Lenis, zero scroll-jacking, disabled on mobile and prefers-reduced-motion.
- */
-function initSubtleParallax() {
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced) return;
-
-  const nodes = /** @type {HTMLElement[]} */ (Array.from(document.querySelectorAll('[data-parallax]')));
-  if (!nodes.length) return;
-
-  let ticking = false;
-  const update = () => {
-    if (window.innerWidth < 1024) {
-      nodes.forEach((n) => {
-        n.style.transform = '';
-      });
-      return;
+// Una cámara para todo el recorrido. Las posiciones se calculan a partir del contenido.
+const motion = gsap.matchMedia();
+motion.add('(min-width: 768px)', () => {
+  gsap.set('.peak',{attr:{y:'49%',height:'27%'}});
+});
+motion.add('(prefers-reduced-motion: no-preference)', () => {
+  const stage = gsap.timeline({paused:true,defaults:{ease:'none',immediateRender:false}});
+  const at = selector => find(selector).getBoundingClientRect().top + scrollY;
+  const build = () => {
+    const mobile = compact.matches;
+    const end = Math.max(1,ScrollTrigger.maxScroll(window));
+    const work = at('#audiovisual');
+    const journal = at('#cuaderno');
+    const photo = at('#fotografia');
+    const art = at('#arte');
+    const dusk = at('#ocaso');
+    const night = at('#perfil') - innerHeight*.86;
+    const positions = [0,work*.72,journal,photo,art,dusk-innerHeight*.22,night,end];
+    stage.pause(0).clear();
+    function track(el,prop,values,attr=false){
+      const spec = v => attr ? {attr:{[prop]:v}} : {[prop]:v};
+      for(let i=1;i<positions.length;i++){
+        const t = positions[i-1];
+        stage.fromTo(el,spec(values[i-1]),{...spec(values[i]),duration:positions[i]-t},t);
+      }
     }
-    const vh = window.innerHeight || 1;
-    nodes.forEach((n) => {
-      const range = Number(n.getAttribute('data-parallax') || '16');
-      const rect = n.getBoundingClientRect();
-      if (rect.bottom < -120 || rect.top > vh + 120) return;
-      const progress = Math.max(-1, Math.min(1, (rect.top + rect.height * 0.5 - vh * 0.5) / vh));
-      const offset = (progress * range).toFixed(2);
-      n.style.transform = `translate3d(0, ${offset}px, 0)`;
-    });
+    const percent = (el,prop,vals) => track(el,prop,vals.map(v=>v+'%'),true);
+    const slim = mobile ? .66 : .76;
+    track('.islands','scaleY',[1,slim,.82,slim,.78,1,.87,.82]);
+    track('.islands','yPercent',[0,17,16,11,15,0,14,14]);
+    track('.islands','opacity',[1,.19,.17,.16,.18,1,.16,.18]);
+    track('.mist','opacity',[0,.25,.2,.22,.3,0,.25,.2]);
+    track('#fog stop','stopColor',['#ffdbad','#ffdfa8','#ffc690','#fadab1','#ffad7f','#f86c37','#633e50','#17355a']);
+    track('.peak','opacity',[1,.62,.82,.58,.7,1,.85,.72]);
+    percent('.peak','x',[23,6,-13,-25,-5,16,33,46]);
+    percent('.pine','x',[79,97,90,98,91,76,80,93]);
+    percent('.point','x',[60,72,48,32,60,64,37,9]);
+    percent('.cordillera','x',[-10,-16,-12,-6,-7,-10,-14,-18]);
+    percent('.punta','x',[-5,-2,-6,-12,-9,-6,-1,0]);
+    percent('.bandada','x',[55,90,94,90,85,38,13,-20]);
+    percent('.bandada','y',[16,7,17,6,11,27,17,5]);
+    percent('.haze','x',[-13,-20,-12,-4,-9,-21,-18,-14]);
+    track('.haze','opacity',[.82,.25,.28,.24,.24,.8,.12,.05]);
+    track('.bandada','opacity',[1,.12,.16,.15,.16,1,.18,0]);
+    const sunX = [78,102,99,102,101,54,50,34];
+    track('#sun','opacity',[1,.23,.22,.22,.26,1,0,0]);
+    percent('#sun','cx',sunX);
+    percent('#sun','cy',[24,22,36,48,58,68,96,106]);
+    percent('#sun','r',[10,6,5,6,7,10,9,7]);
+    track('#sun','fill',['#d9432e','#ed6240','#e95730','#e64c2c','#e93c27','#ff3f24','#ffb25a','#ffc775']);
+    track('.stars','opacity',[0,0,0,0,0,.05,1,1]);
+    track('#sky stop:nth-child(1)','stopColor',['#89b4cf','#f8efdd','#f7eedf','#cddfeb','#f7ebd8','#bf5250','#142d48','#10233b']);
+    track('#sky stop:nth-child(2)','stopColor',['#fff0cc','#fff6e7','#fff6e7','#fff6e7','#fff6e7','#ffb26e','#213c59','#183653']);
+    track('#sky stop:nth-child(3)','stopColor',['#f89058','#f5e6ca','#f8debf','#dae6ed','#f7d7b9','#f45c32','#213c59','#183653']);
+    track('#water stop:first-child','stopColor',['#2c7894','#296080','#286888','#307e9a','#1c6987','#973f45','#233960','#214969']);
+    track('#water stop:last-child','stopColor',['#174271','#113866','#1c426b','#0d325e','#11436f','#182f59','#0e2548','#081c39']);
+    percent('.sail','x',[48,44,38,34,29,25,22,19]);
+    percent('.glint','x',sunX.map(x=>x-14));
+    track('.glint','opacity',[.2,.08,.07,.12,.35,1,0,0]);
+    track('.lookout','xPercent',[0,-110,-110,-84,-103,0,-25,-105]);
+    percent('.grass','x',[88,103,94,102,90,83,86,98]);
+    stage.fromTo('.mast',{yPercent:0,autoAlpha:1},{yPercent:-20,autoAlpha:0,duration:work*.22},work*.06);
+    stage.progress(Math.min(1,scrollY/end));
   };
-
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        update();
-        ticking = false;
-      });
-    },
-    { passive: true }
-  );
-  window.addEventListener('resize', update, { passive: true });
-  update();
-}
-
-/**
- * Explicit on-demand Showreel player: keeps preload="none" until user clicks.
- */
-function initShowreel() {
-  const stage = document.getElementById('fv-showreel-stage');
-  const playBtn = document.getElementById('fv-showreel-play');
-  if (!stage || !playBtn) return;
-
-  playBtn.addEventListener('click', () => {
-    const video = document.createElement('video');
-    video.className = 'w-full h-full object-cover bg-[color:var(--fv-ink)]';
-    video.controls = true;
-    video.playsInline = true;
-    video.autoplay = true;
-    video.preload = 'metadata';
-    video.poster = '/media/hero-poster-1600w.webp';
-
-    const webm = document.createElement('source');
-    webm.src = '/media/hero-reel-720p.webm';
-    webm.type = 'video/webm';
-    const mp4 = document.createElement('source');
-    mp4.src = '/media/hero-reel-720p.mp4';
-    mp4.type = 'video/mp4';
-
-    video.append(webm, mp4);
-    stage.replaceChildren(video);
-    video.play().catch(() => {
-      // Autoplay fallback handled by native controls
-    });
+  build();
+  ScrollTrigger.addEventListener('refreshInit',build);
+  ScrollTrigger.create({animation:stage,start:0,end:'max',scrub:true});
+  gsap.fromTo('.prints img:not(:last-child)',{x:0,y:0,rotation:0,xPercent:0},{
+    rotation:i=>i?13:-13,xPercent:i=>i?36:-36,ease:'power2.out',
+    scrollTrigger:{trigger:'.prints',start:'top 90%',end:'center 55%',scrub:.35}
   });
-}
-
-/**
- * Render asymmetric wide - detail - next audiovisual sequence from verified VIDEO_WORKS.
- */
-function renderAudiovisualShowcase() {
-  const host = document.getElementById('audiovisual-showcase');
-  if (!host || !VIDEO_WORKS.length) return;
-
-  const byId = (/** @type {string} */ id) => VIDEO_WORKS.find((w) => w.projectId === id);
-  const titanes = byId(EDICION.destacados.principal) || VIDEO_WORKS[2] || VIDEO_WORKS[0];
-  const zona = byId(EDICION.destacados.secundario) || VIDEO_WORKS[0];
-  const duoIds = EDICION.destacados.duo;
-  const escudo = byId(duoIds[0]) || VIDEO_WORKS[1] || VIDEO_WORKS[0];
-  const kem = byId(duoIds[1]) || VIDEO_WORKS[3] || VIDEO_WORKS[0];
-
-  const zonaDetail = zona.gallery[1]?.src || '/src/assets/images/foto_deporte_boulder_1795717214767.jpg';
-  const zonaDetailSlide = isVideoApproved(zona.projectId) ? 2 : 1;
-
-  host.innerHTML = `
-    <!-- 1. Full-width Coastal Drama (Titanes del Mar) -->
-    <div data-reveal class="fv-av-feature">
-      <button
-        type="button"
-        data-open-video="${escapeHtml(titanes.projectId)}"
-        class="fv-work-trigger w-full"
-        aria-label="${escapeHtml(titanes.displayTitle)} — ${escapeHtml(titanes.year)}"
-      >
-        ${renderMediaBlockHtml({
-          rawSrc: titanes.cover,
-          alt: titanes.displayTitle,
-          sizes: '(max-width: 1023px) 94vw, 88vw',
-          frameClass: 'media-frame aspect-[16/9] lg:aspect-[21/10] w-full',
-          imgClass: 'media-img object-[50%_55%]',
-          loading: 'lazy',
-        })}
-        <div class="fv-work-caption">
-          <div>
-            <h3 class="fv-work-title fv-work-title--large">${escapeHtml(titanes.displayTitle)}</h3>
-            <p class="fv-meta-tag fv-muted-text mt-1">${escapeHtml(titanes.projectType)} · ${escapeHtml(titanes.location)} · ${escapeHtml(titanes.year)}</p>
-          </div>
-          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-        </div>
-      </button>
-    </div>
-
-    <!-- 2. Editorial Essay Bridge between Titanes del Mar and Casa Rengo -->
-    <article data-reveal class="fv-av-essay" aria-labelledby="fv-essay-title">
-      <div class="fv-av-essay__head">
-        <p class="fv-meta-tag fv-accent-text mb-2">${escapeHtml(EDICION.ensayoRocaMuro.eyebrow)}</p>
-        <h3 id="fv-essay-title" class="fv-av-essay__title">${escapeHtml(EDICION.ensayoRocaMuro.title)}</h3>
-      </div>
-      <div class="fv-av-essay__body">
-        <p class="fv-av-essay__text">${escapeHtml(EDICION.ensayoRocaMuro.text)}</p>
-      </div>
-    </article>
-
-    <!-- 3. Featured Wide - Detail pair (Zona Boulder — Casa Rengo) -->
-    <div data-reveal class="fv-av-pair">
-      <button
-        type="button"
-        data-open-video="${escapeHtml(zona.projectId)}"
-        class="fv-work-trigger fv-av-pair__wide"
-        aria-label="${escapeHtml(zona.displayTitle)} — ${escapeHtml(zona.year)}"
-      >
-        ${renderMediaBlockHtml({
-          rawSrc: zona.cover,
-          alt: zona.displayTitle,
-          sizes: '(max-width: 1023px) 94vw, 62vw',
-          frameClass: 'media-frame aspect-[16/9] w-full',
-          imgClass: 'media-img object-center',
-          loading: 'lazy',
-        })}
-        <div class="fv-work-caption">
-          <div>
-            <h3 class="fv-work-title">${escapeHtml(zona.displayTitle)}</h3>
-            <p class="fv-meta-tag fv-muted-text mt-1">${escapeHtml(zona.projectType)} · ${escapeHtml(zona.year)}</p>
-          </div>
-          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-        </div>
-      </button>
-
-      <button
-        type="button"
-        data-open-video="${escapeHtml(zona.projectId)}"
-        data-slide="${zonaDetailSlide}"
-        class="fv-work-trigger fv-av-pair__detail"
-        aria-label="${escapeHtml(zona.displayTitle)} — gráfica para polera"
-      >
-        ${renderMediaBlockHtml({
-          rawSrc: zonaDetail,
-          alt: 'Diseño de polera con presas de escalada',
-          sizes: '(max-width: 1023px) 94vw, 32vw',
-          frameClass: 'media-frame aspect-[4/3] w-full',
-          imgClass: 'media-img object-center',
-          loading: 'lazy',
-        })}
-        <p class="fv-meta-tag fv-muted-text mt-3">Zona Boulder · Gráfica para polera</p>
-      </button>
-    </div>
-
-    <!-- 4. Asymmetric Duo (Escudo, Kem vertical) -->
-    <div data-reveal class="fv-av-trio">
-      <button
-        type="button"
-        data-open-video="${escapeHtml(escudo.projectId)}"
-        class="fv-work-trigger fv-av-trio__b"
-        aria-label="${escapeHtml(escudo.displayTitle)} — ${escapeHtml(escudo.year)}"
-      >
-        ${renderMediaBlockHtml({
-          rawSrc: escudo.cover,
-          alt: escudo.displayTitle,
-          sizes: '(max-width: 1023px) 94vw, 30vw',
-          frameClass: 'media-frame aspect-[16/10] w-full',
-          imgClass: 'media-img object-center',
-          loading: 'lazy',
-        })}
-        <div class="fv-work-caption">
-          <div>
-            <h3 class="fv-work-title">${escapeHtml(escudo.displayTitle)}</h3>
-            <p class="fv-meta-tag fv-muted-text mt-1">${escapeHtml(escudo.projectType)} · ${escapeHtml(escudo.year)}</p>
-          </div>
-          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-        </div>
-      </button>
-
-      <button
-        type="button"
-        data-open-video="${escapeHtml(kem.projectId)}"
-        class="fv-work-trigger fv-av-trio__c"
-        aria-label="${escapeHtml(kem.displayTitle)} — ${escapeHtml(kem.year)}"
-      >
-        ${renderMediaBlockHtml({
-          rawSrc: kem.cover,
-          alt: kem.displayTitle,
-          sizes: '(max-width: 1023px) 94vw, 22vw',
-          frameClass: 'media-frame aspect-[9/14] w-full',
-          imgClass: 'media-img object-[50%_20%]',
-          loading: 'lazy',
-        })}
-        <div class="fv-work-caption">
-          <div>
-            <h3 class="fv-work-title">${escapeHtml(kem.displayTitle)}</h3>
-            <p class="fv-meta-tag fv-muted-text mt-1">${escapeHtml(kem.projectType)} · ${escapeHtml(kem.year)}</p>
-          </div>
-          <span class="arrow-glyph fv-accent-text shrink-0" aria-hidden="true"><svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
-        </div>
-      </button>
-    </div>
-  `;
-
-  const projectIds = Array.from(host.querySelectorAll('[data-open-video]'), el => el.getAttribute('data-open-video') || '');
-  host.querySelectorAll('[data-open-video]').forEach((btn) => {
-    if (!(btn instanceof HTMLElement)) return;
-    btn.addEventListener('click', () => {
-      const projectId = btn.getAttribute('data-open-video') || '';
-      const slide = Number(btn.getAttribute('data-slide') || '0');
-      openMedia(
-        { kind: slide > 0 ? 'PROJECT' : 'VIDEO', projectId, slideIndex: slide },
-        { sourcePage: 'home', projectIds, triggerEl: btn }
-      );
-    });
-  });
-}
-
-/**
- * Render independent editorial photography sheet with varied orientations & gentle desktop overlap.
- */
-function renderPhotographyMosaic() {
-  const host = document.getElementById('photography-mosaic');
-  if (!host) return;
-
-  const inspectorList = PHOTO_CURATION.map((item) => ({
-    src: resolveOptimizedImage(item.src, true).src,
-    alt: `${item.title} — ${item.caption}`,
-    caption: item.caption,
-  }));
-
-  host.innerHTML = PHOTO_CURATION.map(
-    (item, idx) => `
-      <button
-        type="button"
-        data-photo-idx="${idx}"
-        class="fv-photo-slot ${item.slot} fv-work-trigger"
-        aria-label="Ampliar fotografía: ${escapeHtml(item.title)}"
-      >
-        ${renderMediaBlockHtml({
-          rawSrc: item.src,
-          alt: `${item.title} — ${item.caption}`,
-          sizes: item.sizes,
-          frameClass: `media-frame ${item.aspect} w-full`,
-          imgClass: `media-img ${item.objectPos}`,
-          loading: 'lazy',
-        })}
-        <div class="fv-photo-slot__meta">
-          <span class="text-[color:var(--fv-ink)] font-medium text-[0.9rem] leading-snug">${escapeHtml(item.title)}</span>
-          <span class="fv-meta-tag fv-muted-text tabular-nums">${escapeHtml(item.year)}</span>
-        </div>
-      </button>
-    `
-  ).join('');
-
-  host.querySelectorAll('[data-photo-idx]').forEach((btn) => {
-    if (!(btn instanceof HTMLElement)) return;
-    btn.addEventListener('click', () => {
-      const idx = Number(btn.getAttribute('data-photo-idx') || '0');
-      openMedia(
-        { kind: 'SINGLE_PHOTO', images: inspectorList, imageIndex: idx },
-        { sourcePage: 'home', index: idx, triggerEl: btn }
-      );
-    });
-  });
-}
-
-function initContactCopy() {
-  const btn = document.getElementById('copy-email-btn');
-  const label = btn?.querySelector('span');
-  const status = document.getElementById('copy-email-status');
-  const link = document.querySelector('.contact-email-link');
-  const address = link?.querySelector('.mail-address');
-  if (!btn || !label || !status || !link || !address) return;
-  const email = SOCIAL_CONFIG.email;
-  link.setAttribute('href', 'mailto:' + email);
-  const at = document.createElement('span');
-  at.textContent = '@';
-  const [user, domain] = email.split('@');
-  address.replaceChildren(user, at, domain);
-  let timer = 0;
-  btn.addEventListener('click', async () => {
-    clearTimeout(timer);
-    try {
-      await navigator.clipboard.writeText(email);
-      btn.dataset.state = 'copied';
-      label.textContent = 'Copiado';
-      status.textContent = 'Correo copiado al portapapeles.';
-    } catch {
-      const range = document.createRange();
-      range.selectNodeContents(address);
-      const selection = window.getSelection();
-      selection?.removeAllRanges();
-      selection?.addRange(range);
-      label.textContent = 'Copia manual';
-      status.textContent = 'Copia la dirección seleccionada con el menú del dispositivo.';
-    }
-    timer = window.setTimeout(() => {
-      delete btn.dataset.state;
-      label.textContent = 'Copiar correo';
-      status.textContent = '';
-    }, 2500);
-  });
-}
-
-function initWorkIndex() {
-  const index = document.getElementById('work-index');
-  const sequence = document.getElementById('work-sequence');
-  if (!index || !sequence) return;
-  const projects = [...VIDEO_WORKS, ...ADDITIONAL_WORKS.map(c=>({
-    projectId:c.id,title:c.title,displayTitle:c.title,year:c.year,
-    cover:c.coverBase==='hero-poster'?'/media/hero-poster-640w.webp':'/optimized/images/'+c.coverBase+'-640w.webp'
-  }))];
-  index.innerHTML = projects.map((work,i)=>{
-    const cover = responsiveImage(work.cover);
-    return `<button data-case="${escapeHtml(work.projectId)}">
-      <small>${String(i+1).padStart(2,'0')}</small>
-      <picture>
-        <source type="image/avif" srcset="${escapeHtml(cover.avifSrcset)}" sizes="(max-width: 900px) 90vw, 44vw">
-        <img alt="" loading="lazy" decoding="async" src="${escapeHtml(cover.src)}" srcset="${escapeHtml(cover.srcset)}" sizes="(max-width: 900px) 90vw, 44vw">
-      </picture>
-      <span>${escapeHtml(work.displayTitle || work.title)}</span>
-      <small>${escapeHtml(work.year)}</small>
-      <svg aria-hidden="true" width="24" height="24" viewBox="0 0 16 16" stroke="currentColor" stroke-width="1.2" fill="none"><path d="M2 14 14 2M3 2h11v11"/></svg>
-    </button>`;
-  }).join('');
-  const rows = index.querySelectorAll("button");
-  rows.forEach((row,i)=>{
-    const select = () => rows.forEach(item=>item.classList.toggle("preview",item===row));
-    if (!i) select();
-    row.addEventListener("pointerenter", select);
-    row.addEventListener("focus", select);
-  });
-  const controls = document.querySelectorAll('.work-switch button');
-  controls.forEach(button=>button.addEventListener('click',()=>{
-    index.hidden = button.getAttribute('aria-controls') !== index.id;
-    sequence.hidden = !index.hidden;
-    controls.forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
-    if (sequence.hidden) sequence.querySelector('video')?.pause();
-  }));
-}
-
-function bootHome() {
-  initSharedHeader({ activeRoute: 'home' });
-  initEditorialTransitions();
-  bindFooterSocial();
-  initWorkIndex();
-  initShowreel();
-  renderAudiovisualShowcase();
-  renderPhotographyMosaic();
-  const projectIds = Array.from(document.querySelectorAll('[data-case]'), el => el.getAttribute('data-case') || '');
-  document.querySelectorAll('[data-case]').forEach(button=>{
-    if (button instanceof HTMLButtonElement) button.onclick=()=>openMedia(
-      {kind:'PROJECT',projectId:button.dataset.case},{sourcePage:'home',projectIds,triggerEl:button}
-    );
-  });
-  initContactCopy();
-  initReveals();
-  initSubtleParallax();
-}
-
-if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bootHome, { once: true });
-} else {
-  bootHome();
+  gsap.timeline({repeat:-1,yoyo:true,defaults:{ease:'sine.inOut',duration:4}})
+    .to('#axis',{scaleX:.72},0).to('.breakers',{x:30,y:2},0).to('.sail path',{y:2},0);
+  return () => ScrollTrigger.removeEventListener('refreshInit',build);
+});
+motion.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
+  gsap.fromTo('#fotografia figure:last-child',{y:30},{y:-30,ease:'none',
+    scrollTrigger:{trigger:'#fotografia',start:'top bottom',end:'bottom top',scrub:.35}});
+});
+new ResizeObserver(() => ScrollTrigger.refresh()).observe(find('main'));
+const copy=document.querySelector('.copy');
+if(navigator.clipboard){
+  copy.hidden=false;
+  copy.onclick=async()=>{
+    try{await navigator.clipboard.writeText(document.querySelector('#contacto a[href^="mailto:"]').href.slice(7));copy.textContent='Correo copiado';setTimeout(()=>{copy.textContent='Copiar correo'},2200)}
+    catch{copy.textContent='Selecciona el correo para copiarlo'}
+  };
 }
