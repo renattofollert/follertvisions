@@ -138,7 +138,7 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
     const art = at('#arte');
     const dusk = at('#ocaso');
     const night = at('#perfil') - innerHeight*.86;
-    const positions = [0,work*.72,journal,photo,art,dusk-innerHeight*.22,night,end];
+    const positions = [0,work*.72,journal,photo,art,dusk+innerHeight*.08,night,end];
     stage.pause(0).clear();
     function track(el,prop,values,attr=false){
       const spec = v => attr ? {attr:{[prop]:v}} : {[prop]:v};
@@ -155,20 +155,20 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
     track('.mist','opacity',[0,.25,.2,.22,.3,0,.25,.2]);
     track('#fog stop','stopColor',['#ffdbad','#ffdfa8','#ffc690','#fadab1','#ffad7f','#f86c37','#633e50','#17355a']);
     track('.peak','opacity',[1,.62,.82,.58,.7,1,.85,.72]);
-    percent('.peak','x',[23,6,-13,-25,-5,16,33,46]);
-    percent('.pine','x',[79,97,90,98,91,76,80,93]);
-    percent('.point','x',[60,72,48,32,60,64,37,9]);
+    percent('.peak','x',[23,6,-13,-25,-5,2,11,46]);
+    percent('.pine','x',[74,97,90,98,91,74,80,93]);
+    percent('.point','x',[57,72,48,32,60,58,57,9]);
     percent('.cordillera','x',[-10,-16,-12,-6,-7,-10,-14,-18]);
     percent('.punta','x',[-5,-2,-6,-12,-9,-6,-1,0]);
-    percent('.bandada','x',[55,90,94,90,85,38,13,-20]);
-    percent('.bandada','y',[16,7,17,6,11,27,17,5]);
+    percent('.bandada','x',[mobile?34:46,66,64,65,60,32,13,-20]);
+    percent('.bandada','y',[16,14,17,14,14,27,17,5]);
     percent('.haze','x',[-13,-20,-12,-4,-9,-21,-18,-14]);
     track('.haze','opacity',[.82,.25,.28,.24,.24,.8,.12,.05]);
     track('.bandada','opacity',[1,.12,.16,.15,.16,1,.18,0]);
     const sunX = [78,102,99,102,101,54,50,34];
     track('#sun','opacity',[1,.23,.22,.22,.26,1,0,0]);
     percent('#sun','cx',sunX);
-    percent('#sun','cy',[24,22,36,48,58,68,96,106]);
+    percent('#sun','cy',[24,22,36,48,58,63,75,82]);
     percent('#sun','r',[10,6,5,6,7,10,9,7]);
     track('#sun','fill',['#d9432e','#ed6240','#e95730','#e64c2c','#e93c27','#ff3f24','#ffb25a','#ffc775']);
     track('.stars','opacity',[0,0,0,0,0,.05,1,1]);
