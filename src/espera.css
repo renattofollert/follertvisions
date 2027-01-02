@@ -11,7 +11,7 @@
 @keyframes tide{from{clip-path:inset(0 68% 0 0)}to{clip-path:inset(0 0 0 68%)}}
 @media(prefers-reduced-motion:reduce){#espera span:before{animation:none}#espera:not([hidden]){transition:none}}
 .arte-page .brand-mark .fv-original{height:clamp(24px,2.4vw,38px);width:auto}
-.arte-page .brand-mark .fv-original{aspect-ratio:5480/1760}
+.arte-page .brand-mark .fv-original{aspect-ratio:2032/556}
 #art-list{margin:auto;padding:clamp(16px,4vw,48px);width:min(94vw,720px);max-height:85svh;background:#f6f0df;color:#101d31;overflow:auto;border:0;overscroll-behavior:contain}
 #art-list::backdrop{background:#051828bb}
 #art-list h2{font:400 3rem Anton,sans-serif;margin-bottom:1rem}

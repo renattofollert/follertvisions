@@ -17,10 +17,11 @@ export const LOGO_PNG = '/logo-blanco.png';
 
 export const NAV_ITEMS = [
   { label: 'Proyectos', href: '/#audiovisual', route: 'trabajo' },
-  { label: 'Archivo', href: '/archivo', route: 'archivo' },
-  { label: 'Arte', href: '/arte', route: 'arte' },
   { label: 'Diario', href: '/blog', route: 'blog' },
+  { label: 'Fotos', href: '/archivo', route: 'archivo' },
+  { label: 'Arte', href: '/arte', route: 'arte' },
   { label: 'Sobre mí', href: '/#perfil', route: 'perfil' },
+  { label: 'Portafolio', href: '/portafolio', route: 'portfolio' },
   { label: 'Contacto', href: '/#contacto', route: 'contacto' },
 ];
 
@@ -87,7 +88,7 @@ export function initSharedHeader(options = {}) {
   header.innerHTML = `
     <div class="fv-header__inner">
       <a href="/" class="fv-header__brand" aria-label="FOLLERTVISIONS — inicio">
-        <img src="${LOGO_PNG}" alt="Follert Visions" width="5480" height="1760" class="fv-original">
+        <img src="${LOGO_WEBP}" alt="Follert Visions" width="2032" height="556" class="fv-original">
         ${activeRoute==='home'?'<span class="home-author">Renato Follert</span>':''}
       </a>
       <nav class="fv-header__nav" aria-label="Navegación principal">${desktopLinksHtml}</nav>
