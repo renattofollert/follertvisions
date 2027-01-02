@@ -51,9 +51,58 @@ for(const link of projects){
   link.onpointerenter = e=>{if(e.pointerType==='mouse')feature(link);};
   link.onfocus = ()=>feature(link);
 }
+// The boat follows actual chapter positions, including expanded credits.
+const sea = find('.travesia');
+const landmarks = ['#hero','#audiovisual','#cuaderno','#fotografia','#arte','#ocaso','#perfil','#contacto'].map(find);
+const boat = find('.craft'), cape = find('.cape'), rock = find('.islet'), port = find('.harbor');
+const foam = find('.ripples'), swell = find('.swell');
+let stops = [];
+let wakeFrame = 0;
+let lastWaterY = -1;
+let wakeStart = 0;
+function wake(now){
+  wakeFrame = 0;
+  if (reduced.matches) return;
+  const age = Math.min(1,(now-wakeStart)/1600);
+  const ripple = Math.sin(age*2*Math.PI)*(1-age);
+  boat.setAttribute('y',(14+2*Math.sin(lastWaterY/47)+3*ripple)+'%');
+  foam.setAttribute('x',-380-(lastWaterY*.43)%380-24*ripple);
+  if (age<1) wakeFrame=requestAnimationFrame(wake);
+}
+function measureSea(){
+  stops = landmarks.map((el,i) => Math.min(document.documentElement.scrollHeight-innerHeight,
+    el.getBoundingClientRect().top+scrollY-(i===0 || i===5 ? 0 : innerHeight*.22)));
+  find('.waterline').setAttribute('viewBox','0 0 '+Math.round(Math.max(475,innerWidth*.78))+' 60');
+  schedule();
+}
+function drawSea(){
+  if (!stops.length || reduced.matches) return;
+  const y = scrollY;
+  const i = Math.min(stops.length-2, Math.max(0, stops.findLastIndex(top=>top<=y)));
+  const t = Math.min(1, Math.max(0,(y-stops[i])/Math.max(1,stops[i+1]-stops[i])));
+  const tween = v=>v[i]+(v[i+1]-v[i])*t;
+  const x = (node,values)=>node.setAttribute('x',tween(values)+'%');
+  x(boat,[3,11,24,39,49,55,59,62]);
+  x(cape,[0,-10,-35,-53,-61,-70,-74,-78]);
+  x(rock,[125,106,65,8,-36,-46,-55,-62]);
+  x(port,[158,145,130,114,94,80,77,74]);
+  if (lastWaterY!==y) {
+    lastWaterY=y;
+    wakeStart=performance.now();
+    if (!wakeFrame) wakeFrame=requestAnimationFrame(wake);
+  }
+  swell.setAttribute('x',-460+(y*.24)%460);
+  rock.style.opacity=String(Math.min(1,Math.abs(tween([1,1,1,-1,-2,-3,-4,-5]))));
+  const entry = Math.min(1,Math.max(0,(y/innerHeight-.03)*2.8));
+  const lift = Math.max(0,1-Math.abs(y-stops[5])/(innerHeight*.79));
+  sea.style.transform='translateY('+((1-entry)*105)+'%) scaleY('+(1+lift*.65)+')';
+  sea.classList.toggle('moored',i>=6);
+}
+
 let scheduled = false;
 function updateView(){
   scheduled=false;
+  drawSea();
   const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   const current = atEnd ? sections.length-1 : sections.findLastIndex(el=>el.getBoundingClientRect().top <= innerHeight*.38);
   const sunset = find('#ocaso').getBoundingClientRect();
@@ -77,10 +126,10 @@ function schedule(){
   if(!scheduled){scheduled=true;requestAnimationFrame(updateView);}
 }
 window.addEventListener('scroll', schedule, {passive:true});
-window.addEventListener('resize', schedule);
+window.addEventListener('resize', measureSea);
 window.addEventListener('pageshow', schedule);
 reduced.addEventListener('change',schedule);
-updateView();
+measureSea();
 
 // Tres fotografías desde la perspectiva de quienes esperan su turno.
 const sequence = find('.sequence');
@@ -139,7 +188,7 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
     .to('.flight',{xPercent:17,yPercent:-14,duration:1},0)
     .to('#layer-fg',{scale:1.045,duration:1},0);
   scene('#ocaso','top bottom','bottom top')
-    .fromTo('.setting',{yPercent:-16},{yPercent:52,duration:1},0)
+    .fromTo('.setting',{yPercent:-16},{yPercent:38,duration:1},0)
     .fromTo('#ocaso',{'--tide':'1.06'},{'--tide':'1',duration:1},0);
   gsap.fromTo('.prints img:not(:last-child)',{x:0,y:0,rotation:0,xPercent:0},{
     rotation:i=>i?13:-13,xPercent:i=>i?36:-36,ease:'power2.out',
@@ -150,7 +199,7 @@ motion.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () 
   gsap.fromTo('#fotografia figure:last-child',{y:30},{y:-30,ease:'none',
     scrollTrigger:{trigger:'#fotografia',start:'top bottom',end:'bottom top',scrub:.35}});
 });
-new ResizeObserver(() => { if (!reduced.matches) ScrollTrigger.refresh(); schedule(); }).observe(find('main'));
+new ResizeObserver(() => { if (!reduced.matches) ScrollTrigger.refresh(); measureSea(); }).observe(find('main'));
 const copy=document.querySelector('.copy');
 if(navigator.clipboard){
   copy.hidden=false;

@@ -212,3 +212,24 @@ header:after{content:"";position:absolute;inset:auto 0 0;height:2px;transform-or
 @media(max-aspect-ratio:13/10){
   #ocaso:before{background:linear-gradient(transparent calc(100% - 12.8svh),var(--tinta) calc(100% - 12.8svh))}
 }
+
+/* The lower edge joins the photo, the open sea and the night coast. */
+:root{--shore:clamp(48px,11svh,125px);scroll-padding-bottom:calc(var(--shore) + 1rem)}
+.travesia{position:fixed;inset:auto 0 0;height:var(--shore);z-index:4;pointer-events:none;transform-origin:bottom;transform:translateY(105%);overflow:hidden}
+.ocean{display:block}
+.travesia.moored .harbor path:first-child,.travesia.moored .craft path:first-child{fill:#ffe9c7}
+.travesia.moored .harbor path:nth-child(2){fill:#fff0da}
+footer{padding-bottom:calc(var(--shore) + 4rem)}
+#ocaso:after{background-image:none;mask-image:none;background:linear-gradient(178deg,transparent 77%,#101f38 77%);opacity:.95}
+#ocaso:before{background:linear-gradient(transparent 82%,#101f38 82%)}
+#ocaso{height:91svh}
+#ocaso .setting{top:12%}
+@media(max-aspect-ratio:13/10){
+ #ocaso .setting{top:61%}
+ #ocaso:after{background:linear-gradient(178deg,transparent 85%,#101f38 85%)}
+ #ocaso:before{background:linear-gradient(transparent 88%,#101f38 88%)}
+}
+@media(prefers-reduced-motion:reduce){.travesia{display:none}}
+.travesia .craft{filter:drop-shadow(0 0 1px #fff0da)}
+.travesia.moored .harbor path:first-child{fill:#47617a}
+.travesia.moored .harbor path:last-child{fill:#ef442a}
