@@ -84,7 +84,15 @@ for (const file of files) {
 for(const [,src] of home.matchAll(/<img[^>]+src="(\/[^"]+)"/g)) assert(existsSync('dist'+src),src);
 
 assert.equal((home.match(/<circle\b/g) || []).length, 1);
-assert.equal((home.match(/aria-controls="preview"/g) || []).length, 6);
+// Cada caso debe abrir su propia ficha, incluso sin eventos de puntero.
+const cases = [...home.matchAll(/<a class="project" href="\/blog#nota\/([^"]+)">([\s\S]*?)<\/a>/g)];
+assert.equal(cases.length,4);
+assert.equal(new Set(cases.map(([,slug])=>slug)).size,cases.length);
+for (const [,slug,body] of cases) {
+  assert(templates.has(slug) && body.includes('<img ') && body.includes('<h3>') && body.includes('class="role"'), slug);
+}
+for (const credit of ['Escudo','Kem (CCU)','Birthday Timetravel','Estudio Aura Mínima']) assert(home.includes(credit),credit);
+for(const [,id] of home.matchAll(/href="#([^"]+)"/g)) assert(home.includes('id="'+id+'"'),id);
 assert(home.includes('Kem (CCU)'));
 assert(existsSync('dist/galeria.html'));
 for (const [,src] of home.matchAll(/data-src="([^"]+)"/g)) assert(existsSync('dist'+src),src);

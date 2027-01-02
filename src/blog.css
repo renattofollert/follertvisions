@@ -103,3 +103,7 @@ button:focus-visible,.journal a:focus-visible{outline:3px solid var(--fv-accent)
 #reading .case-gallery figure:only-child img{max-height:75vh;object-fit:contain;width:auto;max-width:100%;margin-inline:auto}
 #note-reader button:focus-visible,#note-reader a:focus-visible{outline:3px solid var(--fv-accent);outline-offset:4px}
 @media print{.reader-bar{display:none}}
+#note-reader{--fv-paper:#fff6e7;--fv-ink:#152d48;--fv-accent:#9c301e;background:var(--fv-paper);color:var(--fv-ink)}
+#reading .lead-image img{width:100%;height:auto;max-height:66svh;object-fit:contain}
+.reader-bar a{padding-block:.8rem;text-decoration:underline;text-underline-offset:.25rem}
+@media(max-width:480px){#note-reader .reader-bar{font-size:.59rem;letter-spacing:.02em;padding-inline:4vw}}

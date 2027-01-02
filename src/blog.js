@@ -55,6 +55,15 @@ const back = /** @type {HTMLButtonElement} */ (document.querySelector('#back'));
 const share = /** @type {HTMLButtonElement} */ (document.querySelector('#share'));
 const meter = /** @type {HTMLElement} */ (reader.querySelector('.meter'));
 const title=document.title;
+const startHash = location.hash;
+const fromLanding = !!document.referrer && new URL(document.referrer).origin === location.origin &&
+  new URL(document.referrer).pathname === '/' && startHash.startsWith('#nota/') && history.length>1;
+const originalLabel = back.lastChild?.textContent;
+function returnToIndex(){
+  if (fromLanding && location.hash === startHash) history.back();
+  else reader.close();
+}
+reader.addEventListener('cancel', e => { e.preventDefault(); returnToIndex(); });
 /** @type {HTMLElement|null} */
 let returnFocus = null;
 function progress(){
@@ -68,6 +77,7 @@ function route(){
     return;
   }
   page.replaceChildren(template.content.cloneNode(true));
+  if(back.lastChild) back.lastChild.textContent = fromLanding && location.hash===startHash ? ' Volver al inicio' : originalLabel ?? ' Volver al cuaderno';
   share.textContent='Copiar enlace';
   document.title=page.querySelector('h2')?.textContent+' — Fuera de cuadro';
   if(!reader.open){
@@ -88,7 +98,7 @@ reader.addEventListener('close',()=>{
   if(returnFocus?.isConnected) returnFocus.focus({preventScroll:true});
   returnFocus=null;
 });
-back.onclick=()=>reader.close();
+back.onclick=returnToIndex;
 share.onclick=async()=>{
   try{await navigator.clipboard.writeText(location.href);share.textContent='Enlace copiado'}
   catch{share.textContent='Copia la URL del navegador'}

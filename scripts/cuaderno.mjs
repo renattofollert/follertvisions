@@ -90,9 +90,9 @@ export function journal(posts=getPublishedArticles()){
       <div class="credits">${meta(n)}</div>
       <h2 id="note-title">${esc(n.title)}</h2>
       <p class="deck">${esc(n.excerpt)}</p>
-      ${n.cover&&!n.gallery?.some(f=>f.src===n.cover)?`<figure>${cover(n)}</figure>`:''}
+      ${n.cover?`<figure class="lead-image">${cover(n)}<figcaption>${esc(n.gallery?.find(f=>f.src===n.cover)?.caption || n.coverAlt)}</figcaption></figure>`:''}
       <div class="copy">${n.content.split(/\r?\n\s*\r?\n/).filter(p=>p.trim()).map(p=>`<p>${esc(p.trim())}</p>`).join('')}</div>
-      ${n.gallery?.length ? [...new Set(n.gallery.map(f=>f.section))].map(section=>`<section class="case-gallery"><h3>${esc(section)}</h3><div class="case-frames">${n.gallery.filter(f=>f.section===section).map(f=>`<figure>${photo(f.src,f.alt,'(max-width:760px) 92vw, 45vw')}<figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div></section>`).join('') : ''}
+      ${n.gallery?.length ? [...new Set(n.gallery.filter(f=>f.src!==n.cover).map(f=>f.section))].map(section=>`<section class="case-gallery"><h3>${esc(section)}</h3><div class="case-frames">${n.gallery.filter(f=>f.src!==n.cover && f.section===section).map(f=>`<figure>${photo(f.src,f.alt,'(max-width:760px) 92vw, 45vw')}<figcaption>${esc(f.caption)}</figcaption></figure>`).join('')}</div></section>`).join('') : ''}
       ${`<a class="read-link" href="#nota/${posts[(i+1)%posts.length].slug}">Siguiente · ${esc(posts[(i+1)%posts.length].title)} <svg aria-hidden="true" width="1em" height="1em" style="display:inline-block;vertical-align:-.12em" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>`}
     </article>
   </template>`).join('')}`;
