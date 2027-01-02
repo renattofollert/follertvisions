@@ -149,9 +149,7 @@ footer nav{font-size:.88rem;flex-wrap:wrap;border-top:1px solid #fff6e780;paddin
   .contact-link{font-size:.76rem}
 }
 #contenido .coast{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:-1}
-#contenido #layer-fg,#ocaso:after{z-index:1;background:url(/impacto.webp) center bottom/100% 100% no-repeat;transform-origin:bottom}
-#sun{position:absolute;top:max(var(--bar),9svh);right:1.6%;width:min(47vw,92svh);aspect-ratio:1;border-radius:50%;display:block}
-.flight{position:absolute;inset:0}
+#contenido #layer-fg{z-index:1;background:url(/impacto.webp) center bottom/100% 100% no-repeat;transform-origin:bottom}
 #hero{padding:0;height:100svh;position:relative;isolation:isolate;overflow:clip}
 #hero .mast{position:absolute;top:max(var(--bar),9svh);left:2%;width:47%;height:calc(79svh - max(var(--bar),9svh));margin:0}
 .mast svg{display:block;width:100%;height:100%;overflow:visible;font:222px Impacto,sans-serif;fill:var(--rojo)}
@@ -166,11 +164,9 @@ header .signature:before{display:none}
 #ocaso p{max-width:41vw;margin-top:1rem}
 #ocaso .skip-sunset{padding-inline:0;font-weight:bold}
 .book>section,footer{position:relative;z-index:2}
-@media(max-aspect-ratio:13/10){
-#hero .mast{width:92%;left:4%;height:37svh}
-#sun{width:min(87vw,67svh);right:3%;top:max(49svh,calc(var(--bar) + 39svh))}
-#contenido #layer-fg,#ocaso:after{background-size:max(100%,108svh) 59svh;background-position:84% bottom}
-.flight{top:32%;width:83%}
+@media(max-aspect-ratio:1/1){
+#hero .mast{width:92%;left:4%;height:31svh}
+#contenido #layer-fg{background-size:max(100%,118svh) 65svh;background-position:84% bottom}
 #hero .jump{font-size:1.03rem;bottom:2svh;left:4%;text-shadow:0 1px 3px var(--tinta);background:var(--tinta);padding:0 .5em}
 #ocaso{padding-top:22svh}
 #ocaso h2{font-size:min(16vw,15svh)}
@@ -180,17 +176,12 @@ header .signature:before{display:none}
 @media(max-height:500px) and (orientation:landscape){#hero .jump{min-height:28px}#ocaso{padding-top:32svh}}
 
 #ocaso{min-height:390px;overflow:clip;isolation:isolate;padding-top:max(17svh,5.4rem)}
-#ocaso:after{content:'';position:absolute;inset:0;pointer-events:none;transform:scale(var(--tide,1));mask-image:linear-gradient(black 90%,transparent)}
-#ocaso:before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(transparent 78%,var(--tinta) 78%)}
-.setting{position:absolute;z-index:-1;width:min(44vw,70svh);aspect-ratio:1;right:4%;top:16%;background:#ef260e;border-radius:50%}
 #ocaso> :is(h2,p,a){position:relative;z-index:2}
-.night{position:relative;background:linear-gradient(var(--tinta),#183653);color:var(--paper)}
 header.scrolled{background:var(--marfil);box-shadow:none}
 header.dark{background:var(--tinta)}
 #hero .jump:focus-visible{outline-color:var(--marfil)}
 #contenido #audiovisual{padding-top:clamp(3rem,7vw,8rem)}
-@media(max-aspect-ratio:13/10){
-.setting{top:57%;width:min(82vw,60svh)}
+@media(max-aspect-ratio:1/1){
 #ocaso{min-height:620px;padding-top:clamp(5.6rem,14svh,8rem)}
 #ocaso p{margin-top:.65rem}
 }
@@ -200,36 +191,105 @@ header.dark nav{color:var(--tinta)}
 }
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}}
-@media(prefers-reduced-motion:no-preference){
-header:after{content:"";position:absolute;inset:auto 0 0;height:2px;transform-origin:left;background:var(--sun);transform:scaleX(var(--read,0))}
-}
 @media(max-width:370px){#menu{margin-left:.4rem}.contact-link{gap:.18rem}}
 @media(min-aspect-ratio:21/10){#sun{right:5%;width:46vw}.flight{left:4%}}
 @media(min-width:821px) and (max-width:950px){header{font-size:.8rem}header .signature{font-size:1.1rem}#routes{gap:1rem}}
-#hero{clip-path:polygon(0 0,100% 0,100% 98%,92% 99%,86% 97%,79% 98%,70% 97%,61% 99%,53% 98%,44% 100%,35% 98%,25% 99%,16% 98%,6% 100%,0 99%)}
 #hero .jump{bottom:max(4svh,18px)}
 @media(max-width:600px){#hero .jump{bottom:3.5svh}}
-@media(max-aspect-ratio:13/10){
-  #ocaso:before{background:linear-gradient(transparent calc(100% - 12.8svh),var(--tinta) calc(100% - 12.8svh))}
+
+/* Una sola estampa, desde la portada hasta la noche. */
+.scrolly-stage{overflow:hidden;height:100dvh;background:var(--marfil)}
+.scrolly-stage :is(.last-light,.blue-hour,#layer-mid){position:absolute;inset:0}
+.last-light{background:linear-gradient(#ffdda9,#ffc489 67%,#f57745);opacity:0}
+.blue-hour{background:linear-gradient(#101f38,#213f5a);opacity:0}
+.land{z-index:1;mix-blend-mode:screen}
+.land #layer-bg>rect{display:none}
+.land{position:absolute;inset:0}
+.stars{position:relative}
+#sun,.flight,.drift,.bay,.headland,.pacific,.granite{position:absolute;left:0;top:0}
+#sun{width:min(47vw,92svh);aspect-ratio:1}
+.flight{width:16vw;height:auto;color:var(--tinta)}
+.drift{width:90%;height:30%}
+.bay{width:140%;height:100%;opacity:0;clip-path:polygon(0 30%,9% 19%,6% 17%,13% 12%,10% 11%,21% 7%,14% 6%,26% 3%,17% 3%,31% 1%,17% 0,0 0,0 -40%,100% -40%,100% 100%,0 100%)}
+.headland{width:83vw;height:24%;top:-23.8%}
+.pacific{width:100%;height:100%;background:linear-gradient(#345974,#12213b 29%)}
+.pacific svg{width:100vw;height:32%;display:block;overflow:visible}
+.granite{width:73vw;top:-14%;height:46%}
+#ocaso{height:112svh}
+#ocaso h2{color:var(--tinta)}
+#ocaso p{max-width:min(35vw,32ch);font:clamp(1.3rem,2.2vw,2.6rem)/1.22 SourceSerif,serif}
+header.scrolled:not(.dark){background:#fff0da}
+#contenido .chapter{padding-block:clamp(4rem,15svh,12rem)}
+@media(min-width:821px){
+  .works,#cuaderno{grid-template-columns:1fr 1fr}
+  .showcase,.shirt{grid-column:2;grid-row:1}
+  .cases,#cuaderno>div{grid-column:1;grid-row:1}
+  .credits-more{margin-left:0;width:46%}
+  .showcase{width:85%;top:22svh}
+  .showcase img{object-position:center}
+  .shirt{width:78%;justify-self:start}
+  #fotografia figure:last-child{width:83%;justify-self:start}
+  #arte .prints{width:90%}
+  .chapter{min-height:94svh}
+}
+@media(max-width:820px){
+  .book{position:relative}
+  .book :is(.project p,.photo-copy p,#arte p,.entry,summary,dd,dt){max-width:79%}
+
+  .project img{width:88%}
+  .entry{font-size:1.14rem}
+  #contenido .chapter{padding-block:8svh}
+  #ocaso p{max-width:74vw}
+  .chapter h2{max-width:80%}
+  #fotografia figure:last-child{justify-self:start}
+  #sun{width:min(87vw,55svh)}
+}
+@media(min-width:821px) and (max-aspect-ratio:1/1){#sun{width:min(87vw,55svh)}}
+@media(max-width:820px) and (min-aspect-ratio:1/1){#sun{width:min(47vw,92svh)}}
+@media(prefers-reduced-motion:reduce){
+ #layer-mid,.bay{display:none}
+
+ .night{background:var(--tinta)}
+ #ocaso{height:auto;min-height:0;padding:4rem var(--gutter)}
 }
 
-/* The lower edge joins the photo, the open sea and the night coast. */
-:root{--shore:clamp(48px,11svh,125px);scroll-padding-bottom:calc(var(--shore) + 1rem)}
-.travesia{position:fixed;inset:auto 0 0;height:var(--shore);z-index:4;pointer-events:none;transform-origin:bottom;transform:translateY(105%);overflow:hidden}
-.ocean{display:block}
-.travesia.moored .harbor path:first-child,.travesia.moored .craft path:first-child{fill:#ffe9c7}
-.travesia.moored .harbor path:nth-child(2){fill:#fff0da}
-footer{padding-bottom:calc(var(--shore) + 4rem)}
-#ocaso:after{background-image:none;mask-image:none;background:linear-gradient(178deg,transparent 77%,#101f38 77%);opacity:.95}
-#ocaso:before{background:linear-gradient(transparent 82%,#101f38 82%)}
-#ocaso{height:91svh}
-#ocaso .setting{top:12%}
-@media(max-aspect-ratio:13/10){
- #ocaso .setting{top:61%}
- #ocaso:after{background:linear-gradient(178deg,transparent 85%,#101f38 85%)}
- #ocaso:before{background:linear-gradient(transparent 88%,#101f38 88%)}
+#hero{clip-path:polygon(0 0,100% 0,100% 92%,92% 95%,89% 94%,79% 96%,72% 95%,60% 98%,65% 96%,58% 96%,49% 99%,40% 97%,36% 98%,31% 97%,25% 99%,16% 98%,6% 100%,0 99%)}
+#ocaso .skip-sunset{margin-top:.5rem}
+#ocaso{height:126svh}
+#perfil h2{font-size:clamp(2.7rem,5.6vw,7rem)}
+#contenido .night{color:var(--paper)}
+@media(max-height:560px) and (orientation:landscape){
+ #ocaso{padding-top:4.8rem}
+ #ocaso p{font-size:1rem;margin:.45rem 0 0;max-width:44vw}
+ #ocaso h2{font-size:12svh}
+ #ocaso .skip-sunset{margin:0;padding-block:.5rem}
+ #ocaso .skip-sunset:focus-visible{background:var(--marfil)}
 }
-@media(prefers-reduced-motion:reduce){.travesia{display:none}}
-.travesia .craft{filter:drop-shadow(0 0 1px #fff0da)}
-.travesia.moored .harbor path:first-child{fill:#47617a}
-.travesia.moored .harbor path:last-child{fill:#ef442a}
+@media(max-width:820px){
+ .sequence figcaption,#fotografia figure:last-child figcaption{width:77%;flex-wrap:wrap}
+ #ocaso h2{font-size:min(15vw,12svh)}
+ #ocaso p{font-size:clamp(1.1rem,4.8vw,1.8rem)}
+}
+@media(prefers-reduced-motion:reduce){
+ #ocaso{height:auto}
+ #hero{background:none}
+ #hero:before{content:'';position:absolute;inset:10% 2% auto auto;width:46%;aspect-ratio:1;border-radius:50%;background:#ef260e;z-index:-1}
+}
+@media(prefers-reduced-motion:reduce) and (max-aspect-ratio:1/1){
+ #hero:before{top:44%;width:min(87vw,55svh)}
+}
+.scrolly-stage .granite{opacity:calc(1 - var(--evening,0) * .78)}
+@media(max-width:820px){
+ #ocaso p{max-width:65vw}
+ .project .role{max-width:75%}
+ .project h3{width:77%}
+ .photo-copy .jump,#arte .jump,#cuaderno .jump{max-width:75%}
+}
+@media(max-height:480px){#ocaso{min-height:580px}}
+@media(prefers-reduced-motion:reduce){#ocaso{min-height:0}}
+/* El perfil entra sobre tinta incluso con tipografía ampliada. */
+.night{position:relative;isolation:isolate}
+.night:before{content:"";position:absolute;inset:-13svh 0 0;pointer-events:none;z-index:-1;background:linear-gradient(transparent,#10243c 13svh,#10243c 36svh,transparent 98svh)}
+#ocaso{height:auto;min-height:124svh;padding-bottom:87svh}
+@media(min-width:821px){#ocaso{padding-bottom:93svh}}
+@media(prefers-reduced-motion:reduce){#ocaso{padding-bottom:4rem;min-height:0}.night:before{display:none}}

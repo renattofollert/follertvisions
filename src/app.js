@@ -51,54 +51,70 @@ for(const link of projects){
   link.onpointerenter = e=>{if(e.pointerType==='mouse')feature(link);};
   link.onfocus = ()=>feature(link);
 }
-// The boat follows actual chapter positions, including expanded credits.
-const sea = find('.travesia');
-const landmarks = ['#hero','#audiovisual','#cuaderno','#fotografia','#arte','#ocaso','#perfil','#contacto'].map(find);
-const boat = find('.craft'), cape = find('.cape'), rock = find('.islet'), port = find('.harbor');
-const foam = find('.ripples'), swell = find('.swell');
-let stops = [];
-let wakeFrame = 0;
-let lastWaterY = -1;
-let wakeStart = 0;
-function wake(now){
-  wakeFrame = 0;
-  if (reduced.matches) return;
-  const age = Math.min(1,(now-wakeStart)/1600);
-  const ripple = Math.sin(age*2*Math.PI)*(1-age);
-  boat.setAttribute('y',(14+2*Math.sin(lastWaterY/47)+3*ripple)+'%');
-  foam.setAttribute('x',-380-(lastWaterY*.43)%380-24*ripple);
-  if (age<1) wakeFrame=requestAnimationFrame(wake);
-}
+// El avance depende de la posición de cada obra, incluso al desplegar los créditos.
+const stage=find('#litoral');
+const layers=['#sun','.flight','.drift','.bay','.headland','.granite','.shine','.surf','.last-light','.blue-hour','.stars'].map(find);
+const [sun,flock,clouds,bay,cliffs,granite,reflection,surf,light,night,stars]=layers;
+const landmarks=['#hero','#audiovisual','#cuaderno','#fotografia','#arte','#ocaso','#perfil','#contacto'].map(find);
+let stops=[], width=0,height=0,bar=0,portrait=false,linkEnd=0;
 function measureSea(){
-  stops = landmarks.map((el,i) => Math.min(document.documentElement.scrollHeight-innerHeight,
-    el.getBoundingClientRect().top+scrollY-(i===0 || i===5 ? 0 : innerHeight*.22)));
-  find('.waterline').setAttribute('viewBox','0 0 '+Math.round(Math.max(475,innerWidth*.78))+' 60');
+  bar=header.offsetHeight;
+  width=stage.clientWidth;
+  height=stage.clientHeight;
+  portrait=matchMedia('(max-aspect-ratio:1/1)').matches;
+  const offset=[0,.09,.25,.21,.23,0,.40,.10];
+  stops=landmarks.map((el,i)=>el.getBoundingClientRect().top+scrollY-offset[i]*height);
+  linkEnd=find(".skip-sunset").getBoundingClientRect().bottom+scrollY;
+  stops[7]=Math.max(stops[6]+1,document.documentElement.scrollHeight-innerHeight);
   schedule();
 }
 function drawSea(){
   if (!stops.length || reduced.matches) return;
-  const y = scrollY;
-  const i = Math.min(stops.length-2, Math.max(0, stops.findLastIndex(top=>top<=y)));
-  const t = Math.min(1, Math.max(0,(y-stops[i])/Math.max(1,stops[i+1]-stops[i])));
-  const tween = v=>v[i]+(v[i+1]-v[i])*t;
-  const x = (node,values)=>node.setAttribute('x',tween(values)+'%');
-  x(boat,[3,11,24,39,49,55,59,62]);
-  x(cape,[0,-10,-35,-53,-61,-70,-74,-78]);
-  x(rock,[125,106,65,8,-36,-46,-55,-62]);
-  x(port,[158,145,130,114,94,80,77,74]);
-  if (lastWaterY!==y) {
-    lastWaterY=y;
-    wakeStart=performance.now();
-    if (!wakeFrame) wakeFrame=requestAnimationFrame(wake);
-  }
-  swell.setAttribute('x',-460+(y*.24)%460);
-  rock.style.opacity=String(Math.min(1,Math.abs(tween([1,1,1,-1,-2,-3,-4,-5]))));
-  const entry = Math.min(1,Math.max(0,(y/innerHeight-.03)*2.8));
-  const lift = Math.max(0,1-Math.abs(y-stops[5])/(innerHeight*.79));
-  sea.style.transform='translateY('+((1-entry)*105)+'%) scaleY('+(1+lift*.65)+')';
-  sea.classList.toggle('moored',i>=6);
-}
+  const y=Math.max(0,scrollY);
+  const i=Math.max(0,Math.min(6,stops.findLastIndex(v=>v<=y)));
+  const t=Math.min(1,(y-stops[i])/Math.max(1,stops[i+1]-stops[i]));
+  const mix=a=>a[i]+(a[i+1]-a[i])*t;
+  const clamp=x=>Math.min(1,Math.max(0,x));
+  const set=(node,x,y,scale=1)=>{node.style.transform='translate3d('+x+'px,'+y+'px,0) scale('+scale+')';};
 
+  const size=portrait?Math.min(.87*width,.55*height):Math.min(.47*width,.92*height);
+  const startX=width*(portrait?.97:.984)-size/2;
+  const startY=(portrait?Math.max(.43*height,bar+.335*height):Math.max(bar,.09*height))+size/2;
+  const small=width<=820;
+  const tall=portrait;
+  // The coast can sweep left only as the last line clears the water.
+  const clear=clamp((y-linkEnd+height*.83)/(.19*height));
+  const approach=clamp((y-stops[5]+height*.52)/(height*.56));
+  const dusk=Math.min(clear,approach);
+  const east=mix([startX/width,small?1.04:.87,small?1.065:.81,small?1.05:.89,small?1.07:.81,small?1.075:.84,.82,.8]);
+  const x=(east*(1-dusk)+(tall?.68:.73)*dusk)*width;
+  const horizon=mix([.98,.89,.86,.91,.86,.88,.93,.95])-(tall?.055:.145)*dusk;
+  const descent=mix([0,.12,.30,.46,.67,.86,1,1.05]);
+  const low=Math.max(startY+height*.09,height*(tall?.796:.687));
+  const cy=i<5?startY+(low-startY)*descent/.86:low+(height-low)*Math.min(1,(descent-.86)/.14);
+  const scale=mix([1,.69,.76,.62,.73,tall?.68:.83,.49,.3]);
+  set(sun,x-size/2,cy-size/2,scale);
+  const enter=clamp(y/(height*.65));
+  const fadeAt=Math.max(linkEnd-bar,stops[5]+.22*height);
+  const dark=clamp((y-fadeAt)/(.24*height));
+  light.style.opacity=mix([0,.12,.25,.48,.62,1,.9,.7]);
+  night.style.opacity=dark;
+  stage.style.setProperty('--evening',String(dark));
+  stars.style.opacity=dark;
+  sun.style.opacity=1-dark;
+  const shift=(1-dusk)*(small?.84:.51)-dusk*.36;
+  set(bay,shift*width,horizon*height);
+  bay.style.opacity=enter*(1-.7*dark);
+  set(cliffs,mix([.35,.08,-.02,.13,.02,.91,.88,.81])*width,0);
+  set(granite,mix([.8,.25,.12,.32,.08,.91,.76,.62])*width,0);
+  set(reflection,(x-shift*width-width/2)*1200/width,0);
+  reflection.style.opacity=1-dark;
+  set(surf,(-y*.04-shift*width)*1200/width,0);
+  set(clouds,width*(.38-.055*(i+t)),height*(.09+.037*(i+t)));
+  clouds.style.opacity=.82*enter*(1-dark);
+  set(flock,width*mix([.58,.76,.57,.66,.8,.52,.65,.82]),height*mix([portrait?.59:.43,.21,.31,.14,.33,.26,.19,.12]));
+  flock.style.opacity=(1-dark)*(small?1-.92*enter+.8*dusk:1);
+}
 let scheduled = false;
 function updateView(){
   scheduled=false;
@@ -114,7 +130,7 @@ function updateView(){
   });
   header.style.setProperty('--read',Math.max(0,Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight))));
   header.classList.toggle('scrolled',scrollY>1);
-  header.classList.toggle('dark',sunset.bottom < header.offsetHeight);
+  header.classList.toggle('dark',sunset.top < -innerHeight*.34 && !reduced.matches);
   if (!compact.matches && current<=0) {
     const focused = projects.find(a=>a.matches(':focus-visible'));
     const hovered = matchMedia('(hover:hover)').matches && projects.find(a=>a.matches(':hover'));
@@ -128,7 +144,7 @@ function schedule(){
 window.addEventListener('scroll', schedule, {passive:true});
 window.addEventListener('resize', measureSea);
 window.addEventListener('pageshow', schedule);
-reduced.addEventListener('change',schedule);
+reduced.addEventListener('change',()=>{for(const layer of layers)layer.removeAttribute('style');measureSea();});
 measureSea();
 
 // Tres fotografías desde la perspectiva de quienes esperan su turno.
@@ -179,17 +195,12 @@ sequence.addEventListener('keydown', event => {
 // Una cámara para todo el recorrido. Las posiciones se calculan a partir del contenido.
 const motion = gsap.matchMedia();
 motion.add('(prefers-reduced-motion: no-preference)', () => {
-  // Each scene uses its own measured scroll span, including after a rotation.
-  const scene = (trigger,start,end) => gsap.timeline({
-    defaults:{ease:'none'}, scrollTrigger:{trigger,start,end,scrub:true,invalidateOnRefresh:true}
-  });
-  scene('#hero','top top','bottom top')
-    .to('#sun',{yPercent:33,xPercent:6,scale:.84,duration:1},0)
-    .to('.flight',{xPercent:17,yPercent:-14,duration:1},0)
-    .to('#layer-fg',{scale:1.045,duration:1},0);
-  scene('#ocaso','top bottom','bottom top')
-    .fromTo('.setting',{yPercent:-16},{yPercent:38,duration:1},0)
-    .fromTo('#ocaso',{'--tide':'1.06'},{'--tide':'1',duration:1},0);
+  gsap.to('#layer-fg',{scale:1.09,yPercent:7,ease:'none',
+    scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}});
+  for (const selector of ['.shirt','.project img','.showcase img']){
+    gsap.utils.toArray(selector).forEach(el=>gsap.fromTo(el,{yPercent:4},{yPercent:-4,ease:'none',
+      scrollTrigger:{trigger:el.parentElement,start:'top bottom',end:'bottom top',scrub:true}}));
+  }
   gsap.fromTo('.prints img:not(:last-child)',{x:0,y:0,rotation:0,xPercent:0},{
     rotation:i=>i?13:-13,xPercent:i=>i?36:-36,ease:'power2.out',
     scrollTrigger:{trigger:'.prints',start:'top 90%',end:'center 55%',scrub:.35}

@@ -106,16 +106,38 @@
             </svg>
           </g>
         </svg>
+        <div class="last-light"></div>
+        <div class="blue-hour"></div>
+        <div id="layer-mid">
+          <svg id="sun" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#ef260e"/></svg>
+          <svg class="drift" viewBox="0 0 960 240" preserveAspectRatio="none">
+            <path fill="#fff3dc" d="M68 76Q221 72 246 67L334 68 355 62 511 59 459 65 535 64 514 69 601 72 420 75 387 81 166 80 232 77ZM310 108l41-4 163 1-66 5zM558 168l90-9 58 3 47-11 121-1 31 7 55 5v6l-236 4-19-2z"/>
+          </svg>
+          <svg class="flight" viewBox="0 0 270 112">
+            <path fill="currentColor" d="M2 53q24-9 39 4 5-16 32-20-24 9-30 27Q28 51 2 53M103 23q12-7 22-1 4-10 23-12-17 5-21 17-10-6-24-4M159 80q22-17 40-9 4-12 33-14-24 6-31 20-17-8-42 3"/>
+          </svg>
+        </div>
+        <div class="bay">
+          <svg class="headland" viewBox="0 0 1000 300" preserveAspectRatio="none">
+            <path fill="#48657a" d="M0 300l88-16 32-20 46 1 31-11 41 3 76-24 19 4 31-14 90-12 17-11 57 1 42-23 41-3 81-49 48-9 47-27 22 4 31-16 59-14 64-43 37-6V300Z"/>
+            <path fill="#253f58" d="M312 300l110-27 16-11 57-3 22-17 29 2 27-8 20 5 85-30 28-23 41 4 30-16 32-3 26-27 40-7 42-25 83-18V300Z"/>
+            <path fill="#ffdeab" d="M677 163h14v6h-14zM732 142h7v4h-7zM752 141h10v5h-10zM775 123h14v5h-14zM810 112h7v6h-7zM834 101h9v5h-9zM648 186h6v6h-6zM906 91h9v4h-9z"/>
+          </svg>
+          <div class="pacific">
+            <svg viewBox="0 0 1200 220" preserveAspectRatio="none">
+              <path class="shine" fill="#ff7041" d="M481 1h236l-66 4-122 1zM487 12l125-3 96 3-130 4zM549 19l158 3-102 3-125-2zM461 34l160-5 123 6-220 4zM502 50l121-4 36 3-103 5zM437 70l154-12 116 4-30 5-141 2-51 4zM511 83l111-6 101 3-60 4-143 3zM415 115l81-12 119-2-64 9zM538 146l182-14-88 13z"/>
+              <g class="surf" fill="#fff0da">
+                <path d="M-260 90Q-20 101 148 81T405 61L345 66 378 67Q198 76 118 94L149 86Q40 103-260 97ZM290 135Q403 128 488 93L473 102 511 89 499 97 533 93 523 97 585 102 540 104 574 111Q490 97 434 117L453 109 388 128ZM713 60l130-16-23 7 24-1-39 7 79 1-55 5 23 6-104-8zM681 171q198-13 303-60l-24 14 39-11-19 10 33-5 155 8-112 2 72 8q-118-17-229 16l34-14-71 17zM1048 83q154-38 433-22l-130 3 51 5-214-4z"/>
+              </g>
+            </svg>
+          </div>
+          <svg class="granite" viewBox="0 0 800 320" preserveAspectRatio="none">
+            <path fill="#101f38" d="M0 320l54-40 32-3 43-22 48 11 35-10 65 3 78-76 55-10 20-23 58 17 80-59 32 1 65-69 53 5 25-30 57-15v320Z"/>
+            <path fill="#fff0da" d="M67 280l64-25 46 11 36-10-30 19-47-11zM277 259l78-76 55-10 20-23-19 36-39 3-76 79 22-36zM488 167l80-59 32 1-38 22 19-4-57 31 24-22zM600 109l65-69 53 5 25-30-14 41-51-6-38 52 8-26z"/>
+          </svg>
+        </div>
       </div>
       <section id="hero" aria-label="Portada">
-      <div class="coast" aria-hidden="true">
-        <div id="layer-mid"><svg id="sun" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#ef260e"/></svg></div>
-        <svg class="flight" width="100%" height="100%">
-            <svg class="bandada" x="58%" y="43%" width="17%" height="8%" viewBox="0 0 240 88" fill="currentColor">
-              <path d="M2 53q24-9 39 4 5-16 32-20-24 9-30 27Q28 51 2 53M103 23q12-7 22-1 4-10 23-12-17 5-21 17-10-6-24-4M159 64q22-17 40-9 4-12 33-14-24 6-31 20-17-8-42 3"/>
-            </svg>
-        </svg>
-      </div>
       <div id="layer-fg" class="coast" aria-hidden="true"></div>
         <h1 class="mast" aria-label="Renato Follert">
           <svg viewBox="0 0 500 400" preserveAspectRatio="none" aria-hidden="true">
@@ -125,42 +147,6 @@
         </h1>
         <a class="jump" href="#audiovisual">Ver proyectos ↓</a>
       </section>
-      <div class="travesia" aria-hidden="true">
-        <svg class="ocean" width="100%" height="100%" focusable="false">
-          <defs>
-            <pattern id="foam" width="380" height="52" patternUnits="userSpaceOnUse">
-              <path fill="#fff0da" d="M0 20Q62 8 98 18T188 16Q134 29 89 20T0 22M230 8l52-3-21 4zM300 27q46-10 80-7v2q-56 2-80 5M32 41l49-4-11 4 33 2zM142 31q37-7 81-4l-38 3z"/>
-            </pattern>
-            <pattern id="break" width="460" height="60" patternUnits="userSpaceOnUse">
-              <path fill="#101f38" d="M0 14Q58 21 125 9T257 8T375 12Q422 9 460 14V60H0Z"/>
-            </pattern>
-          </defs>
-          <svg class="cape" x="0%" y="18%" width="51%" height="67%" viewBox="0 0 500 90" preserveAspectRatio="none">
-            <path fill="#47617a" d="M0 0L74 5 99 19 125 17 167 37 209 41 249 56 295 58 311 65 368 66 390 73 463 76 500 90H0Z"/>
-            <path fill="#101f38" d="M0 5L31 9 63 24 82 22 156 55 233 68 258 77 335 90H0Z"/>
-          </svg>
-          <svg class="islet" x="104%" y="27%" width="33%" height="54%" viewBox="0 0 300 100" preserveAspectRatio="none">
-            <path fill="#253d56" d="M0 100L17 85 43 81 72 62 88 67 112 30 136 27 149 12 166 8 179 22 194 19 219 67 244 69 261 88 285 91 300 100Z"/>
-            <path fill="#fff0da" d="M166 8l-23 38 13-9-34 44 27-24-12 28 43-56z"/>
-          </svg>
-          <svg class="harbor" overflow="visible" x="105%" y="0" width="52%" height="87%" viewBox="0 0 340 104" preserveAspectRatio="xMinYMax meet">
-            <path fill="#101f38" d="M0 104l23-12 28-3 28-21 24 3 16-7 26 2 41-14 31 10 67-16 56-24 1200 2v80Z"/>
-            <path fill="#101f38" d="M90 71l5-51h12l6 51zm1-51v-4h2V9l8-7 8 7v7h2v4z"/>
-            <path fill="#fff0da" d="M97 22h8l5 46H93zM96 11h10v5H96z"/>
-            <path fill="#db230f" d="M96 30h11l1 9H95zm-2 19h15l1 9H93z"/>
-          </svg>
-          <rect y="76%" width="100%" height="26%" fill="#101f38"/>
-          <svg class="craft" x="12%" y="14%" width="12%" height="70%" viewBox="0 0 64 68" preserveAspectRatio="xMidYMax meet">
-            <path d="M3 56l58-2-10 10-37 1zM30 54V2h2v52z" fill="#101f38"/>
-            <path d="M27 8Q7 32 4 52l23-2zm8 8 22 34H35z" fill="#db230f"/>
-            <path fill="#fff0da" d="M8 58h40l-24 2z"/>
-          </svg>
-          <svg class="waterline" y="70%" width="100%" height="32%" viewBox="0 0 1000 60" preserveAspectRatio="none">
-            <rect class="swell" x="-200%" width="500%" height="60" fill="url(#break)"/>
-            <rect class="ripples" x="-200%" width="500%" height="60" fill="url(#foam)"/>
-          </svg>
-        </svg>
-      </div>
       <div class="book">
       <section id="audiovisual" aria-labelledby="work-title">
         <h2 id="work-title">Proyectos</h2>
@@ -182,7 +168,7 @@
                 <img loading="lazy" src="/projects/versus-2026/visual.webp" width="1280" height="720" alt="Lámina de la propuesta de vestuario Detrás de la historia">
                 <span class="role">02 / Concepto publicitario en dupla</span>
                 <h3>Versus 2026 <span class="arrow up" aria-hidden="true"></span></h3>
-                <p>En la Dupla Golders imaginamos una colección de Decathlon inspirada en personajes de Warner Bros. Discovery para el concurso Versus.</p>
+                <p>¿Qué prenda de un personaje usarías un martes cualquiera? Para Versus, en la Dupla Golders imaginamos una colaboración entre Decathlon y Warner Bros. Discovery.</p>
               </a>
             </li>
             <li id="obra-titanes">
@@ -190,7 +176,7 @@
                 <img loading="lazy" src="/projects/titanes-del-mar/observacion.webp" width="1280" height="853" alt="Vista del muro desde el puesto del jurado">
                 <span class="role">03 / Fotografía deportiva</span>
                 <h3>Titanes del Mar <span class="arrow up" aria-hidden="true"></span></h3>
-                <p>En plena competencia me di vuelta. Quería fotografiar las caras de quienes seguían cada movimiento desde abajo.</p>
+                <p>En plena competencia giré la cámara. En las caras del público se podía seguir la escalada sin mirar el muro.</p>
               </a>
             </li>
             <li id="obra-viterra">
@@ -229,8 +215,8 @@
       <section id="fotografia" class="chapter">
         <div class="photo-copy">
           <h2>Entre tomas</h2>
-          <p>Cuando salgo a escalar, llevo la cámara. Mientras espero mi turno, miro cómo cambia la cara de los que están al pie de la roca.</p>
-          <a class="jump" href="/galeria">Ver todas las fotos <span class="arrow up" aria-hidden="true"></span></a>
+          <p>En el muro busco el siguiente agarre. Con la cámara en la mano, me alejo unos pasos para que también entre el paisaje.</p>
+          <a class="jump" href="/galeria">Explorar la galería <span class="arrow up" aria-hidden="true"></span></a>
         </div>
 
           <figure class="sequence">
@@ -247,7 +233,7 @@
 
       </section>
       <section id="arte" class="chapter pair">
-        <div><h2>Mi universo <br>de bolsillo</h2><p>Cuando guardo la cámara, sigo haciendo imágenes. Pinto, diseño afiches e intervengo los objetos que tengo a mano.</p><a class="jump" href="/arte">Ver las obras <span class="arrow up" aria-hidden="true"></span></a></div>
+        <div><h2>Mi universo <br>de bolsillo</h2><p>A veces parto de una foto. Otras veces, de una zapatilla. Acá junto afiches, pinturas y objetos intervenidos.</p><a class="jump" href="/arte">Ver las obras <span class="arrow up" aria-hidden="true"></span></a></div>
         <a class="prints" href="/arte" aria-label="Explorar las obras de Mi universo de bolsillo">
           <img loading="lazy" src="/obras/mini-8.webp" alt="">
           <img loading="lazy" src="/obras/mini-3.webp" alt="">
@@ -255,10 +241,10 @@
         </a>
       </section>
       </div>
-      <div id="ocaso"><div class="setting" aria-hidden="true"></div><h2>Soy Renato.</h2><p>Publicidad, fotografía y dirección de arte.</p><a href="#perfil" class="skip-sunset">Mi historia ↓</a></div>
+      <div id="ocaso"><h2>Soy Renato.</h2><p>Soy de El Quisco. Hago fotografía y dirección de arte entre la costa y Santiago.</p><a href="#perfil" class="skip-sunset">Mi historia ↓</a></div>
       <div class="night"><section id="perfil" class="pair bio">
         <img src="/projects/perfil/renato-litoral.webp" loading="lazy" alt="Renato Follert junto al mar" width="768" height="960">
-        <div><h2>Desde El Quisco</h2><p>Soy de El Quisco y estudio Publicidad en la Universidad Finis Terrae. Me gusta seguir una idea hasta verla en uso. En la apertura de Casa Rengo miré por el visor y vi mi dibujo en la espalda de alguien que iba subiendo el muro.</p>
+        <div><h2>Detrás de la cámara</h2><p>Estudio Publicidad en la Universidad Finis Terrae. Me gusta seguir una idea hasta verla en uso. En la apertura de Casa Rengo miré por el visor y vi mi dibujo en la espalda de alguien que iba subiendo el muro.</p>
         <p>Busco una práctica en Santiago donde pueda participar desde la primera idea hasta el rodaje.</p>
         <h3>Reconocimientos</h3>
         <ul><li>1.er lugar · Creativity Roast UFT · 2025</li><li>1.er lugar · Concurso Pasaporte UFT · 2024</li><li>3.er lugar · Versus USACH · 2024</li></ul>
