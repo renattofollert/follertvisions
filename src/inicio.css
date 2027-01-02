@@ -1,17 +1,13 @@
 @font-face{font-family:Inter;src:url(/fonts/inter-latin-400-normal.woff2);font-display:swap}
-@font-face{font-family:Anton;src:url(/fonts/anton-latin-400-normal.woff2);font-display:swap}
 :root{
   --paper:#FFF8E9;
-  --sun:#FF532B;
-  --ink:#092748;
-  --deep:#073762;
-  --surf:#50E0D2;
-  --tide:#B3EBE7;
-  --ocean:#075884;
+  --sun:#F34520;
+  --ink:#152451;
+  --deep:#1c3073;
   --edge:clamp(8rem,23vw,36svh);
 
   --bay:url(#water);
-  --cape:#146CA0;
+  --cape:#334991;
   --gutter:6vw;
   color:var(--ink);
   background:var(--paper);
@@ -43,7 +39,7 @@ section,footer{padding:10svh var(--gutter);min-height:100svh;display:grid;align-
 h1{margin:.6rem 0 1.2rem;background:var(--ink);mask:url(/logo-blanco.png) center/contain no-repeat}
 h1 img{visibility:hidden}
 img{width:100%;height:auto;object-fit:contain;display:block;border-radius:0}
-h2,h3{font:normal clamp(3rem,7vw,10rem)/1.03 Anton,sans-serif;letter-spacing:-.025em}
+h2,h3{font:normal clamp(3rem,7vw,10rem)/1.03 SourceSerif,Georgia,serif;letter-spacing:-.025em}
 i{font-style:normal}
 h3{font-size:2rem}
 .pair{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
@@ -58,13 +54,10 @@ figcaption{margin-top:.8rem}
 [aria-pressed=true] b,.rows button:hover b{background:var(--sun)}
 #cuaderno .pair a,.jump{display:block}
 .pair img{max-height:66svh}
-#arte{padding-bottom:10svh;min-height:85svh}
 #perfil,footer{color:var(--paper);background:var(--ink)}
-#perfil{position:relative;min-height:110svh}
 .bio h2{margin-top:.6rem;font-size:5vw}
 .bio h3{margin-top:2rem}
 ul{list-style:none;padding:0}
-footer{min-height:100svh}
 .farewell img{width:46%;max-height:36svh}
 footer>a{font-size:6vw;letter-spacing:-.06em;line-height:1.2}
 footer nav{border-top:1px solid var(--sun);padding-top:2rem;flex-wrap:wrap}
@@ -93,12 +86,10 @@ footer nav{border-top:1px solid var(--sun);padding-top:2rem;flex-wrap:wrap}
 .arrow.down{transform:rotate(90deg)}
 .arrow.back{transform:rotate(-90deg)}
 .rows button:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-header>a:last-child{background:var(--ink);color:var(--paper)}
 .mast a{display:inline-block}
 header>a:last-child:hover{background:var(--sun);color:var(--ink);text-decoration:none}
 .jump,.bio a{text-decoration:underline;text-underline-offset:.3em}
 footer>a:hover{color:#ff916f;text-decoration:none}
-@media(max-width:767px){#audiovisual i{display:block}}
 @media(min-aspect-ratio: 19/10){
   #sun{r:7%}
   .mast p{margin:0}
@@ -120,8 +111,6 @@ footer>a:hover{color:#ff916f;text-decoration:none}
 #fotografia figure:last-child{grid-area:rock}
 #fotografia img{height:auto}
 .farewell img{justify-self:end;width:80%;object-position:right}
-#perfil{min-height:90svh}
-footer{min-height:88svh}
 #cuaderno .pair a,#case,.rows button{transition:color .2s}
 @media(max-width:767px){
   #preview{min-height:calc(30svh + 6.75rem)}
@@ -136,32 +125,16 @@ footer{min-height:88svh}
 }
 
 /* El fondo de cada sección continúa el último plano de su silueta. */
-section:not(#hero), footer{position:relative;isolation:isolate;background:var(--ground,var(--ink))}
-section:not(#hero){padding-block:3svh calc(var(--edge) + 3svh)}
 .edge,.echo{position:absolute;left:0;width:100%;pointer-events:none;z-index:-1}
 .edge{bottom:calc(100% - 2px);height:var(--edge);color:var(--ground)}
 .edge .offshore,.edge .foam,.echo path{transform-box:fill-box;transform-origin:center;scale:1.18 1}
 .offshore{fill:var(--rear)}
 .foam{fill:var(--ridge)}
-#audiovisual{--ground:var(--deep);--rear:#0a81a1;--ridge:#09547c;color:var(--paper)}
-#audiovisual i,#perfil i,footer i{color:var(--surf)}
-.rows button{border-color:#7ba5b8}
-.rows button[aria-pressed=true] small{color:var(--surf)}
-.rows b{color:var(--surf)}
-[aria-pressed=true] b,.rows button:hover b{color:var(--ink);background:var(--surf)}
-#cuaderno{--ground:var(--paper);--rear:#097fa2;--ridge:var(--surf)}
-#cuaderno i,#fotografia i{color:var(--ocean)}
 #cuaderno .pair a:hover{color:#b4320f}
-#fotografia{--ground:var(--tide);--rear:#69d9d1;--ridge:#f9ffef}
-#arte{--ground:var(--ocean);--rear:#54cdc8;--ridge:#0d8d9e;color:var(--paper)}
-#arte i{color:#ffbc8b}
-#arte.pair{padding-bottom:3svh}
-.overhang{height:calc(var(--edge)*.74);color:var(--ocean);margin-top:-2px;position:relative;pointer-events:none}
+.overhang{height:calc(var(--edge)*.74);color:var(--paper);margin-top:-2px;position:relative;pointer-events:none}
 #ocaso{height:117svh}
-#perfil{--ground:var(--ink);--rear:#075884;--ridge:var(--deep)}
-#perfil.bio{padding-bottom:14svh}
+#perfil{--ground:var(--ink);--rear:#2944a3;--ridge:var(--deep)}
 .echo{height:14svh;top:-8svh}
-#contacto{padding-top:14svh}
 .origin{display:inline-block;font-size:.76rem;margin-left:1.25rem;letter-spacing:-.015em}
 header>a:first-child::before{content:"";display:inline-block;background:var(--sun);width:.68rem;height:.68rem;margin-right:.45rem;border-radius:50%}
 #hero .mast a{padding:.38rem 0;border-bottom:2px solid}
@@ -175,14 +148,8 @@ header>a:first-child::before{content:"";display:inline-block;background:var(--su
 }
 @media(prefers-reduced-motion:reduce){#ocaso{height:48svh}}
 
-.inlet{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
-.trace{fill:none;stroke:var(--surf);stroke-width:1.4;vector-effect:non-scaling-stroke}
-#cuaderno .trace{stroke:#ed502e}
-#fotografia .trace{stroke:#087f8c}
 #cuaderno .pair img{transform:rotate(-5deg);max-height:58svh}
-#cuaderno h2{justify-self:end}
 #cuaderno .pair{grid-template-columns:.92fr 1.08fr}
-#fotografia figure:last-child{align-self:start;margin-top:calc(var(--edge)*-.42)}
 #fotografia .photo-copy{max-width:38vw}
 #hero{padding-top:21svh}
 .mast{top:21svh;width:min(56vw,91svh)}
@@ -190,24 +157,14 @@ header>a:first-child::before{content:"";display:inline-block;background:var(--su
 @media(min-width:768px){
   #audiovisual .works{grid-template-columns:1fr 1fr}
   #audiovisual #preview img{object-position:center}
-  #audiovisual #preview figcaption,#case{background:var(--deep)}
-  #audiovisual #preview figcaption{padding:.35rem .6rem;min-height:3.7em}
-  #case{padding:.3rem .6rem}
 }
 @media(max-width:767px){
   #hero{padding-top:35svh}
   .mast{width:88vw;top:35svh}
-  #preview{background:var(--deep)}
   #cuaderno .pair{grid-template-columns:1fr}
   #cuaderno .pair img{width:82%;justify-self:center;max-height:36svh}
-  #cuaderno h2{justify-self:start}
-  #cuaderno .inlet{top:10%;height:40%;width:95%}
   #fotografia .photo-copy{max-width:100%}
-  #fotografia .inlet{top:43%;height:55%}
   #fotografia figure:last-child{margin-top:0}
-  #audiovisual .inlet{width:100%;height:57%;top:6%}
-  #arte .inlet{top:32%;height:66%}
-  #perfil .inlet{top:0;height:55%}
 }
 @media(max-height:530px){
   #hero{padding-top:24svh}
@@ -219,17 +176,10 @@ header>a:first-child::before{content:"";display:inline-block;background:var(--su
 
 /* Contraste de titulares, texto de autor y pies de foto. */
 @font-face{font-family:SourceSerif;src:url(/fonts/source-serif-4-latin-400-normal.woff2);font-display:swap}
-@font-face{font-family:Mono;src:url(/fonts/jetbrains-mono-latin-400-normal.woff2);font-display:swap}
-:root{--ink:#071f3d;--deep:#063555;--paper:#fff7e6;--surf:#73f2d9}
-h2{letter-spacing:-.035em;line-height:1.08}
-h2 i{display:inline-block;font:400 1.01em/.99 SourceSerif,Georgia,serif;letter-spacing:-.065em}
-#cuaderno h2,#arte h2,.farewell h2{line-height:1}
-#cuaderno h2{padding-right:3vw}
-#fotografia h2{font-size:clamp(3rem,6.2vw,9rem)}
 .photo-copy p,#arte p{font:400 clamp(1.2rem,1.85vw,2rem)/1.32 SourceSerif,Georgia,serif;letter-spacing:-.025em;max-width:33ch}
 .bio p{max-width:52ch}
 .byline,.origin,.rows small,.sequence figcaption,#fotografia figure:last-child figcaption{
-  font:400 clamp(.69rem,.84vw,1rem)/1.4 Mono,monospace;letter-spacing:.03em
+  font:400 clamp(.69rem,.84vw,1rem)/1.4 Inter,sans-serif;letter-spacing:.03em
 }
 .byline,.origin{text-transform:uppercase}
 .byline{letter-spacing:.075em}
@@ -239,11 +189,7 @@ header>a:first-child:before{width:1.08rem;height:1.08rem;box-shadow:inset 0 -.32
 header nav a{padding-block:.6em}
 header nav a:hover{text-decoration-color:#bc401d;text-decoration-thickness:2px}
 #preview figcaption{line-height:1.45}
-#audiovisual .rows button[aria-pressed=true]{color:var(--surf)}
 .rows button b{background:transparent}
-.rows button[aria-pressed=true] b{background:var(--sun);color:var(--ink)}
-.rows button[aria-pressed=true] b .arrow{display:none}
-.rows button[aria-pressed=true] b:before{content:'';width:64%;height:2px;background:var(--deep)}
 #cuaderno .pair a:not(.jump){font-family:SourceSerif,Georgia,serif;font-size:clamp(1.2rem,1.94vw,2.4rem);line-height:1.22}
 #cuaderno .pair .arrow{font-size:.72em;vertical-align:.08em}
 .sequence figcaption{display:flex;align-items:center;justify-content:space-between;gap:.65rem}
@@ -256,23 +202,18 @@ header nav a:hover{text-decoration-color:#bc401d;text-decoration-thickness:2px}
 .prints img:first-child{transform:translateX(-36%) rotate(-13deg)}
 .prints img:nth-child(2){transform:translateX(36%) rotate(13deg)}
 .prints img:last-child{position:relative}
-.farewell h2 i{color:#ffad7d}
 @media(min-width:768px){
   .mast h1{margin-left:-2.2vw}
   .works{align-items:start}
   #audiovisual .works{grid-template-columns:1.12fr 1fr;gap:5.5vw}
   #preview img{height:clamp(300px,31vw,55svh)}
   .rows button{padding-block:1em}
-  #perfil h2{font-size:5.8vw}
 }
 @media(max-width:767px){
   .byline{font-size:clamp(9px,2.45vw,13px);letter-spacing:.015em}
   .origin{font-size:clamp(9px,2.45vw,13px);letter-spacing:0}
-  #cuaderno h2{padding:0}
-  #fotografia h2{font-size:12vw}
   #arte .prints{padding:1.8rem 0}
   .prints img{width:46%}
-  #audiovisual h2{font-size:13vw}
   .mast h1{margin-inline:-3vw}
   #cuaderno .pair a:not(.jump){font-size:1.26rem}
   .photo-copy p,#arte p{font-size:1.24rem}
@@ -289,4 +230,77 @@ header nav a:hover{text-decoration-color:#bc401d;text-decoration-thickness:2px}
   .mast .byline,.mast .origin{font-size:clamp(9px,1.15vw,11px);letter-spacing:0}
   .mast .origin{margin-left:.8rem}
   #hero .mast a{font-size:.8rem;padding:.15rem 0}
+}
+
+/* Una sola superficie ilustrada para el índice, el diario, las fotos y las obras. */
+.book{position:relative;isolation:isolate;background:var(--paper);--ground:var(--paper);--rear:var(--deep);--ridge:#3453b7}
+.margin-art{display:none}
+.shore{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.book section,#perfil,footer{position:relative;min-height:0;padding-block:clamp(3rem,5vw,7rem);scroll-margin-top:1rem}
+#perfil,footer{isolation:isolate}
+#perfil{padding-bottom:9rem}
+footer{padding-top:6rem}
+h2,.bio h2{font:400 clamp(3rem,7.3vw,10rem)/.98 SourceSerif,Georgia,serif;letter-spacing:-.068em}
+h3{font:400 1.15rem Inter,sans-serif;letter-spacing:-.035em}
+header>a:last-child{border:0;border-radius:0;padding:.3rem 0;border-bottom:1px solid}
+header>a:last-child:hover{background:none;border-color:var(--sun)}
+#audiovisual{gap:2vw;padding-top:1vw}
+#audiovisual h2{font-size:clamp(4rem,10.1vw,11.5rem)}
+.rows button{border-color:#18285b66;letter-spacing:-.045em}
+.rows button b{font-size:.74em;color:#283e8d}
+.rows button[aria-pressed=true]{color:#a63012}
+.rows button[aria-pressed=true] b{background:var(--sun);color:#fff}
+.rows button[aria-pressed=true] b .arrow{display:none}
+.rows button[aria-pressed=true] b:before{content:'';width:58%;height:2px;background:currentColor}
+.rows button small{font-variant-numeric:tabular-nums;letter-spacing:0}
+#preview{min-height:0}
+#preview figcaption,#case,#fotografia figure:last-child figcaption{background:var(--paper);color:var(--ink);padding:.45rem .6rem;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#preview figcaption{margin:0;min-height:0}
+#case{line-height:2.3}
+#cuaderno h2{font-size:clamp(2.75rem,5.8vw,8rem);margin-bottom:1.9rem}
+#cuaderno .pair a{padding-block:.63em;border-color:#18285b50;display:flex;align-items:center;justify-content:space-between;gap:.75em}
+#cuaderno .pair .arrow{flex:none}
+#cuaderno .pair a.jump{font:inherit;padding-top:1.5em}
+#cuaderno .pair img{width:89%;justify-self:center;transform:rotate(-8deg)}
+#fotografia .photo-copy{max-width:36vw}
+#fotografia figure:last-child{align-self:start;margin-top:-4vw}
+#fotografia figure:last-child figcaption{display:inline-block;margin-top:0}
+.sequence{width:94%;margin-left:4%}
+#arte{padding-block:1rem 5rem}
+#arte h2{font-size:clamp(3rem,6.6vw,9rem)}
+#arte p{max-width:28ch}
+#perfil h2,.farewell h2{color:#ffbb84;font-size:clamp(3.2rem,6.6vw,9rem)}
+#perfil h2{margin:0 0 2rem}
+#perfil img{object-position:left}
+#perfil ul{line-height:1.8}
+#perfil h3{color:#ffbb84}
+#contacto>a{font-size:clamp(1.25rem,5.55vw,8rem)}
+#contacto .farewell img{aspect-ratio:5/4}
+@media(min-width:768px){
+  #preview{margin-left:calc(-1 * var(--gutter));padding-left:2.7vw}
+  #preview img{height:32vw;max-height:none}
+  #audiovisual .works{align-items:center}
+  #cuaderno .pair{grid-template-columns:1fr 1fr;gap:7vw}
+  #cuaderno .pair img{max-height:none}
+  #fotografia{padding-top:9vw}
+  #fotografia h2{font-size:6.6vw}
+}
+@media(max-width:767px){
+  .book section{padding-block:2.5rem}
+  .shore{display:none}
+  .book .margin-art{display:block;position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
+  #cuaderno .pair img{max-height:39svh}
+  #preview{padding-inline:0}
+  .book #audiovisual{padding-top:0;gap:1.5rem}
+  #audiovisual h2{font-size:17vw}
+  #preview{padding-block:.5rem;background:var(--paper)}
+  #preview figcaption,#case{padding-inline:0}
+  #preview figcaption{min-height:3.3em}
+  #cuaderno h2,#fotografia h2,#arte h2{font-size:12.4vw}
+  #cuaderno .pair img{width:75%}
+  #fotografia .photo-copy{max-width:100%}
+  #fotografia figure:last-child{margin-top:0}
+  #arte p{max-width:90%}
+  #perfil{padding-bottom:5rem}
+  #contacto{padding-top:4rem}
 }

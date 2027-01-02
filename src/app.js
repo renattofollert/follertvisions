@@ -85,6 +85,50 @@ sequence.addEventListener('keydown', event => {
   }
 });
 
+// En pantallas angostas, la orilla se ensancha solo detrás de las imágenes.
+const book = find('.book');
+const marginArt = find('.margin-art');
+const pocket = matchMedia('(max-width: 767px)');
+function drawMargin() {
+  if (!pocket.matches) return;
+  const width = book.clientWidth;
+  const height = book.clientHeight;
+  marginArt.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+  function bounds(selector) {
+    let el = find(selector);
+    const size = el.offsetHeight;
+    let top = 0;
+    while (el && el !== book) {
+      top += el.offsetTop;
+      el = el.offsetParent;
+    }
+    return [top, size];
+  }
+  function coast(frames, inset, side) {
+    const x = n => side ? width - n : n;
+    const outer = x(-width * .09);
+    const foot = x(width * inset);
+    const crest = x(width * (inset * 2.4 + .38));
+    return frames.map(([top,size]) => {
+      const y = f => top + size*f;
+      return `M${outer} ${y(-.42)}
+        C${foot} ${y(-.15)} ${outer} ${y(.07)} ${x(width*.14)} ${y(.21)}
+        S${crest} ${y(.32)} ${crest} ${y(.52)}
+        C${crest} ${y(.77)} ${foot} ${y(.71)} ${foot} ${y(.99)}
+        Q${foot} ${y(1.18)} ${outer} ${y(1.36)}Z`;
+    }).join(' ');
+  }
+  const left = [bounds('#preview img'),bounds('#cuaderno .pair img')];
+  const right = [bounds('.sequence img'),bounds('#fotografia figure:last-child img'),bounds('.prints')];
+  [...marginArt.children].forEach((path,i) => {
+    path.setAttribute('d',coast(i<2 ? left : right,i%2 ? .013 : .036,i>=2));
+  });
+}
+pocket.addEventListener('change',drawMargin);
+const marginObserver = new ResizeObserver(drawMargin);
+for (const element of book.querySelectorAll('section, img, .prints')) marginObserver.observe(element);
+drawMargin();
+
 // Only animate the coast while it is visible. Both scenes reverse on scroll.
 const motion = gsap.matchMedia();
 motion.add({
@@ -98,7 +142,7 @@ motion.add({
     scrollTrigger:{trigger:'#hero',start:'top top',end:'bottom top',scrub:true}
   });
   opening.to('.mast',{yPercent:-12,duration:.55},0)
-    .to('.mast',{autoAlpha:0,duration:.14},.45)
+    .to('.mast',{autoAlpha:0,duration:.12},.34)
     .to('.bandada',{attr:{x:'32%',y:'9%'},duration:.72},0)
     .to('#sun',{attr:{cy:midSun,cx:'68%'},duration:1},0)
     .to('.cirrus',{attr:{x:'-17%'},duration:1},0)
@@ -121,8 +165,8 @@ motion.add({
     sunset.fromTo(target,{attr:from},{attr:to},0);
   }
   drift('#sun',{cx:'68%',cy:midSun},{cx:'53%',cy:'88%'});
-  sunset.fromTo('#sun',{fill:'#ff532b'},{fill:'#fff398',duration:.46},0);
-  sunset.fromTo('#axis',{fill:'#ff532b'},{fill:'#ffd478',duration:.55},0);
+  sunset.fromTo('#sun',{fill:'#f34520'},{fill:'#fff398',duration:.46},0);
+  sunset.fromTo('#axis',{fill:'#f34520'},{fill:'#ffd478',duration:.55},0);
   sunset.fromTo('.lookout',{xPercent:-110},{xPercent:0,duration:.42},.18);
   drift('.grass',{x:'103%'},{x:'83%'});
   drift('.glint',{x:'54%'},{x:'39%'});
@@ -136,11 +180,11 @@ motion.add({
   drift('.bandada',{x:'32%',y:'9%'},{x:'-18%',y:'22%'});
   drift('.punta',{y:'63.2%',height:'16%'},{y:'59.2%',height:'21%'});
   const colors = [
-    ['#sky stop:nth-child(1)','#82D9F4','#343d90','#092748'],
-    ['#sky stop:nth-child(2)','#FFF5D8','#ff8262','#544b92'],
-    ['#sky stop:nth-child(3)','#FFAE68','#ffbd58','#ff6649'],
-    ['#water stop:first-child','#10BFC9','#087ba8','#163564'],
-    ['#water stop:last-child','#005597','#033e76','#092748']
+    ['#sky stop:nth-child(1)','#F9EED9','#343d90','#152451'],
+    ['#sky stop:nth-child(2)','#FFDFAD','#ff6341','#544b92'],
+    ['#sky stop:nth-child(3)','#FF9864','#ffbd58','#ff6649'],
+    ['#water stop:first-child','#477EC9','#3451b0','#163564'],
+    ['#water stop:last-child','#233B98','#033e76','#152451']
   ];
   for(const [el,day,dusk,night] of colors){
     sunset.fromTo(el,{stopColor:day},{stopColor:dusk,duration:.55},0)
@@ -149,12 +193,12 @@ motion.add({
   sunset.fromTo('.stars',{opacity:0},{opacity:1,duration:.48},.52)
     .fromTo('.glint',{opacity:.6},{opacity:1,duration:.55},0)
     .to('.glint',{opacity:0,duration:.25},.75)
-    .fromTo('.punta',{color:'#146ca0'},{color:'#102d55'},0);
-  for (const line of document.querySelectorAll('.trace')) {
+    .fromTo('.punta',{color:'#334991'},{color:'#102d55'},0);
+  for (const line of conditions.narrow ? [] : document.querySelectorAll('.coastline')) {
     const length = line.getTotalLength();
     gsap.fromTo(line,{strokeDasharray:length,strokeDashoffset:length},{
       strokeDashoffset:0,ease:'none',scrollTrigger:{
-        trigger:line.closest('section'),start:'top 78%',end:'bottom 80%',scrub:.4
+        trigger:line,start:'top 85%',end:'bottom 65%',scrub:.4
       }
     });
   }
