@@ -27,6 +27,15 @@ header.addEventListener('focusout',e => {if (e.relatedTarget && !header.contains
 const highlights = [...nav.querySelectorAll('a[href^="#"]'),find('.contact-link')];
 const sections = highlights.map(a=>find(a.hash));
 // El avance depende de la posición de cada obra, incluso al desplegar los créditos.
+const mast=find('.mast');
+const cutout=document.createElement('div');
+cutout.className='sun-type';
+cutout.setAttribute('aria-hidden','true');
+cutout.append(...Array.from(mast.children,svg=>svg.cloneNode(true)));
+mast.after(cutout);
+const indexLinks=[...document.querySelectorAll('.work-index a')];
+const works=indexLinks.map(a=>find(a.hash));
+let activeWork=-1;
 const stage=find('#litoral');
 const layers=['#sun','.flight','.drift','.bay','.headland','.granite','.shine','.surf','.last-light','.blue-hour','.stars'].map(find);
 const [sun,flock,clouds,bay,cliffs,granite,reflection,surf,light,night,stars]=layers;
@@ -54,7 +63,7 @@ function drawSea(){
 
   const size=portrait?Math.min(.87*width,.55*height):Math.min(.47*width,.92*height);
   const startX=width*(portrait?.97:.984)-size/2;
-  const startY=(portrait?Math.max(.43*height,bar+.335*height):Math.max(bar,.09*height))+size/2;
+  const startY=(portrait?Math.max(.39*height,bar+.30*height):Math.max(bar,.09*height))+size/2;
   const small=width<=820;
   const tall=portrait;
   // The coast can sweep left only as the last line clears the water.
@@ -64,13 +73,17 @@ function drawSea(){
   const dusk=phase*phase*(3-2*phase);
   const east=mix([startX/width,small?1.06:.86,small?1.055:.84,small?1.05:.82,small?1.045:.80,small?1.04:.78,.82,.8]);
   const arc=tall?Math.min(dusk,clamp((y-linkEnd+height*.66)/(height*.26))):dusk;
-  const x=(east*(1-arc)+(tall?.68:.73)*arc)*width;
+  // El disco bordea el índice y vuelve hacia el centro al entrar al diario.
+  const gallery=clamp(y/Math.max(1,stops[1]))*clamp((stops[2]-y)/(.8*height));
+  const track=east+(small?1.10:1.015-.025*Math.sin(t*Math.PI))*gallery-east*gallery;
+  const x=(track*(1-arc)+(tall?.68:.73)*arc)*width;
   const horizon=mix([.98,.89,.86,.91,.86,.88,.93,.95])-(tall?.055:.145)*dusk;
   const descent=mix([0,.12,.30,.46,.67,.86,1,1.05]);
   const low=Math.max(startY+height*.09,height*(tall?.796:.687));
   const cy=i<5?startY+(low-startY)*descent/.86:low+(height-low)*Math.min(1,(descent-.86)/.14);
   const scale=mix([1,.76,.74,.72,.70,tall?.66:.70,.49,.3]);
   set(sun,x-size/2,cy-size/2,scale);
+  if(y<height) cutout.style.clipPath='circle('+size*scale/2+'px at '+x+'px '+(cy+y)+'px)';
   const enter=clamp(y/(height*.65));
   const fadeAt=Math.max(linkEnd-bar,stops[5]+.17*height);
   const dark=clamp((y-fadeAt)/(.24*height));
@@ -80,7 +93,9 @@ function drawSea(){
   stage.style.setProperty('--evening',String(dark));
   stars.style.opacity=dark;
   sun.style.opacity=1-dark;
-  const shift=(1-dusk)*(small?.82:.50)-dusk*.36;
+  const below=cy+size*scale/2-height*.88-y;
+  sun.style.clipPath=below>0?'inset(0 0 '+below/scale+'px 0)':'none';
+  const shift=(1-dusk)*(small?.82:.50+.29*gallery)-dusk*.36;
   set(bay,shift*width,horizon*height);
   bay.style.opacity=enter*(1-.7*dark);
   set(cliffs,(mix([.35,.08,-.02,.13,.02,.01,.02,.02])+.88*dusk)*width,0);
@@ -90,13 +105,21 @@ function drawSea(){
   set(surf,(-y*.04-shift*width)*1200/width,0);
   set(clouds,width*(.38-.055*(i+t)),height*(.09+.037*(i+t)));
   clouds.style.opacity=.82*enter*(1-dark);
-  set(flock,width*mix([.58,.76,.57,.66,.8,.52,.65,.82]),height*mix([portrait?.59:.43,.21,.31,.14,.33,.26,.19,.12]));
+  set(flock,width*mix([.58,.76,.57,.66,.8,.52,.65,.82]),height*mix([portrait?.65:.53,.21,.31,.14,.33,.26,.19,.12]));
   flock.style.opacity=(1-dark)*(small?1-.92*enter+.8*dusk:1);
 }
 let scheduled = false;
 function updateView(){
   scheduled=false;
   drawSea();
+  const work=Math.max(0,works.findLastIndex(el=>el.getBoundingClientRect().top<=innerHeight*.48));
+  if(activeWork!==work){
+    indexLinks.forEach((link,j)=>{
+      if(j===work)link.setAttribute('aria-current','location');
+      else link.removeAttribute('aria-current');
+    });
+    activeWork=work;
+  }
   const atEnd = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   const current = atEnd ? sections.length-1 : sections.findLastIndex(el=>el.getBoundingClientRect().top <= innerHeight*.38);
   const sunset = find('#ocaso').getBoundingClientRect();
