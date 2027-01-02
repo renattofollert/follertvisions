@@ -77,11 +77,12 @@
     <link rel="preload" href="/fonts/inter-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/source-serif-4-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="stylesheet" href="/src/inicio.css">
+  <link rel="stylesheet" href="/src/impacto.css">
   </head>
   <body>
     <a class="skip" href="#contenido">Saltar al contenido</a>
     <header>
-      <a class="signature" href="#hero">Renato Follert</a>
+      <a class="signature" href="#hero">Follert Visions</a>
       <button id="menu" aria-expanded="false" aria-controls="routes" hidden>Menú</button>
       <nav id="routes" aria-label="Principal">
         <a href="#audiovisual">Proyectos</a><a href="#cuaderno">Diario</a>
@@ -95,135 +96,34 @@
         <svg class="land" width="100%" height="100%" focusable="false">
           <defs>
             <linearGradient id="sky" x2="0" y2="1">
-              <stop stop-color="#89b4cf"/><stop offset=".45" stop-color="#fff0cc"/><stop offset=".76" stop-color="#f89058"/>
-            </linearGradient>
-            <linearGradient id="water" x2="0" y2="1">
-              <stop stop-color="#2c7894"/><stop offset="1" stop-color="#174271"/>
+              <stop stop-color="#fff0da"/><stop offset=".45" stop-color="#fff0da"/><stop offset=".76" stop-color="#fff0da"/>
             </linearGradient>
           </defs>
-          <g id="layer-bg"><rect width="100%" height="100%" fill="url(#sky)"/><circle id="sun" cx="78%" cy="24%" r="10%" fill="#d9432e"/>
-            <svg class="haze" opacity=".82" x="-13%" y="12%" width="124%" height="48%" viewBox="0 0 1240 500" preserveAspectRatio="none">
-              <g fill="#fff5dc">
-                <path d="M0 58h315q10 0 10 5t-10 5h-94q-10 0-10 5t10 5h203q12 0 12 5t-12 5H0zM826 148h414v34H963q-18 0-18-6t18-6h88q14 0 14-6t-14-6H826q-11-5 0-10Z"/>
-                <path d="M0 404h290q12 6 0 12H145q-9 5 0 10h352q12 6 0 12H0ZM660 315h580v9H660q-12-5 0-9M768 330h215q14 5 0 10H768q-14-5 0-10"/>
-              </g>
-            </svg>
+          <g id="layer-bg"><rect width="100%" height="100%" fill="url(#sky)"/>
             <svg class="stars" opacity="0" width="100%" height="54%" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid slice" fill="#fffbea">
               <path d="M490 46h3v3h-3zM328 104h2v2h-2zM640 55h2v2h-2zM380 76h3v3h-3zM222 180h2v2h-2zM774 126h3v3h-3zM862 222h2v2h-2zM500 251h2v2h-2zM582 165h3v3h-3zM420 218h2v2h-2zM66 112h3v3h-3zM926 32h2v2h-2zM105 250h2v2h-2zM702 270h2v2h-2z"/>
               <path d="M529 112l1 6 6 1-6 1-1 6-1-6-6-1 6-1zM820 40l1 5 5 1-5 1-1 5-1-5-5-1 5-1z"/>
             </svg>
-            <svg class="bandada" x="55%" y="16%" width="17%" height="8%" viewBox="0 0 240 88" fill="currentColor">
-              <path d="M2 53q24-9 39 4 5-16 32-20-24 9-30 27Q28 51 2 53M103 23q12-7 22-1 4-10 23-12-17 5-21 17-10-6-24-4M159 64q22-17 40-9 4-12 33-14-24 6-31 20-17-8-42 3"/>
-            </svg>
-          </g>
-          </svg>
-      </div>
-      <div class="islands" aria-hidden="true">
-        <svg class="land" width="100%" height="100%" focusable="false">
-          <defs>
-            <linearGradient id="fog" x2="0" y2="1">
-              <stop stop-color="#ffdbad" stop-opacity="0"/>
-              <stop offset=".78" stop-color="#ffdbad" stop-opacity=".94"/>
-            </linearGradient>
-          </defs>
-          <rect class="mist" y="42%" width="100%" height="34%" fill="url(#fog)" opacity="0"/>
-          <g id="layer-mid">
-            <svg class="peak" x="23%" y="57%" width="59%" height="19%" viewBox="0 0 620 240" preserveAspectRatio="none">
-              <path fill="#7493a7" d="M0 240L100 206Q209 159 287 52l12-3 10-9 10 4 11-3 16 13Q438 180 620 240Z"/>
-              <path fill="#436685" d="M316 47L275 133l15-15-37 54 28-24-53 59 57-43-18 38 78-89 37 55-4-29 78 70 164 31H230Z"/>
-              <path fill="#fff0cc" d="M218 130Q267 81 287 52l12-3 10-9 10 4 11-3 16 13 49 61-40-31 5 18-28-29-3 22-8-33-30 47 6-24-42 46 12-27-47 38Z"/>
-              <path d="M111 216l100-53-27 22 66-36m48-31-28 42m81-47 51 74-36-31 24 41m-54-80-26 41" stroke="#fff1ce" fill="none" stroke-width="2"/>
-              <path d="M57 214H325m-54-9h258M180 227h272" stroke="#f9dab2" stroke-width="5"/>
-            </svg>
-            <svg class="cordillera" x="-10%" y="64%" width="120%" height="12%" viewBox="0 0 1200 140" preserveAspectRatio="none">
-              <path fill="#777cba" opacity=".64" d="M0 10L90 0 115 22 150 18 201 51 247 57 289 73 337 71 372 81 401 80 453 104 485 102 505 115 555 128 608 130 642 140H0ZM730 140l55-13 28-1 73-22 35-3 80-29 18 2 75-27 44-6 62-41v140Z"/>
-              <path fill="#505ba9" d="M0 35l170 18 55 26 30 1 47 20 24-1 53 18 45 1 83 22H0ZM770 140l91-15 25-11 48 3 66-27 31-6 70-36 99-10v102Z"/>
-            </svg>
-            <rect id="sea" y="76%" width="100%" height="25%"/>
-            <svg class="glint" opacity=".2" x="64%" y="77%" width="28%" height="20%" viewBox="0 0 300 100" preserveAspectRatio="none">
-              <g id="axis"><path d="M48 1h202v2H48zM80 9h138v3H80zM57 19h166v2H57zM96 30h111v3H96zM72 46h134v2H72zM115 61h88v2h-88zM108 84h57v1h-57z"/></g>
-            </svg>
-            <svg class="ondas" x="-10%" y="76%" width="120%" height="24%" viewBox="0 0 1440 240" preserveAspectRatio="none" fill="none">
-              <g stroke="#f6ebcd" stroke-width="1.9" opacity=".76">
-              <path d="M-120 8h80m85 0h170m80 0h490"/><path d="M-37 11h147m102 0h223m80 0h490"/><path d="M46 14h214m119 0h276m80 0h490"/><path d="M-91 17h281m136 0h329m80 0h490"/><path d="M-8 20h348m153 0h382m80 0h490"/><path d="M75 23h415m170 0h435m80 0h490"/><path d="M-62 26h102m187 0h198m80 0h490"/><path d="M21 29h169m204 0h251m80 0h490"/><path d="M-116 32h236m221 0h304m80 0h490"/><path d="M-33 35h303m238 0h357m80 0h490"/>
-              </g>
-              <g class="breakers" stroke="#c3d6cf" stroke-width="1.9">
-              <path d="M-125 42q110 12 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 48q110 13 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 54q110 14 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 60q110 15 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 66q110 16 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 72q110 17 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 78q110 18 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 84q110 19 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 90q110 20 268 0t294 1 302 0 312 -1 291 0 308 0"/><path d="M-125 96q110 21 268 0t294 1 302 0 312 -1 291 0 308 0"/>
-              </g>
-              <path fill="#143764" d="M0 121Q143 150 223 125T510 135 870 122 1250 114 1440 94V240H0Z"/>
-              <g stroke="#82b5ba" stroke-width="2.7">
-              <path d="M-100 155q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 163q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 171q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 179q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 187q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 195q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 203q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 211q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 219q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 227q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/><path d="M-100 235q121 19 304 -6t334 6 353 -7 350 -3 365 -10"/>
-              </g>
-              <path fill="#fff0d6" d="M155 139q115-13 152-35 18-11 27-6l-10 4 22 2-10 5 25-1-18 6q37-5 74 3-61-2-94 7l19-9-29 7 9-8q-29 16-167 25M840 133q139-67 189-54l-17 6 43 2-16 6q82-9 111 1l-171 5 32-8-51 9 9-6z"/>
-            </svg>
-            <svg class="punta" x="-5%" y="60%" width="112%" height="20%" viewBox="0 0 1200 200" preserveAspectRatio="none" fill="currentColor">
-              <path d="M0 35l67 18 41-8 32 4 29 24 39 2 42 22 56 12 16 14 106 10 23 11 38 5 42 12H0ZM1200 0l-71 20-37 31-27-4-39 28-18-3-72 36-57 2-87 50H1200Z"/>
-            </svg>
-          </g>
-          <g id="layer-fg">
-            <svg class="point" x="60%" y="51%" width="24%" height="25%" viewBox="0 0 240 250" preserveAspectRatio="xMaxYMax meet">
-              <path fill="#1c3277" d="M0 250l13-10 14-2 10-16 13 1 16-19 20-7 17-18 28-3 20-9 18 2 12 18 15 4 12 24 13 3 19 33Z"/>
-              <path fill="#152451" d="M105 179l8-81h16l9 79zm2-77V94h28v8zm5-8V77h18v17zm-4-17 13-9 13 9zm12-8v-9h2v9z"/>
-              <path fill="#FFF6DC" d="M115 92V80h5v12zm7 0V80h5v12zm-7 12h10l7 69h-24z"/>
-              <path fill="#d9432e" d="M113 121h14l2 16h-18zm-3 31h20l2 17h-24z"/>
-              <path fill="#152451" d="M138 167v-14l13-11 14 11v14zm-23 9v-11h6v11z"/>
-              <path fill="#FFB460" d="M143 155h5v6h-5z"/>
-            </svg>
-            <svg class="sail" x="48%" y="78%" width="6%" height="6%" viewBox="0 0 52 58">
-              <path fill="#fff8df" d="M29 0v45H5L29 0M32 13l15 32H32Z"/>
-              <path fill="#152451" d="M1 48h50l-8 7H9Z"/>
-            </svg>
-            <svg class="roquerio" x="-6%" y="69%" width="112%" height="31%" viewBox="0 0 1200 240" preserveAspectRatio="none" fill="currentColor">
-              <path d="M0 8l61 18 23 41 35 6 16 26 46-5 21 17 35 2 31 55 43 1 28 25 42-5 86 51H0Z"/><path d="M1200 22l-82 32-23 53-60-7-43 52-13-7-45 6-17 41-23-6-34 7-17 21-62 4-28 22h447"/>
-            </svg>
-            <g class="lookout" fill="#111c42">
-              <svg x="0" y="83%" width="37%" height="17%" viewBox="0 0 370 170" preserveAspectRatio="none">
-                <path d="M0 16L31 33 60 24 87 37 113 19 128 20 146 6 179 0 202 4 223 1 246 16 239 27 247 52 236 66 269 92 285 92 311 126 326 123 370 170H0Z"/>
-                <path fill="#254392" d="M118 24l28-18 33-6 23 4-49 5zm106-22 22 14-7 11-1 17-8-20-25-4zM0 39l49 22 40-11 45 40-50-28-33 11zM268 92l17 0 26 34-20-9z"/>
-              </svg>
-              <svg x="12%" y="67.5%" width="13%" height="16%" viewBox="0 0 100 160" preserveAspectRatio="xMidYMax meet">
-                <path d="M37 24q-2-10 6-15 10-5 17 3l7 3-6 2 1 6-4 9 2 6-15 3-1-9z"/>
-                <path d="M44 33l13 1 8 9 1 19-5 16 3 9-32 1 4-19-4-18 5-13z"/>
-                <path d="M55 40l9 3 8 6 6-17 6-1-2 24-7 8-17-9zm-19 2 10-6 13 8 4-14 5-1 1 21-5 6-18-5z"/>
-                <path d="M59 19h5l3-5h8l3 4h4v3l13-2v12l-13-2v3H60Z"/>
-                <path d="M33 77l29 2 7 31-2 38 10 6v4H58l-3-41-7-18-6 21-12 31 8 5v3H18l7-26 5-25z"/>
-                <path d="M34 40q-13-3-15 13l-1 20 12 3 4-22z"/>
-                <path d="M44 37Q84 92 77 30" fill="none" stroke="#111c42" stroke-width="2"/>
-                <path fill="#ff714c" d="M39 37l5-4 15 3-6 4zM19 51l11-3-1 4-10 3z"/>
-              </svg>
-            </g>
-            <svg class="pine" x="79%" y="44%" width="27%" height="56%" viewBox="0 0 360 540" preserveAspectRatio="xMaxYMax meet" fill="#102842">
-              <defs>
-                <g id="needles">
-                  <path d="M0 39Q8 28 23 27L17 24 37 22Q41 8 55 14Q68-4 89 10Q103 6 111 17L128 15 124 20Q146 23 151 32L139 31 155 37Q132 43 102 38L97 42 63 39 58 42 32 39 22 44Z"/>
-                  <path d="M18 31l-9-5 18 3-3-8 13 7 5-13 5 9 4-16 7 10 1-16 8 14 6-15 4 15L88 1l-2 14 16-9-6 13 21-10-7 12 19-6-2 9 15-3-3 9Z"/>
-                </g>
-              </defs>
-              <path d="M360 503Q292 425 315 338L326 289Q244 256 235 194L217 142 202 190Q202 220 169 227L146 238 132 232 167 217Q186 214 189 189L204 133Q218 110 191 95L145 72 104 71 63 50 98 60 143 62 185 77 157 40 175 44 215 85Q230 108 237 133L257 197 281 229 311 247 285 193 302 129 352 93 368 85V113L323 145 315 191 340 223 361 233Z"/>
-              <path d="M317 351Q289 297 241 307L205 313 174 300 123 312 98 304 149 298 163 293 146 270 142 240 155 232 158 269 181 288 207 297 260 287 307 304Z"/>
-              <path d="M328 372Q337 317 341 281L271 238 255 213M330 385L323 409 351 462M219 115L201 91" stroke="#586373" stroke-width="4" fill="none"/>
-              <use href="#needles" transform="translate(3 13) rotate(4)"/>
-              <use href="#needles" transform="translate(105 0) scale(1.14)"/>
-              <use href="#needles" transform="translate(238 50) scale(1.2)"/>
-              <use href="#needles" transform="translate(19 208) rotate(-7) scale(1.12)"/>
-              <use href="#needles" transform="translate(114 187) scale(.73)"/>
-              <use href="#needles" transform="translate(32 270) scale(.86)"/>
-            </svg>
-            <svg class="grass" x="88%" y="73%" width="17%" height="27%" viewBox="0 0 200 250" preserveAspectRatio="xMaxYMax meet" fill="#111c42">
-              <path d="M0 250l29-36 31-7 15-30 40-8 45-38 40-5v124Z"/>
-              <path d="M144 161q-29-35-76-46 38-1 63 23-20-42-61-66 41 9 69 61-10-50-40-86 35 20 47 83-4-68 19-110-11 57-10 103 13-57 43-72-29 44-33 83 11-22 35-32v11q-13 5-34 42zM72 207q-12-31-51-49 26 5 42 24-7-24-20-40 19 8 28 39 2-28 22-42-13 19-12 49l22-17-17 33Z"/>
-            </svg>
           </g>
         </svg>
       </div>
+      <div class="coast" aria-hidden="true">
+        <div id="layer-mid"><svg id="sun" viewBox="0 0 100 100"><circle cx="50" cy="50" r="50" fill="#ef260e"/></svg></div>
+        <svg class="flight" width="100%" height="100%">
+            <svg class="bandada" x="58%" y="43%" width="17%" height="8%" viewBox="0 0 240 88" fill="currentColor">
+              <path d="M2 53q24-9 39 4 5-16 32-20-24 9-30 27Q28 51 2 53M103 23q12-7 22-1 4-10 23-12-17 5-21 17-10-6-24-4M159 64q22-17 40-9 4-12 33-14-24 6-31 20-17-8-42 3"/>
+            </svg>
+        </svg>
+      </div>
+      <div id="layer-fg" class="coast" aria-hidden="true"></div>
       <section id="hero" aria-label="Portada">
-        
-        <div class="mast">
-          <p class="byline">Renato Follert · El Quisco / Santiago</p>
-          <h1 aria-label="Follert Vision"><img src="/logo-blanco.png" alt="Follert Vision" width="5480" height="1760"></h1>
-          <p class="disciplines">Fotografía, dirección de arte y audiovisual.</p>
-          <a class="jump" href="#audiovisual">Ver proyectos <span aria-hidden="true">↓</span></a>
-        </div>
+        <h1 class="mast" aria-label="Renato Follert">
+          <svg viewBox="0 0 500 400" preserveAspectRatio="none" aria-hidden="true">
+            <text x="-3" y="195" textLength="506" lengthAdjust="spacingAndGlyphs">RENATO</text>
+            <text x="-3" y="400" textLength="506" lengthAdjust="spacingAndGlyphs">FOLLERT</text>
+          </svg>
+        </h1>
+        <a class="jump" href="#audiovisual">Ver proyectos ↓</a>
       </section>
       <div class="book">
       <section id="audiovisual" aria-labelledby="work-title">
@@ -319,7 +219,7 @@
         </a>
       </section>
       </div>
-      <div id="ocaso"><a href="#perfil" class="skip-sunset">Sobre mí ↓</a></div>
+      <div id="ocaso"><h2>Soy Renato.</h2><p>Publicidad, fotografía y dirección de arte.</p><a href="#perfil" class="skip-sunset">Sobre mí ↓</a></div>
       <section id="perfil" class="pair bio">
         <img src="/projects/perfil/renato-litoral.webp" loading="lazy" alt="Renato Follert junto al mar" width="768" height="960">
         <div><h2>Renato Follert</h2><p>Soy de El Quisco y estudio Publicidad en la Universidad Finis Terrae. Para Zona Boulder dibujé una ruta de escalada en una polera. El día de la apertura de Casa Rengo, miré por el visor y ahí estaba mi dibujo, en la espalda de alguien que iba subiendo el muro.</p>

@@ -55,8 +55,11 @@ let scheduled = false;
 function updateView(){
   scheduled=false;
   const current = sections.findLastIndex(el=>el.getBoundingClientRect().top <= innerHeight*.38);
+  const sunset = find('#ocaso').getBoundingClientRect();
+  const inSunset = !reduced.matches && sunset.top < innerHeight*.36 && sunset.bottom > innerHeight*.9;
+  header.classList.toggle('sunset',inSunset);
   highlights.forEach((a,i)=>{
-    if(i===current)a.setAttribute('aria-current','location');
+    if(inSunset ? a.hash==="#perfil" : i===current)a.setAttribute('aria-current','location');
     else a.removeAttribute('aria-current');
   });
   header.classList.toggle('scrolled',scrollY>24);
@@ -130,7 +133,7 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
   const stage = gsap.timeline({paused:true,defaults:{ease:'none',immediateRender:false}});
   const at = selector => find(selector).getBoundingClientRect().top + scrollY;
   const build = () => {
-    const mobile = compact.matches;
+
     const end = Math.max(1,ScrollTrigger.maxScroll(window));
     const work = at('#audiovisual');
     const journal = at('#cuaderno');
@@ -138,7 +141,7 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
     const art = at('#arte');
     const dusk = at('#ocaso');
     const night = at('#perfil') - innerHeight*.86;
-    const positions = [0,work*.72,journal,photo,art,dusk-innerHeight*.22,night,end];
+    const positions = [0,work*.72,journal,photo,art,dusk+innerHeight*.08,night,end];
     stage.pause(0).clear();
     function track(el,prop,values,attr=false){
       const spec = v => attr ? {attr:{[prop]:v}} : {[prop]:v};
@@ -148,40 +151,17 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
       }
     }
     const percent = (el,prop,vals) => track(el,prop,vals.map(v=>v+'%'),true);
-    const slim = mobile ? .66 : .76;
-    track('.islands','scaleY',[1,slim,.82,slim,.78,1,.87,.82]);
-    track('.islands','yPercent',[0,17,16,11,15,0,14,14]);
-    track('.islands','opacity',[1,.19,.17,.16,.18,1,.16,.18]);
-    track('.mist','opacity',[0,.25,.2,.22,.3,0,.25,.2]);
-    track('#fog stop','stopColor',['#ffdbad','#ffdfa8','#ffc690','#fadab1','#ffad7f','#f86c37','#633e50','#17355a']);
-    track('.peak','opacity',[1,.62,.82,.58,.7,1,.85,.72]);
-    percent('.peak','x',[23,6,-13,-25,-5,16,33,46]);
-    percent('.pine','x',[79,97,90,98,91,76,80,93]);
-    percent('.point','x',[60,72,48,32,60,64,37,9]);
-    percent('.cordillera','x',[-10,-16,-12,-6,-7,-10,-14,-18]);
-    percent('.punta','x',[-5,-2,-6,-12,-9,-6,-1,0]);
-    percent('.bandada','x',[55,90,94,90,85,38,13,-20]);
-    percent('.bandada','y',[16,7,17,6,11,27,17,5]);
-    percent('.haze','x',[-13,-20,-12,-4,-9,-21,-18,-14]);
-    track('.haze','opacity',[.82,.25,.28,.24,.24,.8,.12,.05]);
-    track('.bandada','opacity',[1,.12,.16,.15,.16,1,.18,0]);
-    const sunX = [78,102,99,102,101,54,50,34];
-    track('#sun','opacity',[1,.23,.22,.22,.26,1,0,0]);
-    percent('#sun','cx',sunX);
-    percent('#sun','cy',[24,22,36,48,58,68,96,106]);
-    percent('#sun','r',[10,6,5,6,7,10,9,7]);
-    track('#sun','fill',['#d9432e','#ed6240','#e95730','#e64c2c','#e93c27','#ff3f24','#ffb25a','#ffc775']);
+    track('.coast','yPercent',[0,38,34,39,35,0,18,15]);
+    track('.coast','opacity',[1,.15,.13,.12,.1,1,.13,.18]);
+    track('#sun','yPercent',[0,32,15,30,22,15,74,110]);
+    track('#layer-fg','scale',[1,1.11,1.03,1.1,1.07,1,1.08,1]);
+    percent('.bandada','x',[58,79,65,72,76,61,55,39]);
+    percent('.bandada','y',[43,18,16,20,15,44,24,17]);
+    track('.bandada','opacity',[.8,.12,.14,.1,.13,.8,0,0]);
     track('.stars','opacity',[0,0,0,0,0,.05,1,1]);
-    track('#sky stop:nth-child(1)','stopColor',['#89b4cf','#f8efdd','#f7eedf','#cddfeb','#f7ebd8','#bf5250','#142d48','#10233b']);
-    track('#sky stop:nth-child(2)','stopColor',['#fff0cc','#fff6e7','#fff6e7','#fff6e7','#fff6e7','#ffb26e','#213c59','#183653']);
-    track('#sky stop:nth-child(3)','stopColor',['#f89058','#f5e6ca','#f8debf','#dae6ed','#f7d7b9','#f45c32','#213c59','#183653']);
-    track('#water stop:first-child','stopColor',['#2c7894','#296080','#286888','#307e9a','#1c6987','#973f45','#233960','#214969']);
-    track('#water stop:last-child','stopColor',['#174271','#113866','#1c426b','#0d325e','#11436f','#182f59','#0e2548','#081c39']);
-    percent('.sail','x',[48,44,38,34,29,25,22,19]);
-    percent('.glint','x',sunX.map(x=>x-14));
-    track('.glint','opacity',[.2,.08,.07,.12,.35,1,0,0]);
-    track('.lookout','xPercent',[0,-110,-110,-84,-103,0,-25,-105]);
-    percent('.grass','x',[88,103,94,102,90,83,86,98]);
+    track('#sky stop:nth-child(1)','stopColor',['#fff0da','#fff5e6','#fff0da','#fff5e6','#fff0da','#fff0da','#142d48','#10233b']);
+    track('#sky stop:nth-child(2)','stopColor',['#fff0da','#fff5e6','#fff0da','#fff5e6','#fff0da','#fff0da','#213c59','#183653']);
+    track('#sky stop:nth-child(3)','stopColor',['#fff0da','#fff5e6','#fff0da','#fff5e6','#fff0da','#fff0da','#213c59','#183653']);
     stage.fromTo('.mast',{yPercent:0,autoAlpha:1},{yPercent:-20,autoAlpha:0,duration:work*.22},work*.06);
     stage.progress(Math.min(1,scrollY/end));
   };
@@ -193,7 +173,7 @@ motion.add('(prefers-reduced-motion: no-preference)', () => {
     scrollTrigger:{trigger:'.prints',start:'top 90%',end:'center 55%',scrub:.35}
   });
   gsap.timeline({repeat:-1,yoyo:true,defaults:{ease:'sine.inOut',duration:4}})
-    .to('#axis',{scaleX:.72},0).to('.breakers',{x:30,y:2},0).to('.sail path',{y:2},0);
+    .to('.bandada',{x:-18,y:4},0);
   return () => ScrollTrigger.removeEventListener('refreshInit',build);
 });
 motion.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {

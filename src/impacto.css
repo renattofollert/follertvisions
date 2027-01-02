@@ -1,0 +1,8 @@
+@font-face{font-family:Impacto;src:url(/fonts/anton-latin-400-normal.woff2);font-display:swap}
+:root{--rojo:#da210e;--tinta:#101f38;--marfil:#fff0da}
+body.fv-body,body.arte-page{--coral:var(--rojo);--paper:var(--marfil);--ink-primary:var(--tinta)}
+@media screen{
+.fv-body .book-heading h1,.fv-body .mast h1,.fv-body h1.fv-display-giant,.arte-page h1.archive-title{
+font-family:Impacto,sans-serif;font-weight:400;letter-spacing:-.01em;text-transform:uppercase}
+.fv-body .book-heading h1,.fv-body .mast h1{color:var(--rojo)}
+}
