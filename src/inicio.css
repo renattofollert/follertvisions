@@ -4,7 +4,6 @@
   --sun:#F34520;
   --ink:#152451;
   --deep:#1c3073;
-  --edge:clamp(8rem,23vw,36svh);
 
   --bay:url(#water);
   --cape:#334991;
@@ -54,7 +53,7 @@ figcaption{margin-top:.8rem}
 [aria-pressed=true] b,.rows button:hover b{background:var(--sun)}
 #cuaderno .pair a,.jump{display:block}
 .pair img{max-height:66svh}
-#perfil,footer{color:var(--paper);background:var(--ink)}
+#perfil,footer{color:var(--paper)}
 .bio h2{margin-top:.6rem;font-size:5vw}
 .bio h3{margin-top:2rem}
 ul{list-style:none;padding:0}
@@ -96,10 +95,9 @@ footer>a:hover{color:#ff916f;text-decoration:none}
   header{padding-top:.75rem}
 }
 
-/* Dos momentos del mismo paisaje */
 .mast p{margin-top:0}
 @media(prefers-reduced-motion:no-preference){
-  #hero{height:148svh;align-content:stretch;grid-template-rows:1fr;padding-bottom:0}
+  #hero{height:123svh;align-content:stretch;grid-template-rows:1fr;padding-bottom:0}
   .mast{position:sticky;align-self:start}
 }
 #case{font-size:.84rem;text-decoration:underline;text-underline-offset:.25em}
@@ -124,17 +122,8 @@ footer>a:hover{color:#ff916f;text-decoration:none}
   .mast p{font-size:.75rem}
 }
 
-/* El fondo de cada sección continúa el último plano de su silueta. */
-.edge,.echo{position:absolute;left:0;width:100%;pointer-events:none;z-index:-1}
-.edge{bottom:calc(100% - 2px);height:var(--edge);color:var(--ground)}
-.edge .offshore,.edge .foam,.echo path{transform-box:fill-box;transform-origin:center;scale:1.18 1}
-.offshore{fill:var(--rear)}
-.foam{fill:var(--ridge)}
 #cuaderno .pair a:hover{color:#b4320f}
-.overhang{height:calc(var(--edge)*.74);color:var(--paper);margin-top:-2px;position:relative;pointer-events:none}
 #ocaso{height:117svh}
-#perfil{--ground:var(--ink);--rear:#2944a3;--ridge:var(--deep)}
-.echo{height:14svh;top:-8svh}
 .origin{display:inline-block;font-size:.76rem;margin-left:1.25rem;letter-spacing:-.015em}
 header>a:first-child::before{content:"";display:inline-block;background:var(--sun);width:.68rem;height:.68rem;margin-right:.45rem;border-radius:50%}
 #hero .mast a{padding:.38rem 0;border-bottom:2px solid}
@@ -142,7 +131,6 @@ header>a:first-child::before{content:"";display:inline-block;background:var(--su
 @media(max-width:767px){
   .origin{font-size:.67rem;margin-left:.75rem}
   .point{width:33%;x:67%}
-  .echo{height:9svh;top:-5svh}
   #ocaso{height:103svh}
   #hero .mast a{font-size:.82rem}
 }
@@ -232,10 +220,6 @@ header nav a:hover{text-decoration-color:#bc401d;text-decoration-thickness:2px}
   #hero .mast a{font-size:.8rem;padding:.15rem 0}
 }
 
-/* Una sola superficie ilustrada para el índice, el diario, las fotos y las obras. */
-.book{position:relative;isolation:isolate;background:var(--paper);--ground:var(--paper);--rear:var(--deep);--ridge:#3453b7}
-.margin-art{display:none}
-.shore{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .book section,#perfil,footer{position:relative;min-height:0;padding-block:clamp(3rem,5vw,7rem);scroll-margin-top:1rem}
 #perfil,footer{isolation:isolate}
 #perfil{padding-bottom:9rem}
@@ -254,7 +238,7 @@ header>a:last-child:hover{background:none;border-color:var(--sun)}
 .rows button[aria-pressed=true] b:before{content:'';width:58%;height:2px;background:currentColor}
 .rows button small{font-variant-numeric:tabular-nums;letter-spacing:0}
 #preview{min-height:0}
-#preview figcaption,#case,#fotografia figure:last-child figcaption{background:var(--paper);color:var(--ink);padding:.45rem .6rem;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#preview figcaption,#case,#fotografia figure:last-child figcaption{color:var(--ink);padding:.45rem 0;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 #preview figcaption{margin:0;min-height:0}
 #case{line-height:2.3}
 #cuaderno h2{font-size:clamp(2.75rem,5.8vw,8rem);margin-bottom:1.9rem}
@@ -263,7 +247,7 @@ header>a:last-child:hover{background:none;border-color:var(--sun)}
 #cuaderno .pair a.jump{font:inherit;padding-top:1.5em}
 #cuaderno .pair img{width:89%;justify-self:center;transform:rotate(-8deg)}
 #fotografia .photo-copy{max-width:36vw}
-#fotografia figure:last-child{align-self:start;margin-top:-4vw}
+#fotografia figure:last-child{align-self:start;margin-top:0}
 #fotografia figure:last-child figcaption{display:inline-block;margin-top:0}
 .sequence{width:94%;margin-left:4%}
 #arte{padding-block:1rem 5rem}
@@ -287,8 +271,6 @@ header>a:last-child:hover{background:none;border-color:var(--sun)}
 }
 @media(max-width:767px){
   .book section{padding-block:2.5rem}
-  .shore{display:none}
-  .book .margin-art{display:block;position:absolute;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none}
   #cuaderno .pair img{max-height:39svh}
   #preview{padding-inline:0}
   .book #audiovisual{padding-top:0;gap:1.5rem}
@@ -303,4 +285,54 @@ header>a:last-child:hover{background:none;border-color:var(--sun)}
   #arte p{max-width:90%}
   #perfil{padding-bottom:5rem}
   #contacto{padding-top:4rem}
+}
+
+/* Una escena: cielo, contenido y costa. */
+:root{--ink:#102844;--sun:#df3525;--cape:#24547a;--deep:#133757}
+html{scroll-padding-bottom:23svh}
+.islands{position:fixed;inset:0;pointer-events:none;z-index:4;transform-origin:50% 100%}
+.land{display:block;overflow:hidden}
+#litoral::after{content:'';position:absolute;inset:0;opacity:.105;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='155' height='155'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.77' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23n)' d='M0 0h155v155H0z'/%3E%3C/svg%3E")}
+.book{position:relative}
+.book section,#perfil,footer{padding-inline:8vw;padding-block:7svh 18svh}
+#audiovisual{padding-top:4svh}
+#ocaso{height:131svh}
+#perfil{padding-block:6svh 14svh}
+#contacto{padding-block:4svh 32svh}
+#perfil h3,#perfil h2,.farewell h2{color:#ffce9a}
+#perfil p,#perfil li,footer{color:#fff0d5}
+#hero{padding-top:21svh}
+#preview figcaption,#case,#fotografia figure:last-child figcaption{background:transparent}
+#preview img{object-position:center}
+@media(max-width:767px){
+  #hero{padding-top:35svh}
+  .book section,#perfil,#contacto{padding-inline:7vw 11vw}
+  #preview{background:linear-gradient(#f4dfbc,#fbedcf);padding:.4rem .45rem}
+  #preview img{height:24svh}
+  .rows button{scroll-margin-top:calc(24svh + 7rem)}
+  .book section{padding-bottom:12svh}
+  #ocaso{height:125svh}
+  #contacto nav{gap:1.3rem}
+}
+@media(max-height:530px){
+  #hero{padding-top:24svh}
+}
+@media(prefers-reduced-motion:reduce){
+  .islands{transform:scaleY(.36)}
+  #sun{cx:96%;cy:12%;r:5%}
+  #ocaso{height:12svh}
+  #perfil,#perfil p,#perfil li,#perfil h3,#perfil h2,.farewell h2,footer{color:var(--ink)}
+}
+@media(max-width:767px){
+  .haze{height:41%}
+  .point{width:26%}
+  #hero .mast{top:34svh}
+  #hero{padding-top:34svh}
+  #preview{background:transparent;padding-bottom:1.6rem}
+  #preview.pinned{background:linear-gradient(180deg,#f8e3c5 0%,#ffedce 91%,#ffedce00)}
+  #audiovisual .rows{padding-bottom:5svh}
+}
+@media(max-height:530px){
+  #hero .mast{top:23svh}
+  #hero{padding-top:23svh}
 }
